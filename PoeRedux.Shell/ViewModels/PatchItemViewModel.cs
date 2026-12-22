@@ -24,10 +24,10 @@ public partial class PatchItemViewModel : ObservableObject
     public string Notes { get; }
 
     /// <summary>Short state shown at the end of the row, such as "zoom 2.4".</summary>
-    public string Summary => Settings.Summary;
+    public string Summary => IsSelected && Patch.NothingChosen ? "nothing chosen" : Settings.Summary;
 
     /// <summary>Whether Apply uses this patch.</summary>
-    [ObservableProperty]
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(Summary))]
     public partial bool IsSelected { get; set; }
 
     /// <summary>Whether this row's settings are shown.</summary>

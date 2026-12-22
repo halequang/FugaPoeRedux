@@ -25,7 +25,8 @@ public readonly record struct PatchProgress(PatchStage Stage, int Done, int Tota
 /// </param>
 /// <param name="PatchesThatFoundNothing">
 /// Selected patches that found nothing to change: no game files to work on, or none of the text they look for in them.
-/// Either the other game is selected, or a game update moved, renamed or rewrote the files.
+/// Either the other game is selected, or a game update moved, renamed or rewrote the files. A patch with nothing chosen
+/// is not among them: it did not look.
 /// </param>
 public sealed record PatchResult(int FilesChecked, int FilesWritten, int FilesRestored, int FilesBackedUp,
     int FilesReplacedByGame, IReadOnlyList<IPatch> PatchesThatFoundNothing);
@@ -186,7 +187,7 @@ public static class PatchRunner
                 FilesRestored: work.Count(w => w.Outcome == Outcome.Restore) + objects.Removed.Count,
                 FilesBackedUp: work.Count(w => w.NewOriginal is not null),
                 FilesReplacedByGame: work.Count(w => w.Stale),
-                PatchesThatFoundNothing: patches.Where((_, i) => !changed[i]).ToList());
+                PatchesThatFoundNothing: patches.Where((p, i) => !changed[i] && !p.NothingChosen).ToList());
         }
         finally
         {

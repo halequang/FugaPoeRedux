@@ -37,6 +37,7 @@ public sealed class UniqueItems(PoeGame game) : IPatch, IPatchSettings
     public string Id => "unique-items";
     public string Description => "Highlight selected unique drops";
     public HashSet<string> Selected { get; } = new(StringComparer.Ordinal);
+    public bool NothingChosen => Selected.Count == 0;
 
     /// <summary>Selected uniques the last apply left out, because this game version does not have them.</summary>
     public IReadOnlyList<string> Missing { get; private set; } = [];
@@ -150,7 +151,7 @@ public sealed class UniqueItems(PoeGame game) : IPatch, IPatchSettings
     public void Collect(DirectoryNode root, PatchPlan plan)
     {
         Missing = [];
-        if (Selected.Count == 0)
+        if (NothingChosen)
             return;
         FileNode Require(string path) => GameTree.FindFile(root, path.ToLowerInvariant())
             ?? throw new InvalidDataException("Unique Items requires " + path);

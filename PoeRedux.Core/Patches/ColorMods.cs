@@ -39,6 +39,8 @@ public class ColorMods : IPatch, IPatchSettings
     /// <summary>Defaults and saved overrides, available even when Apply runs before the editor opens.</summary>
     public Dictionary<string, ModLineChoice> Choices { get; } = new(StringComparer.Ordinal);
 
+    public bool NothingChosen => !Choices.Values.Any(c => c.Enabled);
+
     public ModLineChoice ChoiceFor(string key) => Choices.TryGetValue(key, out var choice) ? choice : DefaultChoice(key);
 
     public ModLineChoice DefaultChoice(string key) =>

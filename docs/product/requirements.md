@@ -165,7 +165,7 @@ Six more gaps, found on 2026-12-22 by following a player from the first start to
 | Moment | What happens today | How it was found | Feature |
 |---|---|---|---|
 | Choose patches | "All on" in EFFECTS also turns on Black Screen, which the app calls "for tests only" | Read | `all-on-safe` |
-| Apply | A patch with nothing chosen in it warns "wrong game or outdated PoE Redux" | Run, for Unique Items, Environment and Color Mods | `nothing-chosen` |
+| Apply | A patch with nothing chosen in it warned "wrong game or outdated PoE Redux". Built | Run, for Unique Items, Environment and Color Mods | `nothing-chosen` |
 | Choose lines and items | Each of the filtered Color Mods lines or unique items is switched one by one | Read | `bulk-select` |
 | New league | New mod lines appear in the list uncolored, and nothing points to them | Read; #46 and #57 ask for missing lines | `new-lines` |
 | Leave | Deleting the exe leaves the game patched and the backups on disk; the README does not say so | Read | `leave-clean` |
@@ -174,7 +174,7 @@ Six more gaps, found on 2026-12-22 by following a player from the first start to
 | | Feature | Size |
 |---|---|---|
 | **Built** | `all-on-safe` | S |
-| **Now** | `nothing-chosen` | S |
+| **Built** | `nothing-chosen` | S |
 | **Next** | `bulk-select` | M |
 | **Next** | `leave-clean` | S |
 | **Later** | `new-lines` | M |
@@ -213,6 +213,8 @@ The first two are small, need no game to test, and occur together: "All on" for 
 **Accepted when**
 - *Given* Camera and an empty Unique Items, *when* applied, *then* the result is a success for one patch, with the text of NC-3.
 - *Given* the last unique item is removed after an earlier Apply, *when* applied, *then* its files are restored.
+
+**Built** on 2026-12-22, and not yet tried on a real install. A patch says so with `IPatch.NothingChosen`; the tests are in `PoeRedux.Tests/NothingChosenTests.cs`. The result is a warning only when no patch had anything to do and no file was restored.
 
 ### `bulk-select`: change all shown lines at once
 

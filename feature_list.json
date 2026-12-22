@@ -507,12 +507,12 @@
       "area": "core",
       "name": "Say when nothing is chosen",
       "files": ["PoeRedux.Core/Patches/Infrastructure/IPatch.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
-      "status": "planned",
+      "status": "unverified",
       "priority": "now",
       "source": "Gap analysis 2026-12-22, confirmed by a run",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for NC-1 to NC-5 with an empty Unique Items, Environment and Color Mods.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-22, macOS: NothingChosenTests (10) passed for NC-1 to NC-5, for every patch with choices in both games. The window showed it for Environment and Unique Items. Not tried on a real install."
     },
     {
       "id": "bulk-select",

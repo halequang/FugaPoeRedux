@@ -312,6 +312,8 @@ public partial class MainWindowViewModel : ObservableObject
             foreach (var note in patches.OfType<MonsterIcons>().SelectMany(p => p.Notes))
                 log.Line("monster-icons: " + note);
 
+            if (patches.Where(p => p.NothingChosen).ToList() is { Count: > 0 } empty)
+                log.Line("nothing chosen: " + string.Join(", ", empty.Select(p => p.Id)));
             if (result.PatchesThatFoundNothing.Count > 0)
                 log.Line("found nothing: " + string.Join(", ", result.PatchesThatFoundNothing.Select(p => p.Id)));
             if (patches.OfType<UniqueItems>().SelectMany(p => p.Missing).ToList() is { Count: > 0 } missing)
@@ -323,10 +325,12 @@ public partial class MainWindowViewModel : ObservableObject
     /// <summary>The status bar line after an Apply: what was done, then what needs the user's attention.</summary>
     public static Notice AppliedNotice(IReadOnlyList<IPatch> patches, PatchResult result)
     {
-        var applied = patches.Count - result.PatchesThatFoundNothing.Count;
-        var text = applied == patches.Count
+        var empty = patches.Where(p => p.NothingChosen).ToList();
+        var used = patches.Count - empty.Count;
+        var applied = used - result.PatchesThatFoundNothing.Count;
+        var text = applied == used
             ? $"Applied {Patches(applied)}, {Files(result.FilesWritten)} changed"
-            : $"Applied {applied} of {Patches(patches.Count)}, {Files(result.FilesWritten)} changed";
+            : $"Applied {applied} of {Patches(used)}, {Files(result.FilesWritten)} changed";
         if (result.FilesRestored > 0)
             text += $", {result.FilesRestored:N0} restored";
         if (result.FilesReplacedByGame > 0)
@@ -347,6 +351,15 @@ public partial class MainWindowViewModel : ObservableObject
             kind = NoticeKind.Warning;
             text += $". {(missing.Count == 1 ? "1 selected unique is" : $"{missing.Count} selected uniques are")} not available in this game version: "
                 + string.Join(", ", missing.Take(named)) + (missing.Count > named ? $" and {missing.Count - named} more" : "");
+        }
+        if (empty.Count > 0)
+        {
+            // Turning off the last option is a way to take a patch out, so this is a warning only when nothing happened.
+            if (used == 0 && result.FilesRestored == 0)
+                kind = NoticeKind.Warning;
+            var last = empty[^1].Name;
+            text += empty.Count == 1 ? $". {last} has nothing chosen"
+                : $". {string.Join(", ", empty.SkipLast(1).Select(p => p.Name))} and {last} have nothing chosen";
         }
         return new Notice(kind, text);
     }

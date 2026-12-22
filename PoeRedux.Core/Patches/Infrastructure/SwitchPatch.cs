@@ -27,6 +27,8 @@ public abstract class SwitchPatch : IPatch, IPatchSettings
 
     public IEnumerable<PatchSwitch> OnSwitches => Switches.Where(s => !Off.Contains(s.Id));
 
+    public bool NothingChosen => !OnSwitches.Any();
+
     public abstract void Collect(LibBundle3.Nodes.DirectoryNode root, PatchPlan plan);
 
     /// <summary>The text after every switch that is on has edited it.</summary>
