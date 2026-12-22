@@ -16,7 +16,10 @@ public sealed class BackupEntry
     // Added by Redux. There is no original file to archive or write back.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Created { get; set; }
-    /// <summary>Archive file name (poe2.zip, poe2.3.zip) that holds the original bytes.</summary>
+    /// <summary>
+    /// Archive file name (poe2.zip, poe2.3.zip) that holds the original bytes. Empty when there is none: see
+    /// <see cref="Lost"/> and <see cref="Created"/>. Version 1.2.4 skips such an entry.
+    /// </summary>
     public required string Archive { get; set; }
 
     /// <summary>SHA-256 of the original bytes, or null for a backup made before hashes were kept.</summary>
@@ -37,8 +40,18 @@ public sealed class BackupEntry
     [JsonIgnore]
     public bool IsPatched => Legacy || Written.Count > 0;
 
+    /// <summary>
+    /// The original is gone, because the backup was deleted while the file was patched. The entry only remembers that
+    /// the file is patched, so that the next apply does not take it for an original.
+    /// </summary>
+    [JsonIgnore]
+    public bool Lost => !Created && Archive.Length == 0;
+
     public bool Wrote(string hash) => Written.Contains(hash, StringComparer.Ordinal);
 }
+
+/// <summary>The game holds patched files whose originals are gone, so nothing can be patched before they are replaced.</summary>
+public sealed class LostBackupException(string message) : InvalidOperationException(message);
 
 /// <summary>
 /// Original bytes of the game files PoE Redux changes, kept per install: archives poe1.zip, poe1.2.zip, ... with
@@ -82,8 +95,16 @@ public sealed class BackupStore
 
     public IReadOnlyDictionary<string, BackupEntry> Entries => _entries;
 
-    /// <summary>Files that hold bytes PoE Redux wrote, as far as the backup knows.</summary>
-    public int PatchedCount => _entries.Values.Count(e => e.IsPatched);
+    /// <summary>
+    /// Files that hold bytes PoE Redux wrote, as far as the backup knows, and that Restore can undo. Added files stay
+    /// while originals are lost, because a patched file may use them.
+    /// </summary>
+    public int PatchedCount => LostCount is var lost && lost > 0
+        ? _entries.Values.Count(e => e.IsPatched && !e.Lost && !e.Created)
+        : _entries.Values.Count(e => e.IsPatched);
+
+    /// <summary>Patched files whose originals are gone.</summary>
+    public int LostCount => _entries.Values.Count(e => e.Lost);
 
     private static string Prefix(PoeGame game) => game == PoeGame.PoE2 ? "poe2" : "poe1";
 
@@ -136,6 +157,8 @@ public sealed class BackupStore
                 only.Save();
                 return only;
             }
+            if (held.Count > 0 && held.TrueForAll(s => s.LostCount > 0))
+                throw new LostBackupException("This game holds patched files that have no backup. Verify the game files in your launcher, then apply again.");
             if (held.Count > 0)
                 throw new InvalidOperationException(
                     $"This game was patched as {held.Find(s => !IsUnclaimed(s))?.Install ?? held[0].Install}, and its originals are kept there. "
@@ -213,9 +236,14 @@ public sealed class BackupStore
             var names = archives.Select(Path.GetFileName).ToHashSet(StringComparer.OrdinalIgnoreCase);
             foreach (var (path, entry) in manifest.Files)
             {
-                // An entry whose archive is gone cannot be restored; drop it rather than fail later.
-                if (entry.Created || names.Contains(entry.Archive))
-                    entries[path] = entry;
+                // An entry whose archive is gone cannot be restored, but a patched file must not pass for an original.
+                if (!entry.Created && !names.Contains(entry.Archive))
+                {
+                    if (!entry.IsPatched)
+                        continue;
+                    entry.Archive = "";
+                }
+                entries[path] = entry;
             }
             return new BackupStore(game, folder, manifest.Install, entries, archives);
         }
@@ -391,8 +419,48 @@ public sealed class BackupStore
         }
     }
 
+    /// <summary>
+    /// Deletes the originals and remembers which files are still patched, so that the next apply can refuse to take
+    /// them for originals. Nothing is left when no file is patched.
+    /// </summary>
+    public void DeleteOriginals()
+    {
+        foreach (var (path, entry) in _entries.ToList())
+        {
+            if (!entry.IsPatched)
+                _entries.Remove(path);
+            else if (!entry.Created)
+                entry.Archive = "";
+        }
+        if (LostCount == 0)
+        {
+            Delete();
+            return;
+        }
+        Save();
+        DeleteFiles(keepList: true);
+    }
+
+    /// <summary>
+    /// Forgets the files with a lost original that the game does not load from PoE Redux's bundles any more, because
+    /// the launcher or an update put its own version back. Returns whether anything was forgotten; it is not saved.
+    /// </summary>
+    internal bool ForgetReplacedLost(LibBundle3.Index index)
+    {
+        var replaced = _entries.Where(e => e.Value.Lost && !(index.TryGetFile(e.Key, out var record) && PatchIndex.IsPatchedFile(record)))
+            .Select(e => e.Key).ToList();
+        if (replaced.Count == 0)
+            return false;
+        // The index that brought the game's files back has no added files.
+        replaced.AddRange(_entries.Where(e => e.Value.Created && !index.TryGetFile(e.Key, out _)).Select(e => e.Key));
+        replaced.ForEach(Forget);
+        return true;
+    }
+
     /// <summary>Deletes every archive and the list of this backup. Other installs keep theirs.</summary>
-    public void Delete()
+    public void Delete() => DeleteFiles(keepList: false);
+
+    private void DeleteFiles(bool keepList)
     {
         if (!Directory.Exists(_folder))
             return;
@@ -400,7 +468,7 @@ public sealed class BackupStore
         {
             var name = Path.GetFileName(path);
             if (GetArchiveNumber(name, _prefix) > 0
-                || name.Equals(_prefix + ".backup.json", StringComparison.OrdinalIgnoreCase)
+                || (!keepList && name.Equals(_prefix + ".backup.json", StringComparison.OrdinalIgnoreCase))
                 || name.EndsWith(".zip.broken", StringComparison.OrdinalIgnoreCase)
                 || name.EndsWith(".zip.tmp", StringComparison.OrdinalIgnoreCase)
                 || name.EndsWith(".backup.json.tmp", StringComparison.OrdinalIgnoreCase))

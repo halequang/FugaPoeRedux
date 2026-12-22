@@ -83,10 +83,18 @@ public static class GameIndex
     /// <summary>
     /// The backup of the install at <paramref name="path"/>, which may be one it takes over (see
     /// <see cref="BackupStore.Open"/>), and how many of its files were replaced, as <see cref="CountReplaced(string, BackupStore)"/> says.
+    /// Replaced files whose originals were lost are not counted but forgotten: there is nothing to apply again.
     /// </summary>
     public static (BackupStore Backup, int Replaced) CheckBackup(string path, PoeGame game) => ReadOnly(path, index =>
     {
         var backup = BackupStore.Open(game, path, index);
+        if (backup.ForgetReplacedLost(index))
+        {
+            if (backup.Entries.Count > 0)
+                backup.Save();
+            else
+                backup.Delete();
+        }
         return (backup, CountReplaced(index, backup));
     });
 

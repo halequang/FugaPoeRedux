@@ -82,7 +82,7 @@ internal static class RenderMode
                             break;
                         case "@confirm":
                             vm.IsBusy = false;
-                            var dialog = new ConfirmDialog("Delete the backup?", "Restore original will no longer undo the patches to 50,732 files. Verify integrity in Steam or PackCheck.exe can still bring the originals back.", "Delete backup", "Keep backup");
+                            var dialog = new ConfirmDialog("Delete the backup?", MainWindowViewModel.DeleteBackupWarning(50732), "Delete backup", "Keep backup");
                             dialog.Show(window);
                             await Task.Delay(700);
                             Save(dialog, Path.Combine(outDir, $"{game}-confirm.png"));

@@ -85,22 +85,32 @@ public static class PatchRunner
 
     /// <summary>
     /// Writes every original back, except to files the game replaced since PoE Redux changed them, and deletes
-    /// the backup. Files are found by path hash, so <paramref name="index"/> needs no parsed paths.
+    /// the backup. Files whose originals are lost stay patched, and the backup goes on listing them. Files are found by
+    /// path hash, so <paramref name="index"/> needs no parsed paths.
     /// </summary>
     public static PatchResult Restore(LibBundle3.Index index, BackupStore store, IProgress<PatchProgress>? progress = null)
     {
         var result = Run(index, [], store, progress);
-        store.Delete();
+        if (store.LostCount > 0)
+            store.DeleteOriginals();
+        else
+            store.Delete();
         return result;
     }
 
     /// <param name="store">The backup of the install that <paramref name="index"/> belongs to.</param>
+    /// <exception cref="LostBackupException">A patched file has no original to start from. Nothing was written.</exception>
     public static PatchResult Run(LibBundle3.Index index, IReadOnlyList<IPatch> patches, BackupStore store, IProgress<PatchProgress>? progress = null)
     {
         progress?.Report(new(PatchStage.Preparing, 0, 0));
 
         try
         {
+            var lost = ForgetCleanLost(index, store);
+            if (lost > 0 && patches.Count > 0)
+                throw new LostBackupException((lost == 1 ? "1 file is still patched and has" : $"{lost:N0} files are still patched and have")
+                    + " no backup. Verify the game files in your launcher, then apply again.");
+
             var plan = new PatchPlan
             {
                 ReadOriginal = file =>
@@ -125,7 +135,7 @@ public static class PatchRunner
             var planned = work.Select(w => w.Path).ToHashSet(StringComparer.Ordinal);
             foreach (var (path, entry) in store.Entries)
             {
-                if (!entry.Created && entry.IsPatched && !planned.Contains(path) && index.TryGetFile(path, out var record))
+                if (!entry.Created && !entry.Lost && entry.IsPatched && !planned.Contains(path) && index.TryGetFile(path, out var record))
                     work.Add(new Work(path, record, null));
             }
 
@@ -184,6 +194,27 @@ public static class PatchRunner
         }
     }
 
+    // Forgets the files with a lost original that hold the game's bytes again, and returns how many are still patched.
+    private static int ForgetCleanLost(LibBundle3.Index index, BackupStore store)
+    {
+        store.ForgetReplacedLost(index);
+        var files = new List<(string Path, string? Original, FileRecord Record)>();
+        foreach (var (path, entry) in store.Entries)
+        {
+            if (entry.Lost && index.TryGetFile(path, out var record))
+                files.Add((path, entry.Original, record));
+        }
+        // PoE Redux's bundles hold restored originals too. Any other bytes there are a patch, known or not.
+        var clean = new bool[files.Count];
+        ReadFiles(files.ConvertAll(f => f.Record), (i, bytes) => clean[i] = files[i].Original == BackupStore.Hash(bytes));
+        for (var i = 0; i < files.Count; i++)
+        {
+            if (clean[i])
+                store.Forget(files[i].Path);
+        }
+        return store.LostCount;
+    }
+
     private static (int Checked, int Writes, List<string> Removed) PrepareObjects(
         LibBundle3.Index index, BackupStore store, PatchPlan plan, bool[] changed, List<Work> writes)
     {
@@ -200,6 +231,9 @@ public static class PatchRunner
         var added = new List<(string Path, byte[] Content)>();
         foreach (var path in paths)
         {
+            // A file that stays patched may use the object.
+            if (store.LostCount > 0)
+                continue;
             if (!PatchPlan.IsObjectPath(path))
                 throw new InvalidDataException("Invalid Redux object path: " + path);
             var entry = store.Find(path);

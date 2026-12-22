@@ -411,12 +411,12 @@
       "area": "core",
       "name": "Guard against a deleted backup",
       "files": ["PoeRedux.Core/Services/BackupManager.cs", "PoeRedux.Core/Services/PatchRunner.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
-      "status": "planned",
+      "status": "unverified",
       "priority": "now",
       "source": "Gap analysis 2026-12-22, confirmed by a run",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for LB-1 to LB-4, including Apply after Restore. The dialog shows LB-5.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-22, macOS: LostBackupTests (14) passed for LB-1 to LB-4 on generated .index.bin installs, and six planted bugs each failed one. The dialog with LB-5 and the status bar were drawn and viewed. Not tried on a real install or a .ggpk."
     },
     {
       "id": "backup-repair",
@@ -560,6 +560,98 @@
       "source": "Gap analysis 2026-12-22, from the code",
       "spec": "docs/product/requirements.md",
       "verify": "The cases of SS-1 to SS-4, and one person who never used the app reaches a first Apply.",
+      "evidence": null
+    },
+    {
+      "id": "missing-uniques",
+      "area": "core",
+      "name": "Removed uniques do not block Apply",
+      "files": [
+        "PoeRedux.Core/Patches/UniqueItems.cs",
+        "PoeRedux.Shell/ViewModels/UniqueItemsViewModel.cs"
+      ],
+      "status": "planned",
+      "priority": "now",
+      "source": "Gap analysis 2026-12-22, confirmed by a run",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for MU-1 to MU-5 with generated tables. Then a real install with a made-up name in the settings.",
+      "evidence": null
+    },
+    {
+      "id": "one-bad-patch",
+      "area": "core",
+      "name": "One failed patch does not stop the others",
+      "files": [
+        "PoeRedux.Core/Services/PatchRunner.cs",
+        "PoeRedux.Core/Patches/Infrastructure/PatchPlan.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "Gap analysis 2026-12-22, confirmed by a run",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for OB-1 to OB-5 with a patch that fails at each step. OB-6 in the window.",
+      "evidence": null
+    },
+    {
+      "id": "partial-result",
+      "area": "core",
+      "name": "Say which parts found nothing",
+      "files": [
+        "PoeRedux.Core/Patches/Infrastructure/SwitchPatch.cs",
+        "PoeRedux.Core/Patches/Minimap.cs",
+        "PoeRedux.Core/Patches/MonsterIcons.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "Gap analysis 2026-12-22, confirmed by a run",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for PR-1 to PR-5. Then the defaults on real files of both games report nothing.",
+      "evidence": null
+    },
+    {
+      "id": "undo-reset",
+      "area": "ui",
+      "name": "Undo a Reset",
+      "files": [
+        "PoeRedux.Shell/ViewModels/SettingsViewModels.cs"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "Gap analysis 2026-12-22, from the code",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for UR-1 to UR-3 for every patch with options, and the button in the window.",
+      "evidence": null
+    },
+    {
+      "id": "known-outdated",
+      "area": "ui",
+      "name": "Say if a new version can help",
+      "files": [
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
+        "PoeRedux.Core/Services/GitHubUpdateChecker.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "Gap analysis 2026-12-22, from the code",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for the texts of KO-1 to KO-3 without a network.",
+      "evidence": null
+    },
+    {
+      "id": "one-unique-icon",
+      "area": "ui",
+      "name": "One icon for all uniques",
+      "files": [
+        "PoeRedux.Shell/ViewModels/UniqueItemsViewModel.cs",
+        "PoeRedux.Core/Patches/UniqueItems.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "Gap analysis 2026-12-22, from the code",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for OI-1 to OI-4, and settings saved by 1.2.4.",
       "evidence": null
     }
   ]

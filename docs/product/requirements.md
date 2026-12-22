@@ -1,6 +1,6 @@
 # Requirements
 
-Features that close gaps in how the app works today: six about backups and runs, and six about [choosing, a new league and leaving](#part-2-choosing-patches-a-new-league-and-leaving). The [roadmap](roadmap.md) starts from what users ask for; this starts from what the app does, checked on 2026-12-22 by running the real code on generated installs or by reading it. Nobody has reported these gaps in the upstream issues that were read, so how often they happen is unknown.
+Features that close gaps in how the app works today: six about backups and runs, six about [choosing, a new league and leaving](#part-2-choosing-patches-a-new-league-and-leaving), and six about [patches that cannot do their job](#part-3-when-a-patch-cannot-do-its-job). The [roadmap](roadmap.md) starts from what users ask for; this starts from what the app does, checked on 2026-12-22 by running the real code on generated installs or by reading it. Nobody has reported these gaps in the upstream issues that were read, so how often they happen is unknown.
 
 Rules are numbered so that tests can name them. "Install" means one game file: a `Content.ggpk` or an `_.index.bin`.
 
@@ -22,7 +22,7 @@ Rules are numbered so that tests can name them. "Install" means one game file: a
 | | Feature | Loses data today | Size |
 |---|---|---|---|
 | **Now** | `backup-per-install` | Yes | L |
-| **Now** | `lost-backup-guard` | Yes, after a warning that does not mention it | M |
+| **Built** | `lost-backup-guard` | Not any more | M |
 | **Next** | `backup-repair` | No, but it looks that way | M |
 | **Next** | `applied-state` | No | M |
 | **Later** | `cancel-apply` | No | M |
@@ -83,6 +83,13 @@ Rules are numbered so that tests can name them. "Install" means one game file: a
 - *Given* a restored install, *when* the user applies, *then* it works. Restored originals also live in PoeRedux's bundles, so the bundle name alone must not decide.
 
 **Open.** Should Delete backup be off while files are patched? That is simpler and safer, but takes away a way to free disk space. Recommended: keep it, with LB-5.
+
+**Built** on 2026-12-22 as recommended, and not yet tried on a real install. Choices made while building it:
+- LB-2 is stricter than written. A listed file that comes from PoeRedux's bundles counts as patched unless it holds its known original, whatever its hash.
+- The same guard works when an archive was deleted by hand. Restore then puts back what it can, and the rest stays listed. Deleting the whole backup folder cannot be noticed.
+- Objects PoeRedux added stay in the game while a patched file without an original may use them.
+- The status bar says "2 files patched, no backup" until the files are verified.
+- Version 1.2.4 ignores the list that is left, so it can still stack patches.
 
 ### `backup-repair`: use the originals when the list is damaged
 
@@ -272,6 +279,129 @@ The first two are small, need no game to test, and occur together: "All on" for 
 
 ---
 
+## Part 3: when a patch cannot do its job
+
+Six more gaps, found on 2026-12-22 by asking what the player sees when a game update changes something a patch needs. "Run" means the app's own patch code was run on a generated PoE 1 install.
+
+| Moment | What happens today | How it was found | Feature |
+|---|---|---|---|
+| A selected unique is no longer in the game | Apply stops for every patch. The message does not name the item, the list does not show it, and only Reset removes it, with all other choices | Run for the stop, read for the list | `missing-uniques` |
+| One patch fails | No patch is applied | Run | `one-bad-patch` |
+| Part of a patch finds nothing | The result is a plain success. With all 7 Environment switches on and only rain in the file, nothing was said about the other 6 | Run, for Environment and Minimap | `partial-result` |
+| Reset is clicked by mistake | Every choice of that patch is gone, without a question or a way back | Read | `undo-reset` |
+| A patch finds nothing | "Wrong game or outdated PoE Redux", though the app has already looked for a newer version | Read | `known-outdated` |
+| Choose icons for uniques | Each item is set by itself. The patch has one icon for all, but the window cannot change it | Read | `one-unique-icon` |
+
+| | Feature | Size |
+|---|---|---|
+| **Now** | `missing-uniques` | S |
+| **Next** | `one-bad-patch` | M |
+| **Next** | `partial-result` | M |
+| **Next** | `undo-reset` | S |
+| **Later** | `known-outdated` | S |
+| **Later** | `one-unique-icon` | S |
+
+`missing-uniques` is first because the player cannot get out of it without losing the other choices, and it can follow any league update.
+
+### `missing-uniques`: a removed item does not block Apply
+
+**As** a player whose selected unique was renamed or removed, **I want** the rest to work, **so that** one item does not cost me every patch.
+
+**Rules**
+- **MU-1** Selected items that the game does not have stay in the list, at the top, marked "not in this game version".
+- **MU-2** They can be turned off like any other item. "Remove missing" turns them all off.
+- **MU-3** Apply leaves them out and marks the other items. The result adds: "2 selected uniques are not in the game: A, B." After three names it says "and 4 more".
+- **MU-4** The app never removes them by itself: an item can come back.
+- **MU-5** Names that are left out without a message today, because only their alternate art was distinct, stay without one.
+
+**Accepted when**
+- *Given* Headhunter and a missing name, *when* applied with Camera, *then* both patches are in the game and the result names the missing one.
+- *Given* only missing names, *when* applied, *then* the other patches are applied, and Unique Items does not say "wrong game or outdated".
+
+**Not included.** Guessing the new name of a renamed item.
+
+### `one-bad-patch`: one failure does not stop the others
+
+**As** a player, **I want** the patches that work, **so that** I can play while one of them waits for a new version.
+
+**Rules**
+- **OB-1** If a patch fails while it plans its changes, it is left out as a whole, with anything it had planned. The others are applied.
+- **OB-2** The result is a warning that names it, with the reason in one sentence: "Applied 4 of 5 patches. Unique Items failed: …"
+- **OB-3** Files that only the failed patch changed earlier are restored, as when it is off. The result says so, because its effect is then gone from the game.
+- **OB-4** Its switch and options stay as they are.
+- **OB-5** A failure in reading or writing the game, the backup or the index still stops the whole run, as today.
+- **OB-6** "Close the game and retry" shows only for failures that closing the game can fix.
+
+**Accepted when**
+- *Given* three patches of which the second fails after planning one file, *when* applied, *then* the game is the same as with the first and third alone.
+- *Given* a failure while writing, *then* the game still loads the files it had before.
+
+**Open.** Should a failure inside a file edit count too? It happens later, on several threads, and other patches may share the file. Recommended: no, keep stopping the run, until a report shows the need.
+
+### `partial-result`: say what did not work
+
+**As** a player, **I want** to know that rain is gone but fog is not, **so that** I do not think I chose something wrong.
+
+**Rules**
+- **PR-1** A patch can report parts that were on but found nothing. The first are Environment, Light, Screen Filters, Minimap and Monster Icons.
+- **PR-2** The result stays a success for what worked and adds one line: "Environment: Fog and Clouds found nothing."
+- **PR-3** The patch's panel shows the same at each part until the next Apply or Restore.
+- **PR-4** What Monster Icons already notes, such as a removed icon that was replaced by the default one, is shown in its panel and not only in the log.
+- **PR-5** Parts that are off are never reported.
+- **PR-6** A part that never exists in one of the games is not offered there, so that it does not warn at every Apply.
+
+**Accepted when**
+- *Given* a file with rain only and all Environment switches on, *when* applied, *then* the other six are named.
+- *Given* the unchanged files of the current version of each game, *when* applied with the defaults, *then* nothing is reported.
+
+**Risk.** False warnings teach people to ignore the real ones. The second case must pass on real files of both games before release.
+
+### `undo-reset`: take back a Reset
+
+**As** a player who colored a hundred lines, **I want** to undo a wrong click, **so that** an evening's work is not lost.
+
+**Rules**
+- **UR-1** After Reset, the button becomes "Undo reset" for that patch. It brings back every option as it was.
+- **UR-2** Undo is there until an option of that patch changes, the game is switched, or the app closes.
+- **UR-3** Reset is off when everything is at its default.
+- **UR-4** There is no question before Reset. Undo replaces it.
+
+**Accepted when** *given* own colors, moved lines and chosen uniques, *when* they are reset and undone, *then* the saved settings are the same as before.
+
+**Together with** `bulk-select`, whose BS-4 needs the same undo.
+
+### `known-outdated`: say if a new version can help
+
+**As** a player whose patch found nothing, **I want** to know whether to update or to wait, **so that** I do not search for a version that does not exist.
+
+**Rules**
+- **KO-1** If a newer version exists: "Atlas Fog found nothing. Version 1.2.5 is out: update." The text links to it.
+- **KO-2** If this is the newest version: "Atlas Fog found nothing. No newer version is out yet."
+- **KO-3** If the check failed or is not done: today's text.
+- **KO-4** It uses the check made at the start. Apply never waits for the network.
+
+**Accepted when** each of the three answers gives its text, tested without a network.
+
+**Depends on** `nothing-chosen`: a patch with nothing chosen must not send people to look for updates.
+
+**Open.** The check asks the upstream project. A version built from a fork would point to upstream's releases; see the roadmap's first decision.
+
+### `one-unique-icon`: one icon for all chosen uniques
+
+**As** a player, **I want** to choose the marker once, **so that** all my uniques look the same without a click for each.
+
+**Rules**
+- **OI-1** Above the list, "Icon for all" shows and sets the icon used by every item without one of its own.
+- **OI-2** Items with their own icon keep it. "Use for all" removes those, and can be undone as in `undo-reset`.
+- **OI-3** Changing the icon for all never changes an item whose icon was chosen by hand, also when both were the same picture.
+- **OI-4** Settings of 1.2.4 load unchanged: the option already exists there.
+
+**Accepted when** *given* ten items, one with its own icon, *when* the icon for all changes, *then* nine change.
+
+**Check first.** OI-3: today an own icon that equals the shared one is not stored, so it would follow the next change.
+
+---
+
 ## For every feature here
 
 - Nothing is sent over the network.
@@ -286,3 +416,4 @@ The first two are small, need no game to test, and occur together: "All on" for 
 2. ~~May the backup format change in a way that older versions cannot read?~~ Not needed: see `backup-per-install`.
 3. Is Delete backup used for anything but freeing space?
 4. Which patches belong in the `starter-set`?
+5. In `one-bad-patch`, is it right that the failed patch goes out of the game while the others are applied? The other choice is to stop everything, as today.

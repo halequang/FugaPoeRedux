@@ -11,9 +11,10 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `backup-per-install`: each install has its own backup (`BackupStore.Find`, `Open`; `GameIndex.CheckBackup`). `PatchRunner.Run` and `Restore` now take the store. How it differs from the plan is in `requirements.md`.
 - App code, performance, from another session: `ReadRanges` in `PatchRunner`, used by `PatchIndex`, and the folder walk in `FolderSweepPatch` and `GameTree`. No test covers the folder walk.
 - App code, one fix in `PatchRunner`. Files that hold their known original, after a crash or a Verify integrity, are no longer reported as "re-patched after a game update", backed up twice or counted as patched.
-- Added: the agent harness (guides, feature list, `init.sh`, `scripts/`, `docs/harness/`, an LF rule in `.gitattributes`) and `PoeRedux.Tests` with 46 tests. `global.json` only selects the test runner that xunit 4 needs.
+- Added: the agent harness (guides, feature list, `init.sh`, `scripts/`, `docs/harness/`, an LF rule in `.gitattributes`) and `PoeRedux.Tests` with 60 tests. `global.json` only selects the test runner that xunit 4 needs.
 - App code, `all-on-safe`: "All on" no longer turns on Black Screen (`IPatch.Experimental`).
-- Everything is committed on branch `feature/backup-per-install`. Nothing is pushed.
+- App code, `lost-backup-guard`: after Delete backup the list stays, with entries marked `BackupEntry.Lost`, and Apply stops with `LostBackupException` until the game files are verified.
+- Everything is committed on branch `feature/backup-per-install`, which is pushed up to 5d568ce.
 
 ## In progress
 
@@ -21,11 +22,13 @@ Nothing.
 
 ## Known faults
 
-- Applying after Delete backup takes patched files for originals.
+- Deleting the whole backup folder by hand while patches are applied cannot be noticed: the next Apply takes patched files for originals.
+- A selected unique that the game no longer has stops Apply for every patch, and only Reset removes it. See `missing-uniques`.
 
 ## Not checked
 
 - `backup-per-install` with Steam and standalone on one PC. The owner will have to test it.
+- `lost-backup-guard` on a real install: Delete backup, Apply, verify in the launcher, Apply.
 - `reapply-notice` on a real install. The owner will test it.
 - All 18 patches, and Apply and Restore on a real install: they stay `unverified`.
 - The tests on Windows, where they use the real `oo2core.dll`.
@@ -35,7 +38,7 @@ Nothing.
 
 ## Next
 
-1. Build `lost-backup-guard` from `docs/product/requirements.md`.
+1. Choose the next feature in `docs/product/requirements.md`. `nothing-chosen` is small and marked Now.
 2. Choose whether CI should run `./init.sh` on every push. On a Windows runner it would also test with the real Oodle.
 3. Approve or change the priorities in `docs/product/roadmap.md`, and settle whether it is for this fork or for upstream. The `planned` features are proposals.
 4. Next tests: `Content.ggpk`, then patch transforms on short samples.

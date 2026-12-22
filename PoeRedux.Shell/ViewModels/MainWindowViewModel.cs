@@ -84,6 +84,11 @@ public partial class MainWindowViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(BackupText), nameof(HasBackup), nameof(StatusText), nameof(StatusKind))]
     public partial int PatchedFiles { get; set; }
 
+    /// <summary>Patched files whose originals are gone, after Delete backup.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(BackupText), nameof(StatusText), nameof(StatusKind))]
+    public partial int LostFiles { get; set; }
+
     [ObservableProperty] public partial string? UpdateText { get; set; }
     private string? _updateUrl;
 
@@ -91,6 +96,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     public string BackupText => PatchedFiles switch
     {
+        _ when LostFiles > 0 => $"{Files(PatchedFiles + LostFiles)} patched, {(HasBackup ? $"{LostFiles:N0} without a" : "no")} backup",
         0 => "Game files untouched",
         1 => "1 file patched, backed up",
         _ => $"{PatchedFiles:N0} files patched, backed up",
@@ -102,7 +108,7 @@ public partial class MainWindowViewModel : ObservableObject
     /// <summary>The color of the status dot: busy, success, warning, error or idle.</summary>
     public string StatusKind => IsBusy ? "busy"
         : Notice is { } n ? n.Kind switch { NoticeKind.Warning => "warning", NoticeKind.Error => "error", _ => "success" }
-        : HasBackup ? "success" : "idle";
+        : LostFiles > 0 ? "warning" : HasBackup ? "success" : "idle";
 
     public int SelectedCount => Items.Count(i => i.IsSelected);
 
@@ -191,14 +197,20 @@ public partial class MainWindowViewModel : ObservableObject
         {
             var path = GamePath.Trim();
             _backup = GameIndex.IsSupported(path) ? BackupStore.Find(Game, path) : null;
-            PatchedFiles = _backup?.PatchedCount ?? 0;
+            ShowBackup();
         }
         catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException or System.Text.Json.JsonException)
         {
             _backup = null;
-            PatchedFiles = 0;
+            ShowBackup();
             Notice = new Notice(NoticeKind.Error, "Backup unreadable: " + e.Message);
         }
+    }
+
+    private void ShowBackup()
+    {
+        PatchedFiles = _backup?.PatchedCount ?? 0;
+        LostFiles = _backup?.LostCount ?? 0;
     }
 
     /// <summary>
@@ -209,7 +221,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if (Notice is not null && Notice == _replacedNotice)
             Notice = null;
-        if (PathProblem is null && (_backup is { PatchedCount: > 0 } || (_backup is null && BackupStore.HasUnclaimed(Game))))
+        if (PathProblem is null && (PatchedFiles + LostFiles > 0 || (_backup is null && BackupStore.HasUnclaimed(Game))))
             _replacedCheck = CheckReplacedAsync(_replacedCheck, GamePath.Trim(), Game, _backup);
     }
 
@@ -225,10 +237,10 @@ public partial class MainWindowViewModel : ObservableObject
             var (found, count) = await Task.Run(() => GameIndex.CheckBackup(path, game));
             if (!Current())
                 return;
-            if (backup is null && found.PatchedCount > 0)
+            if (backup is not null || found.Entries.Count > 0)
             {
                 _backup = found;
-                PatchedFiles = found.PatchedCount;
+                ShowBackup();
             }
             if (count > 0 && Notice is null)
                 Notice = _replacedNotice = new Notice(NoticeKind.Warning,
@@ -335,11 +347,18 @@ public partial class MainWindowViewModel : ObservableObject
             var text = $"Restored {Files(result.FilesRestored)}";
             if (result.FilesReplacedByGame > 0)
                 text += $", {result.FilesReplacedByGame:N0} skipped (updated by the game)";
+            var lost = BackupStore.Find(game, path)?.LostCount ?? 0;
+            if (lost > 0)
+                return new Notice(NoticeKind.Warning, $"{text}. {Files(lost)} still patched without a backup: verify the game files in your launcher");
             return new Notice(NoticeKind.Success, text);
         });
     }
 
     private bool CanDeleteBackup() => !IsBusy && HasBackup;
+
+    public static string DeleteBackupWarning(int files) =>
+        $"Restore original will no longer undo the patches to {Files(files)}. Verify integrity in Steam or PackCheck.exe can still bring the originals back. "
+        + "You will have to verify the game files before you can apply patches again.";
 
     [RelayCommand(CanExecute = nameof(CanDeleteBackup))]
     private async Task DeleteBackupAsync()
@@ -348,14 +367,24 @@ public partial class MainWindowViewModel : ObservableObject
             return;
         var confirmed = await Window.ConfirmAsync(
             "Delete the backup?",
-            $"Restore original will no longer undo the patches to {Files(PatchedFiles)}. Verify integrity in Steam or PackCheck.exe can still bring the originals back.",
+            DeleteBackupWarning(PatchedFiles),
             "Delete backup",
             "Keep backup");
         if (!confirmed)
             return;
-        _backup?.Delete();
+        await _replacedCheck; // it may save the backup list
+        try
+        {
+            _backup?.DeleteOriginals();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            RefreshBackup();
+            Notice = new Notice(NoticeKind.Error, "Cannot delete the backup: " + e.Message);
+            return;
+        }
         RefreshBackup();
-        Notice = new Notice(NoticeKind.Success, "Backup deleted");
+        Notice = new Notice(NoticeKind.Success, "Backup deleted. Verify the game files before you apply again");
     }
 
     [RelayCommand]
@@ -377,6 +406,11 @@ public partial class MainWindowViewModel : ObservableObject
         {
             await _replacedCheck; // it has the game file open
             Notice = await work(progress);
+        }
+        catch (LostBackupException e)
+        {
+            log.Line("error: " + e.Message);
+            Notice = new Notice(NoticeKind.Error, e.Message);
         }
         catch (Exception e)
         {
