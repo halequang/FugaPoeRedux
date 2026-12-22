@@ -25,6 +25,7 @@ Graded 2026-12-22 on top of 1883ad3, on macOS, without a game install.
 
 ## Known gaps
 
+- An install patched while the other game is selected gets its backup under the wrong game, so patches can stack and originals can be lost. Confirmed by a run; see `wrong-game` in [requirements.md](../product/requirements.md).
 - Deleting the whole backup folder by hand while patches are applied cannot be noticed: the next Apply takes patched files for originals.
 - CI runs only on release tags, so nothing checks an ordinary push.
 - A comment in `MonsterIcons.cs` cites `Agents/docs/game/legion.md`, which is not in this repository.

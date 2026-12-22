@@ -653,6 +653,78 @@
       "spec": "docs/product/requirements.md",
       "verify": "Tests for OI-1 to OI-4, and settings saved by 1.2.4.",
       "evidence": null
+    },
+    {
+      "id": "wrong-game",
+      "area": "core",
+      "name": "Notice the other game's file",
+      "files": ["PoeRedux.Core/Services/GameIndex.cs", "PoeRedux.Core/Services/BackupManager.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
+      "status": "planned",
+      "priority": "now",
+      "source": "Gap analysis 2026-12-22, confirmed by a run",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for WG-1 to WG-6 with a generated install of each game. Then a real file of each game.",
+      "evidence": null
+    },
+    {
+      "id": "right-advice",
+      "area": "ui",
+      "name": "Advice that fits the error",
+      "files": ["PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
+      "status": "planned",
+      "priority": "next",
+      "source": "Gap analysis 2026-12-22, from the code",
+      "spec": "docs/product/requirements.md",
+      "verify": "A test for each cause in RA-2, and one unknown error.",
+      "evidence": null
+    },
+    {
+      "id": "one-window",
+      "area": "ui",
+      "name": "One window at a time",
+      "files": ["PoeRedux.Shell/Program.cs"],
+      "status": "planned",
+      "priority": "next",
+      "source": "Gap analysis 2026-12-22, confirmed by a run",
+      "spec": "docs/product/requirements.md",
+      "verify": "On Windows: OW-1 to OW-4, with the window minimized, during a run and after ending the process.",
+      "evidence": null
+    },
+    {
+      "id": "save-choices",
+      "area": "ui",
+      "name": "Save choices as they are made",
+      "files": ["PoeRedux.Core/Services/AppSettings.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
+      "status": "planned",
+      "priority": "next",
+      "source": "Gap analysis 2026-12-22, from the code",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for SC-2, SC-3 and SC-5. On Windows: end the process 3 seconds after a change.",
+      "evidence": null
+    },
+    {
+      "id": "recent-installs",
+      "area": "ui",
+      "name": "Recent installs",
+      "files": ["PoeRedux.Core/Services/AppSettings.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs", "PoeRedux.Shell/Views/MainWindow.axaml"],
+      "status": "planned",
+      "priority": "later",
+      "source": "Gap analysis 2026-12-22, from the code",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for RI-1 to RI-4. In the window, patch two installs without Browse.",
+      "evidence": null
+    },
+    {
+      "id": "backup-size",
+      "area": "ui",
+      "name": "Show the backup size",
+      "files": ["PoeRedux.Core/Services/BackupManager.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
+      "status": "planned",
+      "priority": "later",
+      "source": "Gap analysis 2026-12-22, from the code",
+      "spec": "docs/product/requirements.md",
+      "verify": "The number in the dialog matches what the folder shrinks by, for two installs.",
+      "evidence": null
     }
   ]
 }

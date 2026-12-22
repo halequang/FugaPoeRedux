@@ -409,6 +409,142 @@ Six more gaps, found on 2026-12-22 by asking what the player sees when a game up
 
 ---
 
+## Part 4: around the game file
+
+Six more gaps, found on 2026-12-22 by asking what happens when the player picks a file, opens the app twice, or sees an error. "Run" means the app's own code was run on generated installs.
+
+| Moment | What happens today | How it was found | Feature |
+|---|---|---|---|
+| Choose a file | The game switch and the file are not compared. With the other game's file, patches are applied and backed up under the wrong game | Run for the backup, read for the check | `wrong-game` |
+| An error shows | Every error ends in "Close the game and retry", also when that cannot help | Read | `right-advice` |
+| Open the app twice | The window that closes last overwrites the choices of the other. Of two Applies at once, one failed on a backup file | Run | `one-window` |
+| Make choices | They are saved on Apply, on a game switch and on close only. If settings cannot be written for lack of rights, the error is not caught | Read; run for the error type | `save-choices` |
+| Use two installs | One path per game is remembered, so each switch needs Browse | Read | `recent-installs` |
+| Free disk space | Delete backup does not say how much it frees | Read | `backup-size` |
+
+| | Feature | Loses data today | Size |
+|---|---|---|---|
+| **Now** | `wrong-game` | Yes | S |
+| **Next** | `right-advice` | No | S |
+| **Next** | `one-window` | Choices only, as far as known | S |
+| **Next** | `save-choices` | Choices only | S |
+| **Later** | `recent-installs` | No | M |
+| **Later** | `backup-size` | No | S |
+
+`wrong-game` comes first: it is the last known way to lose originals with ordinary clicks. `recent-installs` makes choosing the wrong file less likely, but does not prevent it.
+
+### `wrong-game`: the file must belong to the chosen game
+
+**As** a player of both games, **I want** the app to notice when the file is from the other one, **so that** I do not patch it under the wrong name.
+
+**Today**, with one install and patches that add a digit to a file that holds `a`:
+
+| Steps | Expected | Actual |
+|---|---|---|
+| Apply 1 as PoE 1, Apply 2 as PoE 2 | `a2`, or a refusal | `a12` |
+| Then restore as PoE 1, then as PoE 2 | `a` | `a1`, and both backups are gone |
+
+Restoring as PoE 2 first and PoE 1 second does return `a`, but nothing tells the player that the order matters.
+
+**Rules**
+- **WG-1** The app tells the game from the file's own content, not from its folder name. The patches already rely on one difference: PoE 2 keeps its tables under `data/balance/`.
+- **WG-2** When the file is from the other game, the app offers one click: "This is a Path of Exile 2 file. Switch to PoE 2?" Switching moves the path to that game and leaves the first game's earlier path as it was.
+- **WG-3** Until then, Apply is off, and the reason shows where path problems show today.
+- **WG-4** Apply checks again before it writes, because the check in the window may not have finished.
+- **WG-5** If the game cannot be told, the app works as today and the log says so. A future change of the game must not lock players out.
+- **WG-6** Restore stays possible for a backup that was made under the wrong game, and is offered before the switch.
+
+**Accepted when**
+- *Given* PoE 1 is chosen, *when* the player picks a PoE 2 file, *then* Apply is off, nothing is written, and one click switches.
+- *Given* an install patched under the wrong game by an older version, *when* it is opened, *then* it can be restored first, and holds its originals.
+- *Given* a file with neither kind of table, *when* it is picked, *then* WG-5 holds.
+
+**Check first.** Look at a real index of each game for WG-1. The difference is known here only from the paths in the code.
+
+### `right-advice`: say what helps
+
+**As** a player who sees an error, **I want** the next step that fits it, **so that** I do not close the game in vain.
+
+**Rules**
+- **RA-1** "Close the game and retry" shows only when a file is in use.
+- **RA-2** Other known causes get their own step:
+
+| Cause | Next step |
+|---|---|
+| No right to write | "Windows does not let PoeRedux change this folder. Check that it is not read-only." |
+| Drive full | "Free some space on drive D:, then retry." |
+| A bundle or table of the game is missing or damaged | "Verify the game files in your launcher, then retry." |
+| The game was patched under another path | The message as it is today, which already says what to do |
+
+- **RA-3** For any other error the app says what failed and that the log has the details, without advice that may be wrong.
+- **RA-4** The exception text goes to the log. The status bar shows it only for RA-3.
+
+**Accepted when** each cause in RA-2, made on purpose in a test, gives its own step, and none of them mentions closing the game.
+
+**Relation.** `apply-preflight` finds some of these before a run. This covers the ones that still happen during it, and both should use the same texts. RA-1 is the same rule as OB-6 in `one-bad-patch`: whichever is built first does it.
+
+### `one-window`: one PoeRedux at a time
+
+**As** a player who starts the app twice, **I want** the open window, **so that** two copies do not work against each other.
+
+**Rules**
+- **OW-1** A second start brings the open window to the front and ends.
+- **OW-2** This holds per Windows user, whatever folder the exe is in.
+- **OW-3** If the first copy does not answer within 3 seconds, the second says so and ends. It never starts a second window.
+- **OW-4** After a crash, the next start works normally.
+
+**Accepted when**
+- *Given* an open window, *when* the exe is started again, *then* no second window opens, and the first is in front, also when it was minimized.
+- *Given* a run in progress, *when* the exe is started again, *then* the run goes on undisturbed.
+
+**Relation.** `quick-apply` needs the same lock for its rule that it never runs beside the window.
+
+### `save-choices`: choices are kept as they are made
+
+**As** a player who spent time on 90 mod lines, **I want** them saved at once, **so that** a crash or a power cut does not cost me the work.
+
+**Rules**
+- **SC-1** A change is saved within 2 seconds after the last one. Dragging a color does not write for every step.
+- **SC-2** Nothing is written when nothing changed.
+- **SC-3** A save that fails never closes the app or stops Apply. The status bar says once: "Your choices cannot be saved: {reason}".
+- **SC-4** Saving on Apply, on a game switch and on close stays.
+- **SC-5** If the settings could not be read at the start, nothing is saved until the player changes something, and never before a copy of the old file exists. Otherwise the defaults would replace choices that were only unreadable for a moment.
+
+**Accepted when**
+- *Given* a changed zoom, *when* the app is ended by the Task Manager 3 seconds later, *then* the next start has it.
+- *Given* a settings folder without write rights, *when* the player applies and closes, *then* both work, and SC-3 showed once.
+- *Given* settings that another program holds open at the start, *when* the app is opened and closed, *then* the file is unchanged.
+
+**Relation.** With this, a wrong click is saved at once as well, so `undo-reset` is worth building first. `settings-recovery` tells the player about the case in SC-5.
+
+### `recent-installs`: switch between installs
+
+**As** a player with Steam and the standalone client, **I want** to pick an install from a list, **so that** I do not browse for it each time.
+
+**Rules**
+- **RI-1** For each game, the app remembers up to five files that were used for an Apply, newest first.
+- **RI-2** The path box offers them, with "patched" on those that have a backup.
+- **RI-3** A file that is gone is shown as missing and can be taken off the list. The app does not remove it by itself: a drive can be unplugged.
+- **RI-4** An install that is patched cannot be taken off the list while its game file exists.
+- **RI-5** Patch settings stay per game, as decided in `backup-per-install`.
+
+**Accepted when** two installs can be patched one after the other without Browse, and the list shows both as patched.
+
+**Relation.** `find-game` offers installs the app has never seen; both use one list.
+
+### `backup-size`: show what the backup takes
+
+**As** a player who is short of space, **I want** to see the size of the backup, **so that** I can decide if deleting it is worth it.
+
+**Rules**
+- **BZ-1** The Delete backup dialog says how much is freed: "This frees 1.2 GB on drive C:."
+- **BZ-2** The button's tooltip gives the size too.
+- **BZ-3** The size is that of this install's archives only, and it is read from the file system, without opening them.
+
+**Accepted when** the number matches what the folder shrinks by, for the first and for a further install.
+
+---
+
 ## For every feature here
 
 - Nothing is sent over the network.
@@ -424,3 +560,4 @@ Six more gaps, found on 2026-12-22 by asking what the player sees when a game up
 3. Is Delete backup used for anything but freeing space?
 4. Which patches belong in the `starter-set`?
 5. In `one-bad-patch`, is it right that the failed patch goes out of the game while the others are applied? The other choice is to stop everything, as today.
+6. Have players in your group patched one game while the other was selected? If so, `wrong-game` needs a warning in the release notes too.

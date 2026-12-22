@@ -24,6 +24,7 @@ Nothing.
 
 ## Known faults
 
+- **The game switch and the chosen file are not compared.** Patching one install under both games stacks patches and can lose the originals. See `wrong-game`.
 - Deleting the whole backup folder by hand while patches are applied cannot be noticed: the next Apply takes patched files for originals.
 
 ## Not checked
