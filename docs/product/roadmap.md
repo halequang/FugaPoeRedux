@@ -47,23 +47,7 @@ Sizes compare the features with each other. They are guesses until someone looks
 
 **Story.** As a player I want to hide clutter but still see what can kill me, without learning folder paths.
 
-Effects and Particles each get three choices above the kept folders:
-
-| Choice | Keeps |
-|---|---|
-| Clean | Today's default folders |
-| Safe | The default, plus all monster and boss effects |
-| Custom | Whatever the user edited |
-
-**Accepted when**
-- One click switches both the list and the row summary. Editing the list changes the choice to Custom.
-- Settings saved by an older version load unchanged, as Clean or Custom.
-- With Safe, the effects named in #71 show in both games: elemental circles, chaos projectiles, stormcaller runes and volatiles.
-- The panel says that Safe costs frames per second.
-
-**Start from.** A user in #71 reports that keeping `metadata/effects/spells/monsters_effects` and `metadata/monsters/monstermods` works. This is one report, not a test.
-
-**Open.** Should new users start on Safe? Recommended, if it is still clearly faster than no patch. Measure first.
+Rules and tests: [requirements.md](requirements.md#part-6-the-roadmaps-next-features-in-detail).
 
 ### `reapply-notice`: say when an update removed the patches
 
@@ -83,28 +67,15 @@ When the app opens, it compares the backup list with the game index. If files it
 
 ### `find-game`: fill in the game file
 
-**Depends on** [`backup-per-install`](requirements.md): offering several installs makes sharing one backup more likely.
-
 **Story.** As a Steam user I want the app to find my game, because I have no `Content.ggpk` and do not know what `_.index.bin` is.
 
-**Accepted when**
-- With an empty path, the app looks for Steam, Epic and standalone installs of the selected game, including Steam libraries on other drives.
-- One result is filled in. Several are offered as a list that names the launcher. None leaves today's hint.
-- A path the user chose is never replaced.
-- It only reads, only looks in known places, and does not scan drives.
+Rules and tests: [requirements.md](requirements.md#part-6-the-roadmaps-next-features-in-detail).
 
 ### `corpse-boss-revive`: keep revived bosses visible
 
 **Story.** As a player I must see the boss I am fighting.
 
-#74 reports that Kulemak is invisible in his second phase. The reporter suspects Corpses but did not test it.
-
-**Accepted when**
-- The cause is confirmed in PoE 2 with only Corpses on, and then with it off.
-- Kulemak stays visible in every phase, and ordinary bodies still vanish.
-- Other bosses that die and return are listed and checked, in both games.
-
-**Risk.** It needs a PoE 2 character who can reach him. If Corpses is not the cause, close this and open a new entry.
+Rules and tests: [requirements.md](requirements.md#part-6-the-roadmaps-next-features-in-detail).
 
 ## Next
 
@@ -112,11 +83,7 @@ When the app opens, it compares the backup list with the game index. If files it
 
 **Story.** As a player I want to be told what is wrong and what to do, before anything changes.
 
-**Accepted when**
-- Before Apply and Restore, the app checks that the game is closed, the files can be written, the drive has room, and the bundles in use exist.
-- Each failure is one sentence with the next step, such as "Close Path of Exile 2, then apply again."
-- A failed check leaves game files and backups unchanged.
-- The exception text goes to the log, not the status bar.
+Rules and tests: [requirements.md](requirements.md#part-6-the-roadmaps-next-features-in-detail).
 
 ### `league-icons`: encounters on the minimap
 

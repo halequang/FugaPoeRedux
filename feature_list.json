@@ -268,8 +268,8 @@
       "status": "planned",
       "priority": "now",
       "source": "#22 #40 #60 #71 #75",
-      "spec": "docs/product/roadmap.md",
-      "verify": "With Safe, the effects named in #71 show in both games. Editing the list switches to Custom. Old settings load unchanged.",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for EP-1 to EP-5 and EP-7. In both games, the effects of EP-6 are visible with Safe.",
       "evidence": null
     },
     {
@@ -292,8 +292,8 @@
       "status": "planned",
       "priority": "now",
       "source": "#10 #14 #32 #42",
-      "spec": "docs/product/roadmap.md",
-      "verify": "On Windows: Steam in a second library, Epic and standalone installs are each found, and a path the user chose is never replaced.",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for FG-1 to FG-8 with made-up launcher files. Then a PC with Steam, Epic and standalone installs.",
       "evidence": null
     },
     {
@@ -304,8 +304,8 @@
       "status": "planned",
       "priority": "now",
       "source": "#74",
-      "spec": "docs/product/roadmap.md",
-      "verify": "In PoE 2 with only Corpses on, Kulemak is visible in every phase and ordinary bodies still vanish.",
+      "spec": "docs/product/requirements.md",
+      "verify": "First the owner's test in the spec. Then CB-1 to CB-4 in both games.",
       "evidence": null
     },
     {
@@ -316,8 +316,8 @@
       "status": "planned",
       "priority": "next",
       "source": "#69 #70",
-      "spec": "docs/product/roadmap.md",
-      "verify": "With the game open, a read-only file, a full drive and a missing bundle: each gives one sentence with the next step, and no file changes.",
+      "spec": "docs/product/requirements.md",
+      "verify": "A test for each row of AP-1, with no file changed. On Windows, Apply with the game running.",
       "evidence": null
     },
     {

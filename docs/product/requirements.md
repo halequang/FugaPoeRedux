@@ -1,6 +1,6 @@
 # Requirements
 
-Features that close gaps in how the app works today: six about backups and runs, six about [choosing, a new league and leaving](#part-2-choosing-patches-a-new-league-and-leaving), six about [patches that cannot do their job](#part-3-when-a-patch-cannot-do-its-job), six [around the game file](#part-4-around-the-game-file), and five about [getting the app and understanding it](#part-5-getting-the-app-and-understanding-it). What to build first, from all of them, is in [Build order](#build-order). The [roadmap](roadmap.md) starts from what users ask for; this starts from what the app does, checked on 2026-12-22 by running the real code on generated installs or by reading it. Nobody has reported these gaps in the upstream issues that were read, so how often they happen is unknown.
+Features that close gaps in how the app works today: six about backups and runs, six about [choosing, a new league and leaving](#part-2-choosing-patches-a-new-league-and-leaving), six about [patches that cannot do their job](#part-3-when-a-patch-cannot-do-its-job), six [around the game file](#part-4-around-the-game-file), and five about [getting the app and understanding it](#part-5-getting-the-app-and-understanding-it). A [last part](#part-6-the-roadmaps-next-features-in-detail) gives rules to four features of the roadmap. What to build first, from all of them, is in [Build order](#build-order). The [roadmap](roadmap.md) starts from what users ask for; this starts from what the app does, checked on 2026-12-22 by running the real code on generated installs or by reading it. Nobody has reported these gaps in the upstream issues that were read, so how often they happen is unknown.
 
 Rules are numbered so that tests can name them. "Install" means one game file: a `Content.ggpk` or an `_.index.bin`.
 
@@ -13,7 +13,7 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 | 1 | **Test the branch on Windows** with copies of real installs | Nothing on it has run there. Start with `wrong-game`: with a real file of each game, Apply must be available |
 | 2 | `safe-release`, `trusted-download` | Before the next release |
 | 3 | `find-game` | The most reported problem that is still open: #10, #14, #32, #42 |
-| 4 | `effect-presets`, `corpse-boss-revive` | Players die to what they cannot see: #71, #74. Both need the owner to play |
+| 4 | `effect-presets`, `corpse-boss-revive` | Players die to what they cannot see: #71, #74. Both need the owner to play: the test for `corpse-boss-revive` is in its section |
 | 5 | `right-advice`, then `apply-preflight` | Errors that do not say what to do. They share their texts, and a rule with `one-bad-patch` |
 | 6 | `undo-reset`, then `save-choices` | In this order: once choices are saved at once, a wrong Reset is too |
 | 7 | `one-window` | Small, and `quick-apply` needs it |
@@ -674,6 +674,140 @@ Five more gaps, found on 2026-12-22 by following a release from the tag to a pla
 **Check first.** Where the games keep translated unique names. Each language has its own string tables, but the tables with item names were not looked at.
 
 **Open.** Does anybody need it? No request for it was found in the issues that were read.
+
+---
+
+## Part 6: the roadmap's next features in detail
+
+No new features: these four were stories in the [roadmap](roadmap.md), too open to build or test from. Where a rule rests on something that only a real PC or game can show, it says so.
+
+| Feature | Can be built without the game | Needs the owner for |
+|---|---|---|
+| `find-game` | Yes, with made-up launcher files | One look at a PC with each launcher |
+| `effect-presets` | Yes | The dangers in EP-6, and the frame rate |
+| `apply-preflight` | Yes, but for the open game | One try with the game running |
+| `corpse-boss-revive` | No | The test below, before anything is built |
+
+### `find-game`: fill in the game file
+
+**As** a Steam user, **I want** the app to find my game, **so that** I do not need to know what `_.index.bin` is.
+
+**Rules**
+- **FG-1** The search runs when the chosen game has no path, or its file is gone. A path that works is never replaced.
+- **FG-2** It reads what the launchers wrote about themselves, and never scans drives:
+
+| Launcher | Where to look | Game file |
+|---|---|---|
+| Steam | Steam's folder from the registry, then every library in `steamapps/libraryfolders.vdf`, then the game's `appmanifest` file | `Bundles2/_.index.bin` |
+| Epic | The launcher's manifest files under `%ProgramData%` | `Bundles2/_.index.bin` |
+| Standalone | The install folder in Grinding Gear Games' registry key | `Content.ggpk` |
+
+- **FG-3** A result counts only if the file exists. If it is from the other game, as `wrong-game` tells it, it is offered for that game instead.
+- **FG-4** One result is filled in, and the status bar says: "Found your Steam install of PoE 2." Nothing is applied.
+- **FG-5** Several are offered as a list with launcher and folder. None is chosen for the player.
+- **FG-6** With no result, today's hint stays, and Browse opens in a likely folder if there is one.
+- **FG-7** A launcher that is missing, or whose files cannot be read, is skipped without a message. The log names it.
+- **FG-8** The search never holds up the window, and gives up after 5 seconds.
+
+**Accepted when**
+- *Given* a Steam library on a second drive, *when* the app starts without a path, *then* the file is filled in.
+- *Given* Steam and standalone installs of one game, *when* the app starts, *then* both are listed and Apply stays off until one is chosen.
+- *Given* a library list that names a drive that is unplugged, *then* the other libraries are still searched.
+- *Given* a broken `libraryfolders.vdf`, *then* the app starts as today.
+
+**Check first.** The places in FG-2 are from general knowledge, not from a PC. Confirm each, and each game's id at Steam and Epic, before relying on them.
+
+**Relation.** The list is the one of `recent-installs`. `starter-set` shows after this.
+
+### `effect-presets`: choose how much to hide
+
+**As** a player, **I want** to hide clutter but see what can kill me, **so that** I do not have to know folder names.
+
+**Today:** the default keeps 132 folders for Effects in PoE 1 and 169 in PoE 2, chosen one by one. A danger that is not among them is hidden.
+
+**Rules**
+- **EP-1** Effects and Particles each offer Clean, Safe and Custom above the list of kept folders.
+- **EP-2** Clean is today's default. Safe is Clean plus these folders. Custom is any other list.
+
+| Folder | Effects | Particles |
+|---|---|---|
+| `metadata/effects/spells/monsters_effects` | Yes | Yes |
+| `metadata/monsters/monstermods` | Yes | Yes |
+| `metadata/particles/monster_effects` | No such files | Yes |
+
+- **EP-3** Changing the list by hand makes it Custom. If the list then equals Clean or Safe again, that name shows again.
+- **EP-4** The name of the choice is saved, not only the folders. Otherwise a later version that improves Safe would leave players on the old list and call it Custom.
+- **EP-5** Settings from an older version load unchanged, and get the name that fits their list. An older version that reads new settings still gets the right folders.
+- **EP-6** With Safe, these are visible in both games: elemental circles, chaos projectiles, stormcaller runes and volatiles, as named in #71.
+- **EP-7** Going from Custom to Clean or Safe asks first, because the player's own list is lost, unless `undo-reset` is built.
+- **EP-8** The panel says that Safe shows more and costs frames per second. It gives a number only if one was measured.
+- **EP-9** Clean stays the default for everyone who already uses the patch.
+
+**Accepted when**
+- *Given* Clean, *when* Safe is clicked, *then* the row says "Safe" and Apply gives those files their originals back.
+- *Given* settings from 1.2.4 with one folder added, *when* they load, *then* the choice is Custom with the same folders.
+- *Given* Safe and a new version with a longer list, *when* it opens, *then* the choice is Safe with the new list.
+
+**Found while writing this.** The two folders reported in #71 are not enough. In a run with both of them kept, Particles still emptied a file under `metadata/particles/monster_effects`, where the default itself keeps 19 folders in PoE 1 and 24 in PoE 2.
+
+**Open.** Should new users start on Safe? Recommended, if the owner finds it still clearly faster than no patch.
+
+**Relation.** `folder-search` helps with Custom. Until then, a folder typed with capitals or `\` leaves Add off without a reason, as a run showed. Accept both forms as part of this feature: it is one line.
+
+### `apply-preflight`: check before writing
+
+**As** a player, **I want** to know what is in the way before anything changes, **so that** I can fix it and go on.
+
+**Rules**
+- **AP-1** Before Apply and Restore, these are checked in this order. The first that fails stops the run:
+
+| Check | How | Message |
+|---|---|---|
+| The game is closed | The game file can be opened for writing | "Close Path of Exile 2, then apply again." |
+| The folder can be written | A small file is made in the bundle folder and deleted | "Windows does not let PoeRedux change this folder. Check that it is not read-only." |
+| The bundles are there | Those that the patches read exist | "Verify the game files in your launcher, then apply again." |
+| There is room | See AP-3 | "Drive D: needs 1.4 GB more. Free some space, then apply again." |
+
+- **AP-2** The file decides whether the game is open, not a list of program names. A name may only improve the message: if another program holds the file, it says "Another program is using the game files."
+- **AP-3** Room is checked once the run knows what it will write, and before it writes: the new files on the game's drive, and the new originals on the backup's drive. If both are on one drive, the two are added up.
+- **AP-4** The need is counted before compression, so it is never too low. The message says "up to" when that matters.
+- **AP-5** For Restore, the messages end in "then restore again."
+- **AP-6** A check that cannot be made, such as free space on a network drive, does not stop the run. The log says so.
+- **AP-7** A failed check changes no game file and no backup, and leaves no test file behind.
+- **AP-8** The checks before reading take less than half a second.
+
+**Accepted when**
+- Each row of AP-1, made on purpose in a test, gives its message, and a comparison of all files shows no change.
+- *Given* the running game on Windows, *when* the player applies, *then* the first message shows, for `_.index.bin` and `Content.ggpk`.
+- *Given* room for the game's part but not for the backup's on the same drive, *then* the run stops.
+
+**Relation.** The texts are those of `right-advice`, which covers what still fails during the run.
+
+### `corpse-boss-revive`: keep revived bosses visible
+
+**As** a player, **I want** to see the boss I am fighting, **so that** I do not die to nothing.
+
+**What is known.** #74 reports that Kulemak is invisible in his second phase. The reporter suspects Corpses and did not test it.
+
+**What the code says.** Corpses stops drawing a monster a second after it dies, and also one that appears already dead. It is drawn again only when its "Revive" action starts. A boss that returns in another way would stay invisible. That fits the report, but it is a guess until the test below.
+
+**Test for the owner,** in PoE 2 at Kulemak. Apply before each fight, and note whether he is visible in every phase:
+
+| Fight | Patches on | If he is invisible |
+|---|---|---|
+| 1 | Only Corpses | Corpses is the cause: build the rules below |
+| 2 | Only Effects and Particles | They are the cause: his folder is missing from the kept ones, and this moves to `effect-presets` |
+| 3 | None | The game itself does it: close this feature |
+
+Fights 2 and 3 are needed only if he is visible in fight 1. A recording of the moment he returns helps to find the action the game uses.
+
+**Rules,** if fight 1 shows the cause
+- **CB-1** A monster that can fight is always drawn, however it came back.
+- **CB-2** Ordinary bodies still vanish a second after death, and bodies that were there from the start stay hidden.
+- **CB-3** If the game file has no sure sign of a monster's return, bosses are left out of the patch as a whole. A visible body is better than an invisible boss.
+- **CB-4** Black Screen hides bodies with the same code, and gets the same fix.
+
+**Accepted when** Kulemak is visible in every phase with Corpses on, and at least two other bosses that die and return, one in each game, are too.
 
 ---
 
