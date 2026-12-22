@@ -294,7 +294,7 @@ Six more gaps, found on 2026-12-22 by asking what the player sees when a game up
 
 | | Feature | Size |
 |---|---|---|
-| **Now** | `missing-uniques` | S |
+| **Built** | `missing-uniques` | S |
 | **Next** | `one-bad-patch` | M |
 | **Next** | `partial-result` | M |
 | **Next** | `undo-reset` | S |
@@ -308,9 +308,9 @@ Six more gaps, found on 2026-12-22 by asking what the player sees when a game up
 **As** a player whose selected unique was renamed or removed, **I want** the rest to work, **so that** one item does not cost me every patch.
 
 **Rules**
-- **MU-1** Selected items that the game does not have stay in the list, at the top, marked "not in this game version".
+- **MU-1** Selected items that the game does not have stay in the list, at the top, marked "not available in this game version".
 - **MU-2** They can be turned off like any other item. "Remove missing" turns them all off.
-- **MU-3** Apply leaves them out and marks the other items. The result adds: "2 selected uniques are not in the game: A, B." After three names it says "and 4 more".
+- **MU-3** Apply leaves them out and marks the other items. The result adds: "2 selected uniques are not available in this game version: A, B." After three names it says "and 4 more".
 - **MU-4** The app never removes them by itself: an item can come back.
 - **MU-5** Names that are left out without a message today, because only their alternate art was distinct, stay without one.
 
@@ -319,6 +319,11 @@ Six more gaps, found on 2026-12-22 by asking what the player sees when a game up
 - *Given* only missing names, *when* applied, *then* the other patches are applied, and Unique Items does not say "wrong game or outdated".
 
 **Not included.** Guessing the new name of a renamed item.
+
+**Built** on 2026-12-22, and not yet tried on a real install. Choices made while building it:
+- "Not available" replaced "not in the game", because it is also true for a unique that now shares its look with another one and cannot be told apart.
+- An item turned off by itself stays in the list until the list is read again, so that a wrong click can be undone. "Remove missing" takes the items off the list.
+- The list is read again when the game file changed while the app was open.
 
 ### `one-bad-patch`: one failure does not stop the others
 

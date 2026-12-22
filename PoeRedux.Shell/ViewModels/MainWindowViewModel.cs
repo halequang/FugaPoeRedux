@@ -312,23 +312,43 @@ public partial class MainWindowViewModel : ObservableObject
             foreach (var note in patches.OfType<MonsterIcons>().SelectMany(p => p.Notes))
                 log.Line("monster-icons: " + note);
 
-            var foundNothing = result.PatchesThatFoundNothing;
-            var applied = patches.Count - foundNothing.Count;
-            var text = applied == patches.Count
-                ? $"Applied {Patches(applied)}, {Files(result.FilesWritten)} changed"
-                : $"Applied {applied} of {Patches(patches.Count)}, {Files(result.FilesWritten)} changed";
-            if (result.FilesRestored > 0)
-                text += $", {result.FilesRestored:N0} restored";
-            if (result.FilesReplacedByGame > 0)
-                text += $", {result.FilesReplacedByGame:N0} re-patched after a game update";
-            if (foundNothing.Count > 0)
-            {
-                log.Line("found nothing: " + string.Join(", ", foundNothing.Select(p => p.Id)));
-                text += $". Nothing found for {string.Join(", ", foundNothing.Select(p => p.Name))}: wrong game or outdated PoE Redux";
-                return new Notice(NoticeKind.Warning, text);
-            }
-            return new Notice(NoticeKind.Success, text);
+            if (result.PatchesThatFoundNothing.Count > 0)
+                log.Line("found nothing: " + string.Join(", ", result.PatchesThatFoundNothing.Select(p => p.Id)));
+            if (patches.OfType<UniqueItems>().SelectMany(p => p.Missing).ToList() is { Count: > 0 } missing)
+                log.Line("unique-items: not available: " + string.Join(", ", missing));
+            return AppliedNotice(patches, result);
         });
+    }
+
+    /// <summary>The status bar line after an Apply: what was done, then what needs the user's attention.</summary>
+    public static Notice AppliedNotice(IReadOnlyList<IPatch> patches, PatchResult result)
+    {
+        var applied = patches.Count - result.PatchesThatFoundNothing.Count;
+        var text = applied == patches.Count
+            ? $"Applied {Patches(applied)}, {Files(result.FilesWritten)} changed"
+            : $"Applied {applied} of {Patches(patches.Count)}, {Files(result.FilesWritten)} changed";
+        if (result.FilesRestored > 0)
+            text += $", {result.FilesRestored:N0} restored";
+        if (result.FilesReplacedByGame > 0)
+            text += $", {result.FilesReplacedByGame:N0} re-patched after a game update";
+
+        var kind = NoticeKind.Success;
+        var missing = patches.OfType<UniqueItems>().SelectMany(p => p.Missing).ToList();
+        // Unique Items with only missing items had nothing to look for; the line below says why.
+        var foundNothing = result.PatchesThatFoundNothing.Where(p => p is not UniqueItems { Missing.Count: > 0 }).ToList();
+        if (foundNothing.Count > 0)
+        {
+            kind = NoticeKind.Warning;
+            text += $". Nothing found for {string.Join(", ", foundNothing.Select(p => p.Name))}: wrong game or outdated PoE Redux";
+        }
+        if (missing.Count > 0)
+        {
+            const int named = 3;
+            kind = NoticeKind.Warning;
+            text += $". {(missing.Count == 1 ? "1 selected unique is" : $"{missing.Count} selected uniques are")} not available in this game version: "
+                + string.Join(", ", missing.Take(named)) + (missing.Count > named ? $" and {missing.Count - named} more" : "");
+        }
+        return new Notice(kind, text);
     }
 
     private bool CanRestore() => !IsBusy && HasBackup && PathProblem is null;

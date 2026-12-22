@@ -4,7 +4,7 @@
              x:Class="PoeRedux.Views.UniqueItemsView"
              x:DataType="vm:UniqueItemsViewModel">
   <Border Background="{StaticResource StageBrush}" CornerRadius="8" Padding="4">
-    <Grid RowDefinitions="Auto,*" RowSpacing="6">
+    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="6">
       <Grid ColumnDefinitions="*,Auto" Margin="4,4,4,0">
         <TextBox Text="{Binding ItemSearch}" PlaceholderText="Search unique items" AutomationProperties.Name="Search unique items" />
         <ComboBox Grid.Column="1" Margin="6,0,0,0" ItemsSource="{Binding Filters}" SelectedItem="{Binding Filter}"
@@ -16,9 +16,15 @@
           </ComboBox.ItemTemplate>
         </ComboBox>
       </Grid>
-      <TextBlock Grid.Row="1" Classes="muted" TextWrapping="Wrap" Margin="8,4"
+      <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="8,0,6,0"
+            IsVisible="{Binding MissingText, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <TextBlock Classes="muted" Text="{Binding MissingText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Classes="text link" Content="Remove missing" Command="{Binding RemoveMissingCommand}"
+                VerticalAlignment="Center" />
+      </Grid>
+      <TextBlock Grid.Row="2" Classes="muted" TextWrapping="Wrap" Margin="8,4"
                  Text="{Binding CatalogNote}" IsVisible="{Binding CatalogNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
-      <ListBox Grid.Row="1" ItemsSource="{Binding Choices}" Grid.IsSharedSizeScope="True"
+      <ListBox Grid.Row="2" ItemsSource="{Binding Choices}" Grid.IsSharedSizeScope="True"
                ScrollViewer.AllowAutoHide="False"
                Background="Transparent" BorderThickness="0" Padding="0"
                IsVisible="{Binding CatalogNote, Converter={x:Static ObjectConverters.IsNull}}">

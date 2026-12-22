@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using PoeRedux.Patches;
 
 namespace PoeRedux.ViewModels;
@@ -14,7 +15,7 @@ public sealed partial class UniqueItemsViewModel : SettingsViewModel
 {
     private readonly UniqueItems _items;
     private readonly IconCatalog _icons;
-    private string? _path;
+    private (string Path, DateTime Modified)? _source;
     private int _version;
 
     public UniqueItemsViewModel(UniqueItems items, IconCatalog icons) : base(items)
@@ -26,7 +27,18 @@ public sealed partial class UniqueItemsViewModel : SettingsViewModel
 
     public override string Summary => $"{_items.Selected.Count} selected";
 
+    private UniqueCatalog? _catalog;
+    private UniqueRow[] _missing = [];
     private UniqueRow[] _rows = [];
+
+    /// <summary>Says how many selected items the game does not have, or null when it has them all.</summary>
+    public string? MissingText => _missing.Count(row => row.IsOn) switch
+    {
+        0 => null,
+        1 => "1 selected unique is not available",
+        var count => $"{count} selected uniques are not available",
+    };
+
     public IReadOnlyList<UniqueFilter> Filters { get; } = Enum.GetValues<UniqueFilter>();
     [ObservableProperty, NotifyPropertyChangedFor(nameof(Choices))]
     public partial UniqueFilter Filter { get; set; }
@@ -39,7 +51,7 @@ public sealed partial class UniqueItemsViewModel : SettingsViewModel
         get
         {
             var search = ItemSearch.Trim();
-            return _rows.Where(row =>
+            return _missing.Concat(_rows).Where(row =>
                 (Filter == UniqueFilter.All || row.IsOn == (Filter == UniqueFilter.Selected))
                 && row.Name.Contains(search, StringComparison.OrdinalIgnoreCase)).ToList();
         }
@@ -49,6 +61,26 @@ public sealed partial class UniqueItemsViewModel : SettingsViewModel
     {
         if (Filter != UniqueFilter.All)
             OnPropertyChanged(nameof(Choices));
+        OnPropertyChanged(nameof(MissingText));
+        NotifyChanged();
+    }
+
+    // Selected items the game does not have, so that they can be seen and turned off.
+    private void FindMissing()
+    {
+        _missing = _catalog?.Missing(_items.Selected)
+            .Select(name => Row(new UniqueChoice(name, [], false), " (not available in this game version)")).ToArray() ?? [];
+        OnPropertyChanged(nameof(MissingText));
+        OnPropertyChanged(nameof(Choices));
+    }
+
+    private UniqueRow Row(UniqueChoice choice, string note) => new(choice, note, _items, _icons, SelectionChanged, NotifyChanged);
+
+    [RelayCommand]
+    private void RemoveMissing()
+    {
+        _items.Selected.ExceptWith(_missing.Select(row => row.Id));
+        FindMissing();
         NotifyChanged();
     }
 
@@ -56,52 +88,56 @@ public sealed partial class UniqueItemsViewModel : SettingsViewModel
     {
         foreach (var row in _rows)
             row.Refresh();
-        if (Filter != UniqueFilter.All)
-            OnPropertyChanged(nameof(Choices));
+        FindMissing();
     }
 
     public override async Task LoadAsync(string? path)
     {
         var loading = _icons.LoadAsync(path);
-        if (path != null && path == _path)
+        // A game update changes the file, and with it the list.
+        var source = path is null ? ((string, DateTime)?)null : (path, File.GetLastWriteTimeUtc(path));
+        if (path != null && source == _source)
         {
             await loading;
             return;
         }
 
         int version = ++_version;
-        _path = path;
+        _source = source;
         _rows = [];
+        _catalog = null;
+        FindMissing();
         NotifyChanged();
-        OnPropertyChanged(nameof(Choices));
         CatalogNote = path == null ? "Choose the game file to load items." : "Reading unique items…";
         await loading;
         if (path == null || version != _version)
             return;
         try
         {
-            var choices = await Task.Run(() => _items.ReadCatalog(path));
+            var catalog = await Task.Run(() => _items.ReadCatalog(path));
             if (version != _version)
                 return;
-            _rows = choices.Select(c => new UniqueRow(c, _items, _icons, SelectionChanged, NotifyChanged)).ToArray();
+            _catalog = catalog;
+            _rows = catalog.Items.Select(c => Row(c, c.Partial ? " (some variants)" : "")).ToArray();
+            FindMissing();
             NotifyChanged();
-            OnPropertyChanged(nameof(Choices));
             CatalogNote = null;
         }
         catch (Exception e)
         {
             if (version != _version)
                 return;
-            _path = null;
+            _source = null;
             CatalogNote = "Cannot read unique items: " + e.Message;
         }
     }
 }
 
-public sealed class UniqueRow(UniqueChoice choice, UniqueItems patch, IconCatalog icons,
+public sealed class UniqueRow(UniqueChoice choice, string note, UniqueItems patch, IconCatalog icons,
     Action selectionChanged, Action iconChanged) : ObservableObject, IIconRow
 {
-    public string Name => choice.Name + (choice.Partial ? " (some variants)" : "");
+    public string Id => choice.Name;
+    public string Name => choice.Name + note;
     internal void Refresh()
     {
         OnPropertyChanged(nameof(IsOn));

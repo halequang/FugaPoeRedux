@@ -13,6 +13,18 @@ namespace PoeRedux.Patches;
 
 public sealed record UniqueChoice(string Name, int[] Rows, bool Partial);
 
+/// <param name="Items">The uniques that can be marked.</param>
+/// <param name="AlternateNames">Uniques with alternate art, which is not marked.</param>
+public sealed record UniqueCatalog(IReadOnlyList<UniqueChoice> Items, IReadOnlySet<string> AlternateNames)
+{
+    /// <summary>
+    /// The names in <paramref name="selected"/> that cannot be marked: the game has no such unique, or none with a look
+    /// of its own. Older settings can include a name whose only distinct look was alternate art; it is not reported.
+    /// </summary>
+    public string[] Missing(IEnumerable<string> selected) => selected.Except(Items.Select(i => i.Name), StringComparer.Ordinal)
+        .Where(name => !AlternateNames.Contains(name)).Order(StringComparer.OrdinalIgnoreCase).ToArray();
+}
+
 public sealed class UniqueItems(PoeGame game) : IPatch, IPatchSettings
 {
     internal const string World = "metadata/miscellaneousobjects/worlditem.ot";
@@ -25,6 +37,10 @@ public sealed class UniqueItems(PoeGame game) : IPatch, IPatchSettings
     public string Id => "unique-items";
     public string Description => "Highlight selected unique drops";
     public HashSet<string> Selected { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>Selected uniques the last apply left out, because this game version does not have them.</summary>
+    public IReadOnlyList<string> Missing { get; private set; } = [];
+
     private readonly Dictionary<string, string> _itemIcons = new(StringComparer.Ordinal);
     public string Icon
     {
@@ -85,11 +101,11 @@ public sealed class UniqueItems(PoeGame game) : IPatch, IPatchSettings
                     Selected.Add(item);
     }
 
-    public IReadOnlyList<UniqueChoice> ReadCatalog(string path) => GameIndex.ReadOnly(path, index =>
+    public UniqueCatalog ReadCatalog(string path) => GameIndex.ReadOnly(path, index =>
         Catalog(index.ReadRequired(Table("words")), index.ReadRequired(Table("uniquestashlayout")),
-            new Dat64(index.ReadRequired(Table("itemvisualidentity"))), out _));
+            new Dat64(index.ReadRequired(Table("itemvisualidentity")))));
 
-    private UniqueChoice[] Catalog(byte[] words, byte[] layout, Dat64 visuals, out HashSet<string> alternateNames)
+    private UniqueCatalog Catalog(byte[] words, byte[] layout, Dat64 visuals)
     {
         if (visuals.RowWidth != (Game == PoeGame.PoE2 ? 1033 : 620))
             throw new InvalidDataException("Unsupported ItemVisualIdentity layout.");
@@ -98,7 +114,7 @@ public sealed class UniqueItems(PoeGame game) : IPatch, IPatchSettings
         if (names.RowWidth != 64 || stash.RowWidth != 83)
             throw new InvalidDataException("Unsupported unique item table layout.");
         var owners = new Dictionary<int, HashSet<string>>();
-        alternateNames = new(StringComparer.Ordinal);
+        var alternateNames = new HashSet<string>(StringComparer.Ordinal);
         const int alternateArtFlag = 82;
         for (var i = 0; i < stash.RowCount; i++)
         {
@@ -117,7 +133,7 @@ public sealed class UniqueItems(PoeGame game) : IPatch, IPatchSettings
             set.Add(name);
         }
         // Keep distinguishable regular variants, including those with different ground models.
-        return owners.SelectMany(p => p.Value.Select(name => (name, row: p.Key)))
+        var items = owners.SelectMany(p => p.Value.Select(name => (name, row: p.Key)))
             .GroupBy(x => x.name, StringComparer.Ordinal)
             .Select(g =>
             {
@@ -128,10 +144,12 @@ public sealed class UniqueItems(PoeGame game) : IPatch, IPatchSettings
             })
             .Where(item => item.Rows.Length > 0)
             .OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase).ToArray();
+        return new UniqueCatalog(items, alternateNames);
     }
 
     public void Collect(DirectoryNode root, PatchPlan plan)
     {
+        Missing = [];
         if (Selected.Count == 0)
             return;
         FileNode Require(string path) => GameTree.FindFile(root, path.ToLowerInvariant())
@@ -148,11 +166,10 @@ public sealed class UniqueItems(PoeGame game) : IPatch, IPatchSettings
         var source = plan.ReadOriginal(file.Record);
         var table = new Dat64(source);
         var catalog = Catalog(Require(Table("words")).Record.Read().ToArray(),
-            Require(Table("uniquestashlayout")).Record.Read().ToArray(), table, out var alternateNames);
-        var chosen = catalog.Where(c => Selected.Contains(c.Name)).ToArray();
-        // Older settings can include a name whose only distinct visual was alternate art.
-        if (Selected.Except(chosen.Select(c => c.Name)).Any(name => !alternateNames.Contains(name)))
-            throw new InvalidDataException("Some selected uniques are unavailable. Review your selection.");
+            Require(Table("uniquestashlayout")).Record.Read().ToArray(), table);
+        var chosen = catalog.Items.Where(c => Selected.Contains(c.Name)).ToArray();
+        // One removed or renamed item must not cost the user every patch.
+        Missing = catalog.Missing(Selected);
         if (chosen.Length == 0)
             return;
         var available = plan.IdRows(root, MinimapIconPictures.TablePath(Game))

@@ -570,12 +570,12 @@
         "PoeRedux.Core/Patches/UniqueItems.cs",
         "PoeRedux.Shell/ViewModels/UniqueItemsViewModel.cs"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "now",
       "source": "Gap analysis 2026-12-22, confirmed by a run",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for MU-1 to MU-5 with generated tables. Then a real install with a made-up name in the settings.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-22, macOS: MissingUniquesTests (10) passed for MU-1 to MU-5 with generated PoE 1 tables. The panel and the result line were drawn and viewed. Not tried on a real install or with PoE 2 tables."
     },
     {
       "id": "one-bad-patch",
