@@ -802,6 +802,80 @@
       "spec": "docs/product/requirements.md",
       "verify": "Tests for OL-2, OL-4 and OL-5 on generated tables. Then a client in another language for OL-3.",
       "evidence": null
+    },
+    {
+      "id": "start-check",
+      "area": "core",
+      "name": "Say what Windows is missing",
+      "files": [
+        "PoeRedux.Shell/PoeRedux.Shell.csproj",
+        "PoeRedux.Shell/Program.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
+      ],
+      "status": "planned",
+      "priority": "now",
+      "source": "#19 #34 #38",
+      "spec": "docs/product/requirements.md",
+      "verify": "The released exe on a clean Windows without the Visual C++ runtime, such as Windows Sandbox.",
+      "evidence": null
+    },
+    {
+      "id": "hide-only",
+      "area": "core",
+      "name": "Hide only the chosen effects",
+      "files": [
+        "PoeRedux.Core/Patches/Infrastructure/FolderSweepPatch.cs",
+        "PoeRedux.Shell/ViewModels/SettingsViewModels.cs"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "#5 #21 #36 #44 #45",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for HO-2 to HO-5 on a generated install. HO-6 in the game.",
+      "evidence": null
+    },
+    {
+      "id": "zoom-limit",
+      "area": "ui",
+      "name": "Say where the zoom breaks the picture",
+      "files": [
+        "PoeRedux.Core/Patches/Camera.cs",
+        "PoeRedux.Shell/ViewModels/SettingsViewModels.cs"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "#73",
+      "spec": "docs/product/requirements.md",
+      "verify": "ZL-1 measured in both games. Tests for ZL-2, ZL-4 and ZL-5.",
+      "evidence": null
+    },
+    {
+      "id": "player-questions",
+      "area": "release",
+      "name": "Answers to common questions",
+      "files": [
+        "README.md"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "#30 #49 #72",
+      "spec": "docs/product/requirements.md",
+      "verify": "Each answer compared with what the app does, and the link in the window.",
+      "evidence": null
+    },
+    {
+      "id": "player-marker",
+      "area": "patch",
+      "name": "Own marker on the minimap",
+      "files": [
+        "PoeRedux.Core/Patches/Minimap.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "#58",
+      "spec": "docs/product/requirements.md",
+      "verify": "First find the file that draws the marker. Then screenshots of both games, alone and in a party.",
+      "evidence": null
     }
   ]
 }
