@@ -103,20 +103,15 @@ Rules and tests: [requirements.md](requirements.md#part-6-the-roadmaps-next-feat
 
 **Story.** As a player with a problem I want to send what is needed without searching for log files.
 
-**Accepted when**
-- After an error, a button copies a report: app version, game, install type, selected patches, options, and the last log.
-- The Windows user name and folder names above the game folder are removed.
-- The user sees the text before sending it, and the app never sends it by itself.
+Rules and tests: [requirements.md](requirements.md#part-9-after-an-update-and-when-something-goes-wrong).
 
 ### `folder-search`: find a folder by name
 
 **Story.** As a player I want to keep the effect of one skill, without knowing its path.
 
-**Accepted when**
-- Typing "ritual" in Effects or Particles lists the matching folders of the installed game, with the number of files in each. A click keeps the folder.
-- It works while the game runs and changes no game file.
-
 **Not included.** A list from skill names to folders. The upstream author declined it in #40, because nobody knows which file belongs to which skill.
+
+Rules and tests: [requirements.md](requirements.md#part-9-after-an-update-and-when-something-goes-wrong).
 
 ### `find-bad-patch`: find the patch that breaks the game
 
@@ -126,17 +121,11 @@ Rules and tests: [requirements.md](requirements.md#part-6-the-roadmaps-next-feat
 
 **Flow**
 1. The user clicks "Something wrong in the game?" The app first says: verify the game files, then apply again. Many cases end here.
-2. If not, the app applies half of the selected patches and asks: "Start the game. Is the problem still there?" Yes, No or Stop.
+2. If not, the app takes all patches out once, to see if PoeRedux is the cause. Then it applies half of the selected patches and asks: "Start the game. Is the problem still there?" Yes, No or Stop.
 3. It repeats with the half that is left. With 18 patches this takes about 5 rounds.
-4. It names the patch and offers to turn it off and apply the rest.
+4. A last round without that patch confirms it. The app names it and offers to leave it off.
 
-**Accepted when**
-- For one bad patch, the app names it in at most 5 rounds, checked with a test patch.
-- If the problem stays with no patch on, or shows only with several together, it says so and does not blame one patch.
-- Stop at any step brings back the user's selection, and says that Apply is needed.
-- The user can close the app between rounds and continue.
-
-**Depends on** [`backup-per-install`](requirements.md). The game must be closed for each round, so `apply-preflight` helps.
+Rules and tests: [requirements.md](requirements.md#part-9-after-an-update-and-when-something-goes-wrong).
 
 ## Later
 

@@ -1,6 +1,6 @@
 # Requirements
 
-Features that close gaps in how the app works today: six about backups and runs, six about [choosing, a new league and leaving](#part-2-choosing-patches-a-new-league-and-leaving), six about [patches that cannot do their job](#part-3-when-a-patch-cannot-do-its-job), six [around the game file](#part-4-around-the-game-file), and five about [getting the app and understanding it](#part-5-getting-the-app-and-understanding-it). A [last part](#part-6-the-roadmaps-next-features-in-detail) gives rules to four features of the roadmap. What players asked for is in [Part 7](#part-7-what-players-asked-for), and four gaps in the window and its options are in [Part 8](#part-8-seeing-it-reaching-it-and-doing-it-once). What to build first, from all of them, is in [Build order](#build-order). The [roadmap](roadmap.md) starts from what users ask for; this starts from what the app does, checked on 2026-12-22 by running the real code on generated installs or by reading it. Nobody has reported these gaps in the upstream issues that were read, so how often they happen is unknown.
+Features that close gaps in how the app works today: six about backups and runs, six about [choosing, a new league and leaving](#part-2-choosing-patches-a-new-league-and-leaving), six about [patches that cannot do their job](#part-3-when-a-patch-cannot-do-its-job), six [around the game file](#part-4-around-the-game-file), and five about [getting the app and understanding it](#part-5-getting-the-app-and-understanding-it). A [last part](#part-6-the-roadmaps-next-features-in-detail) gives rules to four features of the roadmap. What players asked for is in [Part 7](#part-7-what-players-asked-for), and four gaps in the window and its options are in [Part 8](#part-8-seeing-it-reaching-it-and-doing-it-once). [Part 9](#part-9-after-an-update-and-when-something-goes-wrong) is about game updates and finding faults. What to build first, from all of them, is in [Build order](#build-order). The [roadmap](roadmap.md) starts from what users ask for; this starts from what the app does, checked on 2026-12-22 by running the real code on generated installs or by reading it. Nobody has reported these gaps in the upstream issues that were read, so how often they happen is unknown.
 
 Rules are numbered so that tests can name them. "Install" means one game file: a `Content.ggpk` or an `_.index.bin`.
 
@@ -11,9 +11,9 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 | | What | Why now |
 |---|---|---|
 | 1 | **Test the branch on Windows** with copies of real installs | Only the tests have run there, on GitHub. Start with `wrong-game`: with a real file of each game, Apply must be available |
-| 2 | `trusted-download`, `small-screens` | Before the next release: both are small, and on a small laptop Apply may be out of reach. `start-check` is built and needs a try on a clean Windows, `safe-release` one in a test repository |
+| 2 | `trusted-download`, `small-screens`, and the first rule of `true-log` | Before the next release: every log names version 1.0.0.0, which is a fix of one line. As for the first two, both are small, and on a small laptop Apply may be out of reach. `start-check` is built and needs a try on a clean Windows, `safe-release` one in a test repository |
 | 3 | `find-game`: built, needs a look on a PC with each launcher | The most reported problem: #10, #14, #32, #42 |
-| 4 | `effect-presets`, `corpse-boss-revive` | Players die to what they cannot see: #71, #74. Both need the owner to play: the test for `corpse-boss-revive` is in its section |
+| 4 | `effect-presets`, `corpse-boss-revive`, `gone-choices` | Players die to what they cannot see: #71, #74. The first two need the owner to play: the test for `corpse-boss-revive` is in its section |
 | 5 | `right-advice`, then `apply-preflight` | Errors that do not say what to do. They share their texts, and a rule with `one-bad-patch` |
 | 6 | `undo-reset`, then `save-choices` | In this order: once choices are saved at once, a wrong Reset is too |
 | 7 | `one-window` | Small, and `quick-apply` needs it |
@@ -1026,6 +1026,189 @@ Four more gaps, checked on 2026-12-23. "Run" means that the real code or window 
 - **SP-5** A test fails when a control that can have focus has no name.
 
 **Accepted when** Narrator on Windows reads the name of every control in the window, and the result of an Apply on a copy.
+
+---
+
+## Part 9: after an update, and when something goes wrong
+
+Five more gaps, found on 2026-12-23, and rules for three features of the roadmap. "Run" means the app's own code was run on a generated PoE 1 install.
+
+| Moment | What happens today | How it was found | Feature |
+|---|---|---|---|
+| A game update renames a kept folder | Effects empties the files at the new place and reports a plain success. A colored mod line whose key is gone loses its color the same way | Run, for Effects and Color Mods | `gone-choices` |
+| Read the result of an Apply | It is one line that is cut off at the window's edge. The rest is only in a tooltip, and the text is gone after a switch of game | Drawn at 1100 by 720; read for the switch | `full-result` |
+| Send a log | Its first line says version 1.0.0.0, whatever the version. A crash of the app writes nothing to it | Run for the version, read for the crash | `true-log` |
+| The game updates while the app is open | The icon list is read once per path, so it stays the old one. Unique Items and Color Mods do notice the change | Read | `fresh-icons` |
+| A new version of the app is out | The button says "Update 1.2.5" and opens a web page. What changed is not said | Read | `update-notes` |
+
+| | Feature | Can hide a danger | Size |
+|---|---|---|---|
+| **Now** | `gone-choices` | Yes | M |
+| **Next** | `true-log` | No | S |
+| **Next** | `full-result` | No | S |
+| **Next** | `problem-report`, `folder-search`, `find-bad-patch` | No | S, M, M |
+| **Later** | `fresh-icons` | No | S |
+| **Later** | `update-notes` | No | S |
+
+`gone-choices` comes first: the kept folders are there because the effect is the warning. `true-log` comes before `problem-report`, which would otherwise copy a wrong version.
+
+### `gone-choices`: say when a kept folder or a colored line is gone
+
+**As** a player who kept the effects of a boss, **I want** to know when an update moved them, **so that** I do not find out by dying.
+
+**Rules**
+- **GC-1** For each game, the app remembers which kept folders matched at least one file, and which colored lines existed. Only a choice that was there before and is not any more counts as gone. One that never matched is not reported: the defaults may name folders that a game does not have.
+- **GC-2** Folders count as the patch matches them, by the start of their path, and only with the file types of that patch.
+- **GC-3** After an Apply, the result is a warning: "1 folder you kept is no longer in the game: metadata/effects/boss. Its effects may be hidden." For lines: "2 colored lines are no longer in the game." After three folders it says "and 4 more".
+- **GC-4** The panel marks these choices "no longer in the game" at the top, with a button to remove them. The app never removes them by itself: one that comes back works again. A line is shown by its key, because its text is gone with it.
+- **GC-5** The warning comes once for each choice that went missing. The mark stays until the choice is removed or matches again.
+- **GC-6** Default folders and lines are reported like the player's own. For a default, the text adds that a newer PoeRedux may know the new place.
+- **GC-7** The app does not guess the new name.
+- **GC-8** Only an Apply that succeeded updates what is remembered. The first one reports nothing.
+
+**Accepted when**
+- *Given* a kept folder that an Apply matched, *when* an update renames it and the player applies, *then* the result names it, and the next Apply does not repeat it.
+- *Given* a default folder that this game never had, *when* applied, *then* nothing is said.
+- *Given* a colored line whose key is gone, *when* applied, *then* the other lines are colored and the result counts the missing one.
+
+**Relation.** `missing-uniques` does this for Unique Items and has the texts and the button. `new-lines` remembers the mod lines too: both use one list, and a renamed line is one gone and one new. `folder-search` helps to find the new place.
+
+**Limit.** If only some files move out of a folder, it still matches and nothing is said.
+
+### `full-result`: read the whole result
+
+**As** a player, **I want** to read everything the app says after an Apply, **so that** I do not miss the warning at the end.
+
+**Today**, at the window's normal size, about 120 characters fit. A result with two patches that found nothing, two missing uniques and an empty patch is cut off after the first of these.
+
+**Rules**
+- **FR-1** When a result does not fit, the status bar shows its first sentence and "Details". Details opens the whole text, with one line for each thing that needs attention.
+- **FR-2** The first sentence says what was done. If something needs attention, it ends in the number: "Applied 12 of 14 patches. 3 things to look at."
+- **FR-3** The text in Details can be selected and copied.
+- **FR-4** The last result of each game stays available until the next Apply or Restore of that game, or until the app closes. A switch of game does not lose it.
+- **FR-5** It never opens by itself and never covers Apply or Restore.
+- **FR-6** Errors use the same place.
+
+**Accepted when**
+- *Given* a result with four kinds of warning, *when* the window has its smallest size, *then* the status bar shows no cut-off sentence, and Details has all four.
+- *Given* a result for PoE 1, *when* the player switches to PoE 2 and back, *then* it can still be read.
+
+**Relation.** `partial-result`, `gone-choices` and `one-bad-patch` all make the result longer. Build this before them, or with the first of them.
+
+### `true-log`: a log that can be trusted
+
+**As** the person who reads a bug report, **I want** the log to say what really ran, **so that** I do not look for the fault in the wrong version.
+
+**Rules**
+- **TL-1** The first line has the version of the app, the one the update check uses, and the Windows version.
+- **TL-2** Each stage of Apply and Restore is logged when it starts. After a hang or a power cut, the last line shows how far it came.
+- **TL-3** For each patch, the log has the number of files it planned to change.
+- **TL-4** If the app ends because of an error that it did not expect, it writes the full error to a log of its own first.
+- **TL-5** At the next start, the status bar says once: "PoeRedux closed because of an error last time. The log is in the Logs folder." A notice about the game files goes first.
+- **TL-6** If the crash happened during Apply or Restore, TL-5 adds: "Apply again, or restore the originals."
+- **TL-7** Logs of crashes and of searches for the game do not push out the logs of Apply and Restore: the newest 20 of those are always kept.
+- **TL-8** Writing a log never stops or slows a run, as today.
+
+**Accepted when**
+- *Given* app version 1.2.5, *when* a log is written by the released exe, *then* its first line says 1.2.5.
+- *Given* an unexpected error made on purpose, *when* the app starts again, *then* the log has the error and TL-5 shows once.
+
+**Do at once.** TL-1 is a fault and not a wish: `RunLog` asks the library for its version instead of the app. It is one line, and should be in the next release whatever happens to the rest.
+
+### `fresh-icons`: the icon list follows the game
+
+**As** a player who leaves the app open during an update, **I want** the current icons, **so that** I do not choose one that is gone.
+
+**Rules**
+- **FI-1** The icon list is read again when the game file changed since the last read, as Unique Items does.
+- **FI-2** An own icon that the new list does not have stays chosen, and the picker marks it "no longer in the game".
+- **FI-3** A picker that is open while the list is read again stays usable, and nothing is chosen by itself.
+- **FI-4** An Apply also changes the file. Reading the icons again after it does not hold up the window.
+
+**Accepted when** *given* an open app, *when* the game file is replaced by one with another icon, *then* the picker offers it without a restart.
+
+### `update-notes`: say what a new version brings
+
+**As** a player, **I want** to see what changed before I download, **so that** I know if it fixes the patch I am waiting for.
+
+**Rules**
+- **UN-1** A click on "Update 1.2.5" shows the text of the release in the app, with "Open the download page" below it. Nothing is downloaded by the app.
+- **UN-2** The text comes with the answer of the check that is made at the start. No further request is made.
+- **UN-3** It is shown as plain text. Links and pictures in it are not loaded.
+- **UN-4** Below it stands: "Your choices and backups stay. You do not have to restore first." It is shown only while a test proves that for the version before.
+- **UN-5** Without a text, or if it cannot be read, the click opens the page as today.
+- **UN-6** The button can be hidden for one version. The next version shows it again.
+
+**Accepted when** the text of the newest release can be read in the app without a browser, and a release without a text behaves as today.
+
+**Open.** The check asks upstream's releases. See the roadmap's first decision.
+
+### `problem-report`: one click for a useful report
+
+From the [roadmap](roadmap.md), where #50, #61, #69 and #70 are the reason.
+
+**As** a player with a problem, **I want** to send what is needed, **so that** I am not asked for it one piece at a time.
+
+**Rules**
+- **RP-1** "Copy report" shows after an error, and always in the details of `full-result`.
+- **RP-2** The report has: app version, Windows version, game, launcher if known, `Content.ggpk` or `_.index.bin`, the patches that are on, their options as far as they differ from the defaults, the number of patched files, and the newest log of an Apply or Restore of this game.
+- **RP-3** Everything above the game's own folder is replaced by `…`, and the Windows user name by `<user>`, also inside error texts. Backup paths in errors contain it.
+- **RP-4** The player sees the whole text and copies it with a second click. The app never sends it.
+- **RP-5** A log over 200 lines is cut in the middle, and the report says so.
+- **RP-6** A second button opens the page for a new issue, without filling anything in: the player pastes the text.
+
+**Accepted when**
+- *Given* an error whose text names a backup under `C:\Users\Ann`, *when* the report is made, *then* "Ann" is nowhere in it.
+- *Given* a report from another person, *then* the choices can be set up again from it by hand, without a question back.
+
+**Depends on** `true-log` for the version. **Open.** Which project the button of RP-6 opens is the roadmap's first decision.
+
+### `folder-search`: find a folder by name
+
+From the [roadmap](roadmap.md), where #40, #45 and #75 are the reason.
+
+**As** a player, **I want** to type "ritual" and choose, **so that** I do not need a path that nobody knows.
+
+**Rules**
+- **FS-1** The box for a new folder in Effects, Particles and Microtransactions also searches. Several words must all be in the path. Capitals and `\` do not matter.
+- **FS-2** Only folders that hold files of the patch's types are listed, each with their number, for example "metadata/effects/environment/league_ritual, 41 files".
+- **FS-3** The number is what keeping the folder really keeps. A kept path also covers longer names, so `…/boss` keeps `…/boss_room` as well, and the row says so.
+- **FS-4** Folders that are already kept are marked, also when a folder above them is what keeps them.
+- **FS-5** Folders of another patch, such as shop effects in Effects, are not listed.
+- **FS-6** At most 100 are shown, the ones with the shortest path first, with the number of the others.
+- **FS-7** A full path can be typed as today, also one that the game does not have.
+- **FS-8** The list is read once in the background, from the index alone. The game may be running, and no file of it changes.
+
+**Accepted when**
+- *Given* the running game, *when* "ritual" is typed, *then* the folders appear, and a click keeps one.
+- *Given* a kept folder with 41 files in the list, *when* applied, *then* exactly these 41 hold their originals.
+
+**Relation.** `hide-only` uses the same search for its own list.
+
+### `find-bad-patch`: find the patch that breaks the game
+
+From the [roadmap](roadmap.md), where the steps are described. #48, #59 and #68 are the reason.
+
+**As** a player whose game crashes, **I want** to be led to the cause, **so that** I do not try 18 patches one by one.
+
+**Rules**
+- **FB-1** The first step is always: verify the game files, apply again, and try. The search starts only if the problem is still there.
+- **FB-2** Then all patches are taken out once. If the problem stays, the app says that it is not PoeRedux, and ends.
+- **FB-3** After that, each round applies half of the patches that are still suspected. The player answers "Problem is there", "Problem is gone" or "Not sure". "Not sure" repeats the round.
+- **FB-4** When one patch is left, a last round applies all the others. Only if the problem is gone does the app name the patch and offer to leave it off.
+- **FB-5** If the last round still shows the problem, the app says that more than one patch is involved, and names none.
+- **FB-6** The player's choices are saved before the first round and are not changed by any round. Stop, at any point, shows them again and says that Apply is needed.
+- **FB-7** The search goes on after the app was closed. The status bar says which round it is.
+- **FB-8** While it runs, the patches and options cannot be changed, and Restore stays possible: it ends the search.
+- **FB-9** If the game was updated between two rounds, the search starts over and says why.
+- **FB-10** A patch with nothing chosen is left out from the start.
+
+**Accepted when**
+- *Given* one bad patch among 18, *then* it is named after at most 5 rounds of FB-3, in every one of the 18 places.
+- *Given* a problem that needs two patches together, *then* no patch is blamed alone.
+- *Given* a stop or a closed app in any round, *then* the choices are those from before.
+
+**Relation.** Each round is an ordinary Apply, so the backup rules hold. `apply-preflight` tells the player to close the game in each round.
 
 ---
 

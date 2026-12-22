@@ -340,8 +340,8 @@
       "status": "planned",
       "priority": "next",
       "source": "#50 #61 #69 #70",
-      "spec": "docs/product/roadmap.md",
-      "verify": "After a forced error, the copied report has version, game, patches, options and log, and no user name.",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for RP-2 to RP-5, with a user name in a path and in an error text.",
       "evidence": null
     },
     {
@@ -352,8 +352,8 @@
       "status": "planned",
       "priority": "next",
       "source": "#40 #45 #75",
-      "spec": "docs/product/roadmap.md",
-      "verify": "With the game running, typing 'ritual' lists the matching folders, and a click keeps one.",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for FS-1 to FS-7. With the game running, typing 'ritual' lists folders, and a click keeps one.",
       "evidence": null
     },
     {
@@ -474,8 +474,8 @@
       "status": "planned",
       "priority": "next",
       "source": "#48 #59 #68",
-      "spec": "docs/product/roadmap.md",
-      "verify": "With one bad test patch among 18, it is named in at most 5 rounds. Stop brings the selection back.",
+      "spec": "docs/product/requirements.md",
+      "verify": "With one bad test patch in each of 18 places, it is named after at most 5 rounds. Tests for FB-2, FB-5, FB-6 and FB-9.",
       "evidence": null
     },
     {
@@ -937,6 +937,76 @@
       "source": "Gap analysis 2026-12-23, from the code and the window",
       "spec": "docs/product/requirements.md",
       "verify": "The test of SP-5, and Narrator on Windows.",
+      "evidence": null
+    },
+    {
+      "id": "gone-choices",
+      "area": "core",
+      "name": "Kept folders and colored lines that are gone",
+      "files": [
+        "PoeRedux.Core/Patches/Infrastructure/FolderSweepPatch.cs",
+        "PoeRedux.Core/Patches/ColorMods.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
+      ],
+      "status": "planned",
+      "priority": "now",
+      "spec": "docs/product/requirements.md",
+      "verify": "A test for each GC rule: a kept folder renamed by an update is named once, and a default that never matched is not.",
+      "evidence": null
+    },
+    {
+      "id": "true-log",
+      "area": "core",
+      "name": "Log with the right version and crashes",
+      "files": [
+        "PoeRedux.Core/Services/RunLog.cs",
+        "PoeRedux.Shell/Program.cs"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for the TL rules. The first log line of the released exe has its version.",
+      "evidence": null
+    },
+    {
+      "id": "full-result",
+      "area": "ui",
+      "name": "The whole result can be read",
+      "files": [
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
+        "PoeRedux.Shell/Views/MainWindow.axaml"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for FR-2 and FR-4. ./init.sh --render with a long result at the smallest window size.",
+      "evidence": null
+    },
+    {
+      "id": "fresh-icons",
+      "area": "ui",
+      "name": "Icon list follows game updates",
+      "files": [
+        "PoeRedux.Shell/ViewModels/IconPickerViewModel.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "spec": "docs/product/requirements.md",
+      "verify": "A test that replaces the game file and reads the list again.",
+      "evidence": null
+    },
+    {
+      "id": "update-notes",
+      "area": "ui",
+      "name": "What a new version brings",
+      "files": [
+        "PoeRedux.Core/Services/GitHubUpdateChecker.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests with a made-up answer of the check, with and without a text. No network.",
       "evidence": null
     }
   ]

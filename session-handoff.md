@@ -41,7 +41,7 @@ Nothing.
 - `missing-uniques` on a real install, with a made-up name in the settings.
 - `reapply-notice` on a real install. The owner will test it.
 - All 18 patches, and Apply and Restore on a real install: they stay `unverified`.
-- On Windows with the real Oodle, 184 of 187 tests passed at 164ee81. The other three failed because of faults in the tests, which are fixed since. See the newest run of `check.yml`.
+- On Windows with the real Oodle, all 187 tests passed at c1580fc. See the newest run of `check.yml`.
 - A real `Content.ggpk`. The tests use a small generated one, and cannot tell whether the game accepts a patched one.
 - The release exe was built but not started: that needs Windows.
 - `init.sh` and `cleanup.sh` were run on macOS only, not in Git Bash or on Linux.
