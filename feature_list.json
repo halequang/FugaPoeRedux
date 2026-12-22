@@ -888,12 +888,12 @@
         "PoeRedux.Shell/Views/MainWindow.axaml.cs",
         "PoeRedux.Core/Services/AppSettings.cs"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "now",
       "source": "Gap analysis 2026-12-23, from the code and the window",
       "spec": "docs/product/requirements.md",
       "verify": "The window on Windows at 1366x768 and 125%, with and without the list of installs.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-23, macOS: WindowSizeTests (11) passed for SC-1, SC-2 and the saved size. All panels and the list of installs were drawn at 1000x540 with Apply visible. A real window kept its size and its maximized state after closing. Not seen on a small Windows screen."
     },
     {
       "id": "patch-pictures",

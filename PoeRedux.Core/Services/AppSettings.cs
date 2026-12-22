@@ -11,6 +11,9 @@ namespace PoeRedux.Services;
 /// </summary>
 public sealed class AppSettings
 {
+    /// <summary>The window as the user left it, or null when its size was never changed.</summary>
+    public WindowSize? Window { get; set; }
+
     private const int Version = 1;
 
     public static string FilePath { get; set; } = Path.Combine(
@@ -39,6 +42,7 @@ public sealed class AppSettings
                 return settings;
             if (root["game"] is JsonValue g && g.TryGetValue<string>(out var game) && Enum.TryParse<PoeGame>(game, out var parsed))
                 settings.Game = parsed;
+            settings.Window = WindowSize.FromJson(root["window"] as JsonObject);
             if (root["games"] is JsonObject games)
             {
                 foreach (var key in Enum.GetValues<PoeGame>())
@@ -67,11 +71,32 @@ public sealed class AppSettings
             ["game"] = Game.ToString(),
             ["games"] = games,
         };
+        if (Window is { } window)
+            root["window"] = window.ToJson();
         Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
         var temp = FilePath + ".tmp";
         File.WriteAllText(temp, root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
         File.Move(temp, FilePath, true);
     }
+}
+
+/// <summary>The size of the window when it is not maximized, in units that do not depend on the display scale.</summary>
+public sealed record WindowSize(double Width, double Height, bool Maximized)
+{
+    /// <summary>
+    /// The size to open with on a screen with <paramref name="freeWidth"/> x <paramref name="freeHeight"/> units free:
+    /// not below the smallest size, and never larger than the free part, even when that is smaller still.
+    /// </summary>
+    public WindowSize Fit(double minWidth, double minHeight, double freeWidth, double freeHeight) =>
+        this with { Width = Math.Min(Math.Max(Width, minWidth), freeWidth), Height = Math.Min(Math.Max(Height, minHeight), freeHeight) };
+
+    internal JsonObject ToJson() => new() { ["width"] = Width, ["height"] = Height, ["maximized"] = Maximized };
+
+    internal static WindowSize? FromJson(JsonObject? json) =>
+        json?["width"] is JsonValue w && w.TryGetValue<double>(out var width) && width is > 0 and < 100_000
+        && json["height"] is JsonValue h && h.TryGetValue<double>(out var height) && height is > 0 and < 100_000
+            ? new(width, height, json["maximized"] is JsonValue m && m.TryGetValue<bool>(out var maximized) && maximized)
+            : null;
 }
 
 public sealed class GameSettings

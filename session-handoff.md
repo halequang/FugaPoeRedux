@@ -11,7 +11,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `backup-per-install`: each install has its own backup (`BackupStore.Find`, `Open`; `GameIndex.Check`). `PatchRunner.Run` and `Restore` now take the store. How it differs from the plan is in `requirements.md`.
 - App code, performance, from another session: `ReadRanges` in `PatchRunner`, used by `PatchIndex`, and the folder walk in `FolderSweepPatch` and `GameTree`. No test covers the folder walk.
 - App code, one fix in `PatchRunner`. Files that hold their known original, after a crash or a Verify integrity, are no longer reported as "re-patched after a game update", backed up twice or counted as patched.
-- Added: the agent harness (guides, feature list, `init.sh`, `scripts/`, `docs/harness/`, an LF rule in `.gitattributes`) and `PoeRedux.Tests` with 187 tests, 70 of them the same tests on a generated `Content.ggpk`. `global.json` only selects the test runner that xunit 4 needs.
+- Added: the agent harness (guides, feature list, `init.sh`, `scripts/`, `docs/harness/`, an LF rule in `.gitattributes`) and `PoeRedux.Tests` with 198 tests, 70 of them the same tests on a generated `Content.ggpk`. `global.json` only selects the test runner that xunit 4 needs.
 - App code, `all-on-safe`: "All on" no longer turns on Black Screen (`IPatch.Experimental`).
 - App code, `lost-backup-guard`: after Delete backup the list stays, with entries marked `BackupEntry.Lost`, and Apply stops with `LostBackupException` until the game files are verified.
 - App code, `missing-uniques`: Unique Items leaves out selected items that the game does not have (`UniqueItems.Missing`). The Apply result is made in `MainWindowViewModel.AppliedNotice`.
@@ -20,6 +20,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `find-game`: without a game file, `GameFinder` looks for installs, and the window fills in the one it finds or lists several (`MainWindowViewModel.FindInstallAsync`).
 - App code, `start-check`: at the start the app loads Oodle once (`OodleCheck`). If that fails, it says what is missing and keeps Apply and Restore off (`MainWindowViewModel.OodleProblem`).
 - Release, `safe-release`: `check.yml` runs `./init.sh` on Windows for every pushed branch. A tag makes a draft with the text from `CHANGELOG.md`, after `scripts/release.cs` compared it with `Version`.
+- App code, `small-screens`: the window opens no larger than the free part of the screen, can be 540 high, and its size is saved once the user changes it (`WindowSize`, `MainWindow.FitToScreen`).
 - Everything is committed and pushed on branch `feature/backup-per-install`.
 
 ## In progress
@@ -32,6 +33,7 @@ Nothing.
 
 ## Not checked
 
+- `small-screens` on Windows at 1366x768 and 125%: the title bar and Apply must both be visible. Also the saved size, also after maximizing.
 - `safe-release`: `check.yml` runs on GitHub, but `release.yml` never ran. It needs a tag in a test repository.
 - `start-check` on a Windows without the Visual C++ runtime, such as Windows Sandbox.
 - **`wrong-game` with a real file of each game: do this first.** With the right game chosen, Apply must be on.

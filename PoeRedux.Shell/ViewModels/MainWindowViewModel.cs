@@ -76,6 +76,13 @@ public partial class MainWindowViewModel : ObservableObject
 
     public IWindowServices? Window { get; set; }
 
+    /// <summary>The saved size of the window. The window sets it before <see cref="SaveSettings"/>.</summary>
+    public WindowSize? WindowSize
+    {
+        get => _settings.Window;
+        set => _settings.Window = value;
+    }
+
     public ObservableCollection<PatchGroupViewModel> Groups { get; } = [];
     private IEnumerable<PatchItemViewModel> Items => Groups.SelectMany(g => g.Items);
 

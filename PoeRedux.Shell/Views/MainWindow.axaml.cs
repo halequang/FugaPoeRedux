@@ -5,6 +5,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.VisualTree;
+using PoeRedux.Services;
 using PoeRedux.ViewModels;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -18,8 +19,10 @@ public partial class MainWindow : Window, IWindowServices
         InitializeComponent();
         DataContextChanged += (_, _) =>
         {
-            if (DataContext is MainWindowViewModel vm)
-                vm.Window = this;
+            if (DataContext is not MainWindowViewModel vm)
+                return;
+            vm.Window = this;
+            FitToScreen(vm.WindowSize);
         };
         Closing += OnClosing;
         Opened += (_, _) => MatchTitleBar();
@@ -28,6 +31,41 @@ public partial class MainWindow : Window, IWindowServices
             if (e.Property == WindowStateProperty)
                 ShowWindowState();
         };
+    }
+
+    // The size the window opened with, and the one it had before it was maximized.
+    private WindowSize _opened = new(0, 0, false);
+    private WindowSize _normal = new(0, 0, false);
+
+    // Before the window is shown, so that it is also centered with this size.
+    private void FitToScreen(WindowSize? saved)
+    {
+        _opened = saved ?? new(Width, Height, false);
+        if ((Screens.ScreenFromWindow(this) ?? Screens.Primary) is { } screen)
+        {
+            var (freeWidth, freeHeight) = (screen.WorkingArea.Width / screen.Scaling, screen.WorkingArea.Height / screen.Scaling);
+            _opened = _opened.Fit(MinWidth, MinHeight, freeWidth, freeHeight);
+            MinWidth = Math.Min(MinWidth, freeWidth);
+            MinHeight = Math.Min(MinHeight, freeHeight);
+        }
+        _normal = _opened;
+        (Width, Height) = (_opened.Width, _opened.Height);
+        if (_opened.Maximized)
+            WindowState = WindowState.Maximized;
+    }
+
+    // Null while the user has not changed the size: a window that was made to fit a small screen
+    // must not stay small on a larger one.
+    private WindowSize? SizeToSave(WindowSize? saved)
+    {
+        if (WindowState == WindowState.Normal)
+            _normal = new(ClientSize.Width, ClientSize.Height, false);
+        var now = _normal with { Maximized = WindowState == WindowState.Maximized };
+        // Scaled sizes are rounded to whole pixels.
+        var same = Math.Abs(now.Width - _opened.Width) < 2 && Math.Abs(now.Height - _opened.Height) < 2;
+        return !same ? now
+            : now.Maximized == _opened.Maximized ? saved
+            : (saved ?? now) with { Maximized = now.Maximized };
     }
 
     // Windows 11 draws the title bar in the stage color with light text; older Windows ignore the request
@@ -62,8 +100,12 @@ public partial class MainWindow : Window, IWindowServices
 
     private void OnCloseClick(object? sender, RoutedEventArgs e) => Close();
 
-    private void ToggleMaximized() =>
+    private void ToggleMaximized()
+    {
+        if (WindowState == WindowState.Normal)
+            _normal = new(ClientSize.Width, ClientSize.Height, false);
         WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+    }
 
     private void ShowWindowState()
     {
@@ -91,6 +133,7 @@ public partial class MainWindow : Window, IWindowServices
             e.Cancel = true;
             return;
         }
+        vm.WindowSize = SizeToSave(vm.WindowSize);
         vm.SaveSettings();
     }
 

@@ -11,7 +11,7 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 | | What | Why now |
 |---|---|---|
 | 1 | **Test the branch on Windows** with copies of real installs | Only the tests have run there, on GitHub. Start with `wrong-game`: with a real file of each game, Apply must be available |
-| 2 | `trusted-download`, `small-screens`, and the first rule of `true-log` | Before the next release: every log names version 1.0.0.0, which is a fix of one line. As for the first two, both are small, and on a small laptop Apply may be out of reach. `start-check` is built and needs a try on a clean Windows, `safe-release` one in a test repository |
+| 2 | `trusted-download`, and the first rule of `true-log` | Before the next release: every log names version 1.0.0.0, which is a fix of one line. `start-check` is built and needs a try on a clean Windows, `small-screens` on a small one, and `safe-release` in a test repository |
 | 3 | `find-game`: built, needs a look on a PC with each launcher | The most reported problem: #10, #14, #32, #42 |
 | 4 | `effect-presets`, `corpse-boss-revive`, `gone-choices` | Players die to what they cannot see: #71, #74. The first two need the owner to play: the test for `corpse-boss-revive` is in its section |
 | 5 | `right-advice`, then `apply-preflight` | Errors that do not say what to do. They share their texts, and a rule with `one-bad-patch` |
@@ -948,14 +948,14 @@ Four more gaps, checked on 2026-12-23. "Run" means that the real code or window 
 
 | Moment | What happens today | How it was found | Feature |
 |---|---|---|---|
-| Open the app on a small screen | The window is never smaller than 1000x640. A 1366x768 screen at 125% has about 1093x614, less the taskbar, so the bar with Apply may be off the screen | Read; with the limit removed, the window was drawn at 1092x566 and everything could be reached | `small-screens` |
+| Open the app on a small screen | The window is never smaller than 1000x640. A 1366x768 screen at 125% has about 1093x614, less the taskbar, so the bar with Apply may be off the screen. Built | Read; with the limit removed, the window was drawn at 1092x566 and everything could be reached | `small-screens` |
 | Choose a patch | Color Mods and Minimap have a preview. The others are described in words only, and the README has one picture, of the window | Read | `patch-pictures` |
 | Play both games | Every option is set twice. 17 of the 18 patches are in both games, 11 of them with options | Run | `copy-to-other-game` |
 | Use a keyboard or a screen reader | Apply has Ctrl+Enter and focus is visible. But the path field and the three window buttons have no name, and nothing announces the result | Run for the names, read for the rest | `spoken-status` |
 
 | | Feature | Size |
 |---|---|---|
-| **Now** | `small-screens` | S |
+| **Built** | `small-screens` | S |
 | **Next** | `patch-pictures` | M |
 | **Later** | `copy-to-other-game` | M |
 | **Later** | `spoken-status` | S |
@@ -977,6 +977,11 @@ Four more gaps, checked on 2026-12-23. "Run" means that the real code or window 
 **Check first.** What Windows does today in this case. It was calculated, not seen.
 
 **Limit.** At 150% that screen is only about 911 wide. This would need another layout, and is not part of this.
+
+**Built** on 2026-12-23, and not yet seen on a small Windows screen. Choices made while building it:
+- On a screen with less than 1000x540 free, the window gets as small as the free part, although the layout is not made for it.
+- A size is saved only after the user changed it. A window that was made to fit a small screen opens at full size on a larger one.
+- The list of found installs scrolls after four lines, so that it cannot push the status bar out.
 
 ### `patch-pictures`: see what a patch does
 
