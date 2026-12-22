@@ -1,0 +1,78 @@
+# PoeRedux: guide for agents
+
+PoeRedux is a Windows desktop app (.NET 10, Avalonia 12) that edits the game files of Path of Exile 1 and 2 and can put the originals back. This file holds the rules. What the app does for players is in [README.md](README.md).
+
+## Session
+
+1. Read [session-handoff.md](session-handoff.md), then `git log --oneline -10`.
+2. Run `./init.sh`. If it fails before you changed anything, fix or report that first.
+3. Work on one feature. For a `planned` one, read its section in its `spec` file first, and name the rules it covers, such as BI-2, in the tests. Set it to `in_progress` in [feature_list.json](feature_list.json); add an entry if it is new.
+4. Check it as its `verify` field says. Set `passing` only with `evidence`: date, what you ran, the result.
+5. Go through [clean-state-checklist.md](clean-state-checklist.md) and update the handoff.
+
+## Commands
+
+| Command | Use |
+|---|---|
+| `./init.sh` | Debug build, tests and `scripts/check.cs`. Run it before and after every change. |
+| `./init.sh --render` | Also draws the window to `artifacts/render`. Run it after UI changes and look at the PNGs. It opens a window briefly. |
+| `./init.sh --publish` | Also builds the release exe. Run it after changes to packages, project files, JSON or reflection. |
+| `dotnet test --project PoeRedux.Tests` | Only the tests. |
+| `dotnet run -c Release scripts/benchmark.cs` | Core timings. Use `--save-baseline` before a performance change. |
+| `scripts/cleanup.sh` | Reports leftovers. `--apply` deletes build output. |
+
+The tests run `PatchRunner` and `PatchIndex` on a small generated install (`PoeRedux.Tests/TestGame.cs`) with patches made for the test. `scripts/check.cs` covers the catalog, settings and backup store. Neither covers `Content.ggpk` or what a real patch does to real game files.
+
+On Windows the tests use the real `oo2core.dll`. There is no Oodle for macOS and Linux, so the build compiles a stand-in there with `cc`; compression itself is then not tested.
+
+## Map
+
+- `PoeRedux.Core/Patches`: one class per patch. `Infrastructure/` has `IPatch`, `PatchPlan`, `PatchCatalog` and the base classes `SwitchPatch` and `FolderSweepPatch`.
+- `PoeRedux.Core/Services`: `PatchRunner` (apply and restore), `PatchIndex` and `PatchArchive` (writing bundles and GGPK), `BackupManager`, `GameIndex` (opening), `AppSettings`, `RunLog`.
+- `PoeRedux.Core/Data`: readers for the game's table, stat description and icon formats.
+- `PoeRedux.Tests`: xunit tests. They run one at a time, because `BackupStore.BackupDirectory` is static.
+- `PoeRedux.Shell`: views, view models, and `Debugging/RenderMode.cs`, whose `@` ids draw special window states.
+
+## Safety rules
+
+- Never run Apply, Restore or Delete backup on a real game install unless the user asks for it. Use a copy.
+- Never touch `%LOCALAPPDATA%\PoeRedux`. Its backups can be the only way to undo a patch.
+- Pushing a `v*.*.*` tag publishes a GitHub release. Do it only when the user asks. Before it, `Version` in `PoeRedux.Shell.csproj` must match the tag, and the changelog in `.github/workflows/release.yml` must be the new one.
+
+## Invariants
+
+Apply and restore:
+
+- The write order in `PatchRunner.Run` is what makes a crash recoverable: originals reach the disk, then the backup list with the new hashes, then the index, and only then are old hashes dropped. The crash tests hold this in place; add one when you add a step.
+- A file the game replaced after an Apply never gets its old original back.
+- Patches always start from the original bytes, so applying twice gives the same result.
+- A backup belongs to one install, by the path of its game file. Open it with `BackupStore.Open(game, path, index)`, so that a moved game or a backup from 1.2.4 is recognised by the bytes it wrote.
+- `PatchIndex` writes only to `Folders/PoeRedux_N.bundle.bin`. It never appends to the game's bundles or another tool's.
+- Added files live only under `metadata/poeredux/`; `PatchPlan.IsObjectPath` enforces it.
+
+Patches:
+
+- A released `Id` never changes: saved settings use it.
+- A transform runs on worker threads. It must not modify its input or shared state, and returns null when it finds nothing to change. The "nothing found" warning depends on that null.
+- `SaveSettings` returns null when all options are at their defaults. `LoadSettings` ignores invalid values and never throws.
+- The two games differ. State which one you checked, and when, as the existing comments do.
+
+Build:
+
+- Release is fully trimmed. JSON goes through a source-generated context or `JsonNode`, never reflection. Debug does not show trimming faults.
+- Keep `CETCompat` false and `AssemblyName` `PoeRedux`; the project file says why.
+
+## Adding a patch
+
+1. Add the class in `PoeRedux.Core/Patches` and register it in `PatchCatalog`, only for games that have its files.
+2. Add its id to `Columns` in `PatchItemViewModel.cs` and to `PatchNotes.cs`.
+3. If it has options and is not a `SwitchPatch` or `FolderSweepPatch`, add a view model to `SettingsViewModel.For` and a view.
+4. Add it to the README table and `feature_list.json`.
+
+`scripts/check.cs` fails when step 2 or 4 is missing.
+
+## Style
+
+Match the code around you: short comments that give the reason, XML docs on public types, `StringComparison.Ordinal` for game text. `dotnet format` already reports whitespace in `UniqueItems.cs` and `GitHubUpdateChecker.cs`; do not mix that cleanup into other changes.
+
+What to build next, and why, is in [docs/product/roadmap.md](docs/product/roadmap.md) and [docs/product/requirements.md](docs/product/requirements.md). Quality grades are in [docs/harness/quality-document.md](docs/harness/quality-document.md). Reviews follow [docs/harness/evaluator-rubric.md](docs/harness/evaluator-rubric.md).

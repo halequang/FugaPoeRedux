@@ -1,0 +1,44 @@
+# Session handoff
+
+The current state for the next session. Rewrite it each time; git keeps the history.
+
+**Updated:** 2026-12-22, on top of 1883ad3 (app version 1.2.4)
+
+## State
+
+- Debug build: 0 warnings. `./init.sh --all` passes on macOS with SDK 10.0.405.
+- App code, `reapply-notice`: when the app opens, the status bar says if the game replaced patched files (`GameIndex.CountReplaced`, `MainWindowViewModel.CheckReplaced`).
+- App code, `backup-per-install`: each install has its own backup (`BackupStore.Find`, `Open`; `GameIndex.CheckBackup`). `PatchRunner.Run` and `Restore` now take the store. How it differs from the plan is in `requirements.md`.
+- App code, performance, from another session: `ReadRanges` in `PatchRunner`, used by `PatchIndex`, and the folder walk in `FolderSweepPatch` and `GameTree`. No test covers the folder walk.
+- App code, one fix in `PatchRunner`. Files that hold their known original, after a crash or a Verify integrity, are no longer reported as "re-patched after a game update", backed up twice or counted as patched.
+- Added: the agent harness (guides, feature list, `init.sh`, `scripts/`, `docs/harness/`, an LF rule in `.gitattributes`) and `PoeRedux.Tests` with 41 tests. `global.json` only selects the test runner that xunit 4 needs.
+- Nothing is committed.
+
+## In progress
+
+Nothing.
+
+## Known faults
+
+- Applying after Delete backup takes patched files for originals.
+
+## Not checked
+
+- `backup-per-install` with Steam and standalone on one PC. The owner will have to test it.
+- `reapply-notice` on a real install. The owner will test it.
+- All 18 patches, and Apply and Restore on a real install: they stay `unverified`.
+- The tests on Windows, where they use the real `oo2core.dll`.
+- `Content.ggpk`: no test covers it.
+- The release exe was built but not started: that needs Windows.
+- `init.sh` and `cleanup.sh` were run on macOS only, not in Git Bash or on Linux.
+
+## Next
+
+1. Build `lost-backup-guard` from `docs/product/requirements.md`.
+2. Choose whether CI should run `./init.sh` on every push. On a Windows runner it would also test with the real Oodle.
+3. Approve or change the priorities in `docs/product/roadmap.md`, and settle whether it is for this fork or for upstream. The 23 `planned` features are proposals.
+4. Next tests: `Content.ggpk`, then patch transforms on short samples.
+
+## Good to know
+
+- The update check asks for releases of `Gineticus/PoeRedux`, not of this fork.

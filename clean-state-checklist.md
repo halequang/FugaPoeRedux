@@ -1,0 +1,14 @@
+# Clean state checklist
+
+Go through this before you end a session. Report anything you could not tick, and do not hide it.
+
+- [ ] `./init.sh` passes. Add `--render` after UI changes and `--publish` after changes to packages, project files, JSON or reflection.
+- [ ] You looked at the PNGs if you ran `--render`.
+- [ ] `scripts/cleanup.sh` shows no debug leftovers, no whitespace errors and no file you cannot explain.
+- [ ] `feature_list.json`: nothing is `in_progress` unless the handoff says where it stopped, and every new `passing` has evidence.
+- [ ] A change you could not check in the game is `unverified`, and the handoff says so.
+- [ ] README, `PatchNotes.cs` and AGENTS.md match the new behavior.
+- [ ] `docs/harness/quality-document.md` is updated if a grade changed.
+- [ ] `session-handoff.md` describes the current state, not the history.
+- [ ] No game files, backups, logs or personal paths are in the diff.
+- [ ] Changes are committed only if the user asked. Otherwise the handoff lists them.
