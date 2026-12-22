@@ -1,6 +1,6 @@
 # Requirements
 
-Features that close gaps in how the app works today: six about backups and runs, six about [choosing, a new league and leaving](#part-2-choosing-patches-a-new-league-and-leaving), six about [patches that cannot do their job](#part-3-when-a-patch-cannot-do-its-job), six [around the game file](#part-4-around-the-game-file), and five about [getting the app and understanding it](#part-5-getting-the-app-and-understanding-it). A [last part](#part-6-the-roadmaps-next-features-in-detail) gives rules to four features of the roadmap. What players asked for is in [Part 7](#part-7-what-players-asked-for), and four gaps in the window and its options are in [Part 8](#part-8-seeing-it-reaching-it-and-doing-it-once). [Part 9](#part-9-after-an-update-and-when-something-goes-wrong) is about game updates and finding faults. What to build first, from all of them, is in [Build order](#build-order). The [roadmap](roadmap.md) starts from what users ask for; this starts from what the app does, checked on 2026-12-22 by running the real code on generated installs or by reading it. Nobody has reported these gaps in the upstream issues that were read, so how often they happen is unknown.
+Features that close gaps in how the app works today: six about backups and runs, six about [choosing, a new league and leaving](#part-2-choosing-patches-a-new-league-and-leaving), six about [patches that cannot do their job](#part-3-when-a-patch-cannot-do-its-job), six [around the game file](#part-4-around-the-game-file), and five about [getting the app and understanding it](#part-5-getting-the-app-and-understanding-it). A [last part](#part-6-the-roadmaps-next-features-in-detail) gives rules to four features of the roadmap. What players asked for is in [Part 7](#part-7-what-players-asked-for), and four gaps in the window and its options are in [Part 8](#part-8-seeing-it-reaching-it-and-doing-it-once). [Part 9](#part-9-after-an-update-and-when-something-goes-wrong) is about game updates and finding faults, and [Part 10](#part-10-originals-that-can-be-trusted) about two ways to lose originals without a word. What to build first, from all of them, is in [Build order](#build-order). The [roadmap](roadmap.md) starts from what users ask for; this starts from what the app does, checked on 2026-12-22 by running the real code on generated installs or by reading it. Nobody has reported these gaps in the upstream issues that were read, so how often they happen is unknown.
 
 Rules are numbered so that tests can name them. "Install" means one game file: a `Content.ggpk` or an `_.index.bin`.
 
@@ -11,7 +11,7 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 | | What | Why now |
 |---|---|---|
 | 1 | **Test the branch on Windows** with copies of real installs | Only the tests have run there, on GitHub. Start with `wrong-game`: with a real file of each game, Apply must be available |
-| 2 | `trusted-download` | Before the next release. `start-check` is built and needs a try on a clean Windows, `small-screens` on a small one, and `safe-release` in a test repository |
+| 2 | `checked-originals`, `patched-elsewhere`, then `trusted-download` | Before the next release. In the first two, Restore reports success and the originals are lost. `start-check` is built and needs a try on a clean Windows, `small-screens` on a small one, and `safe-release` in a test repository |
 | 3 | `find-game`: built, needs a look on a PC with each launcher | The most reported problem: #10, #14, #32, #42 |
 | 4 | `effect-presets`, `corpse-boss-revive`, `gone-choices` | Players die to what they cannot see: #71, #74. The first two need the owner to play: the test for `corpse-boss-revive` is in its section |
 | 5 | `right-advice`, then `apply-preflight` | Errors that do not say what to do. They share their texts, and a rule with `one-bad-patch` |
@@ -1214,6 +1214,72 @@ From the [roadmap](roadmap.md), where the steps are described. #48, #59 and #68 
 - *Given* a stop or a closed app in any round, *then* the choices are those from before.
 
 **Relation.** Each round is an ordinary Apply, so the backup rules hold. `apply-preflight` tells the player to close the game in each round.
+
+---
+
+## Part 10: originals that can be trusted
+
+Two gaps, found on 2026-12-23 by running Apply and Restore on generated installs. In both, Restore reports success while the game is not in its original state. No issue reports them, and a player could hardly tell: the app says that all is well.
+
+| Moment | What happens today | How it was found | Feature |
+|---|---|---|---|
+| Restore, after a byte in the backup archive changed, as on a failing disk | The wrong bytes are written into the game, "Restored 3 files" is shown, and the backup is deleted. The hash of the original is in the backup list, but is not compared | Run | `checked-originals` |
+| Apply, after Windows was installed again with the game on another drive, or from a second Windows account | The app shows no backup and takes patched files for originals: `a1` becomes `a11`. Restore then returns `a1` and reports success | Run, with another backup folder | `patched-elsewhere` |
+
+| | Feature | Size |
+|---|---|---|
+| **Now** | `checked-originals` | S |
+| **Now** | `patched-elsewhere` | M |
+
+**Checked, and no new gap.** When one of several archives is deleted, `lost-backup-guard` keeps its files listed.
+
+### `checked-originals`: never write a damaged original
+
+**As** a player, **I want** Restore to put back exactly what was there, **so that** "Restored" is true.
+
+**Rules**
+- **CO-1** Before an original from the backup is used, by Apply or by Restore, its hash is compared with the one in the backup list.
+- **CO-2** Apply stops before it writes anything: "3 originals in the backup are damaged. Click Restore original, then verify the game files in your launcher."
+- **CO-3** Restore puts back every good original and leaves the others as they are. The result is a warning with their number, and says to verify the game files.
+- **CO-4** Files that were not restored stay listed as patched without a backup, as in `lost-backup-guard`, so that the next Apply cannot take them for originals.
+- **CO-5** An archive with a damaged original is not deleted. It is kept, renamed, for a bug report.
+- **CO-6** A new original is read back from the archive and compared before the game file is changed. If it differs, nothing is written.
+- **CO-7** An entry without a hash, from an old version, is used as today, and the log says so.
+
+**Accepted when**
+- *Given* three patched files and one damaged original, *when* the user restores, *then* two hold their originals, the third is unchanged, and the result is a warning.
+- *Given* the same backup, *when* the user applies, *then* no game file changes.
+- *Given* an archive that cannot be opened at all, *then* CO-3 and CO-5 hold for all its files.
+
+**Check first.** What CO-6 costs in time with all patches on. `scripts/benchmark.cs` can measure it.
+
+**Relation.** `backup-repair` is about a damaged list, this about damaged originals. Its third example is covered here.
+
+### `patched-elsewhere`: notice patches without their backup
+
+**As** a player with a new Windows, or who shares the PC, **I want** to be told that the game is already patched, **so that** I do not lose the way back.
+
+**Rules**
+- **PE-1** Apply adds a small file under `metadata/poeredux/` to the game's index: the mark that this install is patched, with the number of its backup. Restore changes it to "restored", because restored originals stay in PoeRedux's bundles and would look patched without it.
+- **PE-2** The mark has no name of a person, account or PC.
+- **PE-3** If the mark says "patched" and this account has no backup with that number, Apply is off and nothing is written.
+- **PE-4** The message is: "This game is patched, but its backup is not in this Windows account. Restore it from the account that patched it, or verify the game files in your launcher."
+- **PE-5** A game whose index was replaced by an update or by verifying has no mark and no files in PoeRedux's bundles. It counts as clean.
+- **PE-6** An install without a mark and without a backup, but with files in PoeRedux's bundles, was patched or restored by an older version. The app cannot tell which, so it asks before the first Apply: "This game may still be patched. If you are not sure, verify the game files first." The default answer is to cancel.
+- **PE-7** The mark is written and changed in the same save of the index as the patches, so that a crash never separates them.
+
+**Accepted when**
+- *Given* a patched game and an empty backup folder, *when* the app opens, *then* PE-4 shows, and Apply changes no file.
+- *Given* the same game after verifying, *then* Apply works and backs up clean originals.
+- *Given* the first account again, *when* the user restores, *then* every original is back, and the second account can apply.
+- *Given* a restored game without a mark, *when* the user confirms PE-6, *then* Apply works.
+- All of these with `_.index.bin` and with `Content.ggpk`.
+
+**Check first.** Whether the game accepts such an extra file. Unique Items already adds objects in the same place, but `PatchPlan.IsObjectPath` has to allow the name.
+
+**Relation.** This also closes the fault that `lost-backup-guard` leaves open: a backup folder that was deleted by hand.
+
+**Open.** Should the backup be in the game folder instead? Every account would find it, and it would survive a new Windows. But it takes space on the game's drive, and a launcher or an uninstall may delete it. Not recommended without a test of each launcher.
 
 ---
 

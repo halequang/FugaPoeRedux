@@ -1008,6 +1008,38 @@
       "spec": "docs/product/requirements.md",
       "verify": "Tests with a made-up answer of the check, with and without a text. No network.",
       "evidence": null
+    },
+    {
+      "id": "checked-originals",
+      "area": "core",
+      "name": "Never write a damaged original",
+      "files": [
+        "PoeRedux.Core/Services/BackupManager.cs",
+        "PoeRedux.Core/Services/PatchRunner.cs"
+      ],
+      "status": "planned",
+      "priority": "now",
+      "source": "Gap analysis 2026-12-23, run on generated installs",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for CO-1 to CO-7 with a changed byte in the archive, with an index and with a Content.ggpk.",
+      "evidence": null
+    },
+    {
+      "id": "patched-elsewhere",
+      "area": "core",
+      "name": "Notice patches without their backup",
+      "files": [
+        "PoeRedux.Core/Services/BackupManager.cs",
+        "PoeRedux.Core/Services/PatchIndex.cs",
+        "PoeRedux.Core/Services/PatchRunner.cs",
+        "PoeRedux.Core/Services/GameIndex.cs"
+      ],
+      "status": "planned",
+      "priority": "now",
+      "source": "Gap analysis 2026-12-23, run on generated installs",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for PE-1 to PE-7 with a second backup folder, and a crash test for PE-7. Then two Windows accounts and a copy of a real install.",
+      "evidence": null
     }
   ]
 }
