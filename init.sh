@@ -85,7 +85,8 @@ for entry in $pids; do
   name=${entry%%:*}
   if wait "${entry##*:}"; then
     [ "$name" = check ] && cat "$logs/check.log"
-    [ "$name" = test ] && grep -E '^ +succeeded:' "$logs/test.log"
+    # On GitHub the line starts with a color code. It is only for information, so not finding it is no failure.
+    [ "$name" = test ] && { grep -oE 'succeeded: [0-9]+' "$logs/test.log" || true; }
     echo "ok   $name"
   else
     tail -40 "$logs/$name.log"
