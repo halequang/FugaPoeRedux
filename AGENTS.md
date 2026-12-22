@@ -37,7 +37,7 @@ On Windows the tests use the real `oo2core.dll`. There is no Oodle for macOS and
 
 - Never run Apply, Restore or Delete backup on a real game install unless the user asks for it. Use a copy.
 - Never touch `%LOCALAPPDATA%\PoeRedux`. Its backups can be the only way to undo a patch.
-- Pushing a `v*.*.*` tag publishes a GitHub release. Do it only when the user asks. Before it, `Version` in `PoeRedux.Shell.csproj` must match the tag, and the changelog in `.github/workflows/release.yml` must be the new one.
+- Pushing a `v*.*.*` tag builds a release as a draft, and the owner publishes it by hand. Push one only when the user asks. Before it, set `Version` in `PoeRedux.Shell.csproj`, give `CHANGELOG.md` a section for it, and run `dotnet run scripts/release.cs -- v1.2.5 artifacts/notes.md` with the new tag.
 
 ## Invariants
 

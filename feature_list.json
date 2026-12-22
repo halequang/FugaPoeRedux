@@ -732,14 +732,16 @@
       "name": "Publish only tested releases",
       "files": [
         ".github/workflows/release.yml",
-        "init.sh"
+        ".github/workflows/check.yml",
+        "scripts/release.cs",
+        "CHANGELOG.md"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "now",
       "source": "Gap analysis 2026-12-22, from the code",
       "spec": "docs/product/requirements.md",
       "verify": "The cases of RL-1 to RL-4 with tags in a test repository. Never with a tag in this one.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-22, macOS: scripts/release.cs wrote the text of the real 1.2.4 release plus the runtime line, and stopped for another version, a tag like v1.2.4-beta and a missing section. The workflows were only parsed: neither ran on GitHub, and no draft was made."
     },
     {
       "id": "trusted-download",

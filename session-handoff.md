@@ -19,6 +19,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `wrong-game`: Apply is off for a file of the other game (`GameIndex.GameOf`, `MainWindowViewModel.WrongGameText`), and `BackupStore.CheckOtherGame` stops work on an install patched under the other game.
 - App code, `find-game`: without a game file, `GameFinder` looks for installs, and the window fills in the one it finds or lists several (`MainWindowViewModel.FindInstallAsync`).
 - App code, `start-check`: at the start the app loads Oodle once (`OodleCheck`). If that fails, it says what is missing and keeps Apply and Restore off (`MainWindowViewModel.OodleProblem`).
+- Release, `safe-release`: `check.yml` runs `./init.sh` on Windows for every pushed branch. A tag makes a draft with the text from `CHANGELOG.md`, after `scripts/release.cs` compared it with `Version`.
 - Everything is committed and pushed on branch `feature/backup-per-install`.
 
 ## In progress
@@ -31,6 +32,7 @@ Nothing.
 
 ## Not checked
 
+- `safe-release`: the workflows never ran. The first push shows if `check.yml` works; the release needs a tag in a test repository.
 - `start-check` on a Windows without the Visual C++ runtime, such as Windows Sandbox.
 - **`wrong-game` with a real file of each game: do this first.** With the right game chosen, Apply must be on.
 - `find-game` on a PC with Steam, Epic or the standalone client. The places it looks in are known from other sources, listed in `requirements.md`.
@@ -47,7 +49,7 @@ Nothing.
 ## Next
 
 1. Follow "Build order" in `docs/product/requirements.md`. It starts with a test on Windows by the owner.
-2. Choose whether CI should run `./init.sh` on every push. On a Windows runner it would also test with the real Oodle.
+2. Read the first run of `check.yml` on GitHub: it is also the first test with the real Oodle.
 3. Approve or change the priorities in `docs/product/roadmap.md`, and settle whether it is for this fork or for upstream. The `planned` features are proposals.
 4. Next tests: `Content.ggpk`, then patch transforms on short samples.
 

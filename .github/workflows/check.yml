@@ -1,0 +1,29 @@
+name: Check
+
+# The tests on Windows, with the real Oodle. A release runs them too, and stops if one fails.
+on:
+  push:
+    branches:
+      - '**'
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '10.0.x'
+
+    - name: Build, tests and scripts/check.cs
+      run: ./init.sh
+      shell: bash

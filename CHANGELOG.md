@@ -1,0 +1,24 @@
+# Changelog
+
+One section per version, newest first. The release takes the text of its version from here, and stops when there is none. Before a release, rename "Unreleased" to the version.
+
+## Unreleased
+
+- **Find the game**: Without a game file, PoeRedux looks for the installs of Steam, Epic and the standalone client.
+- **Several installs**: Each install has its own backup.
+- **Game updates**: When the app opens, it says if the game replaced patched files.
+- **Wrong game**: Apply is off when the chosen file is from the other game, and one click switches to the right one.
+- **Delete backup**: Files that are still patched are never taken for originals. Apply stops until the game files are verified.
+- **Missing runtime**: The app says when Windows lacks the Visual C++ runtime, and links to Microsoft's page.
+- **Clearer results**: The app names patches with nothing chosen, and unique items that the game does not have.
+- **All on**: It no longer turns on Black Screen.
+
+## 1.2.4
+
+- **Unique Items** — Show selected unique drops on the minimap in both games. Search by name, filter by selection and choose an icon for each item. The name and icon stay on the map until pickup. Only identifiable variants appear in the list.
+- **Monster Icons** — With `Unknown` enabled, distant monsters can now appear on the minimap while asleep. The patch also restores missing markers when monsters wake up.
+- **Color Mods** — The mod list now loads from your installed game when you open the panel. New supported modifiers appear after game updates without waiting for a PoeRedux release.
+- **Delirium** — In PoE 2, the patch now removes the second fog layer and the initial burst of fog while keeping the directional wind ribbons. Effects and Particles can still hide the ribbons.
+- **Effects and Particles** — Updated the default kept folders in PoE 2 to preserve more boss mechanics, attack warnings and interactive objects. You can edit the exclusions in each patch.
+- **Patch storage** — Apply and Restore now compact affected bundles to limit disk usage. Previous bundles stay in place until the new index is saved.
+- **Memory usage** — PoeRedux now releases temporary game data after loading minimap icons, unique items and mod descriptions.

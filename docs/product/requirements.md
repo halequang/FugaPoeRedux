@@ -11,7 +11,7 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 | | What | Why now |
 |---|---|---|
 | 1 | **Test the branch on Windows** with copies of real installs | Nothing on it has run there. Start with `wrong-game`: with a real file of each game, Apply must be available |
-| 2 | `safe-release`, `trusted-download` | Before the next release. `start-check` is built and needs a try on a clean Windows |
+| 2 | `trusted-download` | Before the next release. `start-check` is built and needs a try on a clean Windows, `safe-release` one in a test repository |
 | 3 | `find-game`: built, needs a look on a PC with each launcher | The most reported problem: #10, #14, #32, #42 |
 | 4 | `effect-presets`, `corpse-boss-revive` | Players die to what they cannot see: #71, #74. Both need the owner to play: the test for `corpse-boss-revive` is in its section |
 | 5 | `right-advice`, then `apply-preflight` | Errors that do not say what to do. They share their texts, and a rule with `one-bad-patch` |
@@ -572,7 +572,7 @@ Five more gaps, found on 2026-12-22 by following a release from the tag to a pla
 
 | Moment | What happens today | How it was found | Feature |
 |---|---|---|---|
-| Publish a release | A tag builds and publishes at once. No test runs, the version is not compared with the tag, and the changelog is text in the workflow that still describes 1.2.4 | Read | `safe-release` |
+| Publish a release | A tag builds and publishes at once. No test runs, the version is not compared with the tag, and the changelog is text in the workflow that still describes 1.2.4. Built | Read | `safe-release` |
 | Download the exe | It is not signed, the release gives no checksum, and the README does not say what Windows may show | Read | `trusted-download` |
 | Read what a patch does | 10 of 18 descriptions name a game file or a file type, such as `postprocessuber.hlsl`. None says what the player may miss | Read | `plain-notes` |
 | See colored mods | With one form of red-green color blindness, Annoying and Good differ by 2.3 and Great and Neutral by 3.6. With normal sight it is 75.9 and 57.2 | Computed | `clear-colors` |
@@ -580,7 +580,7 @@ Five more gaps, found on 2026-12-22 by following a release from the tag to a pla
 
 | | Feature | Size |
 |---|---|---|
-| **Now** | `safe-release` | S |
+| **Built** | `safe-release` | S |
 | **Now** | `trusted-download` | S |
 | **Next** | `plain-notes` | S |
 | **Next** | `clear-colors` | M |
@@ -602,6 +602,11 @@ Five more gaps, found on 2026-12-22 by following a release from the tag to a pla
 - *Given* a correct tag, *then* a draft with the right changelog and one exe appears.
 
 **Check first.** `init.sh` was never run in Git Bash on Windows.
+
+**Built** on 2026-12-22, and not yet run on GitHub. Choices made while building it:
+- `check.yml` runs `./init.sh` on Windows for every pushed branch, and `release.yml` calls it first.
+- `scripts/release.cs` compares the tag with `Version` and takes the text from `CHANGELOG.md`. It can be run by hand before a tag.
+- The draft is made with GitHub's own `gh`, so no program of a third party can write to the releases.
 
 ### `trusted-download`: know that the file is the real one
 

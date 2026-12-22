@@ -6,54 +6,43 @@ on:
       - 'v*.*.*'  # Triggers on version tags like v1.0.0
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+
   build-and-release:
+    needs: check
     runs-on: windows-latest
-    
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
-      
+
     - name: Setup .NET
       uses: actions/setup-dotnet@v4
       with:
         dotnet-version: '10.0.x'
-        
+
+    - name: Compare the tag with the version and read the changelog
+      run: dotnet run scripts/release.cs -- "$TAG" notes.md
+      shell: bash
+
     - name: Build Release
       run: dotnet publish PoeRedux.Shell/PoeRedux.Shell.csproj -c Release -o ./publish
-      
+
     - name: Rename executable
-      run: |
-        Move-Item -Path ./publish/PoeRedux.exe -Destination ./PoeRedux-${{ github.ref_name }}-win-x64.exe
-      shell: pwsh
-      
-    - name: Create GitHub Release
-      uses: softprops/action-gh-release@v2
-      with:
-        files: |
-          PoeRedux-${{ github.ref_name }}-win-x64.exe
-        body: |
-          ## PoE Redux ${{ github.ref_name }}
+      run: mv publish/PoeRedux.exe "PoeRedux-$TAG-win-x64.exe"
+      shell: bash
 
-          ### Changelog
-          - **Unique Items** — Show selected unique drops on the minimap in both games. Search by name, filter by selection and choose an icon for each item. The name and icon stay on the map until pickup. Only identifiable variants appear in the list.
-          - **Monster Icons** — With `Unknown` enabled, distant monsters can now appear on the minimap while asleep. The patch also restores missing markers when monsters wake up.
-          - **Color Mods** — The mod list now loads from your installed game when you open the panel. New supported modifiers appear after game updates without waiting for a PoeRedux release.
-          - **Delirium** — In PoE 2, the patch now removes the second fog layer and the initial burst of fog while keeping the directional wind ribbons. Effects and Particles can still hide the ribbons.
-          - **Effects and Particles** — Updated the default kept folders in PoE 2 to preserve more boss mechanics, attack warnings and interactive objects. You can edit the exclusions in each patch.
-          - **Patch storage** — Apply and Restore now compact affected bundles to limit disk usage. Previous bundles stay in place until the new index is saved.
-          - **Memory usage** — PoeRedux now releases temporary game data after loading minimap icons, unique items and mod descriptions.
-
-          ### Installation
-          1. Download `PoeRedux-${{ github.ref_name }}-win-x64.exe`
-          2. Run the executable
-          
-          ### System Requirements
-          - Windows 10 version 2004 or later
-          - .NET 10.0 Runtime (included in self-contained build)
-        draft: false
-        prerelease: false
+    # A draft: players and the app's update check see it only after the owner publishes it by hand.
+    - name: Create the draft of the release
+      run: gh release create "$TAG" "PoeRedux-$TAG-win-x64.exe" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "$TAG" --notes-file notes.md
+      shell: bash
       env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        GH_TOKEN: ${{ github.token }}
