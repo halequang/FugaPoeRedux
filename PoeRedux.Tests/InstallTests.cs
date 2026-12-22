@@ -89,7 +89,10 @@ public class InstallTests
         game.Apply(Append("1", A));
 
         Assert.NotNull(BackupStore.Find(PoeGame.PoE1, game.IndexPath.ToUpperInvariant()));
-        Assert.NotNull(BackupStore.Find(PoeGame.PoE1, "/" + game.IndexPath[1..].Replace('/', '\\')));
+        // The other slash everywhere but in the root, which has to stay one that this system knows.
+        var root = Path.GetPathRoot(game.IndexPath)!;
+        var (from, to) = OperatingSystem.IsWindows() ? ('\\', '/') : ('/', '\\');
+        Assert.NotNull(BackupStore.Find(PoeGame.PoE1, root + game.IndexPath[root.Length..].Replace(from, to)));
         Assert.Null(BackupStore.Find(PoeGame.PoE1, game.IndexPath + "2"));
     }
 

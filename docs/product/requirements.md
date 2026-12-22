@@ -603,7 +603,7 @@ Five more gaps, found on 2026-12-22 by following a release from the tag to a pla
 
 **Check first.** `init.sh` was never run in Git Bash on Windows.
 
-**Built** on 2026-12-22, and not yet run on GitHub. Choices made while building it:
+**Built** on 2026-12-22. `check.yml` runs on GitHub; `release.yml` has not run yet. Choices made while building it:
 - `check.yml` runs `./init.sh` on Windows for every pushed branch, and `release.yml` calls it first.
 - `scripts/release.cs` compares the tag with `Version` and takes the text from `CHANGELOG.md`. It can be run by hand before a tag.
 - The draft is made with GitHub's own `gh`, so no program of a third party can write to the releases.

@@ -7,7 +7,7 @@ using Xunit;
 namespace PoeRedux.Tests;
 
 /// <summary>Finding installs from made-up launcher files. The FG rules are in docs/product/requirements.md.</summary>
-public sealed class FindGameTests : IDisposable
+public sealed class FindGameTests : IAsyncDisposable
 {
     private const string Ggg = @"HKCU\SOFTWARE\GrindingGearGames\";
     private const string UninstallKey = @"HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall";
@@ -15,7 +15,18 @@ public sealed class FindGameTests : IDisposable
     private readonly string _pc = Directory.CreateTempSubdirectory("poeredux-find-").FullName;
     private readonly FakeRegistry _registry = new();
 
-    public void Dispose() => Directory.Delete(_pc, true);
+    private MainWindowViewModel? _window;
+
+    // Windows does not delete a file that the window's check still has open.
+    public async ValueTask DisposeAsync()
+    {
+        if (_window is not null)
+        {
+            await _window.InstallSearch;
+            await _window.InstallCheck;
+        }
+        Directory.Delete(_pc, true);
+    }
 
     private sealed class FakeRegistry : IRegistryReader
     {
@@ -202,7 +213,7 @@ public sealed class FindGameTests : IDisposable
         settings.For(PoeGame.PoE1).Path = savedPath;
         settings.For(PoeGame.PoE1).Selected = ["camera"];
         settings.Save();
-        return new MainWindowViewModel(checkForUpdate: false, finder ?? Finder());
+        return _window = new MainWindowViewModel(checkForUpdate: false, finder ?? Finder());
     }
 
     private string[] Logs => Directory.Exists(At("Logs")) ? Directory.GetFiles(At("Logs")) : [];

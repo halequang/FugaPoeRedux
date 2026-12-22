@@ -32,7 +32,7 @@ Nothing.
 
 ## Not checked
 
-- `safe-release`: the workflows never ran. The first push shows if `check.yml` works; the release needs a tag in a test repository.
+- `safe-release`: `check.yml` runs on GitHub, but `release.yml` never ran. It needs a tag in a test repository.
 - `start-check` on a Windows without the Visual C++ runtime, such as Windows Sandbox.
 - **`wrong-game` with a real file of each game: do this first.** With the right game chosen, Apply must be on.
 - `find-game` on a PC with Steam, Epic or the standalone client. The places it looks in are known from other sources, listed in `requirements.md`.
@@ -41,7 +41,7 @@ Nothing.
 - `missing-uniques` on a real install, with a made-up name in the settings.
 - `reapply-notice` on a real install. The owner will test it.
 - All 18 patches, and Apply and Restore on a real install: they stay `unverified`.
-- The tests on Windows, where they use the real `oo2core.dll`.
+- On Windows with the real Oodle, 184 of 187 tests passed at 164ee81. The other three failed because of faults in the tests, which are fixed since. See the newest run of `check.yml`.
 - A real `Content.ggpk`. The tests use a small generated one, and cannot tell whether the game accepts a patched one.
 - The release exe was built but not started: that needs Windows.
 - `init.sh` and `cleanup.sh` were run on macOS only, not in Git Bash or on Linux.
@@ -49,7 +49,7 @@ Nothing.
 ## Next
 
 1. Follow "Build order" in `docs/product/requirements.md`. It starts with a test on Windows by the owner.
-2. Read the first run of `check.yml` on GitHub: it is also the first test with the real Oodle.
+2. Look at the newest run of `check.yml` on GitHub. It is the test with the real Oodle, and it must pass before a release.
 3. Approve or change the priorities in `docs/product/roadmap.md`, and settle whether it is for this fork or for upstream. The `planned` features are proposals.
 4. Next tests: patch transforms on short samples.
 
