@@ -878,6 +878,66 @@
       "spec": "docs/product/requirements.md",
       "verify": "First find the file that draws the marker. Then screenshots of both games, alone and in a party.",
       "evidence": null
+    },
+    {
+      "id": "small-screens",
+      "area": "ui",
+      "name": "The whole window fits",
+      "files": [
+        "PoeRedux.Shell/Views/MainWindow.axaml",
+        "PoeRedux.Shell/Views/MainWindow.axaml.cs",
+        "PoeRedux.Core/Services/AppSettings.cs"
+      ],
+      "status": "planned",
+      "priority": "now",
+      "source": "Gap analysis 2026-12-23, from the code and the window",
+      "spec": "docs/product/requirements.md",
+      "verify": "The window on Windows at 1366x768 and 125%, with and without the list of installs.",
+      "evidence": null
+    },
+    {
+      "id": "patch-pictures",
+      "area": "ui",
+      "name": "Pictures of what a patch does",
+      "files": [
+        "PoeRedux.Shell/Views/MainWindow.axaml",
+        "PoeRedux.Shell/ViewModels/PatchNotes.cs"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "Gap analysis 2026-12-23, from the code and the window",
+      "spec": "docs/product/requirements.md",
+      "verify": "Pictures taken by the owner. One person who does not know the app says what they show.",
+      "evidence": null
+    },
+    {
+      "id": "copy-to-other-game",
+      "area": "ui",
+      "name": "Copy choices to the other game",
+      "files": [
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
+        "PoeRedux.Core/Services/AppSettings.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "Gap analysis 2026-12-23, from the code and the window",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for CG-2 to CG-6 in both directions.",
+      "evidence": null
+    },
+    {
+      "id": "spoken-status",
+      "area": "ui",
+      "name": "Names and results for screen readers",
+      "files": [
+        "PoeRedux.Shell/Views/MainWindow.axaml"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "Gap analysis 2026-12-23, from the code and the window",
+      "spec": "docs/product/requirements.md",
+      "verify": "The test of SP-5, and Narrator on Windows.",
+      "evidence": null
     }
   ]
 }

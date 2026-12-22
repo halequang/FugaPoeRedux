@@ -1,6 +1,6 @@
 # Requirements
 
-Features that close gaps in how the app works today: six about backups and runs, six about [choosing, a new league and leaving](#part-2-choosing-patches-a-new-league-and-leaving), six about [patches that cannot do their job](#part-3-when-a-patch-cannot-do-its-job), six [around the game file](#part-4-around-the-game-file), and five about [getting the app and understanding it](#part-5-getting-the-app-and-understanding-it). A [last part](#part-6-the-roadmaps-next-features-in-detail) gives rules to four features of the roadmap. What players asked for is in [Part 7](#part-7-what-players-asked-for). What to build first, from all of them, is in [Build order](#build-order). The [roadmap](roadmap.md) starts from what users ask for; this starts from what the app does, checked on 2026-12-22 by running the real code on generated installs or by reading it. Nobody has reported these gaps in the upstream issues that were read, so how often they happen is unknown.
+Features that close gaps in how the app works today: six about backups and runs, six about [choosing, a new league and leaving](#part-2-choosing-patches-a-new-league-and-leaving), six about [patches that cannot do their job](#part-3-when-a-patch-cannot-do-its-job), six [around the game file](#part-4-around-the-game-file), and five about [getting the app and understanding it](#part-5-getting-the-app-and-understanding-it). A [last part](#part-6-the-roadmaps-next-features-in-detail) gives rules to four features of the roadmap. What players asked for is in [Part 7](#part-7-what-players-asked-for), and four gaps in the window and its options are in [Part 8](#part-8-seeing-it-reaching-it-and-doing-it-once). What to build first, from all of them, is in [Build order](#build-order). The [roadmap](roadmap.md) starts from what users ask for; this starts from what the app does, checked on 2026-12-22 by running the real code on generated installs or by reading it. Nobody has reported these gaps in the upstream issues that were read, so how often they happen is unknown.
 
 Rules are numbered so that tests can name them. "Install" means one game file: a `Content.ggpk` or an `_.index.bin`.
 
@@ -10,8 +10,8 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 
 | | What | Why now |
 |---|---|---|
-| 1 | **Test the branch on Windows** with copies of real installs | Nothing on it has run there. Start with `wrong-game`: with a real file of each game, Apply must be available |
-| 2 | `trusted-download` | Before the next release. `start-check` is built and needs a try on a clean Windows, `safe-release` one in a test repository |
+| 1 | **Test the branch on Windows** with copies of real installs | Only the tests have run there, on GitHub. Start with `wrong-game`: with a real file of each game, Apply must be available |
+| 2 | `trusted-download`, `small-screens` | Before the next release: both are small, and on a small laptop Apply may be out of reach. `start-check` is built and needs a try on a clean Windows, `safe-release` one in a test repository |
 | 3 | `find-game`: built, needs a look on a PC with each launcher | The most reported problem: #10, #14, #32, #42 |
 | 4 | `effect-presets`, `corpse-boss-revive` | Players die to what they cannot see: #71, #74. Both need the owner to play: the test for `corpse-boss-revive` is in its section |
 | 5 | `right-advice`, then `apply-preflight` | Errors that do not say what to do. They share their texts, and a rule with `one-bad-patch` |
@@ -939,6 +939,93 @@ Five features from the upstream issues. All 77 issues and pull requests were rea
 |---|---|
 | A route for PoE 2 quests (#58) | The upstream author said no. It also needs the player's position, like #62 in the roadmap |
 | Shrink `Content.ggpk` (#34) | It rewrites the game's largest file for one request. An error there costs a full download |
+
+---
+
+## Part 8: seeing it, reaching it, and doing it once
+
+Four more gaps, checked on 2026-12-23. "Run" means that the real code or window was run on macOS. No issue asks for these, so how many players they affect is unknown.
+
+| Moment | What happens today | How it was found | Feature |
+|---|---|---|---|
+| Open the app on a small screen | The window is never smaller than 1000x640. A 1366x768 screen at 125% has about 1093x614, less the taskbar, so the bar with Apply may be off the screen | Read; with the limit removed, the window was drawn at 1092x566 and everything could be reached | `small-screens` |
+| Choose a patch | Color Mods and Minimap have a preview. The others are described in words only, and the README has one picture, of the window | Read | `patch-pictures` |
+| Play both games | Every option is set twice. 17 of the 18 patches are in both games, 11 of them with options | Run | `copy-to-other-game` |
+| Use a keyboard or a screen reader | Apply has Ctrl+Enter and focus is visible. But the path field and the three window buttons have no name, and nothing announces the result | Run for the names, read for the rest | `spoken-status` |
+
+| | Feature | Size |
+|---|---|---|
+| **Now** | `small-screens` | S |
+| **Next** | `patch-pictures` | M |
+| **Later** | `copy-to-other-game` | M |
+| **Later** | `spoken-status` | S |
+
+**Checked, and no gap.** Changed lists of kept folders do get new default folders after an update: only the differences from the defaults are saved.
+
+### `small-screens`: the whole window fits
+
+**As** a player with a small laptop, **I want** to see the whole window, **so that** I can reach Apply.
+
+**Rules**
+- **SC-1** The window can be made as small as 1000x540.
+- **SC-2** It never opens larger than the free part of the screen, without the taskbar.
+- **SC-3** The status bar with Apply is always visible. The tiles and the panel scroll.
+- **SC-4** The app remembers the size, and whether it was maximized. If the saved size no longer fits, SC-2 applies.
+
+**Accepted when** *given* 1366x768 at 125% on Windows, *when* the app opens, *then* the title bar and Apply are both visible, also with the list of found installs open.
+
+**Check first.** What Windows does today in this case. It was calculated, not seen.
+
+**Limit.** At 150% that screen is only about 911 wide. This would need another layout, and is not part of this.
+
+### `patch-pictures`: see what a patch does
+
+**As** a new player, **I want** to see the game before and after, **so that** I can choose without trying 18 patches one by one.
+
+**Rules**
+- **PP-1** The panel of a patch shows two small pictures of the same place: without and with the patch.
+- **PP-2** The first are the patches where words help least: Light, Environment, Screen Filters, Delirium, Effects and Particles.
+- **PP-3** Each picture is taken with only that patch on, at its defaults, and names the game and the date.
+- **PP-4** The pictures come with the app. Nothing is downloaded.
+- **PP-5** A patch without pictures looks as it does today.
+- **PP-6** All pictures together add at most 3 MB to the exe, which has 23 MB today.
+
+**Accepted when** someone who does not know the app can say, from the pictures alone, what each patch of PP-2 does.
+
+**Needs the owner.** Only someone with the game can take the pictures. They should show no names of other players and no chat.
+
+**Relation.** `plain-notes` improves the words in the same place. The pictures can also go into the README.
+
+### `copy-to-other-game`: set it up once
+
+**As** a player of both games, **I want** to take my choices along, **so that** I do not set everything twice.
+
+**Rules**
+- **CG-1** One action: "Copy my choices to PoE 2", or to PoE 1.
+- **CG-2** It takes along which patches are on, and the options that mean the same in both games: Camera, Minimap, and the switches of Environment, Light and Screen Filters.
+- **CG-3** It leaves out what belongs to one game: the game path, unique items, mod lines, icons, and lists of kept folders. The app says so before it copies.
+- **CG-4** It asks first, because it replaces choices, and one click brings the old ones back.
+- **CG-5** Patches that the other game does not have are left out.
+- **CG-6** It changes settings only. No game file is touched before Apply.
+
+**Accepted when** *given* a zoom of 3.1 and an own list of kept folders in PoE 1, *when* copied, *then* PoE 2 has the zoom, and its own list of kept folders is unchanged.
+
+**Why CG-3.** Loading accepts everything: a unique item that was saved for PoE 1 was also accepted for PoE 2. The app has to choose what fits.
+
+**Relation.** `profiles` would cover part of this. If it is built first, build this on top of it. CG-4 can use `undo-reset`.
+
+### `spoken-status`: names and results for screen readers
+
+**As** a player who uses a screen reader or only a keyboard, **I want** to hear what a control is and how Apply ended, **so that** I can use the app without seeing the status bar.
+
+**Rules**
+- **SP-1** The path field and the minimize, maximize and close buttons have names.
+- **SP-2** The result of Apply and Restore is announced when it appears. The stages in between are not: there are too many.
+- **SP-3** The state that the dot shows by color is also in the announced text: "Warning" or "Error" comes first.
+- **SP-4** F6 moves between the patches, the panel and the status bar. Today the window has 57 places where Tab stops.
+- **SP-5** A test fails when a control that can have focus has no name.
+
+**Accepted when** Narrator on Windows reads the name of every control in the window, and the result of an Apply on a copy.
 
 ---
 
