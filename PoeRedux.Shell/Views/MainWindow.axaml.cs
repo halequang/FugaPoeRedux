@@ -94,11 +94,11 @@ public partial class MainWindow : Window, IWindowServices
         vm.SaveSettings();
     }
 
-    public async Task<string?> PickGameFileAsync(string? currentPath)
+    public async Task<string?> PickGameFileAsync(string? startFolder)
     {
         IStorageFolder? start = null;
-        if (!string.IsNullOrWhiteSpace(currentPath) && Path.GetDirectoryName(currentPath.Trim()) is { } dir && Directory.Exists(dir))
-            start = await StorageProvider.TryGetFolderFromPathAsync(dir);
+        if (startFolder is not null && Directory.Exists(startFolder))
+            start = await StorageProvider.TryGetFolderFromPathAsync(startFolder);
 
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {

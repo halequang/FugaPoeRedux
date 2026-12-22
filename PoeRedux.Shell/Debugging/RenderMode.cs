@@ -31,6 +31,7 @@ internal static class RenderMode
         AppSettings.FilePath = Path.Combine(outDir, "settings.json");
         BackupStore.BackupDirectory = System.Environment.GetEnvironmentVariable("POEREDUX_RENDER_BACKUPS") ?? Path.Combine(outDir, "backups");
         RunLog.LogDirectory = Path.Combine(outDir, "logs");
+        GameFinder.Current = null; // the picture must not depend on this PC's games
         var settings = new System.Text.Json.Nodes.JsonObject
         {
             ["game"] = game,
@@ -79,6 +80,13 @@ internal static class RenderMode
                             vm.Stage = "Checking 21,504/65,145";
                             vm.ProgressMax = 65145;
                             vm.Progress = 21504;
+                            break;
+                        case "@installs":
+                            vm.Installs =
+                            [
+                                new FoundInstall(vm.Game, "Steam", Path.Combine("D:", "SteamLibrary", "steamapps", "common", "Path of Exile", "Bundles2", "_.index.bin")),
+                                new FoundInstall(vm.Game, "Standalone", Path.Combine("C:", "Program Files (x86)", "Grinding Gear Games", "Path of Exile", "Content.ggpk")),
+                            ];
                             break;
                         case "@confirm":
                             vm.IsBusy = false;

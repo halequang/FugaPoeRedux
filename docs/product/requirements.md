@@ -12,7 +12,7 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 |---|---|---|
 | 1 | **Test the branch on Windows** with copies of real installs | Nothing on it has run there. Start with `wrong-game`: with a real file of each game, Apply must be available |
 | 2 | `start-check`, `safe-release`, `trusted-download` | Before the next release. Without `start-check` the app cannot open a game on some PCs: #19, #34, #38 |
-| 3 | `find-game` | The most reported problem that is still open: #10, #14, #32, #42 |
+| 3 | `find-game`: built, needs a look on a PC with each launcher | The most reported problem: #10, #14, #32, #42 |
 | 4 | `effect-presets`, `corpse-boss-revive` | Players die to what they cannot see: #71, #74. Both need the owner to play: the test for `corpse-boss-revive` is in its section |
 | 5 | `right-advice`, then `apply-preflight` | Errors that do not say what to do. They share their texts, and a rule with `one-bad-patch` |
 | 6 | `undo-reset`, then `save-choices` | In this order: once choices are saved at once, a wrong Reset is too |
@@ -715,7 +715,21 @@ No new features: these four were stories in the [roadmap](roadmap.md), too open 
 - *Given* a library list that names a drive that is unplugged, *then* the other libraries are still searched.
 - *Given* a broken `libraryfolders.vdf`, *then* the app starts as today.
 
-**Check first.** The places in FG-2 are from general knowledge, not from a PC. Confirm each, and each game's id at Steam and Epic, before relying on them.
+**Built** on 2026-12-22, tested with made-up launcher files only. How sure each place in FG-2 is:
+
+| Place | Source |
+|---|---|
+| Steam's registry key, `libraryfolders.vdf`, the folder names | Upstream pull request #26 by oubahell (closed, not merged), whose author reports trying it on a PC. No code was taken from it |
+| Steam's id for PoE 2, 2694490 | The game's store page |
+| Steam's id for PoE 1, 238960 | SteamDB, which does not name the game clearly |
+| The standalone key of PoE 2 | A post in the game's forum. PoE 1's is assumed to be alike |
+| Epic's manifest folder and format | Other tools. Nobody confirmed the name that Epic gives the games |
+
+Choices made while building it:
+- A standalone install may have only `_.index.bin`, so both files are looked for. The Windows uninstall list is a second place to look.
+- FG-3: the launcher says which game it is. The file itself is read only after it is filled in, and then the switch of `wrong-game` is offered.
+- FG-7: a log is written once per start, and only if something could not be read or nothing was found. Otherwise the logs of Apply would be pushed out.
+- FG-8: a launcher that takes too long is left out, and the results of the others count.
 
 **Relation.** The list is the one of `recent-installs`. `starter-set` shows after this.
 

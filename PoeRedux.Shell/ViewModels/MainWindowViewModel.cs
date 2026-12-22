@@ -10,7 +10,8 @@ namespace PoeRedux.ViewModels;
 /// <summary>What the view model needs from the window.</summary>
 public interface IWindowServices
 {
-    Task<string?> PickGameFileAsync(string? currentPath);
+    /// <param name="startFolder">The folder the dialog opens in, or null for the system's choice.</param>
+    Task<string?> PickGameFileAsync(string? startFolder);
     Task<bool> ConfirmAsync(string title, string message, string confirm, string cancel);
     void Open(string pathOrUrl);
 }
@@ -33,13 +34,20 @@ public partial class MainWindowViewModel : ObservableObject
     private Notice? _replacedNotice;
     private Task _replacedCheck = Task.CompletedTask;
 
+    private readonly GameFinder? _finder;
+    private Notice? _foundNotice;
+    private string? _likelyFolder;
+    private bool _searchLogged;
+
     // The path to keep for this game when the chosen file turns out to be the other game's.
     private string _ownPath = "";
 
-    public MainWindowViewModel() : this(checkForUpdate: true) { }
+    public MainWindowViewModel() : this(checkForUpdate: true, GameFinder.Current) { }
 
-    public MainWindowViewModel(bool checkForUpdate)
+    /// <param name="finder">Looks for the game file when there is none, or null to never look.</param>
+    public MainWindowViewModel(bool checkForUpdate, GameFinder? finder = null)
     {
+        _finder = finder;
         LoadGame(_settings.Game);
         if (checkForUpdate)
             _ = CheckForUpdateAsync();
@@ -47,6 +55,18 @@ public partial class MainWindowViewModel : ObservableObject
 
     /// <summary>The running or last look at the chosen game file.</summary>
     public Task InstallCheck => _replacedCheck;
+
+    /// <summary>The running or last search for installs.</summary>
+    public Task InstallSearch { get; private set; } = Task.CompletedTask;
+
+    /// <summary>The installs to choose from, when there are several and no game file is chosen.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasInstalls), nameof(InstallsText))]
+    public partial IReadOnlyList<FoundInstall> Installs { get; set; } = [];
+
+    public bool HasInstalls => Installs.Count > 0;
+
+    public string InstallsText => $"Found {Installs.Count} installs of {WrongGameException.ShortName(Game)}. Choose the one to patch.";
 
     public IWindowServices? Window { get; set; }
 
@@ -205,6 +225,51 @@ public partial class MainWindowViewModel : ObservableObject
         RefreshBackup();
         _switchingGame = false;
         CheckReplaced();
+        Installs = [];
+        if (_finder is not null && NeedsFile)
+            InstallSearch = FindInstallAsync(_finder, game, GamePath);
+    }
+
+    // Nothing chosen yet, or the file is gone. A path that works is never replaced.
+    private bool NeedsFile => GamePath.Trim() is var path && (path.Length == 0 || !File.Exists(path));
+
+    /// <summary>Fills in the game file when one install is found, and offers a choice when there are several.</summary>
+    private async Task FindInstallAsync(GameFinder finder, PoeGame game, string path)
+    {
+        var found = await finder.FindAsync();
+        _likelyFolder = found.LikelyFolder;
+        var installs = found.Installs.Where(i => i.Game == game).ToList();
+        LogSearch(found, game, installs.Count);
+        // The user may have switched the game or typed a path in the meantime.
+        if (IsBusy || game != Game || path != GamePath)
+            return;
+        if (installs.Count > 1)
+            Installs = installs;
+        if (installs.Count != 1)
+            return;
+        GamePath = installs[0].Path;
+        var launcher = installs[0].Launcher == "Standalone" ? "standalone" : installs[0].Launcher;
+        Notice ??= _foundNotice = new Notice(NoticeKind.Success, $"Found your {launcher} install of {WrongGameException.ShortName(game)}.");
+    }
+
+    // One log per start, and only when it can explain something: only the newest logs are kept, and those of Apply matter more.
+    private void LogSearch(FoundGames found, PoeGame game, int count)
+    {
+        if (_searchLogged || (count > 0 && !found.HasErrors))
+            return;
+        _searchLogged = true;
+        using var log = RunLog.Start("find", game.ToString());
+        foreach (var install in found.Installs)
+            log.Line($"found: {install.Game}, {install.Launcher}, {install.Path}");
+        foreach (var note in found.Notes)
+            log.Line(note);
+    }
+
+    [RelayCommand]
+    private void ChooseInstall(FoundInstall install)
+    {
+        if (!IsBusy)
+            GamePath = install.Path;
     }
 
     partial void OnCurrentChanged(PatchItemViewModel? oldValue, PatchItemViewModel? newValue)
@@ -258,7 +323,7 @@ public partial class MainWindowViewModel : ObservableObject
     /// </summary>
     private void CheckReplaced()
     {
-        if (Notice is not null && Notice == _replacedNotice)
+        if (Notice is not null && (Notice == _replacedNotice || Notice == _foundNotice))
             Notice = null;
         FileGame = null;
         if (PathProblem is null)
@@ -287,9 +352,9 @@ public partial class MainWindowViewModel : ObservableObject
                 _ownPath = path;
             else if (_ownPath == path)
                 _ownPath = "";
-            if (WrongGameText is { } wrong && Notice is null)
+            if (WrongGameText is { } wrong && CanReplaceNotice())
                 Notice = _replacedNotice = new Notice(NoticeKind.Warning, wrong);
-            if (count > 0 && Notice is null)
+            if (count > 0 && CanReplaceNotice())
                 Notice = _replacedNotice = new Notice(NoticeKind.Warning,
                     $"{(count == 1 ? "1 patched file was" : $"{count:N0} patched files were")} replaced, probably by a game update. Apply again.");
         }
@@ -297,6 +362,9 @@ public partial class MainWindowViewModel : ObservableObject
         {
             // The check is only a convenience: Apply reports what is wrong with the game file.
         }
+
+        // What is wrong with a file matters more than that it was found.
+        bool CanReplaceNotice() => Notice is null || Notice == _foundNotice;
     }
 
     public void SaveSettings()
@@ -312,6 +380,8 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if (_switchingGame)
             return;
+        if (!NeedsFile)
+            Installs = [];
         LoadCurrentSettings();
         RefreshBackup();
         CheckReplaced();
@@ -330,7 +400,9 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if (Window is null)
             return;
-        if (await Window.PickGameFileAsync(GamePath) is { } path)
+        var current = GamePath.Trim();
+        var folder = current.Length > 0 ? Path.GetDirectoryName(current) : null;
+        if (await Window.PickGameFileAsync(Directory.Exists(folder) ? folder : _likelyFolder) is { } path)
             GamePath = path;
     }
 

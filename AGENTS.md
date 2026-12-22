@@ -28,7 +28,7 @@ On Windows the tests use the real `oo2core.dll`. There is no Oodle for macOS and
 ## Map
 
 - `PoeRedux.Core/Patches`: one class per patch. `Infrastructure/` has `IPatch`, `PatchPlan`, `PatchCatalog` and the base classes `SwitchPatch` and `FolderSweepPatch`.
-- `PoeRedux.Core/Services`: `PatchRunner` (apply and restore), `PatchIndex` and `PatchArchive` (writing bundles and GGPK), `BackupManager`, `GameIndex` (opening), `AppSettings`, `RunLog`.
+- `PoeRedux.Core/Services`: `PatchRunner` (apply and restore), `PatchIndex` and `PatchArchive` (writing bundles and GGPK), `BackupManager`, `GameIndex` (opening), `GameFinder` (installs of Steam, Epic and standalone), `AppSettings`, `RunLog`.
 - `PoeRedux.Core/Data`: readers for the game's table, stat description and icon formats.
 - `PoeRedux.Tests`: xunit tests. They run one at a time, because `BackupStore.BackupDirectory` is static.
 - `PoeRedux.Shell`: views, view models, and `Debugging/RenderMode.cs`, whose `@` ids draw special window states.
