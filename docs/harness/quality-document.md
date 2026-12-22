@@ -13,7 +13,7 @@ Graded 2026-12-22 on top of 1883ad3, on macOS, without a game install.
 |---|---|---|---|
 | Patch catalog and tables | A | `check.cs` compares catalog, feature list, README, notes and columns | |
 | Saved settings | B | `check.cs` covers the file, defaults, invalid values and 5 of the patches' own options | Round trips for Color Mods and Monster Icons, with its older format |
-| Backup store | B | `check.cs` covers write, read, uncommitted sessions and delete. `InstallTests` covers several installs, backups from 1.2.4 and older, and moved and copied games. `LostBackupTests` covers deleted backups and archives | Broken archives and a damaged list: `backup-repair` |
+| Backup store | B | `check.cs` covers write, read, uncommitted sessions and delete. `InstallTests` covers several installs, backups from 1.2.4 and older, and moved and copied games. `LostBackupTests` covers deleted backups and archives, and `WrongGameTests` installs patched under the wrong game | Broken archives and a damaged list: `backup-repair` |
 | Apply and restore | B | Tests on a generated install: repeat, turn off, restore, game updates, crashes. Eight planted bugs each failed a test | Run the tests on Windows with the real Oodle, then try a copy of a real install |
 | Bundle writing | B | Tests cover `PatchIndex`, including its use of LibBundle3 internals, with Oodle replaced on macOS | As above |
 | GGPK writing | C | `PatchArchive` has no check, and uses LibGGPK3 internals that a package update can break | Generate a small `Content.ggpk` for the same tests |
@@ -25,7 +25,7 @@ Graded 2026-12-22 on top of 1883ad3, on macOS, without a game install.
 
 ## Known gaps
 
-- An install patched while the other game is selected gets its backup under the wrong game, so patches can stack and originals can be lost. Confirmed by a run; see `wrong-game` in [requirements.md](../product/requirements.md).
+- `GameIndex.GameOf` tells the two games apart by table paths known only from the code. If it is wrong for a real file, Apply is off for it.
 - Deleting the whole backup folder by hand while patches are applied cannot be noticed: the next Apply takes patched files for originals.
 - CI runs only on release tags, so nothing checks an ordinary push.
 - A comment in `MonsterIcons.cs` cites `Agents/docs/game/legion.md`, which is not in this repository.

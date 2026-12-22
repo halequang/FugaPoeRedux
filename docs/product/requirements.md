@@ -424,7 +424,7 @@ Six more gaps, found on 2026-12-22 by asking what happens when the player picks 
 
 | | Feature | Loses data today | Size |
 |---|---|---|---|
-| **Now** | `wrong-game` | Yes | S |
+| **Built** | `wrong-game` | Not any more | M |
 | **Next** | `right-advice` | No | S |
 | **Next** | `one-window` | Choices only, as far as known | S |
 | **Next** | `save-choices` | Choices only | S |
@@ -460,6 +460,13 @@ Restoring as PoE 2 first and PoE 1 second does return `a`, but nothing tells the
 - *Given* a file with neither kind of table, *when* it is picked, *then* WG-5 holds.
 
 **Check first.** Look at a real index of each game for WG-1. The difference is known here only from the paths in the code.
+
+**Built** on 2026-12-22, and not yet tried on a real file of either game. That check matters more than usual: a wrong answer to WG-1 would turn Apply off. Choices made while building it:
+- The game is told by four tables that the patches read in both games. If none is found, or both kinds are, WG-5 holds.
+- Apply also stops when the install is patched under the other game: "This install is patched as PoE 1. Choose PoE 1 and click Restore original first." Restore stops only for files that were patched again under the other game, so the originals come back in the right order.
+- WG-2: while the install is patched under the wrong game, the button to switch waits until it is restored.
+- The window now looks into the game file each time one is chosen, not only when there is a backup.
+- Backups from before the list with hashes existed are not recognized by the check for the other game.
 
 ### `right-advice`: say what helps
 

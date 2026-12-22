@@ -8,14 +8,15 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 
 - Debug build: 0 warnings. `./init.sh --all` passes on macOS with SDK 10.0.405.
 - App code, `reapply-notice`: when the app opens, the status bar says if the game replaced patched files (`GameIndex.CountReplaced`, `MainWindowViewModel.CheckReplaced`).
-- App code, `backup-per-install`: each install has its own backup (`BackupStore.Find`, `Open`; `GameIndex.CheckBackup`). `PatchRunner.Run` and `Restore` now take the store. How it differs from the plan is in `requirements.md`.
+- App code, `backup-per-install`: each install has its own backup (`BackupStore.Find`, `Open`; `GameIndex.Check`). `PatchRunner.Run` and `Restore` now take the store. How it differs from the plan is in `requirements.md`.
 - App code, performance, from another session: `ReadRanges` in `PatchRunner`, used by `PatchIndex`, and the folder walk in `FolderSweepPatch` and `GameTree`. No test covers the folder walk.
 - App code, one fix in `PatchRunner`. Files that hold their known original, after a crash or a Verify integrity, are no longer reported as "re-patched after a game update", backed up twice or counted as patched.
-- Added: the agent harness (guides, feature list, `init.sh`, `scripts/`, `docs/harness/`, an LF rule in `.gitattributes`) and `PoeRedux.Tests` with 80 tests. `global.json` only selects the test runner that xunit 4 needs.
+- Added: the agent harness (guides, feature list, `init.sh`, `scripts/`, `docs/harness/`, an LF rule in `.gitattributes`) and `PoeRedux.Tests` with 95 tests. `global.json` only selects the test runner that xunit 4 needs.
 - App code, `all-on-safe`: "All on" no longer turns on Black Screen (`IPatch.Experimental`).
 - App code, `lost-backup-guard`: after Delete backup the list stays, with entries marked `BackupEntry.Lost`, and Apply stops with `LostBackupException` until the game files are verified.
 - App code, `missing-uniques`: Unique Items leaves out selected items that the game does not have (`UniqueItems.Missing`). The Apply result is made in `MainWindowViewModel.AppliedNotice`.
 - App code, `nothing-chosen`: a patch that is on with no option chosen (`IPatch.NothingChosen`) says so in its row and in the Apply result, and is not reported as "nothing found".
+- App code, `wrong-game`: Apply is off for a file of the other game (`GameIndex.GameOf`, `MainWindowViewModel.WrongGameText`), and `BackupStore.CheckOtherGame` stops work on an install patched under the other game.
 - Everything is committed and pushed on branch `feature/backup-per-install`.
 
 ## In progress
@@ -24,11 +25,11 @@ Nothing.
 
 ## Known faults
 
-- **The game switch and the chosen file are not compared.** Patching one install under both games stacks patches and can lose the originals. See `wrong-game`.
 - Deleting the whole backup folder by hand while patches are applied cannot be noticed: the next Apply takes patched files for originals.
 
 ## Not checked
 
+- **`wrong-game` with a real file of each game: do this first.** With the right game chosen, Apply must be on.
 - `backup-per-install` with Steam and standalone on one PC. The owner will have to test it.
 - `lost-backup-guard` on a real install: Delete backup, Apply, verify in the launcher, Apply.
 - `missing-uniques` on a real install, with a made-up name in the settings.

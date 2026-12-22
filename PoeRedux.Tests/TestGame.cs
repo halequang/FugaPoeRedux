@@ -122,7 +122,7 @@ internal sealed class TestGame : IDisposable
         GameIndex.Use(IndexPath, parsePaths: false, index => PatchRunner.Restore(index, BackupStore.Open(PoeGame.PoE1, IndexPath, index)));
 
     /// <summary>What the app checks when it opens: patched files the game has replaced.</summary>
-    public int CountReplaced() => GameIndex.CheckBackup(IndexPath, PoeGame.PoE1).Replaced;
+    public int CountReplaced() => GameIndex.Check(IndexPath, PoeGame.PoE1).Replaced;
 
     /// <summary>The bytes the game would load for <paramref name="path"/>, or null when it has no such file.</summary>
     public byte[]? Read(string path) => GameIndex.ReadFiles(IndexPath, [path])[path];

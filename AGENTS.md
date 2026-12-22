@@ -48,6 +48,7 @@ Apply and restore:
 - Patches always start from the original bytes, so applying twice gives the same result.
 - A backup belongs to one install, by the path of its game file. Open it with `BackupStore.Open(game, path, index)`, so that a moved game or a backup from 1.2.4 is recognised by the bytes it wrote.
 - Delete backup keeps the list of files that are still patched (`BackupEntry.Lost`). Apply must refuse them: a patched file never becomes an original.
+- A file is patched only as the game it is from, and never while the other game's backup lists bytes that are in it (`BackupStore.CheckOtherGame`).
 - `PatchIndex` writes only to `Folders/PoeRedux_N.bundle.bin`. It never appends to the game's bundles or another tool's.
 - Added files live only under `metadata/poeredux/`; `PatchPlan.IsObjectPath` enforces it.
 

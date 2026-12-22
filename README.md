@@ -35,7 +35,7 @@ Click a patch to see its settings in the panel on the right; the switch turns it
 
 ## Using it
 
-1. Choose **PoE 1** or **PoE 2** at the top, then the game file with **Browse**: `Content.ggpk` in the standalone client's folder, or `Bundles2\_.index.bin` in a Steam or Epic install.
+1. Choose **PoE 1** or **PoE 2** at the top, then the game file with **Browse**: `Content.ggpk` in the standalone client's folder, or `Bundles2\_.index.bin` in a Steam or Epic install. If the file is from the other game, PoeRedux says so and offers to switch.
 2. Turn on the patches you want. **All on** above a column turns on, or off, the whole column. It never turns on Black Screen, which is experimental.
 3. Close the game and click **Apply**.
 

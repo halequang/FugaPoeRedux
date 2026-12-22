@@ -33,11 +33,20 @@ public partial class MainWindowViewModel : ObservableObject
     private Notice? _replacedNotice;
     private Task _replacedCheck = Task.CompletedTask;
 
-    public MainWindowViewModel()
+    // The path to keep for this game when the chosen file turns out to be the other game's.
+    private string _ownPath = "";
+
+    public MainWindowViewModel() : this(checkForUpdate: true) { }
+
+    public MainWindowViewModel(bool checkForUpdate)
     {
         LoadGame(_settings.Game);
-        _ = CheckForUpdateAsync();
+        if (checkForUpdate)
+            _ = CheckForUpdateAsync();
     }
+
+    /// <summary>The running or last look at the chosen game file.</summary>
+    public Task InstallCheck => _replacedCheck;
 
     public IWindowServices? Window { get; set; }
 
@@ -59,7 +68,7 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(PathProblem))]
+    [NotifyPropertyChangedFor(nameof(PathProblem), nameof(ApplyProblem))]
     [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand))]
     public partial string GamePath { get; set; } = "";
 
@@ -81,7 +90,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RestoreCommand), nameof(DeleteBackupCommand))]
-    [NotifyPropertyChangedFor(nameof(BackupText), nameof(HasBackup), nameof(StatusText), nameof(StatusKind))]
+    [NotifyPropertyChangedFor(nameof(BackupText), nameof(HasBackup), nameof(StatusText), nameof(StatusKind), nameof(WrongGameText), nameof(SwitchText), nameof(ApplyProblem))]
     public partial int PatchedFiles { get; set; }
 
     /// <summary>Patched files whose originals are gone, after Delete backup.</summary>
@@ -126,6 +135,35 @@ public partial class MainWindowViewModel : ObservableObject
         : !File.Exists(path) ? "There is no file at this path."
         : null;
 
+    /// <summary>The game the chosen file is from, once it was looked at and when that is clear.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(WrongGameText), nameof(SwitchText), nameof(ApplyProblem))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyCommand))]
+    public partial PoeGame? FileGame { get; set; }
+
+    /// <summary>Why the chosen game does not fit the file, or null when it does.</summary>
+    public string? WrongGameText => FileGame is not { } file || file == Game ? null
+        : HasBackup ? $"This is a {WrongGameException.LongName(file)} file, patched as {WrongGameException.ShortName(Game)}. Click Restore original, then switch to {WrongGameException.ShortName(file)}."
+        : WrongGameException.TextFor(Game, file);
+
+    /// <summary>The button that switches to the file's game. What was patched under this one is restored first.</summary>
+    public string? SwitchText => WrongGameText is null || HasBackup ? null : "Switch to " + WrongGameException.ShortName(FileGame!.Value);
+
+    /// <summary>Why Apply is off.</summary>
+    public string? ApplyProblem => PathProblem ?? WrongGameText;
+
+    [RelayCommand]
+    private void SwitchToFileGame()
+    {
+        if (SwitchText is null || IsBusy)
+            return;
+        var (path, file) = (GamePath.Trim(), FileGame!.Value);
+        SaveSettings();
+        _settings.For(Game).Path = _ownPath;
+        _settings.For(file).Path = path;
+        LoadGame(file);
+    }
+
     private void SwitchGame(PoeGame game)
     {
         if (game == Game || _switchingGame || IsBusy)
@@ -158,7 +196,7 @@ public partial class MainWindowViewModel : ObservableObject
         foreach (var item in Items)
             item.PropertyChanged += ItemChanged;
 
-        GamePath = saved.Path;
+        GamePath = _ownPath = saved.Path;
         Current = Items.FirstOrDefault();
         Notice = null;
         OnPropertyChanged(nameof(IsPoe1));
@@ -214,14 +252,16 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Looks in the background for patched files the game has replaced, and says so in the status bar. An install
-    /// without a backup may get an existing one: from an older version, or from before the game was moved.
+    /// Looks in the background whether the file is from the chosen game, and for patched files the game has replaced,
+    /// and says so in the status bar. An install without a backup may get an existing one: from an older version, or
+    /// from before the game was moved.
     /// </summary>
     private void CheckReplaced()
     {
         if (Notice is not null && Notice == _replacedNotice)
             Notice = null;
-        if (PathProblem is null && (PatchedFiles + LostFiles > 0 || (_backup is null && BackupStore.HasUnclaimed(Game))))
+        FileGame = null;
+        if (PathProblem is null)
             _replacedCheck = CheckReplacedAsync(_replacedCheck, GamePath.Trim(), Game, _backup);
     }
 
@@ -234,7 +274,7 @@ public partial class MainWindowViewModel : ObservableObject
             return;
         try
         {
-            var (found, count) = await Task.Run(() => GameIndex.CheckBackup(path, game));
+            var (found, count, fileGame) = await Task.Run(() => GameIndex.Check(path, game));
             if (!Current())
                 return;
             if (backup is not null || found.Entries.Count > 0)
@@ -242,6 +282,13 @@ public partial class MainWindowViewModel : ObservableObject
                 _backup = found;
                 ShowBackup();
             }
+            FileGame = fileGame;
+            if (WrongGameText is null)
+                _ownPath = path;
+            else if (_ownPath == path)
+                _ownPath = "";
+            if (WrongGameText is { } wrong && Notice is null)
+                Notice = _replacedNotice = new Notice(NoticeKind.Warning, wrong);
             if (count > 0 && Notice is null)
                 Notice = _replacedNotice = new Notice(NoticeKind.Warning,
                     $"{(count == 1 ? "1 patched file was" : $"{count:N0} patched files were")} replaced, probably by a game update. Apply again.");
@@ -287,7 +334,7 @@ public partial class MainWindowViewModel : ObservableObject
             GamePath = path;
     }
 
-    private bool CanApply() => !IsBusy && SelectedCount > 0 && PathProblem is null;
+    private bool CanApply() => !IsBusy && SelectedCount > 0 && ApplyProblem is null;
 
     [RelayCommand(CanExecute = nameof(CanApply))]
     private async Task ApplyAsync()
@@ -440,9 +487,11 @@ public partial class MainWindowViewModel : ObservableObject
             await _replacedCheck; // it has the game file open
             Notice = await work(progress);
         }
-        catch (LostBackupException e)
+        catch (InvalidOperationException e) when (e is LostBackupException or WrongGameException)
         {
             log.Line("error: " + e.Message);
+            if (e is WrongGameException { FileGame: { } file })
+                FileGame = file;
             Notice = new Notice(NoticeKind.Error, e.Message);
         }
         catch (Exception e)

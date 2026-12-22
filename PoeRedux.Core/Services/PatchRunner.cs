@@ -100,6 +100,7 @@ public static class PatchRunner
     }
 
     /// <param name="store">The backup of the install that <paramref name="index"/> belongs to.</param>
+    /// <exception cref="WrongGameException">The file is from the other game, or patched as that. Nothing was written.</exception>
     /// <exception cref="LostBackupException">A patched file has no original to start from. Nothing was written.</exception>
     public static PatchResult Run(LibBundle3.Index index, IReadOnlyList<IPatch> patches, BackupStore store, IProgress<PatchProgress>? progress = null)
     {
@@ -107,6 +108,10 @@ public static class PatchRunner
 
         try
         {
+            if (patches.Count > 0 && GameIndex.GameOf(index) is { } game && game != store.Game)
+                throw new WrongGameException(WrongGameException.TextFor(store.Game, game), game);
+            store.CheckOtherGame(index, restoring: patches.Count == 0);
+
             var lost = ForgetCleanLost(index, store);
             if (lost > 0 && patches.Count > 0)
                 throw new LostBackupException((lost == 1 ? "1 file is still patched and has" : $"{lost:N0} files are still patched and have")

@@ -4,6 +4,10 @@ using System.Runtime.CompilerServices;
 
 namespace PoeRedux.Services;
 
+/// <param name="Replaced">Patched files the game replaced.</param>
+/// <param name="FileGame">The game the file is from, or null when that is not clear.</param>
+public sealed record InstallCheck(BackupStore Backup, int Replaced, PoeGame? FileGame);
+
 public static class GameIndex
 {
     /// <summary>Whether <paramref name="path"/> names a file PoE Redux can open: Content.ggpk or _.index.bin.</summary>
@@ -81,11 +85,11 @@ public static class GameIndex
     public static int CountReplaced(string path, BackupStore backup) => ReadOnly(path, index => CountReplaced(index, backup));
 
     /// <summary>
-    /// The backup of the install at <paramref name="path"/>, which may be one it takes over (see
+    /// What the window needs to know of the install at <paramref name="path"/>: its backup, which may be one it takes over (see
     /// <see cref="BackupStore.Open"/>), and how many of its files were replaced, as <see cref="CountReplaced(string, BackupStore)"/> says.
-    /// Replaced files whose originals were lost are not counted but forgotten: there is nothing to apply again.
+    /// Replaced files whose originals were lost are not counted but forgotten: there is nothing to apply again. Last, the game the file is from.
     /// </summary>
-    public static (BackupStore Backup, int Replaced) CheckBackup(string path, PoeGame game) => ReadOnly(path, index =>
+    public static InstallCheck Check(string path, PoeGame game) => ReadOnly(path, index =>
     {
         var backup = BackupStore.Open(game, path, index);
         if (backup.ForgetReplacedLost(index))
@@ -95,8 +99,26 @@ public static class GameIndex
             else
                 backup.Delete();
         }
-        return (backup, CountReplaced(index, backup));
+        return new InstallCheck(backup, CountReplaced(index, backup), GameOf(index));
     });
+
+    /// <summary>
+    /// The game <paramref name="index"/> is from, or null when that is not clear. PoE 2 keeps its tables under
+    /// data/balance and PoE 1 directly under data, by the paths this app reads in each; files are found by path hash.
+    /// </summary>
+    internal static PoeGame? GameOf(LibBundle3.Index index)
+    {
+        bool Has(string folder) => Tables.Any(t => index.TryGetFile(folder + t + ".datc64", out _));
+        return (Has("data/"), Has("data/balance/")) switch
+        {
+            (true, false) => PoeGame.PoE1,
+            (false, true) => PoeGame.PoE2,
+            _ => null,
+        };
+    }
+
+    // Several, so that one renamed table does not matter.
+    private static readonly string[] Tables = ["stats", "words", "itemvisualidentity", "minimapicons"];
 
     private static int CountReplaced(LibBundle3.Index index, BackupStore backup) =>
         backup.Entries.Count(e => e.Value.IsPatched && (index.TryGetFile(e.Key, out var record)

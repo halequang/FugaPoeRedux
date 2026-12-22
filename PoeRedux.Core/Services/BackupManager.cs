@@ -192,6 +192,44 @@ public sealed class BackupStore
         return false;
     }
 
+    /// <summary>
+    /// Refuses work on an install that is patched under the other game. Patching over that takes patched files for
+    /// originals, and restoring a file that was patched again since writes back the wrong bytes.
+    /// </summary>
+    /// <param name="restoring">Then only files of this backup matter: the other one can be restored later.</param>
+    /// <exception cref="WrongGameException">The backup of the other game must be restored first.</exception>
+    /// <exception cref="LostBackupException">The files are patched under the other game, and their originals are gone.</exception>
+    internal void CheckOtherGame(LibBundle3.Index index, bool restoring)
+    {
+        var otherGame = Game == PoeGame.PoE1 ? PoeGame.PoE2 : PoeGame.PoE1;
+        foreach (var other in ReadAll(otherGame, out _))
+        {
+            if (!IsUnclaimed(other) && !(Install is not null && SameFile(other.Install!, Install)))
+                continue;
+            var files = new List<(string Path, BackupEntry Entry, LibBundle3.Records.FileRecord Record)>();
+            foreach (var (path, entry) in other._entries)
+            {
+                if (entry.Written.Count > 0 && (!restoring || Find(path) is { IsPatched: true })
+                    && index.TryGetFile(path, out var record) && PatchIndex.IsPatchedFile(record))
+                    files.Add((path, entry, record));
+            }
+            // Both games can have the same file with the same patch: what this backup wrote is its own.
+            var foreign = 0;
+            PatchRunner.ReadFiles(files.ConvertAll(f => f.Record), (i, bytes) =>
+            {
+                var hash = Hash(bytes);
+                if (files[i].Entry.Wrote(hash) && Find(files[i].Path)?.Wrote(hash) != true)
+                    Interlocked.Increment(ref foreign);
+            });
+            if (foreign == 0)
+                continue;
+            if (other.PatchedCount == 0)
+                throw new LostBackupException("This game holds patched files that have no backup. Verify the game files in your launcher, then apply again.");
+            var name = WrongGameException.ShortName(otherGame);
+            throw new WrongGameException($"This install is patched as {name}. Choose {name} and click Restore original first.");
+        }
+    }
+
     // Windows paths: neither case nor the direction of a slash matters.
     private static bool SameFile(string a, string b)
     {

@@ -659,12 +659,12 @@
       "area": "core",
       "name": "Notice the other game's file",
       "files": ["PoeRedux.Core/Services/GameIndex.cs", "PoeRedux.Core/Services/BackupManager.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
-      "status": "planned",
+      "status": "unverified",
       "priority": "now",
       "source": "Gap analysis 2026-12-22, confirmed by a run",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for WG-1 to WG-6 with a generated install of each game. Then a real file of each game.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-22, macOS: WrongGameTests (15) passed for WG-1 to WG-6 on generated installs, and six planted bugs each failed one. The window was drawn and viewed with a PoE 2 file, clean and patched as PoE 1. Not tried with a real file of either game."
     },
     {
       "id": "right-advice",
