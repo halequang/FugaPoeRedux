@@ -11,7 +11,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `backup-per-install`: each install has its own backup (`BackupStore.Find`, `Open`; `GameIndex.Check`). `PatchRunner.Run` and `Restore` now take the store. How it differs from the plan is in `requirements.md`.
 - App code, performance, from another session: `ReadRanges` in `PatchRunner`, used by `PatchIndex`, and the folder walk in `FolderSweepPatch` and `GameTree`. No test covers the folder walk.
 - App code, one fix in `PatchRunner`. Files that hold their known original, after a crash or a Verify integrity, are no longer reported as "re-patched after a game update", backed up twice or counted as patched.
-- Added: the agent harness (guides, feature list, `init.sh`, `scripts/`, `docs/harness/`, an LF rule in `.gitattributes`) and `PoeRedux.Tests` with 115 tests. `global.json` only selects the test runner that xunit 4 needs.
+- Added: the agent harness (guides, feature list, `init.sh`, `scripts/`, `docs/harness/`, an LF rule in `.gitattributes`) and `PoeRedux.Tests` with 187 tests, 70 of them the same tests on a generated `Content.ggpk`. `global.json` only selects the test runner that xunit 4 needs.
 - App code, `all-on-safe`: "All on" no longer turns on Black Screen (`IPatch.Experimental`).
 - App code, `lost-backup-guard`: after Delete backup the list stays, with entries marked `BackupEntry.Lost`, and Apply stops with `LostBackupException` until the game files are verified.
 - App code, `missing-uniques`: Unique Items leaves out selected items that the game does not have (`UniqueItems.Missing`). The Apply result is made in `MainWindowViewModel.AppliedNotice`.
@@ -42,7 +42,7 @@ Nothing.
 - `reapply-notice` on a real install. The owner will test it.
 - All 18 patches, and Apply and Restore on a real install: they stay `unverified`.
 - The tests on Windows, where they use the real `oo2core.dll`.
-- `Content.ggpk`: no test covers it.
+- A real `Content.ggpk`. The tests use a small generated one, and cannot tell whether the game accepts a patched one.
 - The release exe was built but not started: that needs Windows.
 - `init.sh` and `cleanup.sh` were run on macOS only, not in Git Bash or on Linux.
 
@@ -51,7 +51,7 @@ Nothing.
 1. Follow "Build order" in `docs/product/requirements.md`. It starts with a test on Windows by the owner.
 2. Read the first run of `check.yml` on GitHub: it is also the first test with the real Oodle.
 3. Approve or change the priorities in `docs/product/roadmap.md`, and settle whether it is for this fork or for upstream. The `planned` features are proposals.
-4. Next tests: `Content.ggpk`, then patch transforms on short samples.
+4. Next tests: patch transforms on short samples.
 
 ## Good to know
 

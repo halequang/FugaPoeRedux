@@ -5,7 +5,7 @@ using static PoeRedux.Tests.TextPatch;
 namespace PoeRedux.Tests;
 
 /// <summary>Finding out, without unpacking files, that the game replaced patched ones.</summary>
-public sealed class ReplacedFilesTests
+public class ReplacedFilesTests
 {
     private const string A = "metadata/a.ot";
     private const string B = "metadata/b.ot";
@@ -64,7 +64,8 @@ public sealed class ReplacedFilesTests
         using var game = new TestGame(Files());
         game.Apply(Append("1", A));
         // Older versions wrote through LibBundle3, which puts files in LibGGPK3/.
-        using (var index = new LibBundle3.Index(game.IndexPath, false))
+        using (var archive = game.IndexPath.EndsWith(".ggpk", StringComparison.Ordinal) ? new LibBundledGGPK3.BundledGGPK(game.IndexPath, false) : null)
+        using (var index = archive?.Index ?? new LibBundle3.Index(game.IndexPath, false))
         {
             Assert.True(index.TryGetFile(A, out var file));
             file.Write(Text("a1"));

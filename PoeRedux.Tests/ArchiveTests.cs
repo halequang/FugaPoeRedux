@@ -1,0 +1,89 @@
+using PoeRedux.Services;
+using Xunit;
+using static PoeRedux.Tests.TestGame;
+using static PoeRedux.Tests.TextPatch;
+
+namespace PoeRedux.Tests;
+
+// The standalone client keeps the whole game in Content.ggpk. The same tests must pass there, so each class below runs
+// all tests of its base class again, on an archive.
+
+public sealed class PatchRunnerTestsInGgpk : PatchRunnerTests, IDisposable
+{
+    public PatchRunnerTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}
+
+public sealed class ReplacedFilesTestsInGgpk : ReplacedFilesTests, IDisposable
+{
+    public ReplacedFilesTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}
+
+public sealed class InstallTestsInGgpk : InstallTests, IDisposable
+{
+    public InstallTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}
+
+public sealed class LostBackupTestsInGgpk : LostBackupTests, IDisposable
+{
+    public LostBackupTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}
+
+public sealed class WrongGameTestsInGgpk : WrongGameTests, IDisposable
+{
+    public WrongGameTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}
+
+/// <summary>What only an archive can get wrong.</summary>
+public sealed class ArchiveTests : IDisposable
+{
+    private const string A = "metadata/a.ot", B = "metadata/b.ot";
+
+    public ArchiveTests() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+
+    [Fact]
+    public void The_archive_stays_well_formed_and_does_not_keep_growing()
+    {
+        // Text that does not compress, so that a bundle left behind would show.
+        var random = new Random(1);
+        string Noise() => string.Concat(Enumerable.Range(0, 20_000).Select(_ => (char)random.Next(33, 126)));
+        using var game = new TestGame(new Dictionary<string, byte[]> { [A] = Text(Noise()), [B] = Text(Noise()) });
+        var original = (game.ReadText(A), game.ReadText(B));
+        var sizes = new List<long>();
+
+        for (var i = 0; i < 12; i++)
+        {
+            game.Apply(Append(new string('x', 1 + i * 50), A, B));
+            game.Apply(Append("1", A));
+            game.Restore();
+            Assert.NotEmpty(TestArchive.Files(game.IndexPath)); // throws when the archive is broken
+            sizes.Add(new FileInfo(game.IndexPath).Length);
+        }
+
+        Assert.Equal(original, (game.ReadText(A), game.ReadText(B)));
+        TestContext.Current.TestOutputHelper?.WriteLine("sizes: " + string.Join(" ", sizes));
+        Assert.True(sizes[^1] <= sizes[2] * 1.1, "The archive grows with each run: " + string.Join(" ", sizes));
+    }
+
+    [Fact]
+    public void Other_files_in_the_archive_stay_as_they_are()
+    {
+        using var game = new TestGame(new Dictionary<string, byte[]> { [A] = Text("a"), [B] = Text("b") });
+        var extra = Directory.CreateTempSubdirectory("poeredux-extra-");
+        File.WriteAllText(Path.Combine(extra.FullName, "other.txt"), "not PoE Redux's");
+        TestArchive.Pack(game.IndexPath, extra.FullName);
+        extra.Delete(true);
+        var before = game.Snapshot();
+
+        game.Apply(Append("1", A));
+        game.Restore();
+
+        Assert.Equal(before["other.txt"], game.Snapshot()["other.txt"]);
+        Assert.Equal(BackupStore.Hash(Text("a")), BackupStore.Hash(game.Read(A)!));
+    }
+}

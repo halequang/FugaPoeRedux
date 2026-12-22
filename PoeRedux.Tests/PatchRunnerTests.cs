@@ -6,7 +6,7 @@ using static PoeRedux.Tests.TextPatch;
 
 namespace PoeRedux.Tests;
 
-public sealed class PatchRunnerTests
+public class PatchRunnerTests
 {
     private const string A = "metadata/a.ot";
     private const string B = "metadata/b.ot";

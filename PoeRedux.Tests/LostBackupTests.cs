@@ -7,7 +7,7 @@ using static PoeRedux.Tests.TextPatch;
 namespace PoeRedux.Tests;
 
 /// <summary>Patched files whose originals are gone. The LB rules are in docs/product/requirements.md.</summary>
-public sealed class LostBackupTests
+public class LostBackupTests
 {
     private const string A = "metadata/a.ot", B = "metadata/b.ot";
 

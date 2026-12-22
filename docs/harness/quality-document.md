@@ -16,7 +16,7 @@ Graded 2026-12-22 on top of 1883ad3, on macOS, without a game install.
 | Backup store | B | `check.cs` covers write, read, uncommitted sessions and delete. `InstallTests` covers several installs, backups from 1.2.4 and older, and moved and copied games. `LostBackupTests` covers deleted backups and archives, and `WrongGameTests` installs patched under the wrong game | Broken archives and a damaged list: `backup-repair` |
 | Apply and restore | B | Tests on a generated install: repeat, turn off, restore, game updates, crashes. Eight planted bugs each failed a test | Run the tests on Windows with the real Oodle, then try a copy of a real install |
 | Bundle writing | B | Tests cover `PatchIndex`, including its use of LibBundle3 internals, with Oodle replaced on macOS | As above |
-| GGPK writing | C | `PatchArchive` has no check, and uses LibGGPK3 internals that a package update can break | Generate a small `Content.ggpk` for the same tests |
+| GGPK writing | B | The tests of applying, restoring and backups run on a generated `Content.ggpk` too, and a reader of its own checks that the archive stays well formed. Three planted bugs each failed a test. `PatchArchive` uses LibGGPK3 internals that a package update can break; the tests would show it | Try a copy of a real one in the game |
 | Folder walk of Effects, Particles and Microtransactions | C | Rewritten for speed on 2026-12-22 and reviewed by reading only | A test with kept and excluded folders |
 | Patch transforms | C | Need game text; comments record manual checks from Nov and Dec 2026 | Tests on short samples of each file format |
 | Game data readers | C | The benchmark runs `Dat64` and `StatDescriptionFile` but does not check results | Tests on generated tables and broken input |

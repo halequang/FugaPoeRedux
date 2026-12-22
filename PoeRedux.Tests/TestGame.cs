@@ -11,13 +11,19 @@ using System.Text;
 namespace PoeRedux.Tests;
 
 /// <summary>
-/// A small game install in a temporary folder: Bundles2/_.index.bin and its bundles, in the game's format. It opens
-/// through <see cref="GameIndex"/> as a real one does, and keeps its backups in the same folder.
+/// A small game install in a temporary folder, in the game's format: Bundles2/_.index.bin and its bundles, or with
+/// <see cref="AsArchive"/> a Content.ggpk that holds them. It opens through <see cref="GameIndex"/> as a real one does, and keeps its backups in the same folder.
 /// </summary>
 internal sealed class TestGame : IDisposable
 {
     private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("poeredux-tests-");
     private string _install = "Game";
+
+    /// <summary>Makes new installs as the standalone client has them: everything in one Content.ggpk. See ArchiveTests.cs.</summary>
+    public static bool AsArchive { get; set; }
+
+    private readonly bool _archived = AsArchive;
+    private string ArchivePath => Path.Combine(_folder.FullName, _install, "Content.ggpk");
 
     /// <param name="bundles">The files of each bundle, by path. Paths are lowercase, as in PoE's own index.</param>
     public TestGame(params Dictionary<string, byte[]>[] bundles)
@@ -45,6 +51,11 @@ internal sealed class TestGame : IDisposable
     /// <summary>Copies the game over this one, patched files included.</summary>
     public void CopyFrom(TestGame other)
     {
+        if (_archived)
+        {
+            File.Copy(other.ArchivePath, ArchivePath, true);
+            return;
+        }
         Directory.Delete(BundleFolder, true);
         foreach (var file in Directory.GetFiles(other.BundleFolder, "*", SearchOption.AllDirectories))
         {
@@ -56,10 +67,13 @@ internal sealed class TestGame : IDisposable
 
     /// <summary>The backup the app shows for this install before it reads the game.</summary>
     public BackupStore? Backup => BackupStore.Find(PoeGame.PoE1, IndexPath);
-    public string IndexPath => Path.Combine(BundleFolder, "_.index.bin");
+    /// <summary>The file a player chooses: _.index.bin, or Content.ggpk.</summary>
+    public string IndexPath => _archived ? ArchivePath : Path.Combine(BundleFolder, "_.index.bin");
 
     /// <summary>Bundles PoE Redux made, by file name.</summary>
-    public string[] OurBundles => Files(Path.Combine(BundleFolder, "Folders"));
+    public string[] OurBundles => _archived
+        ? Snapshot().Keys.Where(f => f.StartsWith("Folders/", StringComparison.Ordinal)).Select(f => f["Folders/".Length..]).Order().ToArray()
+        : Files(Path.Combine(BundleFolder, "Folders"));
 
     public static byte[] Text(string text) => Encoding.UTF8.GetBytes(text);
 
@@ -109,7 +123,12 @@ internal sealed class TestGame : IDisposable
         writer.Write((int)paths.Length);
         writer.Write(NewBundle.Bytes(paths.ToArray()));
 
-        NewBundle.Write(IndexPath, content.ToArray());
+        NewBundle.Write(Path.Combine(BundleFolder, "_.index.bin"), content.ToArray());
+        if (_archived)
+        {
+            TestArchive.Pack(ArchivePath, BundleFolder);
+            Directory.Delete(BundleFolder, true);
+        }
     }
 
     public PatchResult Apply(params IPatch[] patches) => Apply(null, patches);
@@ -130,8 +149,9 @@ internal sealed class TestGame : IDisposable
     public string? ReadText(string path) => Read(path) is { } bytes ? Encoding.UTF8.GetString(bytes) : null;
 
     /// <summary>Every file under Bundles2 with its bytes on disk.</summary>
-    public Dictionary<string, string> Snapshot() =>
-        Directory.GetFiles(BundleFolder, "*", SearchOption.AllDirectories)
+    public Dictionary<string, string> Snapshot() => _archived
+        ? TestArchive.Files(ArchivePath).ToDictionary(f => f.Key["Bundles2/".Length..], f => BackupStore.Hash(f.Value))
+        : Directory.GetFiles(BundleFolder, "*", SearchOption.AllDirectories)
             .ToDictionary(f => Path.GetRelativePath(BundleFolder, f), f => BackupStore.Hash(File.ReadAllBytes(f)));
 
     public void Dispose() => _folder.Delete(true);

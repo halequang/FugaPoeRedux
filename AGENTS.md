@@ -21,7 +21,7 @@ PoeRedux is a Windows desktop app (.NET 10, Avalonia 12) that edits the game fil
 | `dotnet run -c Release scripts/benchmark.cs` | Core timings. Use `--save-baseline` before a performance change. |
 | `scripts/cleanup.sh` | Reports leftovers. `--apply` deletes build output. |
 
-The tests run `PatchRunner` and `PatchIndex` on a small generated install (`PoeRedux.Tests/TestGame.cs`) with patches made for the test. `scripts/check.cs` covers the catalog, settings and backup store. Neither covers `Content.ggpk` or what a real patch does to real game files.
+The tests run `PatchRunner` and `PatchIndex` on a small generated install (`PoeRedux.Tests/TestGame.cs`) with patches made for the test. `ArchiveTests.cs` runs the tests of applying, restoring and backups again on a generated `Content.ggpk`; add a class there for a new one that writes game files. `scripts/check.cs` covers the catalog, settings and backup store. Neither covers what a real patch does to real game files.
 
 On Windows the tests use the real `oo2core.dll`. There is no Oodle for macOS and Linux, so the build compiles a stand-in there with `cc`; compression itself is then not tested.
 
