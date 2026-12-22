@@ -42,12 +42,18 @@ public partial class MainWindowViewModel : ObservableObject
     // The path to keep for this game when the chosen file turns out to be the other game's.
     private string _ownPath = "";
 
+    private readonly Func<OodleProblem?> _checkOodle;
+
     public MainWindowViewModel() : this(checkForUpdate: true, GameFinder.Current) { }
 
     /// <param name="finder">Looks for the game file when there is none, or null to never look.</param>
-    public MainWindowViewModel(bool checkForUpdate, GameFinder? finder = null)
+    /// <param name="checkOodle">Replaces <see cref="OodleCheck.Run()"/> in tests.</param>
+    public MainWindowViewModel(bool checkForUpdate, GameFinder? finder = null, Func<OodleProblem?>? checkOodle = null)
     {
         _finder = finder;
+        // Before anything opens a game file.
+        _checkOodle = checkOodle ?? OodleCheck.Run;
+        CheckOodle();
         LoadGame(_settings.Game);
         if (checkForUpdate)
             _ = CheckForUpdateAsync();
@@ -131,11 +137,12 @@ public partial class MainWindowViewModel : ObservableObject
         _ => $"{PatchedFiles:N0} files patched, backed up",
     };
 
-    /// <summary>The status bar line: the running stage, else the last result, else the backup state.</summary>
-    public string StatusText => IsBusy ? Stage : Notice?.Text ?? BackupText;
+    /// <summary>The status bar line: the running stage, else what keeps the app from working, else the last result, else the backup state.</summary>
+    public string StatusText => IsBusy ? Stage : OodleProblem?.Text ?? Notice?.Text ?? BackupText;
 
     /// <summary>The color of the status dot: busy, success, warning, error or idle.</summary>
     public string StatusKind => IsBusy ? "busy"
+        : OodleProblem is not null ? "error"
         : Notice is { } n ? n.Kind switch { NoticeKind.Warning => "warning", NoticeKind.Error => "error", _ => "success" }
         : LostFiles > 0 ? "warning" : HasBackup ? "success" : "idle";
 
@@ -148,12 +155,50 @@ public partial class MainWindowViewModel : ObservableObject
         _ => $"Apply {SelectedCount} patches",
     };
 
+    /// <summary>Why no game file can be opened on this PC, or null when it can. Apply and Restore are off until then.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(PathProblem), nameof(ApplyProblem), nameof(NeedsRuntime))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand))]
+    public partial OodleProblem? OodleProblem { get; set; }
+
+    public bool NeedsRuntime => OodleProblem is { NeedsRuntime: true };
+
+    private void CheckOodle()
+    {
+        OodleProblem = _checkOodle();
+        if (OodleProblem is null)
+            return;
+        using var log = RunLog.Start("start", _settings.Game.ToString());
+        log.Line(OodleProblem.Text);
+        log.Line("error: " + OodleProblem.Error);
+    }
+
+    [RelayCommand]
+    private void OpenRuntimePage() => Window?.Open(OodleCheck.RuntimePage);
+
+    /// <summary>Checks again, for a user who installed the runtime while the app was open.</summary>
+    [RelayCommand]
+    private void RetryOodle()
+    {
+        CheckOodle();
+        if (OodleProblem is { } problem)
+        {
+            // The same text again would look as if the button did nothing.
+            if (problem.NeedsRuntime)
+                OodleProblem = problem with { Text = "The Visual C++ runtime is still missing. Install the X64 version." };
+            return;
+        }
+        LoadCurrentSettings();
+        RefreshBackup();
+        CheckReplaced();
+    }
+
     /// <summary>Why the game file cannot be used, or null when it can.</summary>
-    public string? PathProblem =>
+    public string? PathProblem => OodleProblem?.Text ?? (
         GamePath.Trim() is var path && path.Length == 0 ? "Choose Content.ggpk (standalone client) or Bundles2\\_.index.bin (Steam, Epic)."
         : !GameIndex.IsSupported(path) ? "This is not Content.ggpk or _.index.bin."
         : !File.Exists(path) ? "There is no file at this path."
-        : null;
+        : null);
 
     /// <summary>The game the chosen file is from, once it was looked at and when that is clear.</summary>
     [ObservableProperty]

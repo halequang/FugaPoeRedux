@@ -221,7 +221,7 @@
 
     <!-- Status bar: backup state, progress, and the actions that change game files. -->
     <Border Grid.Row="3" Background="{StaticResource DeepBrush}" Padding="16,0">
-      <Grid ColumnDefinitions="200,*,Auto,Auto,Auto">
+      <Grid ColumnDefinitions="200,*,Auto,Auto,Auto,Auto">
         <!-- Status: a dot colored by state, then the running stage, the last result or the backup state. -->
         <Grid Grid.Column="0" Grid.ColumnSpan="2" ColumnDefinitions="Auto,*" VerticalAlignment="Center">
           <Ellipse Grid.Column="0" Classes="status" Classes.busy="{Binding IsBusy}"
@@ -237,20 +237,27 @@
                      IsIndeterminate="{Binding ProgressIsIndeterminate}" Height="4" MinHeight="4"
                      Foreground="{StaticResource AccentBrush}" />
 
-        <Button Grid.Column="2" Margin="16,0,6,0" VerticalAlignment="Center" Padding="0" Width="34"
+        <!-- Nothing works without the runtime: where to get it, and a check without a restart. -->
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0" VerticalAlignment="Center"
+                    IsVisible="{Binding NeedsRuntime}">
+          <Button Classes="update" Content="Get it from Microsoft" Command="{Binding OpenRuntimePageCommand}"
+                  ToolTip.Tip="Opens Microsoft's page. Install the X64 version." />
+          <Button Content="Try again" Command="{Binding RetryOodleCommand}" />
+        </StackPanel>
+        <Button Grid.Column="3" Margin="16,0,6,0" VerticalAlignment="Center" Padding="0" Width="34"
                 HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                 Command="{Binding DeleteBackupCommand}" ToolTip.Tip="Delete the backup"
                 AutomationProperties.Name="Delete the backup">
           <Path Classes="icon" Data="{StaticResource IconTrash}" />
         </Button>
-        <Button Grid.Column="3" VerticalAlignment="Center" Command="{Binding RestoreCommand}"
+        <Button Grid.Column="4" VerticalAlignment="Center" Command="{Binding RestoreCommand}"
                 ToolTip.Tip="Puts the backed-up originals back into the game and deletes the backup">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <Path Classes="icon" Data="{StaticResource IconRestore}" />
             <TextBlock Text="Restore original" />
           </StackPanel>
         </Button>
-        <Button Grid.Column="4" Classes="primary" Margin="6,0,0,0" VerticalAlignment="Center"
+        <Button Grid.Column="5" Classes="primary" Margin="6,0,0,0" VerticalAlignment="Center"
                 Content="{Binding ApplyText}" Command="{Binding ApplyCommand}"
                 HotKey="Ctrl+Enter" ToolTip.Tip="{Binding ApplyProblem}" />
       </Grid>

@@ -67,6 +67,7 @@ The trash button next to Restore original deletes the backup after asking. Do no
 ## System requirements
 
 - Windows 10 version 2004 or later, or Windows 11.
+- The Microsoft Visual C++ runtime (X64). Most PCs have it. If it is missing, PoeRedux says so and opens [Microsoft's page](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist).
 
 ## Support
 

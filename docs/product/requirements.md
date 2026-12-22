@@ -11,7 +11,7 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 | | What | Why now |
 |---|---|---|
 | 1 | **Test the branch on Windows** with copies of real installs | Nothing on it has run there. Start with `wrong-game`: with a real file of each game, Apply must be available |
-| 2 | `start-check`, `safe-release`, `trusted-download` | Before the next release. Without `start-check` the app cannot open a game on some PCs: #19, #34, #38 |
+| 2 | `safe-release`, `trusted-download` | Before the next release. `start-check` is built and needs a try on a clean Windows |
 | 3 | `find-game`: built, needs a look on a PC with each launcher | The most reported problem: #10, #14, #32, #42 |
 | 4 | `effect-presets`, `corpse-boss-revive` | Players die to what they cannot see: #71, #74. Both need the owner to play: the test for `corpse-boss-revive` is in its section |
 | 5 | `right-advice`, then `apply-preflight` | Errors that do not say what to do. They share their texts, and a rule with `one-bad-patch` |
@@ -831,7 +831,7 @@ Five features from the upstream issues. All 77 issues and pull requests were rea
 
 | Request | What happens today | Issues | Feature |
 |---|---|---|---|
-| "DLL not found" on a fresh Windows | `oo2core.dll`, which the app brings along, needs `VCRUNTIME140.dll`. Windows does not always have it, and the app does not check | #19, #34, #38 | `start-check` |
+| "DLL not found" on a fresh Windows | `oo2core.dll`, which the app brings along, needs `VCRUNTIME140.dll`. Windows does not always have it, and the app did not check. Built | #19, #34, #38 | `start-check` |
 | Hide one annoying skill, not all | Effects and Particles hide everything except a list. To hide one skill, all others would have to be on that list | #5, #21, #36, #44, #45 | `hide-only` |
 | Most of the ground is missing at a high zoom | Camera offers up to 10 and does not say where the picture breaks. The screenshot is from PoE 2; its zoom is not given | #73 | `zoom-limit` |
 | "It's easy to lose track of" the own marker on the minimap | Minimap changes walls and floor, but not the marker | #58 | `player-marker` |
@@ -839,7 +839,7 @@ Five features from the upstream issues. All 77 issues and pull requests were rea
 
 | | Feature | Size |
 |---|---|---|
-| **Now** | `start-check` | S |
+| **Built** | `start-check` | S |
 | **Next** | `hide-only` | M |
 | **Next** | `zoom-limit` | S |
 | **Next** | `player-questions` | S |
@@ -850,9 +850,9 @@ Five features from the upstream issues. All 77 issues and pull requests were rea
 **As** a player with a new PC, **I want** the app to run or to say what it needs, **so that** I do not download DLL files from unknown sites. In #19 and #34 players did just that.
 
 **Rules**
-- **ST-1** The best fix is that nothing is missing: if Microsoft's license allows it, the release brings `VCRUNTIME140.dll` along, as it does `oo2core.dll`.
+- **ST-1** The release does not bring `VCRUNTIME140.dll` along. Microsoft lets only licensed Visual Studio users distribute it, and the owner decided on 2026-12-22 to keep to the message and the button.
 - **ST-2** At the start, before a game file is opened, the app loads `oo2core.dll` once.
-- **ST-3** If that fails, the window says: "Windows is missing the Visual C++ runtime, which PoeRedux needs." A button opens Microsoft's own download page.
+- **ST-3** If that fails, the window says: "The Visual C++ runtime that PoeRedux needs is missing." A button opens Microsoft's own download page.
 - **ST-4** Apply and Restore are off until it works. "Try again" checks without a restart, if Windows allows that.
 - **ST-5** The app never downloads or installs it by itself, and never points to another site.
 - **ST-6** The log has the full error.
@@ -860,6 +860,11 @@ Five features from the upstream issues. All 77 issues and pull requests were rea
 **Accepted when** *given* a clean Windows without the runtime, *when* the released exe starts, *then* it works, or ST-3 shows.
 
 **Known.** The import was read from the DLL in this repository. The error itself was not reproduced: it needs a clean Windows, such as Windows Sandbox.
+
+**Built** on 2026-12-22, and not yet tried on Windows. Choices made while building it:
+- The check loads Oodle the way the bundle library does, and only on Windows: there is no Oodle for other systems.
+- If the runtime is there and `oo2core.dll` still cannot be loaded, the app says to download PoeRedux again.
+- After a "Try again" that did not help, the text changes to "still missing", so that the button does not seem dead.
 
 ### `hide-only`: hide only the chosen effects
 
