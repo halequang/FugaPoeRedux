@@ -42,7 +42,7 @@ Nothing.
 
 ## Next
 
-1. Choose the next feature in `docs/product/requirements.md`.
+1. Follow "Build order" in `docs/product/requirements.md`. It starts with a test on Windows by the owner.
 2. Choose whether CI should run `./init.sh` on every push. On a Windows runner it would also test with the real Oodle.
 3. Approve or change the priorities in `docs/product/roadmap.md`, and settle whether it is for this fork or for upstream. The `planned` features are proposals.
 4. Next tests: `Content.ggpk`, then patch transforms on short samples.
