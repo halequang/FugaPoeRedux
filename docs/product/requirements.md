@@ -1,6 +1,6 @@
 # Requirements
 
-Features that close gaps in how the app works today: six about backups and runs, six about [choosing, a new league and leaving](#part-2-choosing-patches-a-new-league-and-leaving), six about [patches that cannot do their job](#part-3-when-a-patch-cannot-do-its-job), six [around the game file](#part-4-around-the-game-file), and five about [getting the app and understanding it](#part-5-getting-the-app-and-understanding-it). A [last part](#part-6-the-roadmaps-next-features-in-detail) gives rules to four features of the roadmap. What players asked for is in [Part 7](#part-7-what-players-asked-for), and four gaps in the window and its options are in [Part 8](#part-8-seeing-it-reaching-it-and-doing-it-once). [Part 9](#part-9-after-an-update-and-when-something-goes-wrong) is about game updates and finding faults, and [Part 10](#part-10-originals-that-can-be-trusted) about two ways to lose originals without a word. What to build first, from all of them, is in [Build order](#build-order). The [roadmap](roadmap.md) starts from what users ask for; this starts from what the app does, checked on 2026-12-22 by running the real code on generated installs or by reading it. Nobody has reported these gaps in the upstream issues that were read, so how often they happen is unknown.
+Features that close gaps in how the app works today: six about backups and runs, six about [choosing, a new league and leaving](#part-2-choosing-patches-a-new-league-and-leaving), six about [patches that cannot do their job](#part-3-when-a-patch-cannot-do-its-job), six [around the game file](#part-4-around-the-game-file), and five about [getting the app and understanding it](#part-5-getting-the-app-and-understanding-it). A [last part](#part-6-the-roadmaps-next-features-in-detail) gives rules to four features of the roadmap. What players asked for is in [Part 7](#part-7-what-players-asked-for), and four gaps in the window and its options are in [Part 8](#part-8-seeing-it-reaching-it-and-doing-it-once). [Part 9](#part-9-after-an-update-and-when-something-goes-wrong) is about game updates and finding faults, and [Part 10](#part-10-originals-that-can-be-trusted) about two ways to lose originals without a word. [Part 11](#part-11-the-routine-after-each-update) is about the routine after each update. What to build first, from all of them, is in [Build order](#build-order). The [roadmap](roadmap.md) starts from what users ask for; this starts from what the app does, checked on 2026-12-22 by running the real code on generated installs or by reading it. Nobody has reported these gaps in the upstream issues that were read, so how often they happen is unknown.
 
 Rules are numbered so that tests can name them. "Install" means one game file: a `Content.ggpk` or an `_.index.bin`.
 
@@ -1280,6 +1280,113 @@ Two gaps, found on 2026-12-23 by running Apply and Restore on generated installs
 **Relation.** This also closes the fault that `lost-backup-guard` leaves open: a backup folder that was deleted by hand.
 
 **Open.** Should the backup be in the game folder instead? Every account would find it, and it would survive a new Windows. But it takes space on the game's drive, and a launcher or an uninstall may delete it. Not recommended without a test of each launcher.
+
+---
+
+## Part 11: the routine after each update
+
+Two more gaps, and rules for two features of the roadmap, written on 2026-12-23. "Run" means the app's own code was run on a generated install.
+
+| Moment | What happens today | How it was found | Feature |
+|---|---|---|---|
+| The player verified the game files on purpose, to get rid of the patches | Each start says "1 patched file was replaced, probably by a game update. Apply again." Only Restore original ends that, and nothing says so | Run | `undone-on-purpose` |
+| Apply or Restore is off | With no patch on, the app has no text for why Apply is off. For a missing or wrong file it has one, as the button's tooltip, but a button that is off shows no tooltip | Run for the text and the default of Avalonia; not seen on Windows | `why-off` |
+
+| | Feature | Size |
+|---|---|---|
+| **Next** | `why-off` | S |
+| **Next** | `undone-on-purpose` | S |
+| **Later** | `quick-apply` | M |
+| **Later** | `profiles` | M |
+
+### `why-off`: a button that is off says why
+
+**As** a player, **I want** to know what is missing, **so that** I do not click a gray button and give up.
+
+**Rules**
+- **WO-1** Apply, Restore original and Delete backup show their tooltip also while they are off.
+- **WO-2** While a button is off, the tooltip gives the first reason that holds:
+
+| Button | Reasons, in this order |
+|---|---|
+| Apply | The app is working. What is wrong with the game file, with the texts of today. "Turn on at least one patch. To take patches out, click Restore original." |
+| Restore original | The app is working. What is wrong with the game file. "There is nothing to restore." |
+| Delete backup | The app is working. "There is no backup for this game file." |
+
+- **WO-3** The second sentence for Apply shows only if there is something to restore.
+- **WO-4** Without a game file, the status bar says "Choose the game file" and not "Game files untouched": the app has not looked at any.
+- **WO-5** A screen reader reads the reason with the button.
+
+**Accepted when**
+- *Given* a patched game and all patches off, *when* the mouse is over Apply, *then* the player reads how to take the patches out.
+- *Given* no game file, *when* the app opens, *then* the status bar does not say that game files are untouched.
+
+**Relation.** `spoken-status` covers the other names for screen readers. If the wrong game is chosen, the status bar already says so.
+
+### `undone-on-purpose`: verifying the files is a way out
+
+**As** a player who verified the game files to be rid of the patches, **I want** the app to accept that, **so that** it does not ask me to apply at every start.
+
+**Rules**
+- **UP-1** When files were replaced, the notice has two buttons: "Apply again" and "Leave it".
+- **UP-2** "Leave it" does what Restore original does: files that are still patched get their originals back, and the backup goes.
+- **UP-3** If some files are still patched, "Leave it" first says how many it will restore. If none is, it asks nothing.
+- **UP-4** The result says "The patches are out of the game", and not "Restored 0 files, 1 skipped (updated by the game)".
+- **UP-5** The choices of patches and options stay, so that Apply works later.
+- **UP-6** Without a click, everything stays as today: the notice returns at the next start.
+- **UP-7** "Apply again" is the Apply button and follows the same rules, also when it is off.
+
+**Accepted when**
+- *Given* a patched game whose files were all verified, *when* "Leave it" is clicked, *then* the notice is gone, also after a restart, and no file of the game changed.
+- *Given* a game update that replaced half of the patched files, *when* "Leave it" is clicked, *then* the other half holds its originals, and the updated files are as the update made them.
+
+**Relation.** Restore already does the work for UP-2. `reapply-notice` made the notice.
+
+### `quick-apply`: apply again with one click
+
+From the [roadmap](roadmap.md), where #55 is the reason.
+
+**As** a player, **I want** a shortcut that applies my saved choices, **so that** the routine after an update is one click.
+
+**Rules**
+- **QA-1** `PoeRedux.exe --apply poe1` or `poe2` applies the saved patches of that game to its saved game file. Any other argument shows how to use it and changes nothing.
+- **QA-2** It makes every check that the window makes before an Apply: the runtime, the game file, the right game, lost backups. If one fails, nothing is written.
+- **QA-3** A small window shows the stage and then the result. A success closes after 5 seconds. A warning or an error stays until it is closed.
+- **QA-4** The exit code is 0 for a success or a warning, and 1 if nothing was applied.
+- **QA-5** If PoeRedux is already open, the shortcut brings that window to the front and applies nothing: it may hold choices that are not saved yet.
+- **QA-6** It never asks a question. Where the window would ask, it stops and says to open PoeRedux.
+- **QA-7** "Create a shortcut" in the app puts one on the desktop for the chosen game. It names the game: "Apply PoE 2 patches". If the exe was moved since, Windows says that the target is gone.
+- **QA-8** The small window cannot be closed while it writes, as the main window today.
+- **QA-9** It never runs by itself: not at the start of Windows, and not after an update.
+
+**Accepted when**
+- *Given* saved patches and a game that was updated, *when* the shortcut is clicked, *then* the game holds the same bytes as after Apply in the window.
+- *Given* the file of the other game, a missing file or no patch chosen, *when* it is run, *then* nothing changed, the reason shows, and the exit code is 1.
+
+**Depends on** `one-window` for QA-5. `apply-preflight` makes QA-2 more useful: the game is often still open.
+
+### `profiles`: save, switch and share settings
+
+From the [roadmap](roadmap.md), where #23 and #43 are the reason. The evidence is thin.
+
+**As** a player, **I want** one set of patches for mapping and one for bosses, and to give mine to a friend, **so that** nobody sets everything twice.
+
+**Rules**
+- **PF-1** A profile is a name, the patches that are on, and their options, for one game. It never has a path, a user name or anything about the backup.
+- **PF-2** Switching to a profile changes the choices in the window only. The game changes with the next Apply, and the status bar says so.
+- **PF-3** If the choices in the window are not saved in a profile, switching keeps them as "Before the switch", which the next switch replaces.
+- **PF-4** Export writes one file. Import reads it as a new profile, and never replaces one with the same name: it becomes "Bosses (2)".
+- **PF-5** Before an import is kept, the app shows what is in it: the game, the patches, and how many options differ from the defaults.
+- **PF-6** Unknown patches and invalid values are left out and named. A profile of the other game is refused with one sentence.
+- **PF-7** A file over 1 MB, or one that is not a profile, is refused without an error text of the program.
+- **PF-8** An import never turns on an experimental patch without saying so in PF-5.
+- **PF-9** Without a profile, the app looks and works as today. An older version still finds the choices that were used last.
+
+**Accepted when**
+- *Given* a profile that was exported and imported on another PC, *then* an Apply there on the same game version gives the same bytes.
+- *Given* a file that was changed by hand to hold a path, *when* it is imported, *then* the path of the game file stays as it was.
+
+**Relation.** `copy-to-other-game` copies between the games, which a profile does not. `save-choices` decides when choices are saved, so build it first.
 
 ---
 

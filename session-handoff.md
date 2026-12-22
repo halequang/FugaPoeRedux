@@ -30,7 +30,7 @@ Nothing.
 
 ## Known faults
 
-- Deleting the whole backup folder by hand while patches are applied cannot be noticed: the next Apply takes patched files for originals.
+- A patched game without its backup is not noticed, and the next Apply takes patched files for originals. This happens after a new Windows with the game on another drive, for a second Windows user, and when the backup folder is deleted by hand. `patched-elsewhere` is planned for it.
 
 ## Not checked
 

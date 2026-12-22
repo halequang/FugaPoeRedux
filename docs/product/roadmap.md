@@ -131,9 +131,9 @@ Rules and tests: [requirements.md](requirements.md#part-9-after-an-update-and-wh
 
 ### `profiles`: save, switch and share settings
 
-**Accepted when**
-- A user can save the current patches and options under a name, switch between names, and export or import one as a file.
-- An imported file never contains or changes the game path. Unknown patches and invalid values are ignored, and the user is told.
+**Story.** As a player I want to keep several sets of patches and give one to a friend.
+
+Rules and tests: [requirements.md](requirements.md#part-11-the-routine-after-each-update).
 
 Evidence is thin: #23 and #43 only.
 
@@ -145,11 +145,7 @@ Evidence is thin: #23 and #43 only.
 
 **Story.** As a player I want to apply my saved settings after an update without opening the window.
 
-**Accepted when**
-- `PoeRedux.exe --apply poe2` applies the saved patches of that game and closes. The app can create a desktop shortcut for it.
-- It shows progress and the result. An error stays on screen until it is closed, and the exit code is not 0.
-- It never starts while the window is applying, and the other way round.
-- With no saved path or no selected patch it changes nothing and says why.
+Rules and tests: [requirements.md](requirements.md#part-11-the-routine-after-each-update).
 
 **Not included.** Running at Windows start, or by itself after an update.
 
