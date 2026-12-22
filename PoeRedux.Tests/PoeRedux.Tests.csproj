@@ -14,13 +14,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\PoeRedux.Core\PoeRedux.Core.csproj" />
+    <ProjectReference Include="..\PoeRedux.Shell\PoeRedux.Shell.csproj" />
   </ItemGroup>
 
-  <!-- Windows uses the real Oodle. There is none for macOS and Linux, so a stand-in is compiled there. -->
-  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-    <None Include="..\PoeRedux.Shell\oo2core.dll" Link="oo2core.dll" CopyToOutputDirectory="PreserveNewest" />
-  </ItemGroup>
-
+  <!-- Windows uses the real Oodle, which comes with PoeRedux.Shell. There is none for macOS and Linux, so a stand-in is
+       compiled there. -->
   <PropertyGroup>
     <OodleStandIn Condition="$([MSBuild]::IsOSPlatform('OSX'))">liboo2core.dylib</OodleStandIn>
     <OodleStandIn Condition="$([MSBuild]::IsOSPlatform('Linux'))">liboo2core.so</OodleStandIn>

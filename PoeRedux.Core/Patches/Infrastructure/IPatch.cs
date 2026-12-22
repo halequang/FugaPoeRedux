@@ -11,6 +11,9 @@ public interface IPatch
     string Name { get; }
     string Description { get; }
 
+    /// <summary>Not for normal play: "All on" leaves the patch out, and the user turns it on by itself.</summary>
+    bool Experimental => false;
+
     /// <summary>
     /// Adds the files this patch changes to <paramref name="plan"/>. Called once per run with a fresh tree.
     /// The transforms run later on worker threads, so they must not change shared state. A transform that finds

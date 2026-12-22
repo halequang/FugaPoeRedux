@@ -58,7 +58,8 @@ public sealed partial class PatchGroupViewModel : ObservableObject
 
     public IReadOnlyList<PatchItemViewModel> Items { get; }
 
-    private bool AllOn => Items.All(i => i.IsSelected);
+    // An experimental patch does not count: Black Screen would make the game unplayable.
+    private bool AllOn => Items.All(i => i.IsSelected || i.Patch.Experimental);
 
     public string Count => $"{Items.Count(i => i.IsSelected)}/{Items.Count}";
 
@@ -69,7 +70,10 @@ public sealed partial class PatchGroupViewModel : ObservableObject
     {
         var on = !AllOn;
         foreach (var item in Items)
-            item.IsSelected = on;
+        {
+            if (!on || !item.Patch.Experimental)
+                item.IsSelected = on;
+        }
     }
 
     /// <summary>The column a patch's tile stands in.</summary>

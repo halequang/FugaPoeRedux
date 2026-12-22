@@ -11,8 +11,9 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `backup-per-install`: each install has its own backup (`BackupStore.Find`, `Open`; `GameIndex.CheckBackup`). `PatchRunner.Run` and `Restore` now take the store. How it differs from the plan is in `requirements.md`.
 - App code, performance, from another session: `ReadRanges` in `PatchRunner`, used by `PatchIndex`, and the folder walk in `FolderSweepPatch` and `GameTree`. No test covers the folder walk.
 - App code, one fix in `PatchRunner`. Files that hold their known original, after a crash or a Verify integrity, are no longer reported as "re-patched after a game update", backed up twice or counted as patched.
-- Added: the agent harness (guides, feature list, `init.sh`, `scripts/`, `docs/harness/`, an LF rule in `.gitattributes`) and `PoeRedux.Tests` with 41 tests. `global.json` only selects the test runner that xunit 4 needs.
-- Nothing is committed.
+- Added: the agent harness (guides, feature list, `init.sh`, `scripts/`, `docs/harness/`, an LF rule in `.gitattributes`) and `PoeRedux.Tests` with 46 tests. `global.json` only selects the test runner that xunit 4 needs.
+- App code, `all-on-safe`: "All on" no longer turns on Black Screen (`IPatch.Experimental`).
+- Everything is committed on branch `feature/backup-per-install`. Nothing is pushed.
 
 ## In progress
 
@@ -36,7 +37,7 @@ Nothing.
 
 1. Build `lost-backup-guard` from `docs/product/requirements.md`.
 2. Choose whether CI should run `./init.sh` on every push. On a Windows runner it would also test with the real Oodle.
-3. Approve or change the priorities in `docs/product/roadmap.md`, and settle whether it is for this fork or for upstream. The 23 `planned` features are proposals.
+3. Approve or change the priorities in `docs/product/roadmap.md`, and settle whether it is for this fork or for upstream. The `planned` features are proposals.
 4. Next tests: `Content.ggpk`, then patch transforms on short samples.
 
 ## Good to know

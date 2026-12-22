@@ -166,7 +166,7 @@ Six more gaps, found on 2026-12-22 by following a player from the first start to
 
 | | Feature | Size |
 |---|---|---|
-| **Now** | `all-on-safe` | S |
+| **Built** | `all-on-safe` | S |
 | **Now** | `nothing-chosen` | S |
 | **Next** | `bulk-select` | M |
 | **Next** | `leave-clean` | S |
@@ -183,12 +183,14 @@ The first two are small, need no game to test, and occur together: "All on" for 
 - **AO-1** A patch can be marked experimental. Today that is only Black Screen.
 - **AO-2** "All on" does not turn an experimental patch on. "All off" turns it off.
 - **AO-3** The button says "All off" when every patch that is not experimental is on.
-- **AO-4** An experimental patch can still be switched on by itself, and its row says "Experimental".
+- **AO-4** An experimental patch can still be switched on by itself, and its description says that it is experimental.
 - **AO-5** Saved selections stay as they are, also with Black Screen on.
 
 **Accepted when**
 - *Given* EFFECTS all off, *when* "All on" is clicked, *then* four of five are on and Black Screen is off.
 - *Given* Black Screen on, *when* "All off" is clicked, *then* all five are off.
+
+**Built.** A patch says so with `IPatch.Experimental`. The tests are in `PoeRedux.Tests/AllOnTests.cs`.
 
 ### `nothing-chosen`: say what is missing
 

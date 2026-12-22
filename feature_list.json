@@ -495,12 +495,12 @@
       "area": "ui",
       "name": "All on without experimental patches",
       "files": ["PoeRedux.Shell/ViewModels/PatchItemViewModel.cs"],
-      "status": "planned",
+      "status": "unverified",
       "priority": "now",
       "source": "Gap analysis 2026-12-22, from the code",
       "spec": "docs/product/requirements.md",
       "verify": "The cases of AO-1 to AO-5, in the window.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-22, macOS: AllOnTests passed on the command behind the button. Not clicked in the window."
     },
     {
       "id": "nothing-chosen",
