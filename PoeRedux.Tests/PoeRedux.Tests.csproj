@@ -6,6 +6,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <RootNamespace>PoeRedux.Tests</RootNamespace>
+    <!-- Not the default 1.0.0, so that a test can tell the version of the app from that of the library. -->
+    <Version>9.8.7</Version>
   </PropertyGroup>
 
   <ItemGroup>

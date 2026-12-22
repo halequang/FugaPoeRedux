@@ -965,7 +965,7 @@
       "status": "planned",
       "priority": "next",
       "spec": "docs/product/requirements.md",
-      "verify": "Tests for the TL rules. The first log line of the released exe has its version.",
+      "verify": "Tests for TL-2 to TL-8; TL-1 is built (RunLogTests). The first log line of the released exe has its version.",
       "evidence": null
     },
     {

@@ -11,7 +11,7 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 | | What | Why now |
 |---|---|---|
 | 1 | **Test the branch on Windows** with copies of real installs | Only the tests have run there, on GitHub. Start with `wrong-game`: with a real file of each game, Apply must be available |
-| 2 | `trusted-download`, and the first rule of `true-log` | Before the next release: every log names version 1.0.0.0, which is a fix of one line. `start-check` is built and needs a try on a clean Windows, `small-screens` on a small one, and `safe-release` in a test repository |
+| 2 | `trusted-download` | Before the next release. `start-check` is built and needs a try on a clean Windows, `small-screens` on a small one, and `safe-release` in a test repository |
 | 3 | `find-game`: built, needs a look on a PC with each launcher | The most reported problem: #10, #14, #32, #42 |
 | 4 | `effect-presets`, `corpse-boss-revive`, `gone-choices` | Players die to what they cannot see: #71, #74. The first two need the owner to play: the test for `corpse-boss-revive` is in its section |
 | 5 | `right-advice`, then `apply-preflight` | Errors that do not say what to do. They share their texts, and a rule with `one-bad-patch` |
@@ -1042,7 +1042,7 @@ Five more gaps, found on 2026-12-23, and rules for three features of the roadmap
 |---|---|---|---|
 | A game update renames a kept folder | Effects empties the files at the new place and reports a plain success. A colored mod line whose key is gone loses its color the same way | Run, for Effects and Color Mods | `gone-choices` |
 | Read the result of an Apply | It is one line that is cut off at the window's edge. The rest is only in a tooltip, and the text is gone after a switch of game | Drawn at 1100 by 720; read for the switch | `full-result` |
-| Send a log | Its first line says version 1.0.0.0, whatever the version. A crash of the app writes nothing to it | Run for the version, read for the crash | `true-log` |
+| Send a log | Its first line said version 1.0.0.0, whatever the version. Built. A crash of the app writes nothing to it | Run for the version, read for the crash | `true-log` |
 | The game updates while the app is open | The icon list is read once per path, so it stays the old one. Unique Items and Color Mods do notice the change | Read | `fresh-icons` |
 | A new version of the app is out | The button says "Update 1.2.5" and opens a web page. What changed is not said | Read | `update-notes` |
 
@@ -1118,7 +1118,7 @@ Five more gaps, found on 2026-12-23, and rules for three features of the roadmap
 - *Given* app version 1.2.5, *when* a log is written by the released exe, *then* its first line says 1.2.5.
 - *Given* an unexpected error made on purpose, *when* the app starts again, *then* the log has the error and TL-5 shows once.
 
-**Do at once.** TL-1 is a fault and not a wish: `RunLog` asks the library for its version instead of the app. It is one line, and should be in the next release whatever happens to the rest.
+**TL-1 is built,** on 2026-12-23: `RunLog` asked the library for its version instead of the app. The other rules are still planned.
 
 ### `fresh-icons`: the icon list follows the game
 

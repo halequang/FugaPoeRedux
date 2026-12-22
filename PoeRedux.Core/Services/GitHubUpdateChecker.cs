@@ -88,7 +88,8 @@ public static partial class GitHubUpdateChecker
         }
     }
 
-    private static string GetCurrentVersion()
+    /// <summary>The app's version, such as "v1.2.4".</summary>
+    internal static string GetCurrentVersion()
     {
         // The app's version, not this library's: the library is built without one.
         var assembly = Assembly.GetEntryAssembly() ?? Assembly.GetExecutingAssembly();

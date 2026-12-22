@@ -35,7 +35,7 @@ public sealed class RunLog : IDisposable
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }
         var log = new RunLog(writer);
-        log.Line($"PoE Redux {typeof(RunLog).Assembly.GetName().Version}, {action}, {game}");
+        log.Line($"PoE Redux {GitHubUpdateChecker.GetCurrentVersion()}, {System.Environment.OSVersion.VersionString}, {action}, {game}");
         return log;
     }
 
