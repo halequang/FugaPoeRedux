@@ -53,6 +53,14 @@ public sealed class BackupEntry
 /// <summary>The game holds patched files whose originals are gone, so nothing can be patched before they are replaced.</summary>
 public sealed class LostBackupException(string message) : InvalidOperationException(message);
 
+/// <summary>Originals in the backup are damaged, so nothing was patched. Restore puts the others back.</summary>
+public sealed class DamagedBackupException(int files) : InvalidOperationException(
+    (files == 1 ? "1 original in the backup is damaged." : $"{files:N0} originals in the backup are damaged.")
+    + " Click Restore original, then verify the game files in your launcher.");
+
+/// <summary>The backup does not hold the bytes it should for one file.</summary>
+internal sealed class DamagedOriginalException(string path, Exception? inner = null) : Exception("The original of " + path + " is damaged.", inner);
+
 /// <summary>
 /// Original bytes of the game files PoE Redux changes, kept per install: archives poe1.zip, poe1.2.zip, ... with
 /// the bytes, and poe1.backup.json with the install's game file and one <see cref="BackupEntry"/> per file. The first
@@ -74,6 +82,10 @@ public sealed class BackupStore
     private readonly Dictionary<string, BackupEntry> _entries;
     private readonly Dictionary<string, ZipArchive> _openArchives = new(StringComparer.OrdinalIgnoreCase);
     private readonly object _readLock = new();
+
+    // By file name. Archives that cannot be opened, so that each is tried once, and those that held a damaged original.
+    private readonly Dictionary<string, Exception> _unreadable = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _damaged = new(StringComparer.OrdinalIgnoreCase);
 
     private BackupStore(PoeGame game, string folder, string? install, Dictionary<string, BackupEntry> entries, List<string> archives)
     {
@@ -341,23 +353,66 @@ public sealed class BackupStore
 
     public BackupEntry? Find(string path) => _entries.GetValueOrDefault(path);
 
-    /// <summary>Original bytes of <paramref name="path"/>. Thread-safe.</summary>
+    /// <summary>
+    /// Original bytes of <paramref name="path"/>, compared with the hash in the backup list. A backup from before hashes
+    /// were kept has none, and is used as it is. Thread-safe.
+    /// </summary>
+    /// <exception cref="DamagedOriginalException">The archive does not hold these bytes any more.</exception>
     public byte[] ReadOriginal(string path)
     {
         var entry = _entries[path];
+        byte[] bytes;
         lock (_readLock)
         {
+            if (_unreadable.TryGetValue(entry.Archive, out var known))
+                throw new DamagedOriginalException(path, known);
             if (!_openArchives.TryGetValue(entry.Archive, out var zip))
             {
-                zip = ZipFile.OpenRead(Path.Combine(_folder, entry.Archive));
+                try
+                {
+                    zip = ZipFile.OpenRead(Path.Combine(_folder, entry.Archive));
+                    _ = zip.Entries.Count; // reads the list of files
+                }
+                catch (Exception e) when (IsDamage(e))
+                {
+                    zip?.Dispose();
+                    _unreadable[entry.Archive] = e;
+                    throw new DamagedOriginalException(path, e);
+                }
                 _openArchives[entry.Archive] = zip;
             }
-            var zipEntry = zip.GetEntry(path) ?? throw new InvalidDataException($"{entry.Archive} has no copy of {path}.");
-            using var stream = zipEntry.Open();
-            using var memory = new MemoryStream(checked((int)zipEntry.Length));
-            stream.CopyTo(memory);
-            return memory.ToArray();
+            try { bytes = Read(zip, path); }
+            catch (Exception e) when (IsDamage(e)) { throw new DamagedOriginalException(path, e); }
         }
+        if (entry.Original is { } hash && hash != Hash(bytes))
+            throw new DamagedOriginalException(path);
+        return bytes;
+    }
+
+    internal static byte[] Read(ZipArchive zip, string path)
+    {
+        var entry = zip.GetEntry(path) ?? throw new InvalidDataException("The archive has no copy of " + path + ".");
+        using var stream = entry.Open();
+        // The length may be damaged too, so it is only a hint.
+        using var memory = new MemoryStream((int)Math.Clamp(entry.Length, 0, 16 * 1024 * 1024));
+        stream.CopyTo(memory);
+        return memory.ToArray();
+    }
+
+    // Not every IOException: an archive that another program holds open is not damaged.
+    internal static bool IsDamage(Exception e) =>
+        e is InvalidDataException or EndOfStreamException
+        || (e is IOException && (e.HResult & 0xFFFF) is 23 or 1117 && OperatingSystem.IsWindows()); // ERROR_CRC, ERROR_IO_DEVICE
+
+    /// <summary>
+    /// Records that the original of <paramref name="path"/> is damaged while the file is patched: it is lost, and its archive is
+    /// kept as .broken for a bug report instead of being deleted.
+    /// </summary>
+    internal void MarkDamaged(string path)
+    {
+        var entry = _entries[path];
+        _damaged.Add(entry.Archive);
+        entry.Archive = "";
     }
 
     /// <summary>Closes the archives opened by <see cref="ReadOriginal"/>.</summary>
@@ -448,6 +503,12 @@ public sealed class BackupStore
         {
             if (used.Contains(Path.GetFileName(archive)))
                 continue;
+            if (_damaged.Contains(Path.GetFileName(archive)))
+            {
+                SetAside(archive);
+                Archives.Remove(archive);
+                continue;
+            }
             try
             {
                 File.Delete(archive);
@@ -507,7 +568,7 @@ public sealed class BackupStore
             var name = Path.GetFileName(path);
             if (GetArchiveNumber(name, _prefix) > 0
                 || (!keepList && name.Equals(_prefix + ".backup.json", StringComparison.OrdinalIgnoreCase))
-                || name.EndsWith(".zip.broken", StringComparison.OrdinalIgnoreCase)
+                || (_damaged.Count == 0 && name.EndsWith(".zip.broken", StringComparison.OrdinalIgnoreCase))
                 || name.EndsWith(".zip.tmp", StringComparison.OrdinalIgnoreCase)
                 || name.EndsWith(".backup.json.tmp", StringComparison.OrdinalIgnoreCase))
             {
@@ -539,7 +600,8 @@ internal sealed partial class BackupJson : JsonSerializerContext;
 /// </summary>
 public sealed class BackupSession : IDisposable
 {
-    private readonly HashSet<string> _added = new(StringComparer.Ordinal);
+    // The hash of each original, by path.
+    private readonly Dictionary<string, string> _added = new(StringComparer.Ordinal);
     private readonly string _tempPath;
     private FileStream? _stream;
     private ZipArchive? _zip;
@@ -560,7 +622,7 @@ public sealed class BackupSession : IDisposable
     /// <summary>Stores the original bytes of <paramref name="path"/>. Not thread-safe.</summary>
     public void Add(string path, ReadOnlySpan<byte> original)
     {
-        if (!_added.Add(path))
+        if (!_added.TryAdd(path, BackupStore.Hash(original)))
             return;
         if (_zip is null)
         {
@@ -572,21 +634,51 @@ public sealed class BackupSession : IDisposable
         entryStream.Write(original);
     }
 
-    /// <summary>Finishes the archive and gives it its final name.</summary>
+    /// <summary>For tests: called with the finished archive before it is read back.</summary>
+    internal static Action<string>? Written { get; set; }
+
+    /// <summary>Finishes the archive, reads every original back, and gives it its final name.</summary>
     /// <returns>Whether an archive was written.</returns>
+    /// <exception cref="InvalidDataException">The archive does not hold what was put into it. It is deleted.</exception>
     public bool Commit()
     {
         if (_finished)
             return false;
-        _finished = true;
         if (_zip is null)
+        {
+            _finished = true;
             return false;
+        }
         _zip.Dispose();
         _stream!.Dispose();
         _zip = null;
         _stream = null;
+        Written?.Invoke(_tempPath);
+        ReadBack(); // Dispose deletes the file if this fails
+        _finished = true;
         File.Move(_tempPath, ArchivePath);
         return true;
+    }
+
+    // On several threads: with all patches on there are tens of thousands of originals. Each has its own reader.
+    private void ReadBack()
+    {
+        var good = 0;
+        try
+        {
+            Parallel.ForEach(_added.Chunk(Math.Max(256, _added.Count / System.Environment.ProcessorCount + 1)), chunk =>
+            {
+                using var zip = ZipFile.OpenRead(_tempPath);
+                foreach (var (path, hash) in chunk)
+                {
+                    if (BackupStore.Hash(BackupStore.Read(zip, path)) == hash)
+                        Interlocked.Increment(ref good);
+                }
+            });
+        }
+        catch (AggregateException e) when (e.InnerExceptions.All(BackupStore.IsDamage)) { /* counted as not good */ }
+        if (good != _added.Count)
+            throw new InvalidDataException("The new backup could not be read back, so no game file was changed. Check the drive that holds it.");
     }
 
     public void Dispose()

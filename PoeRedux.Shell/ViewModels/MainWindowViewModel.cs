@@ -478,7 +478,7 @@ public partial class MainWindowViewModel : ObservableObject
 
         await RunAsync(log, async progress =>
         {
-            var result = await Task.Run(() => GameIndex.Use(path, parsePaths: true, index => PatchRunner.Run(index, patches, BackupStore.Open(game, path, index), progress)));
+            var result = await Task.Run(() => GameIndex.Use(path, parsePaths: true, index => PatchRunner.Run(index, patches, OpenBackup(log, game, path, index), progress)));
             log.Line($"result: checked {result.FilesChecked}, written {result.FilesWritten}, restored {result.FilesRestored}, backed up {result.FilesBackedUp}, replaced by game {result.FilesReplacedByGame}");
             foreach (var note in patches.OfType<MonsterIcons>().SelectMany(p => p.Notes))
                 log.Line("monster-icons: " + note);
@@ -535,6 +535,14 @@ public partial class MainWindowViewModel : ObservableObject
         return new Notice(kind, text);
     }
 
+    private static BackupStore OpenBackup(RunLog log, PoeGame game, string path, LibBundle3.Index index)
+    {
+        var backup = BackupStore.Open(game, path, index);
+        if (backup.Entries.Values.Count(e => e.Legacy) is > 0 and var old)
+            log.Line($"backup: {old} originals from an old version have no hash and are not checked");
+        return backup;
+    }
+
     private bool CanRestore() => !IsBusy && HasBackup && PathProblem is null;
 
     [RelayCommand(CanExecute = nameof(CanRestore))]
@@ -546,14 +554,14 @@ public partial class MainWindowViewModel : ObservableObject
         log.Line("file: " + path);
         await RunAsync(log, async progress =>
         {
-            var result = await Task.Run(() => GameIndex.Use(path, parsePaths: false, index => PatchRunner.Restore(index, BackupStore.Open(game, path, index), progress)));
-            log.Line($"result: restored {result.FilesRestored}, replaced by game {result.FilesReplacedByGame}");
+            var result = await Task.Run(() => GameIndex.Use(path, parsePaths: false, index => PatchRunner.Restore(index, OpenBackup(log, game, path, index), progress)));
+            log.Line($"result: restored {result.FilesRestored}, replaced by game {result.FilesReplacedByGame}, damaged in the backup {result.FilesDamaged}");
             var text = $"Restored {Files(result.FilesRestored)}";
             if (result.FilesReplacedByGame > 0)
                 text += $", {result.FilesReplacedByGame:N0} skipped (updated by the game)";
             var lost = BackupStore.Find(game, path)?.LostCount ?? 0;
             if (lost > 0)
-                return new Notice(NoticeKind.Warning, $"{text}. {Files(lost)} still patched without a backup: verify the game files in your launcher");
+                return new Notice(NoticeKind.Warning, $"{text}. {Files(lost)} still patched {(result.FilesDamaged > 0 ? "because the backup is damaged" : "without a backup")}: verify the game files in your launcher");
             return new Notice(NoticeKind.Success, text);
         });
     }
@@ -611,7 +619,7 @@ public partial class MainWindowViewModel : ObservableObject
             await _replacedCheck; // it has the game file open
             Notice = await work(progress);
         }
-        catch (InvalidOperationException e) when (e is LostBackupException or WrongGameException)
+        catch (InvalidOperationException e) when (e is LostBackupException or DamagedBackupException or WrongGameException)
         {
             log.Line("error: " + e.Message);
             if (e is WrongGameException { FileGame: { } file })

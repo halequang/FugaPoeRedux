@@ -1017,12 +1017,12 @@
         "PoeRedux.Core/Services/BackupManager.cs",
         "PoeRedux.Core/Services/PatchRunner.cs"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "now",
       "source": "Gap analysis 2026-12-23, run on generated installs",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for CO-1 to CO-7 with a changed byte in the archive, with an index and with a Content.ggpk.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-23, macOS: DamagedBackupTests passed for CO-1 to CO-6 with an index and with a generated Content.ggpk, including a crash, an unreadable archive and the texts in the window. CO-7 was only read. Not tried on a real install."
     },
     {
       "id": "patched-elsewhere",

@@ -11,7 +11,7 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 | | What | Why now |
 |---|---|---|
 | 1 | **Test the branch on Windows** with copies of real installs | Only the tests have run there, on GitHub. Start with `wrong-game`: with a real file of each game, Apply must be available |
-| 2 | `checked-originals`, `patched-elsewhere`, then `trusted-download` | Before the next release. In the first two, Restore reports success and the originals are lost. `start-check` is built and needs a try on a clean Windows, `small-screens` on a small one, and `safe-release` in a test repository |
+| 2 | `patched-elsewhere`, then `trusted-download` | Before the next release. Without `patched-elsewhere`, Restore can report success while the originals are lost. `start-check` is built and needs a try on a clean Windows, `small-screens` on a small one, and `safe-release` in a test repository |
 | 3 | `find-game`: built, needs a look on a PC with each launcher | The most reported problem: #10, #14, #32, #42 |
 | 4 | `effect-presets`, `corpse-boss-revive`, `gone-choices` | Players die to what they cannot see: #71, #74. The first two need the owner to play: the test for `corpse-boss-revive` is in its section |
 | 5 | `right-advice`, then `apply-preflight` | Errors that do not say what to do. They share their texts, and a rule with `one-bad-patch` |
@@ -1223,12 +1223,12 @@ Two gaps, found on 2026-12-23 by running Apply and Restore on generated installs
 
 | Moment | What happens today | How it was found | Feature |
 |---|---|---|---|
-| Restore, after a byte in the backup archive changed, as on a failing disk | The wrong bytes are written into the game, "Restored 3 files" is shown, and the backup is deleted. The hash of the original is in the backup list, but is not compared | Run | `checked-originals` |
+| Restore, after a byte in the backup archive changed, as on a failing disk | The wrong bytes are written into the game, "Restored 3 files" is shown, and the backup is deleted. The hash of the original is in the backup list, but is not compared. Built | Run | `checked-originals` |
 | Apply, after Windows was installed again with the game on another drive, or from a second Windows account | The app shows no backup and takes patched files for originals: `a1` becomes `a11`. Restore then returns `a1` and reports success | Run, with another backup folder | `patched-elsewhere` |
 
 | | Feature | Size |
 |---|---|---|
-| **Now** | `checked-originals` | S |
+| **Built** | `checked-originals` | S |
 | **Now** | `patched-elsewhere` | M |
 
 **Checked, and no new gap.** When one of several archives is deleted, `lost-backup-guard` keeps its files listed.
@@ -1251,9 +1251,16 @@ Two gaps, found on 2026-12-23 by running Apply and Restore on generated installs
 - *Given* the same backup, *when* the user applies, *then* no game file changes.
 - *Given* an archive that cannot be opened at all, *then* CO-3 and CO-5 hold for all its files.
 
-**Check first.** What CO-6 costs in time with all patches on. `scripts/benchmark.cs` can measure it.
+**Measured** on 2026-12-23, on a Mac, with 50,000 made-up originals of 476 MB: CO-6 adds 0.7 s to the first Apply, and CO-1 adds 0.2 s to reading all of them.
 
 **Relation.** `backup-repair` is about a damaged list, this about damaged originals. Its third example is covered here.
+
+**Built** on 2026-12-23, and tested on generated installs only. Choices made while building it:
+- An archive that another program holds open is not damaged: the run stops with an error, and nothing is lost.
+- The archive is kept as `.zip.broken` until the next Restore without damage, or until the user deletes the backup.
+- Added objects stay in the game while a damaged file may use them.
+- CO-6 reads the archive back through Windows, which may answer from memory. It finds a wrong archive, but not every fault of a drive.
+- An original is checked when it is needed. Damage to one that is not in use is found later.
 
 ### `patched-elsewhere`: notice patches without their backup
 

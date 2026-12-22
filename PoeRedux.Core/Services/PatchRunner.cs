@@ -28,8 +28,9 @@ public readonly record struct PatchProgress(PatchStage Stage, int Done, int Tota
 /// Either the other game is selected, or a game update moved, renamed or rewrote the files. A patch with nothing chosen
 /// is not among them: it did not look.
 /// </param>
+/// <param name="FilesDamaged">Files a restore left patched, because their originals in the backup are damaged.</param>
 public sealed record PatchResult(int FilesChecked, int FilesWritten, int FilesRestored, int FilesBackedUp,
-    int FilesReplacedByGame, IReadOnlyList<IPatch> PatchesThatFoundNothing);
+    int FilesReplacedByGame, IReadOnlyList<IPatch> PatchesThatFoundNothing, int FilesDamaged = 0);
 
 /// <summary>
 /// Makes the game files match the selected patches in one pass over the index.
@@ -57,6 +58,7 @@ public static class PatchRunner
         Write,
         Restore,
         ReplacedByGame,
+        Damaged,
     }
 
     private sealed class Work(string path, FileRecord record, PlannedFile? planned)
@@ -86,7 +88,7 @@ public static class PatchRunner
 
     /// <summary>
     /// Writes every original back, except to files the game replaced since PoE Redux changed them, and deletes
-    /// the backup. Files whose originals are lost stay patched, and the backup goes on listing them. Files are found by
+    /// the backup. Files whose originals are lost or damaged stay patched, and the backup goes on listing them. Files are found by
     /// path hash, so <paramref name="index"/> needs no parsed paths.
     /// </summary>
     public static PatchResult Restore(LibBundle3.Index index, BackupStore store, IProgress<PatchProgress>? progress = null)
@@ -102,6 +104,7 @@ public static class PatchRunner
     /// <param name="store">The backup of the install that <paramref name="index"/> belongs to.</param>
     /// <exception cref="WrongGameException">The file is from the other game, or patched as that. Nothing was written.</exception>
     /// <exception cref="LostBackupException">A patched file has no original to start from. Nothing was written.</exception>
+    /// <exception cref="DamagedBackupException">With patches: an original in the backup is damaged. Nothing was written.</exception>
     public static PatchResult Run(LibBundle3.Index index, IReadOnlyList<IPatch> patches, BackupStore store, IProgress<PatchProgress>? progress = null)
     {
         progress?.Report(new(PatchStage.Preparing, 0, 0));
@@ -128,10 +131,18 @@ public static class PatchRunner
             };
             // Restoring alone needs no tree: files are found by path hash, and the index may be opened without paths.
             var root = patches.Count > 0 ? index.BuildTree(true) : null;
-            for (var i = 0; i < patches.Count; i++)
+            try
             {
-                plan.Patch = i;
-                patches[i].Collect(root!, plan);
+                for (var i = 0; i < patches.Count; i++)
+                {
+                    plan.Patch = i;
+                    patches[i].Collect(root!, plan);
+                }
+            }
+            catch (DamagedOriginalException)
+            {
+                // Nothing will be patched. Without a plan, every file that is patched now is checked, to count them all.
+                plan = new PatchPlan { ReadOriginal = plan.ReadOriginal };
             }
             // Set while the files are patched, for each patch that changed one; transforms work on the originals, so a
             // patch that changes nothing found nothing to change.
@@ -147,8 +158,12 @@ public static class PatchRunner
 
             ReadAndDecide(work, store, changed, progress);
 
+            var damaged = work.Where(w => w.Outcome == Outcome.Damaged).ToList();
+            if (damaged.Count > 0 && patches.Count > 0)
+                throw new DamagedBackupException(damaged.Count);
+
             var toWrite = work.Where(w => w.Outcome is Outcome.Write or Outcome.Restore).ToList();
-            var objects = PrepareObjects(index, store, plan, changed, toWrite);
+            var objects = PrepareObjects(index, store, plan, changed, toWrite, keepAll: store.LostCount + damaged.Count > 0);
             using var session = store.BeginSession();
             for (var i = 0; i < toWrite.Count; i++)
             {
@@ -186,13 +201,21 @@ public static class PatchRunner
                 store.Save();
             }
 
+            // Only now: after a crash before this, the next restore finds the damage again.
+            if (damaged.Count > 0)
+            {
+                damaged.ForEach(d => store.MarkDamaged(d.Path));
+                store.Save();
+            }
+
             return new PatchResult(
                 FilesChecked: work.Count + objects.Checked,
                 FilesWritten: toWrite.Count + objects.Writes,
                 FilesRestored: work.Count(w => w.Outcome == Outcome.Restore) + objects.Removed.Count,
                 FilesBackedUp: work.Count(w => w.NewOriginal is not null),
                 FilesReplacedByGame: work.Count(w => w.Stale),
-                PatchesThatFoundNothing: patches.Where((p, i) => !changed[i] && !p.NothingChosen).ToList());
+                PatchesThatFoundNothing: patches.Where((p, i) => !changed[i] && !p.NothingChosen).ToList(),
+                FilesDamaged: damaged.Count);
         }
         finally
         {
@@ -222,7 +245,7 @@ public static class PatchRunner
     }
 
     private static (int Checked, int Writes, List<string> Removed) PrepareObjects(
-        LibBundle3.Index index, BackupStore store, PatchPlan plan, bool[] changed, List<Work> writes)
+        LibBundle3.Index index, BackupStore store, PatchPlan plan, bool[] changed, List<Work> writes, bool keepAll)
     {
         var paths = plan.Objects.Keys.Union(store.Entries.Where(p => p.Value.Created).Select(p => p.Key)).ToArray();
         if (index is not PatchIndex target)
@@ -238,7 +261,7 @@ public static class PatchRunner
         foreach (var path in paths)
         {
             // A file that stays patched may use the object.
-            if (store.LostCount > 0)
+            if (keepAll)
                 continue;
             if (!PatchPlan.IsObjectPath(path))
                 throw new InvalidDataException("Invalid Redux object path: " + path);
@@ -394,7 +417,8 @@ public static class PatchRunner
         progress?.Report(new(PatchStage.Patching, 0, work.Count));
         ReadFiles(work.Select(w => w.Record).ToList(), (i, current) =>
         {
-            Decide(work[i], current, store, changed);
+            try { Decide(work[i], current, store, changed); }
+            catch (DamagedOriginalException) { work[i].Outcome = Outcome.Damaged; }
             var count = Interlocked.Increment(ref done);
             if (count % ProgressStep == 0 || count == work.Count)
                 progress?.Report(new(PatchStage.Patching, count, work.Count));
