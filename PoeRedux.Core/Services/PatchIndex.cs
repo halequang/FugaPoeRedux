@@ -8,6 +8,8 @@ internal sealed class PatchIndex : LibBundle3.Index
 {
     private const string Prefix = "Folders/PoeRedux_";
     private const string Suffix = ".bundle.bin";
+    // Versions before 1.2.3 wrote to LibBundle3's own bundles.
+    private const string OldPrefix = "LibGGPK3/";
     private readonly Func<string, bool> _exists;
     private readonly Queue<BundleRecord> _reusable = new();
     private readonly List<string> _staged = [];
@@ -62,8 +64,8 @@ internal sealed class PatchIndex : LibBundle3.Index
             if (keep.Length == 0)
                 continue;
             using var source = bundleFactory.GetBundle(old);
-            foreach (var file in keep)
-                file.Write(file.Read(source).Span);
+            // One read per file would decompress a whole chunk for each of them.
+            PatchRunner.ReadRanges(source, keep, (i, content) => keep[i].Write(content));
         }
     }
 
@@ -142,6 +144,10 @@ internal sealed class PatchIndex : LibBundle3.Index
     }
 
     internal static bool IsReduxFile(FileRecord record) => IsOurs(record.BundleRecord.Path);
+
+    /// <summary>Whether the file comes from a bundle this or an older version of PoE Redux writes to.</summary>
+    internal static bool IsPatchedFile(FileRecord record) =>
+        IsReduxFile(record) || record.BundleRecord.Path.StartsWith(OldPrefix, StringComparison.Ordinal);
 
     internal void RemoveObject(FileRecord record)
     {

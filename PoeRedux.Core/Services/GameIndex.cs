@@ -1,4 +1,5 @@
 using LibBundledGGPK3;
+using PoeRedux.Models;
 using System.Runtime.CompilerServices;
 
 namespace PoeRedux.Services;
@@ -71,6 +72,29 @@ public static class GameIndex
             p => p,
             p => index.TryGetFile(p, out var record) ? record.Read().ToArray() : null,
             StringComparer.Ordinal));
+
+    /// <summary>
+    /// How many of the files <paramref name="backup"/> lists as patched the game no longer loads from PoE Redux's
+    /// bundles, because an update or the launcher put its own version back. Only the index is read, and it is opened
+    /// for reading and shared, so the game may be running.
+    /// </summary>
+    public static int CountReplaced(string path, BackupStore backup) => ReadOnly(path, index => CountReplaced(index, backup));
+
+    /// <summary>
+    /// The backup of the install at <paramref name="path"/>, which may be one it takes over (see
+    /// <see cref="BackupStore.Open"/>), and how many of its files were replaced, as <see cref="CountReplaced(string, BackupStore)"/> says.
+    /// </summary>
+    public static (BackupStore Backup, int Replaced) CheckBackup(string path, PoeGame game) => ReadOnly(path, index =>
+    {
+        var backup = BackupStore.Open(game, path, index);
+        return (backup, CountReplaced(index, backup));
+    });
+
+    private static int CountReplaced(LibBundle3.Index index, BackupStore backup) =>
+        backup.Entries.Count(e => e.Value.IsPatched && (index.TryGetFile(e.Key, out var record)
+            ? !PatchIndex.IsPatchedFile(record)
+            // An update drops the files PoE Redux added. A file the game itself removed cannot be patched again.
+            : e.Value.Created));
 
     internal static byte[] ReadRequired(this LibBundle3.Index index, string path) =>
         index.TryGetFile(path, out var file) ? file.Read().ToArray()

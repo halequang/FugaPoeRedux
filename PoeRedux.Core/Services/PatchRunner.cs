@@ -1,6 +1,5 @@
 using LibBundle3;
 using LibBundle3.Records;
-using PoeRedux.Models;
 using PoeRedux.Patches;
 using System.Runtime.ExceptionServices;
 
@@ -77,6 +76,9 @@ public static class PatchRunner
         /// <summary>Hash of the original written back by a restore.</summary>
         public string? RestoredHash;
 
+        /// <summary>The file holds the original its backup entry knows.</summary>
+        public bool HoldsOriginal;
+
         /// <summary>The backup entry belongs to a version of the file the game has replaced since.</summary>
         public bool Stale;
     }
@@ -85,18 +87,18 @@ public static class PatchRunner
     /// Writes every original back, except to files the game replaced since PoE Redux changed them, and deletes
     /// the backup. Files are found by path hash, so <paramref name="index"/> needs no parsed paths.
     /// </summary>
-    public static PatchResult Restore(LibBundle3.Index index, PoeGame game, IProgress<PatchProgress>? progress = null)
+    public static PatchResult Restore(LibBundle3.Index index, BackupStore store, IProgress<PatchProgress>? progress = null)
     {
-        var result = Run(index, [], game, progress);
-        BackupStore.Delete(game);
+        var result = Run(index, [], store, progress);
+        store.Delete();
         return result;
     }
 
-    public static PatchResult Run(LibBundle3.Index index, IReadOnlyList<IPatch> patches, PoeGame game, IProgress<PatchProgress>? progress = null)
+    /// <param name="store">The backup of the install that <paramref name="index"/> belongs to.</param>
+    public static PatchResult Run(LibBundle3.Index index, IReadOnlyList<IPatch> patches, BackupStore store, IProgress<PatchProgress>? progress = null)
     {
         progress?.Report(new(PatchStage.Preparing, 0, 0));
 
-        var store = BackupStore.Open(game);
         try
         {
             var plan = new PatchPlan
@@ -265,6 +267,9 @@ public static class PatchRunner
                     : store.Find(path)!;
                 store.RecordWrite(path, entry, item.WrittenHash!);
                 break;
+            case Outcome.Unchanged when item.HoldsOriginal:
+                store.RecordOriginal(path, store.Find(path)!.Original!);
+                break;
         }
     }
 
@@ -298,8 +303,11 @@ public static class PatchRunner
             ours = item.Planned is null;
             source = ours ? store.ReadOriginal(path) : current;
         }
-        else if (entry.Written.Count == 0 && entry.Original == currentHash)
+        else if (entry.Original == currentHash)
         {
+            // Restored before, put back by the launcher, or never changed because an apply stopped before
+            // the index was saved. In the last two cases the entry still lists hashes of patched bytes.
+            item.HoldsOriginal = true;
             source = current;
             ours = false;
         }
@@ -372,29 +380,7 @@ public static class PatchRunner
             using (bundle)
             {
                 var items = group.OrderBy(i => records[i].Offset).ToArray();
-                for (var start = 0; start < items.Length;)
-                {
-                    var first = records[items[start]];
-                    var rangeStart = first.Offset;
-                    var rangeEnd = first.Offset + first.Size;
-                    var end = start + 1;
-                    for (; end < items.Length; end++)
-                    {
-                        var next = records[items[end]];
-                        var nextEnd = Math.Max(rangeEnd, next.Offset + next.Size);
-                        if (next.Offset / ChunkSize > Math.Max(rangeEnd - 1, 0) / ChunkSize + 1 || nextEnd - rangeStart > MaxRangeSize)
-                            break;
-                        rangeEnd = nextEnd;
-                    }
-
-                    var data = bundle.ReadWithoutCache(rangeStart, rangeEnd - rangeStart);
-                    for (var k = start; k < end; k++)
-                    {
-                        var record = records[items[k]];
-                        handle(items[k], data.AsSpan(record.Offset - rangeStart, record.Size).ToArray());
-                    }
-                    start = end;
-                }
+                ReadRanges(bundle, Array.ConvertAll(items, i => records[i]), (k, content) => handle(items[k], content.ToArray()));
             }
         }
 
@@ -406,6 +392,36 @@ public static class PatchRunner
         {
             // Report the first real error instead of "One or more errors occurred".
             ExceptionDispatchInfo.Throw(e.InnerExceptions[0]);
+        }
+    }
+
+    internal delegate void ContentHandler(int index, ReadOnlySpan<byte> content);
+
+    /// <summary>
+    /// Reads files of one bundle, given in offset order, decompressing each chunk once, and passes each file's index
+    /// and bytes to <paramref name="handle"/>. The bytes are valid only during the call, which may write the file it
+    /// is given: a record's place is read before its call, and never after.
+    /// </summary>
+    internal static void ReadRanges(Bundle bundle, FileRecord[] files, ContentHandler handle)
+    {
+        for (var start = 0; start < files.Length;)
+        {
+            var rangeStart = files[start].Offset;
+            var rangeEnd = rangeStart + files[start].Size;
+            var end = start + 1;
+            for (; end < files.Length; end++)
+            {
+                var next = files[end];
+                var nextEnd = Math.Max(rangeEnd, next.Offset + next.Size);
+                if (next.Offset / ChunkSize > Math.Max(rangeEnd - 1, 0) / ChunkSize + 1 || nextEnd - rangeStart > MaxRangeSize)
+                    break;
+                rangeEnd = nextEnd;
+            }
+
+            var data = bundle.ReadWithoutCache(rangeStart, rangeEnd - rangeStart);
+            for (var k = start; k < end; k++)
+                handle(k, data.AsSpan(files[k].Offset - rangeStart, files[k].Size));
+            start = end;
         }
     }
 

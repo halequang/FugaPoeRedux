@@ -39,7 +39,7 @@ Click a patch to see its settings in the panel on the right; the switch turns it
 2. Turn on the patches you want. **All on** above a column turns on, or off, the whole column.
 3. Close the game and click **Apply**.
 
-Apply always starts from the original files: a patch you turn off gets its files back on the next Apply, and changing a setting does not stack on the earlier result. A game update replaces patched files, so apply again after each update.
+Apply always starts from the original files: a patch you turn off gets its files back on the next Apply, and changing a setting does not stack on the earlier result. A game update replaces patched files, so apply again after each update. When PoeRedux opens and finds that patched files were replaced, the status bar says so.
 
 The status bar at the bottom shows the progress of an Apply or Restore, then its result; otherwise it shows how many game files are patched. Its dot is green after a success, yellow after a warning and red after an error.
 
@@ -55,7 +55,10 @@ Before a patch changes a game file for the first time, PoeRedux copies the origi
     poe1.backup.json             which files PoeRedux changed and what it wrote
     poe2.zip, poe2.2.zip, ...    originals (Path of Exile 2)
     poe2.backup.json
+    poe1-2\, poe2-2\, ...        the same for a second install of a game
 ```
+
+Each install, such as Steam and the standalone client, has its own backup, so restoring one leaves the other as it is. A backup is found again after the game folder is moved.
 
 **Restore original** writes the originals back and deletes the backup. If a game update replaced a file after PoeRedux changed it, that file is left as the update made it: its stored original belongs to the old game version.
 

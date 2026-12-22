@@ -40,13 +40,25 @@ internal static class GameTree
         return files;
     }
 
+    /// <summary>Whether the file's name ends with one of <paramref name="extensions"/>, in any case.</summary>
+    public static bool HasExtension(FileNode file, IReadOnlyList<string> extensions)
+    {
+        // Runs for every file of the game: no LINQ, which would allocate each time.
+        for (var i = 0; i < extensions.Count; i++)
+        {
+            if (file.Name.EndsWith(extensions[i], StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+        return false;
+    }
+
     private static void AddFiles(DirectoryNode dir, string[] extensions, List<FileNode> files)
     {
         foreach (var node in dir.Children)
         {
             if (node is DirectoryNode child)
                 AddFiles(child, extensions, files);
-            else if (node is FileNode file && extensions.Any(ext => file.Name.EndsWith(ext, StringComparison.OrdinalIgnoreCase)))
+            else if (node is FileNode file && HasExtension(file, extensions))
                 files.Add(file);
         }
     }

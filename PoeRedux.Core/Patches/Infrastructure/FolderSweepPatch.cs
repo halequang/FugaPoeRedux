@@ -40,24 +40,34 @@ public abstract class FolderSweepPatch : IPatch, IPatchSettings
     public void Collect(DirectoryNode root, PatchPlan plan)
     {
         if (GameTree.FindDirectory(root, Root) is { } dir)
-            Sweep(dir, Root, plan);
+            Sweep(dir, Root, [.. Kept, .. Excluded], plan);
     }
 
-    // Walks a folder; a kept or excluded folder is skipped whole, without looking at its files.
-    private void Sweep(DirectoryNode dir, string path, PatchPlan plan)
+    // Walks a folder; a kept or excluded folder is skipped whole, without looking at its files. skip holds the kept and
+    // excluded prefixes that can still match below this folder: most folders have none, and there are over 100 in all.
+    private void Sweep(DirectoryNode dir, string path, string[] skip, PatchPlan plan)
     {
         foreach (var node in dir.Children)
         {
-            var nodePath = path + "/" + node.Name;
-            if (Kept.Any(k => nodePath.StartsWith(k, StringComparison.Ordinal))
-                || Excluded.Any(e => nodePath.StartsWith(e, StringComparison.Ordinal)))
+            var file = node as FileNode;
+            if (file is not null && !GameTree.HasExtension(file, Extensions))
                 continue;
-            if (node is DirectoryNode child)
-                Sweep(child, nodePath, plan);
-            else if (node is FileNode file && Extensions.Any(ext => file.Name.EndsWith(ext, StringComparison.OrdinalIgnoreCase)))
+            var nodePath = "";
+            if (skip.Length > 0)
+            {
+                nodePath = path + "/" + node.Name;
+                if (Array.Exists(skip, s => nodePath.StartsWith(s, StringComparison.Ordinal)))
+                    continue;
+            }
+            if (file is not null)
                 plan.Add(file, TransformFor(file));
+            else if (node is DirectoryNode child)
+                Sweep(child, nodePath, skip.Length == 0 ? skip : Below(nodePath + "/", skip), plan);
         }
     }
+
+    private static string[] Below(string folder, string[] skip) =>
+        Array.FindAll(skip, s => s.StartsWith(folder, StringComparison.Ordinal));
 
     public JsonObject? SaveSettings()
     {

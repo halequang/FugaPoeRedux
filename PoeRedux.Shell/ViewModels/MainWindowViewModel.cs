@@ -29,6 +29,9 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly AppSettings _settings = AppSettings.Load();
     private List<IPatch> _patches = [];
     private bool _switchingGame;
+    private BackupStore? _backup;
+    private Notice? _replacedNotice;
+    private Task _replacedCheck = Task.CompletedTask;
 
     public MainWindowViewModel()
     {
@@ -157,6 +160,7 @@ public partial class MainWindowViewModel : ObservableObject
         OnSelectionChanged();
         RefreshBackup();
         _switchingGame = false;
+        CheckReplaced();
     }
 
     partial void OnCurrentChanged(PatchItemViewModel? oldValue, PatchItemViewModel? newValue)
@@ -185,12 +189,54 @@ public partial class MainWindowViewModel : ObservableObject
     {
         try
         {
-            PatchedFiles = BackupStore.HasBackup(Game) ? BackupStore.Open(Game).PatchedCount : 0;
+            var path = GamePath.Trim();
+            _backup = GameIndex.IsSupported(path) ? BackupStore.Find(Game, path) : null;
+            PatchedFiles = _backup?.PatchedCount ?? 0;
         }
-        catch (Exception e) when (e is IOException or InvalidDataException or System.Text.Json.JsonException)
+        catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException or System.Text.Json.JsonException)
         {
+            _backup = null;
             PatchedFiles = 0;
             Notice = new Notice(NoticeKind.Error, "Backup unreadable: " + e.Message);
+        }
+    }
+
+    /// <summary>
+    /// Looks in the background for patched files the game has replaced, and says so in the status bar. An install
+    /// without a backup may get an existing one: from an older version, or from before the game was moved.
+    /// </summary>
+    private void CheckReplaced()
+    {
+        if (Notice is not null && Notice == _replacedNotice)
+            Notice = null;
+        if (PathProblem is null && (_backup is { PatchedCount: > 0 } || (_backup is null && BackupStore.HasUnclaimed(Game))))
+            _replacedCheck = CheckReplacedAsync(_replacedCheck, GamePath.Trim(), Game, _backup);
+    }
+
+    // One check at a time: each holds the whole game index in memory.
+    private async Task CheckReplacedAsync(Task previous, string path, PoeGame game, BackupStore? backup)
+    {
+        await previous;
+        bool Current() => !IsBusy && backup == _backup && game == Game && path == GamePath.Trim();
+        if (!Current())
+            return;
+        try
+        {
+            var (found, count) = await Task.Run(() => GameIndex.CheckBackup(path, game));
+            if (!Current())
+                return;
+            if (backup is null && found.PatchedCount > 0)
+            {
+                _backup = found;
+                PatchedFiles = found.PatchedCount;
+            }
+            if (count > 0 && Notice is null)
+                Notice = _replacedNotice = new Notice(NoticeKind.Warning,
+                    $"{(count == 1 ? "1 patched file was" : $"{count:N0} patched files were")} replaced, probably by a game update. Apply again.");
+        }
+        catch (Exception)
+        {
+            // The check is only a convenience: Apply reports what is wrong with the game file.
         }
     }
 
@@ -205,8 +251,11 @@ public partial class MainWindowViewModel : ObservableObject
 
     partial void OnGamePathChanged(string value)
     {
-        if (!_switchingGame)
-            LoadCurrentSettings();
+        if (_switchingGame)
+            return;
+        LoadCurrentSettings();
+        RefreshBackup();
+        CheckReplaced();
     }
 
     private void LoadCurrentSettings()
@@ -246,7 +295,7 @@ public partial class MainWindowViewModel : ObservableObject
 
         await RunAsync(log, async progress =>
         {
-            var result = await Task.Run(() => GameIndex.Use(path, parsePaths: true, index => PatchRunner.Run(index, patches, game, progress)));
+            var result = await Task.Run(() => GameIndex.Use(path, parsePaths: true, index => PatchRunner.Run(index, patches, BackupStore.Open(game, path, index), progress)));
             log.Line($"result: checked {result.FilesChecked}, written {result.FilesWritten}, restored {result.FilesRestored}, backed up {result.FilesBackedUp}, replaced by game {result.FilesReplacedByGame}");
             foreach (var note in patches.OfType<MonsterIcons>().SelectMany(p => p.Notes))
                 log.Line("monster-icons: " + note);
@@ -281,7 +330,7 @@ public partial class MainWindowViewModel : ObservableObject
         log.Line("file: " + path);
         await RunAsync(log, async progress =>
         {
-            var result = await Task.Run(() => GameIndex.Use(path, parsePaths: false, index => PatchRunner.Restore(index, game, progress)));
+            var result = await Task.Run(() => GameIndex.Use(path, parsePaths: false, index => PatchRunner.Restore(index, BackupStore.Open(game, path, index), progress)));
             log.Line($"result: restored {result.FilesRestored}, replaced by game {result.FilesReplacedByGame}");
             var text = $"Restored {Files(result.FilesRestored)}";
             if (result.FilesReplacedByGame > 0)
@@ -304,7 +353,7 @@ public partial class MainWindowViewModel : ObservableObject
             "Keep backup");
         if (!confirmed)
             return;
-        BackupStore.Delete(Game);
+        _backup?.Delete();
         RefreshBackup();
         Notice = new Notice(NoticeKind.Success, "Backup deleted");
     }
@@ -326,6 +375,7 @@ public partial class MainWindowViewModel : ObservableObject
         var progress = new Progress<PatchProgress>(ShowProgress);
         try
         {
+            await _replacedCheck; // it has the game file open
             Notice = await work(progress);
         }
         catch (Exception e)
