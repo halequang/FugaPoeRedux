@@ -143,4 +143,4 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 
 ## Good to know
 
-- The update check asks for releases of `Gineticus/PoeRedux`, not of this fork.
+- The update check asks for releases of `runninghorseq/FugaPoeRedux` (`GitHubUpdateChecker.Owner`). The project moved there from `halequang` (seen on 2026-12-23). GitHub redirects the old address, but `FileOf` accepts only links with the name of the owner, so a move needs a new constant.
