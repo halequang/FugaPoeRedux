@@ -23,8 +23,8 @@ public partial class MainWindowViewModel
     [ObservableProperty]
     public partial string ErrorText { get; set; } = "";
 
-    /// <summary>Whether the search for a bad patch can start.</summary>
-    public bool OffersSearch => Offer == StatusOffer.Search;
+    /// <summary>Whether the search for a bad patch can start. In the open panel also after a preset, whose Undo has the place in the status bar.</summary>
+    public bool OffersSearch => Offer == StatusOffer.Search || (Offer == StatusOffer.Undo && AsksForError && CanSearch);
 
     /// <summary>Whether the status bar shows "Problem in the game?": not while its panel is open.</summary>
     public bool OffersHelp => OffersSearch && !AsksForError;

@@ -30,6 +30,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `unknown-bytes`: bytes in PoE Redux's bundles that it did not write are damage, not a game update (`PatchRunner.Decide`). Apply stops; Restore puts the originals back and keeps the backup, and `BackupStore.IsDone` ends that.
 - App code, `self-update`: `AppUpdater` downloads, checks and replaces the program; `GitHubUpdateChecker` names the project it trusts, and the links to releases and questions use it. Debug builds only open the page. The new program starts with `--updated` and waits until the old window has closed (`OneWindow.Open`, `takesOver`).
 - App code, `quiet-status`: one place in the status bar for what helps now (`MainWindowViewModel.Offer`, `StatusOffer`), and Check, Delete and Copy report in the menu "…". A new kind of button there needs a value in `StatusOffer`. The render ids are `@menu` and `@wronggame`.
+- App code, `quick-presets`: Balanced, Info Only and Custom above the patches (`MainWindowViewModel.Presets.cs`). `GameSettings.Own` keeps the patches for Custom. The render id is `@presets`. It closed `starter-set`.
 - Planned: the rest of Part 21 of `requirements.md`, from `docs/design/ui-ux-design.md`.
 - App code, `keep-together`: Effects and Particles offer to keep a folder in both lists, and a row says when the other patch still hides half of it (`FoldersViewModel.Pair`, `FolderSweepPatch.PartnerId`). The `--render` id `@kept` draws it. Merged into `main`.
 - App code, `right-advice`: the status bar gives the next step that fits an error (`ErrorAdvice`, `MainWindowViewModel.ErrorNotice`). `apply-preflight` should use the same texts. Merged into `main`.
@@ -78,6 +79,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 
 ## Not checked
 
+- `quick-presets`: the owner applies Balanced and looks at it in the game.
 - `quiet-status` on Windows, and with a screen reader.
 - **`self-update` with a real release.** It needs two published releases of the fork: install the first by hand, then click Update. GitHub runs the test that replaces a running program on Windows, but not with the real exe.
 - `leave-clean` with a copy of a real install, and with the release exe.

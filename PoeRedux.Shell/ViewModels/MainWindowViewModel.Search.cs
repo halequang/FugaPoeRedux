@@ -101,7 +101,7 @@ public partial class MainWindowViewModel
     [RelayCommand]
     private void StartSearch()
     {
-        if (Offer != StatusOffer.Search)
+        if (!OffersSearch)
             return;
         _playerChanged = true;
         AsksForError = false;
