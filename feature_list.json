@@ -16,7 +16,7 @@
       "files": ["PoeRedux.Core/Patches/Camera.cs"],
       "status": "unverified",
       "verify": "Enter an area: the starting zoom matches the setting and no scripted camera move plays.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-23, Windows: at zoom 2.4 the view is farther away, and the camera does not move by itself. The owner looked in the standalone PoE 2, with other patches on too, applied by a version after 1.2.4. PoE 1 was not looked at. No other zoom was tried."
     },
     {
       "id": "minimap",
@@ -26,7 +26,7 @@
       "files": ["PoeRedux.Core/Patches/Minimap.cs"],
       "status": "unverified",
       "verify": "Enter a new area: the whole layout shows at once, with the chosen boundary, floor and edge colors.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-23, Windows: the whole layout shows at once in a new area. The owner looked in the standalone PoE 2, with other patches on too, applied by a version after 1.2.4. PoE 1 was not looked at. The colors were not checked."
     },
     {
       "id": "color-mods",
@@ -76,7 +76,7 @@
       "files": ["PoeRedux.Core/Patches/MonsterHP.cs"],
       "status": "unverified",
       "verify": "Every monster has a life bar before it is hit.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-23, Windows: monsters have a life bar before they are hit. The owner looked in the standalone PoE 2, with other patches on too, applied by a version after 1.2.4. PoE 1 was not looked at."
     },
     {
       "id": "environment",
@@ -116,7 +116,7 @@
       "files": ["PoeRedux.Core/Patches/PostProcess.cs"],
       "status": "unverified",
       "verify": "No dark screen edges, background blur or gray-out.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-23, Windows: no dark screen edges. The owner looked in the standalone PoE 2, with other patches on too, applied by a version after 1.2.4. PoE 1 was not looked at. Blur and gray-out were not checked."
     },
     {
       "id": "delirium",
@@ -1043,7 +1043,7 @@
       "source": "Gap analysis 2026-12-23, run on generated installs",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for PE-1 to PE-7 with a second backup folder, and a crash test for PE-7. Then two Windows accounts and a copy of a real install.",
-      "evidence": "Partial. 2026-12-23, macOS: PatchedElsewhereTests passed for PE-1 to PE-7 with an index and with a generated Content.ggpk, including crashes and the window. The code of 1.2.4 restored an install with a mark and removed the mark. Not tried on a real install, with two real Windows accounts, or in the game."
+      "evidence": "Partial. 2026-12-23, macOS: PatchedElsewhereTests passed for PE-1 to PE-7 with an index and with a generated Content.ggpk, including crashes and the window. The code of 1.2.4 restored an install with a mark and removed the mark. Windows, same day: the standalone PoE 2 starts and plays with the mark in a real Content.ggpk. Not tried with two real Windows accounts or in PoE 1."
     },
     {
       "id": "why-off",
@@ -1356,7 +1356,7 @@
       "source": "18 patches without a recorded look in the game, 2026-12-23",
       "spec": "docs/product/requirements.md",
       "verify": "The owner walks through the list for one game. scripts/check.cs fails for a patch that is not in it.",
-      "evidence": "Partial. 2026-12-23, Windows: scripts/check.cs passes, and fails for a missing patch, one listed twice and an unknown id. Nobody has walked through the list in a game yet."
+      "evidence": "Partial. 2026-12-23, Windows: scripts/check.cs passes, and fails for a missing patch, one listed twice and an unknown id. The owner saw four patches of rounds 1 and 3 work in PoE 2. Nobody has walked through a whole round yet."
     },
     {
       "id": "things-to-find",
