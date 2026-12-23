@@ -1,6 +1,6 @@
 # Requirements
 
-Features that close gaps in how the app works today: six about backups and runs, six about [choosing, a new league and leaving](#part-2-choosing-patches-a-new-league-and-leaving), six about [patches that cannot do their job](#part-3-when-a-patch-cannot-do-its-job), six [around the game file](#part-4-around-the-game-file), and five about [getting the app and understanding it](#part-5-getting-the-app-and-understanding-it). A [last part](#part-6-the-roadmaps-next-features-in-detail) gives rules to four features of the roadmap. What players asked for is in [Part 7](#part-7-what-players-asked-for), and four gaps in the window and its options are in [Part 8](#part-8-seeing-it-reaching-it-and-doing-it-once). [Part 9](#part-9-after-an-update-and-when-something-goes-wrong) is about game updates and finding faults, and [Part 10](#part-10-originals-that-can-be-trusted) about two ways to lose originals without a word. [Part 11](#part-11-the-routine-after-each-update) is about the routine after each update. [Part 13](#part-13-a-kept-effect-that-is-still-hidden) is about kept effects that stay half hidden. What to build first, from all of them, is in [Build order](#build-order). The [roadmap](roadmap.md) starts from what users ask for; this starts from what the app does, checked on 2026-12-22 by running the real code on generated installs or by reading it. Nobody has reported these gaps in the upstream issues that were read, so how often they happen is unknown. [Part 12](#part-12-when-writing-the-game-stops-half-way) has two about a run that stops while the game is written, and [Part 14](#part-14-what-a-real-install-showed) has four from reading a real PoE 2 install. [Part 15](#part-15-knowing-before-it-matters) has five about finding a problem before it costs something.
+Features that close gaps in how the app works today: six about backups and runs, six about [choosing, a new league and leaving](#part-2-choosing-patches-a-new-league-and-leaving), six about [patches that cannot do their job](#part-3-when-a-patch-cannot-do-its-job), six [around the game file](#part-4-around-the-game-file), and five about [getting the app and understanding it](#part-5-getting-the-app-and-understanding-it). A [last part](#part-6-the-roadmaps-next-features-in-detail) gives rules to four features of the roadmap. What players asked for is in [Part 7](#part-7-what-players-asked-for), and four gaps in the window and its options are in [Part 8](#part-8-seeing-it-reaching-it-and-doing-it-once). [Part 9](#part-9-after-an-update-and-when-something-goes-wrong) is about game updates and finding faults, and [Part 10](#part-10-originals-that-can-be-trusted) about two ways to lose originals without a word. [Part 11](#part-11-the-routine-after-each-update) is about the routine after each update. [Part 13](#part-13-a-kept-effect-that-is-still-hidden) is about kept effects that stay half hidden. What to build first, from all of them, is in [Build order](#build-order). The [roadmap](roadmap.md) starts from what users ask for; this starts from what the app does, checked on 2026-12-22 by running the real code on generated installs or by reading it. Nobody has reported these gaps in the upstream issues that were read, so how often they happen is unknown. [Part 12](#part-12-when-writing-the-game-stops-half-way) has two about a run that stops while the game is written, and [Part 14](#part-14-what-a-real-install-showed) has four from reading a real PoE 2 install. [Part 15](#part-15-knowing-before-it-matters) has five about finding a problem before it costs something. [Part 16](#part-16-what-players-see-in-the-game) has three about what players see in the game.
 
 Rules are numbered so that tests can name them. "Install" means one game file: a `Content.ggpk` or an `_.index.bin`.
 
@@ -13,7 +13,7 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 | 1 | **Test the branch on Windows** with copies of real installs | Only the tests have run there, on GitHub. Start with `wrong-game`: with a real file of each game, Apply must be available |
 | 2 | `trusted-download`, `game-check` | Before the next release. `start-check` is built and needs a try on a clean Windows, `small-screens` on a small one, and `safe-release` in a test repository |
 | 3 | `find-game`: built, needs a look on a PC with each launcher | The most reported problem: #10, #14, #32, #42 |
-| 4 | `keep-together` and `delirium-own-switch`, then `effect-presets`, `corpse-boss-revive`, `gone-choices` | Players die to what they cannot see: #71, #74. The first three change the same lists. `effect-presets` and `corpse-boss-revive` need the owner to play: the test for `corpse-boss-revive` is in its section |
+| 4 | `keep-together`, `ground-dangers` and `delirium-own-switch`, then `effect-presets`, `corpse-boss-revive`, `gone-choices` | Players die to what they cannot see: #71, #74. The first four change the same lists. `effect-presets` and `corpse-boss-revive` need the owner to play: the test for `corpse-boss-revive` is in its section |
 | 5 | `right-advice` with `security-block`, then `apply-preflight` | Errors that do not say what to do. They share their texts, and a rule with `one-bad-patch` |
 | 6 | `undo-reset`, then `save-choices` | In this order: once choices are saved at once, a wrong Reset is too |
 | 7 | `one-window` | Small, and `quick-apply` needs it |
@@ -754,6 +754,7 @@ Choices made while building it:
 | `metadata/monsters/monstermods` | Yes | Yes |
 | `metadata/particles/monster_effects` | No such files | Yes |
 
+  Safe also turns on "Show dangerous ground" of `ground-dangers`: on a real PoE 2 install, burning, shocking and ice ground were in none of these folders.
 - **EP-3** Changing the list by hand makes it Custom. If the list then equals Clean or Safe again, that name shows again.
 - **EP-4** The name of the choice is saved, not only the folders. Otherwise a later version that improves Safe would leave players on the old list and call it Custom.
 - **EP-5** Settings from an older version load unchanged, and get the name that fits their list. An older version that reads new settings still gets the right folders.
@@ -1787,6 +1788,93 @@ Five features about finding a problem before it costs something: before a releas
 
 ---
 
+## Part 16: what players see in the game
+
+Three features from the upstream issues, compared with one real PoE 2 install on 2026-12-23. "Measured" means counted in its files, without writing to it. PoE 1 was not measured, and nothing here was looked at in the game yet.
+
+| Moment | What happens today | How it was found | Feature |
+|---|---|---|---|
+| The player walks with Effects on and the built-in list | Burning, shocking, scorched, lightning and ice ground lose their effects. Of 27 folders with ground effects, only 4 are kept. The Safe list planned in `effect-presets` does not have the others either | Measured; #40 and #71 ask to see the ground | `ground-dangers` |
+| The launcher puts its own files back after each Apply | The app says "probably by a game update. Apply again." That never helps. It happened to players of the standalone client in December, and was fixed upstream on 2026-12-13 | Read; #63, #64, #65, #66 | `launcher-loop` |
+| The player looks for a strongbox or an encounter on the map | The game marks many of them, but the player cannot choose a clearer icon, as Monster Icons allows for monsters | Measured; #62 and #77 ask for a highlight | `louder-icons` |
+
+| | Feature | Can hide a danger | Size |
+|---|---|---|---|
+| **Now** | `ground-dangers` | Yes | S |
+| **Next** | `launcher-loop` | No | S |
+| **Later** | `louder-icons` | No | M |
+
+**Looked at, and not proposed.**
+- *Brighter areas.* 608 of the 1,068 area files have an `exposure` value, so it looks possible. Nobody has asked for it.
+- *Hiding parts of the screen.* The in-game `.ui` files are nearly all help pages and menus. The life and skill bars are in one file, and hiding that is no help.
+
+### `ground-dangers`: see the ground that hurts
+
+**As** a player with effects off, **I want** to see dangerous ground, **so that** I do not die to something the app hid.
+
+**Rules**
+- **GD-1** Effects and Particles have one option together, "Show dangerous ground". Changing it in one changes it in the other.
+- **GD-2** With it on, both patches keep these folders, under `metadata/effects/spells` and `metadata/particles`, where the game has them:
+
+| Group | Folders |
+|---|---|
+| `ground_effects` | `fire`, `lightning`, `ice`, `caustic`, `evil`, `tar`, `vaal_cloud`, `vaal_cold_snap`, `devouring_darkness`, `despair_geyser`, `malachai_sporeground`, `quicksand` |
+| `ground_effects_v2` | `desecrated`, `tar` |
+| `ground_effects_v3` | `burning`, `scorched`, `shocking`, `brittle`, `sapping`, `profane`, `caustic` |
+
+- **GD-3** Ground that helps the player or only blocks the view stays hidden: `holy`, `consecrated`, `haste` and the smoke folders.
+- **GD-4** The option is on for new players. For the others see question 11.
+- **GD-5** The folders of the option are not in the list of kept folders, so that nobody removes one by accident. A line above the list says that they are kept.
+- **GD-6** The Safe choice of `effect-presets` turns the option on. Clean leaves it as it is.
+
+**Accepted when**
+- *Given* Effects and Particles on and the option on, *when* applied, *then* every file in the folders of GD-2 holds its original.
+- *Given* the option off, *then* the result is the same as today, byte for byte.
+- *Given* a game patched by an older version, *when* the option is on and the player applies again, *then* these files get their originals back.
+
+**Check first.** The owner stands on burning and shocked ground in PoE 2 with only Effects on, and then with the option. If the ground can be seen without the option, the game draws it from other files and this is not needed. The same ground may come from the player's own skills, so also look whether it becomes too much.
+
+**Relation.** The names tell what the folders are for, not whether a monster or a player makes the ground. `hide-only` can take single ones out.
+
+### `launcher-loop`: say when applying again will not help
+
+**As** a player whose launcher undoes the patches, **I want** to know that, **so that** I do not apply again and again.
+
+**Rules**
+- **LL-1** Apply remembers a fingerprint of the game's own list of bundles: their names and sizes, without PoeRedux's.
+- **LL-2** If patched files were replaced and the fingerprint is different, the game was updated. The notice stays as it is, without "probably".
+- **LL-3** If it is the same, nothing was updated. The notice says: "Your launcher put its own files back, or they were verified."
+- **LL-4** If that happens again after the next Apply, the notice says: "Your launcher undoes the patches each time. Applying again will not help until there is a new PoeRedux." It has a button to the releases page.
+- **LL-5** The app does not read the game's log for this: it holds the chat of the player.
+- **LL-6** The fingerprint and the count go into the log and into a `problem-report`.
+
+**Accepted when**
+- *Given* a patched install whose index was put back to the one before, *when* the app opens, *then* LL-3 shows, and after another round LL-4.
+- *Given* an index with a new or changed bundle, *then* the notice says that the game was updated, and the count starts again.
+
+**Relation.** `undone-on-purpose` adds the buttons to the same notice. A player who verifies twice on purpose sees LL-4 too, so "Leave it" must be there first.
+
+### `louder-icons`: a clearer icon for what the game already marks
+
+**As** a player who misses things on a busy map, **I want** to choose the icon of strongboxes and encounters, **so that** I see them at once.
+
+**Rules**
+- **LI-1** Monster Icons gets a section "Already on the map", with one line for each kind that this game marks.
+- **LI-2** Each line starts as "Game's icon", which changes nothing, and can be set to any icon of the picker.
+- **LI-3** Only the name of the icon in the object changes. When it shows and when it goes away stays as the game made it.
+- **LI-4** Objects whose icon a script sets are not offered.
+- **LI-5** An icon that means a state, such as an active mirror, keeps its other states.
+
+**Accepted when**
+- *Given* an object with an icon and one that inherits it, *when* another icon is chosen, *then* both show it, and their other lines are unchanged.
+- *Given* "Game's icon", *then* no file changes.
+
+**Check first.** Change the icon of strongboxes on a copy of the game and look at the map before, during and after opening one.
+
+**Relation.** It takes over a part of `league-icons` for PoE 2, see the counts there in the [roadmap](roadmap.md#league-icons-encounters-on-the-minimap).
+
+---
+
 ## For every feature here
 
 - Nothing is sent over the network.
@@ -1807,3 +1895,4 @@ Five features about finding a problem before it costs something: before a releas
 8. Who publishes the next release: this fork, or upstream after a pull request? `safe-release` and `trusted-download` depend on it.
 9. Should Effects leave the Delirium fog alone, so that only the Delirium switch removes it? `delirium-own-switch` needs a look in the game.
 10. May a developer read the backup list of a real install, without changing it, to check the matches of `recover-originals`?
+11. Should "Show dangerous ground" be on for players who already use Effects? Recommended: they see more after the update, but the ground they could not see can kill them. It would be an exception to EP-9.

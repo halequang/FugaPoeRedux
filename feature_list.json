@@ -1272,6 +1272,53 @@
       "spec": "docs/product/requirements.md",
       "verify": "Tests for LF-1 to LF-5. Then look at the list with a real file of each game.",
       "evidence": null
+    },
+    {
+      "id": "ground-dangers",
+      "area": "core",
+      "name": "Show dangerous ground",
+      "files": [
+        "PoeRedux.Core/Patches/Effects.cs",
+        "PoeRedux.Core/Patches/Particles.cs",
+        "PoeRedux.Shell/ViewModels/SettingsViewModels.cs"
+      ],
+      "status": "planned",
+      "priority": "now",
+      "source": "#40, #71, and a count on a real PoE 2 install, 2026-12-23",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for GD-1 to GD-6. Then the owner stands on burning and shocked ground with only Effects on, with and without the option.",
+      "evidence": null
+    },
+    {
+      "id": "launcher-loop",
+      "area": "core",
+      "name": "Say when applying again will not help",
+      "files": [
+        "PoeRedux.Core/Services/GameIndex.cs",
+        "PoeRedux.Core/Services/BackupManager.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "#63, #64, #65, #66",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for LL-1 to LL-6 with an index that was put back and one that was updated, also in a Content.ggpk.",
+      "evidence": null
+    },
+    {
+      "id": "louder-icons",
+      "area": "core",
+      "name": "Clearer icons for what the game marks",
+      "files": [
+        "PoeRedux.Core/Patches/MonsterIcons.Objects.cs",
+        "PoeRedux.Core/Patches/MonsterIcons.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "#62, #77",
+      "spec": "docs/product/requirements.md",
+      "verify": "First strongboxes on a copy of the game. Then tests for LI-1 to LI-5.",
+      "evidence": null
     }
   ]
 }
