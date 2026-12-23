@@ -140,6 +140,9 @@ public sealed class GameSettings
     /// <summary>Options per patch id, as <see cref="IPatchSettings.SaveSettings"/> wrote them.</summary>
     public Dictionary<string, JsonObject> PatchSettings { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>What the last successful Apply put into the game, or null when nothing is known, as after an update of the app.</summary>
+    public AppliedState? Applied { get; set; }
+
     /// <summary>Which choices of a patch the game had, per patch id, as <see cref="ChoiceMemory"/> wrote them.</summary>
     private readonly Dictionary<string, JsonObject> _memories = new(StringComparer.Ordinal);
 
@@ -185,6 +188,8 @@ public sealed class GameSettings
             json["patches"] = ById(PatchSettings);
         if (_memories.Count > 0)
             json["found"] = ById(_memories);
+        if (Applied is not null)
+            json["applied"] = Applied.ToJson();
         return json;
 
         static JsonObject ById(Dictionary<string, JsonObject> values)
@@ -205,6 +210,7 @@ public sealed class GameSettings
             settings.Selected = selected.OfType<JsonValue>().Select(v => v.TryGetValue<string>(out var s) ? s : null).OfType<string>().ToHashSet(StringComparer.Ordinal);
         Read(settings.PatchSettings, json["patches"]);
         Read(settings._memories, json["found"]);
+        settings.Applied = AppliedState.FromJson(json["applied"]);
         return settings;
 
         static void Read(Dictionary<string, JsonObject> values, JsonNode? node)

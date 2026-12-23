@@ -24,7 +24,13 @@ public partial class PatchItemViewModel : ObservableObject
     public string Notes { get; }
 
     /// <summary>Short state shown at the end of the row, such as "zoom 2.4".</summary>
-    public string Summary => IsSelected && Patch.NothingChosen ? "nothing chosen" : Settings.Summary;
+    public string Summary => (IsSelected && Patch.NothingChosen ? "nothing chosen" : Settings.Summary) is var text && Waits
+        ? (text.Length > 0 ? text + " · not applied yet" : "not applied yet")
+        : text;
+
+    /// <summary>Whether the switch or options differ from what the last Apply put into the game (AS-2). The window sets it.</summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(Summary))]
+    public partial bool Waits { get; set; }
 
     /// <summary>Whether Apply uses this patch.</summary>
     [ObservableProperty, NotifyPropertyChangedFor(nameof(Summary))]

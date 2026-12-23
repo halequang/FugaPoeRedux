@@ -61,7 +61,11 @@ public class UndoneOnPurposeTests
         Assert.Equal(("success", "The patches are out of the game"), (window.StatusKind, window.StatusText));
         Assert.Equal(before, game.Snapshot());
         Assert.Null(game.Backup);
-        Assert.Equal(["camera"], AppSettings.Load().For(PoeGame.PoE1).Selected!);
+        var saved = AppSettings.Load().For(PoeGame.PoE1);
+        Assert.Equal(["camera"], saved.Selected!);
+        // Nothing is in the game any more, so the chosen patch waits (AS-5).
+        Assert.Empty(saved.Applied!.Ids);
+        Assert.True(window.Groups.SelectMany(g => g.Items).Single(i => i.Id == "camera").Waits);
 
         var (again, _) = await Open(game);
         Assert.Equal((false, "Game files untouched"), (again.AsksAboutReplaced, again.StatusText));
