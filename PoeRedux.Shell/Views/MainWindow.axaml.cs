@@ -165,8 +165,10 @@ public partial class MainWindow : Window, IWindowServices
     {
         if (ViewModel is not { } vm)
             return;
+        if (vm.IsChecking)
+            vm.StopCheck(); // it only reads
         // Closing now would stop the game index save half way.
-        if (vm.IsBusy)
+        else if (vm.IsBusy)
         {
             e.Cancel = true;
             return;
@@ -197,6 +199,15 @@ public partial class MainWindow : Window, IWindowServices
 
     public Task<bool> ConfirmAsync(string title, string message, string confirm, string cancel) =>
         new ConfirmDialog(title, message, confirm, cancel).ShowDialog<bool>(this);
+
+    private void OnReportClick(object? sender, RoutedEventArgs e)
+    {
+        DetailsButton.Flyout?.Hide();
+        ViewModel?.ReportCommand.Execute(null);
+    }
+
+    public Task ShowReportAsync(string report, string issuePage) =>
+        new ReportDialog(report, () => Open(issuePage)).ShowDialog(this);
 
     public void Open(string pathOrUrl)
     {

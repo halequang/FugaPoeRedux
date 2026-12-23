@@ -243,9 +243,13 @@
                   IsVisible="{Binding HasDetails}">
             <Button.Flyout>
               <Flyout Placement="TopEdgeAlignedLeft">
-                <ScrollViewer MaxHeight="300" MaxWidth="430" HorizontalScrollBarVisibility="Disabled">
-                  <SelectableTextBlock Text="{Binding DetailsText}" TextWrapping="Wrap" LineHeight="20" Margin="0,0,12,0" />
-                </ScrollViewer>
+                <StackPanel Spacing="10">
+                  <ScrollViewer MaxHeight="300" MaxWidth="430" HorizontalScrollBarVisibility="Disabled">
+                    <SelectableTextBlock Text="{Binding DetailsText}" TextWrapping="Wrap" LineHeight="20" Margin="0,0,12,0" />
+                  </ScrollViewer>
+                  <Button Classes="text link" Padding="0" HorizontalAlignment="Left" Content="Copy report"
+                          ToolTip.Tip="Shows a text for a bug report first" Click="OnReportClick" />
+                </StackPanel>
               </Flyout>
             </Button.Flyout>
           </Button>
@@ -257,11 +261,12 @@
                      Foreground="{StaticResource AccentBrush}" />
 
         <!-- Nothing works without Oodle: where to get a missing runtime, and a check without a restart. -->
-        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0" VerticalAlignment="Center"
-                    IsVisible="{Binding CanRetryOodle}">
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0" VerticalAlignment="Center">
+          <Button Classes="text link" Content="Copy report" ToolTip.Tip="Shows a text for a bug report first" Click="OnReportClick"
+                  IsVisible="{Binding CanReport}" />
           <Button Classes="update" Content="Get it from Microsoft" Command="{Binding OpenRuntimePageCommand}" IsVisible="{Binding NeedsRuntime}"
                   ToolTip.Tip="Opens Microsoft's page. Install the X64 version." />
-          <Button Content="Try again" Command="{Binding RetryOodleCommand}" />
+          <Button Content="Try again" Command="{Binding RetryOodleCommand}" IsVisible="{Binding CanRetryOodle}" />
         </StackPanel>
         <!-- The game replaced patched files: patch them again, or accept that the patches are out. -->
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0" VerticalAlignment="Center"
@@ -270,12 +275,19 @@
           <Button Content="Leave it" Command="{Binding LeaveItCommand}"
                   ToolTip.Tip="Leaves the game without the patches and stops asking. Your choices stay." />
         </StackPanel>
-        <Button Grid.Column="3" Margin="16,0,6,0" VerticalAlignment="Center" Padding="0" Width="34"
-                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                Command="{Binding DeleteBackupCommand}" ToolTip.Tip="Delete the backup"
-                AutomationProperties.Name="Delete the backup">
-          <Path Classes="icon" Data="{StaticResource IconTrash}" />
-        </Button>
+        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" Margin="16,0,6,0" VerticalAlignment="Center">
+          <Button Content="Stop" Command="{Binding StopCheckCommand}" IsVisible="{Binding IsChecking}" />
+          <Button Padding="0" Width="34" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                  Command="{Binding CheckBackupCommand}" ToolTip.Tip="Check the backup: reads every original and changes nothing"
+                  AutomationProperties.Name="Check the backup">
+            <Path Classes="icon" Data="{StaticResource IconCheck}" />
+          </Button>
+          <Button Padding="0" Width="34" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                  Command="{Binding DeleteBackupCommand}" ToolTip.Tip="Delete the backup"
+                  AutomationProperties.Name="Delete the backup">
+            <Path Classes="icon" Data="{StaticResource IconTrash}" />
+          </Button>
+        </StackPanel>
         <Button Grid.Column="4" VerticalAlignment="Center" Command="{Binding RestoreCommand}"
                 ToolTip.Tip="Puts the backed-up originals back into the game and deletes the backup">
           <StackPanel Orientation="Horizontal" Spacing="8">

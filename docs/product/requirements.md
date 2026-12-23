@@ -1217,6 +1217,12 @@ From the [roadmap](roadmap.md), where #50, #61, #69 and #70 are the reason.
 
 **Depends on** `true-log` for the version. **Open.** Which project the button of RP-6 opens is the roadmap's first decision.
 
+**Built** on 2026-12-23. Choices made while building it:
+- RP-6: the button opens the project that the update check asks, upstream today. Both use `ProjectOwner` in `MainWindowViewModel`.
+- RP-1: a crash that is told at the next start offers a report too, and the report then has the log of the crash.
+- RP-3: the folder under `Users` is hidden whatever its name is, and the user name also outside of paths, as a whole word. The place of the game is also hidden for the game file that the log names.
+- RP-2: the launcher is told by the path: `Content.ggpk` is the standalone client, `steamapps` is Steam, a folder `.egstore` is Epic.
+
 ### `folder-search`: find a folder by name
 
 From the [roadmap](roadmap.md), where #40, #45 and #75 are the reason.
@@ -1806,6 +1812,12 @@ Five features about finding a problem before it costs something: before a releas
 - *Given* one changed byte in an original, *when* checked, *then* one file is reported and nothing is changed.
 
 **Relation.** `checked-originals` compares an original when it is used, and says that other damage is found later. This finds it. `backup-repair` is for a damaged list.
+
+**Built** on 2026-12-23, and not yet tried on a real backup. Choices made while building it:
+- The list goes on naming an archive that is not there, also after a Restore of the rest. Before, the next save forgot it, and an archive that came back was of no use. Delete backup does forget it.
+- An archive without a single byte counts as missing.
+- Originals of a rebuilt list count as "cannot be checked" too: their hashes were made from the archives.
+- Closing the window stops a check.
 
 ### `backup-to-go`: take the backup along
 
