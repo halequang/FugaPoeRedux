@@ -1158,15 +1158,16 @@
       "area": "ui",
       "name": "Say when a security program is in the way",
       "files": [
+        "PoeRedux.Core/Services/ErrorAdvice.cs",
         "PoeRedux.Core/Services/OodleCheck.cs",
         "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
       ],
-      "status": "planned",
+      "status": "passing",
       "priority": "next",
       "source": "Analysis of a real PoE 2 install, 2026-12-23",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for SB-1 to SB-7 with a loader and a stream that throw each error.",
-      "evidence": null
+      "evidence": "2026-12-23, Windows 11: SecurityBlockTests for SB-1 to SB-7, on a generated _.index.bin and Content.ggpk. Access was denied with file permissions, errors 225 and 226 were thrown by the test. No real security program was tried. ./init.sh passes."
     },
     {
       "id": "tell-patches",

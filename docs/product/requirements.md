@@ -14,7 +14,7 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 | 2 | `trusted-download`, `game-check` | Before the next release. `start-check` is built and needs a try on a clean Windows, `small-screens` on a small one, and `safe-release` in a test repository |
 | 3 | `find-game`: built, needs a look on a PC with each launcher | The most reported problem: #10, #14, #32, #42 |
 | 4 | `keep-together`: built, needs the count for PoE 1 and a look in the game. `delirium-own-switch`, then `effect-presets`, `corpse-boss-revive`, `gone-choices` | Players die to what they cannot see: #71, #74. The first three change the same lists. `effect-presets` and `corpse-boss-revive` need the owner to play: the test for `corpse-boss-revive` is in its section |
-| 5 | `right-advice`: built. `security-block`, then `apply-preflight` | Errors that do not say what to do. They share their texts, and a rule with `one-bad-patch` |
+| 5 | `right-advice` and `security-block`: built. Then `apply-preflight` | Errors that do not say what to do. They share their texts, and a rule with `one-bad-patch` |
 | 6 | `undo-reset`, then `save-choices` | In this order: once choices are saved at once, a wrong Reset is too |
 | 7 | `one-window` | Small, and `quick-apply` needs it |
 
@@ -1629,6 +1629,11 @@ Four features from one real PoE 2 install, patched by an older version and read 
 - *Given* a file that the game holds open, *then* the message is about the game and not about a security program.
 
 **Check first.** Which error the app really gets when a security program blocks `oo2core.dll`. In the test, .NET reported "Access is denied" for a managed file; a native one may differ.
+
+**Built** on 2026-12-23. Access was denied with file permissions, on Windows 11; no real security program was tried. What was found:
+- For a native file, .NET reports only that the DLL was not found. The number of the Windows error is in its text, and the app looks for that.
+- "Try again" shows here too, for a player who allowed the file while the app was open.
+- If a security program removed `oo2core.dll`, Windows says that it is missing, as for a broken download. The app cannot tell these apart, and still says to download it again.
 
 **Relation.** `right-advice` and `apply-preflight` share their texts with this. `trusted-download` has the checksum that SB-4 needs, so build it first.
 

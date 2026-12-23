@@ -241,10 +241,10 @@
                      IsIndeterminate="{Binding ProgressIsIndeterminate}" Height="4" MinHeight="4"
                      Foreground="{StaticResource AccentBrush}" />
 
-        <!-- Nothing works without the runtime: where to get it, and a check without a restart. -->
+        <!-- Nothing works without Oodle: where to get a missing runtime, and a check without a restart. -->
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0" VerticalAlignment="Center"
-                    IsVisible="{Binding NeedsRuntime}">
-          <Button Classes="update" Content="Get it from Microsoft" Command="{Binding OpenRuntimePageCommand}"
+                    IsVisible="{Binding CanRetryOodle}">
+          <Button Classes="update" Content="Get it from Microsoft" Command="{Binding OpenRuntimePageCommand}" IsVisible="{Binding NeedsRuntime}"
                   ToolTip.Tip="Opens Microsoft's page. Install the X64 version." />
           <Button Content="Try again" Command="{Binding RetryOodleCommand}" />
         </StackPanel>

@@ -166,11 +166,14 @@ public partial class MainWindowViewModel : ObservableObject
 
     /// <summary>Why no game file can be opened on this PC, or null when it can. Apply and Restore are off until then.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(PathProblem), nameof(ApplyProblem), nameof(NeedsRuntime))]
+    [NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(PathProblem), nameof(ApplyProblem), nameof(NeedsRuntime), nameof(CanRetryOodle))]
     [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand))]
     public partial OodleProblem? OodleProblem { get; set; }
 
     public bool NeedsRuntime => OodleProblem is { NeedsRuntime: true };
+
+    /// <summary>Whether the user can solve it while the app is open.</summary>
+    public bool CanRetryOodle => OodleProblem is { NeedsRuntime: true } or { Denied: true };
 
     private void CheckOodle()
     {
@@ -179,13 +182,14 @@ public partial class MainWindowViewModel : ObservableObject
             return;
         using var log = RunLog.Start("start", _settings.Game.ToString());
         log.Line(OodleProblem.Text);
+        log.Line("looked for oo2core.dll in: " + OodleCheck.Folders);
         log.Line("error: " + OodleProblem.Error);
     }
 
     [RelayCommand]
     private void OpenRuntimePage() => Window?.Open(OodleCheck.RuntimePage);
 
-    /// <summary>Checks again, for a user who installed the runtime while the app was open.</summary>
+    /// <summary>Checks again, for a user who installed the runtime or allowed the file while the app was open.</summary>
     [RelayCommand]
     private void RetryOodle()
     {
@@ -195,6 +199,8 @@ public partial class MainWindowViewModel : ObservableObject
             // The same text again would look as if the button did nothing.
             if (problem.NeedsRuntime)
                 OodleProblem = problem with { Text = "The Visual C++ runtime is still missing. Install the X64 version." };
+            else if (problem.Denied)
+                OodleProblem = problem with { Text = "Still blocked. " + problem.Text };
             return;
         }
         LoadCurrentSettings();
@@ -695,7 +701,7 @@ public partial class MainWindowViewModel : ObservableObject
         }
         catch (Exception e)
         {
-            log.Line("error: " + e);
+            log.Line($"error: 0x{e.HResult:X8} {e}");
             Notice = ErrorNotice(e, GamePath.Trim());
         }
         finally

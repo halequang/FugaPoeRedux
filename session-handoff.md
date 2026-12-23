@@ -27,6 +27,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `unknown-bytes`: bytes in PoE Redux's bundles that it did not write are damage, not a game update (`PatchRunner.Decide`). Apply stops; Restore puts the originals back and keeps the backup, and `BackupStore.IsDone` ends that.
 - App code, `keep-together`: Effects and Particles offer to keep a folder in both lists, and a row says when the other patch still hides half of it (`FoldersViewModel.Pair`, `FolderSweepPatch.PartnerId`). The `--render` id `@kept` draws it. Merged into the local `main`, not pushed.
 - App code, `right-advice`: the status bar gives the next step that fits an error (`ErrorAdvice`, `MainWindowViewModel.ErrorNotice`). `security-block` and `apply-preflight` should use the same texts. Merged into the local `main`, not pushed.
+- App code, `security-block`: errors 225 and 226, and access denied without a visible reason, name a security program as the cause or the possible cause (`ErrorAdvice`, `OodleCheck`). The `--render` id `@blocked` draws it.
 - Everything before that is committed and pushed on branch `feature/backup-per-install`.
 
 ## In progress
@@ -39,6 +40,7 @@ Nothing.
 
 ## Not checked
 
+- `security-block` with a real security program. The tests deny access with file permissions.
 - `keep-together` in a game: keep a boss folder in Effects with the box on, then look at the boss. The count of particles in the built-in folders is done for PoE 2 and open for PoE 1.
 - `unknown-bytes` with a real index. In the tests the real Oodle did not open a half-written index file, so the test builds one that opens.
 - **`patched-elsewhere`: whether both games start with the extra file `metadata/poeredux/install.ot` in the index.** Every Apply adds it now. Also with two Windows accounts on a copy of a game.
