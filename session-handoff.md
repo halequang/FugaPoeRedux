@@ -49,6 +49,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `find-bad-patch`: `PatchSearch` decides what to try next and is saved in `GameSettings.Search`; `MainWindowViewModel.Search.cs` runs the rounds as ordinary Apply and Restore, and `SearchBar` asks. The `--render` id `@find` draws it.
 - App code, `cancel-apply`: `PatchRunner.Run` and `Restore` take a token that works until `BackupSession.Commit` has renamed the archive; `MainWindowViewModel.Cancel.cs` has the button and `StopRunAsync`, which closing the window uses. The `--render` id `@busy` draws it.
 - App code, `backup-size`: `BackupStore.ArchiveBytes` counts what `DeleteFiles` deletes, by the same `HoldsOriginals`; the dialog and the tooltip of Delete backup show it.
+- App code, `spoken-status`: names for all controls, `SpokenStatus` in the invisible `SpokenLine`, and F6 in `MainWindow.OnAreaKey`. `SpokenTests` opens the real window with `Avalonia.Headless`: a new control without a name fails there. Use its `Session` for other tests of the window; dispose it asynchronously, or the end takes a minute.
 - `player-questions`: README section "Questions", opened from the menu … (`QuestionsPage`). The link goes to the repository of the releases, which has the section only after this is merged there.
 - App code, `patient-files`: PoeRedux's own files are tried again while another program holds them (`BusyFile`): 2 s for the backup list and a new archive, 0.3 s for the settings and for deleting. Two sessions built this at the same time; `BusyFile` was kept and `PatientFile` dropped. Merged into `main`.
 - App code, `backup-repair`: a damaged `poeN.backup.json` is kept as `.damaged`; the store uses `.previous` (written by each save) or rebuilds entries from the archives with the hashes of their originals (`BackupEntry.Rebuilt`), which `BackupStore.ResolveRebuilt` checks against the game at the start of each run. The window asks before a Restore from a rebuilt list.
@@ -76,6 +77,7 @@ Nothing.
 
 ## Not checked
 
+- `spoken-status` with Narrator: does it read each name, and the result of an Apply on a copy?
 - `corpse-boss-revive` in a game: Kulemak in PoE 2 with only Corpses on, and a boss that returns in PoE 1. Also that ordinary bodies still vanish.
 - `cancel-apply` on a real game: Cancel must answer within 2 seconds, also while the index is read. And close the window during an Apply: it asks, stops and closes.
 - `folder-names` by hand: open and close groups. Names for the folders that show only a path need someone who sees the effect in the game.

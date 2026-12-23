@@ -1092,6 +1092,13 @@ Four more gaps, checked on 2026-12-23. "Run" means that the real code or window 
 
 **Accepted when** Narrator on Windows reads the name of every control in the window, and the result of an Apply on a copy.
 
+**Built** on 2026-12-23. Choices made while building it:
+- A text block is always called by its text, whatever name it is given. So the status text is hidden from screen readers, and an invisible line next to it holds only the result. During a run it says "Working" once.
+- The same result twice is announced twice.
+- F6 also goes to the bar of `find-bad-patch` while that is open, and passes over a part where nothing can have the focus. Each part remembers where the focus was. Shift+F6 goes back.
+- "All on" also names its column, because there are three.
+- SP-5 runs the real window without a screen (`Avalonia.Headless`), for both games, with every panel, what opens from it, and the dialogs.
+
 ---
 
 ## Part 9: after an update, and when something goes wrong

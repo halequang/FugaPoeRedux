@@ -150,7 +150,7 @@
     <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,0,0,6">
       <TextBox Text="{Binding Search}" PlaceholderText="Find a mod line" AutomationProperties.Name="Find a mod line" />
       <ComboBox Grid.Column="1" Margin="6,0,0,0" ItemsSource="{Binding Filters}" SelectedItem="{Binding Filter}"
-                Width="112" VerticalAlignment="Stretch">
+                Width="112" VerticalAlignment="Stretch" AutomationProperties.Name="Filter mod lines">
         <ComboBox.ItemTemplate>
           <DataTemplate x:DataType="vm:LineFilter">
             <TextBlock Text="{Binding Converter={x:Static vm:LabelConverter.Instance}}" />
@@ -168,7 +168,7 @@
             <ItemsControl ItemsSource="{Binding Groups}" Width="150">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:ModGroupViewModel">
-                  <Button Classes="menuitem"
+                  <Button Classes="menuitem" AutomationProperties.Name="{Binding Name}"
                           Command="{Binding $parent[UserControl].((vm:ColorModsViewModel)DataContext).MoveShownCommand}"
                           CommandParameter="{Binding}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
@@ -229,6 +229,7 @@
                                       AutomationProperties.Name="{Binding Text}" />
                             <Button Grid.Column="1" Classes="text" HorizontalAlignment="Stretch"
                                     HorizontalContentAlignment="Left" Padding="0" MinHeight="0" VerticalAlignment="Center"
+                                    AutomationProperties.Name="{Binding Text, StringFormat='Show {0}'}"
                                     Command="{Binding $parent[UserControl].((vm:ColorModsViewModel)DataContext).SelectLineCommand}"
                                     CommandParameter="{Binding}">
                               <TextBlock Text="{Binding Text}" Foreground="{Binding Brush}" TextWrapping="Wrap"
@@ -250,7 +251,7 @@
                                   <ItemsControl ItemsSource="{Binding Groups}" Width="150">
                                     <ItemsControl.ItemTemplate>
                                       <DataTemplate x:DataType="vm:ModGroupViewModel">
-                                        <Button Classes="menuitem"
+                                        <Button Classes="menuitem" AutomationProperties.Name="{Binding Name}"
                                                 Command="{Binding $parent[Button].((vm:ModLineViewModel)DataContext).SetGroupCommand}"
                                                 CommandParameter="{Binding}">
                                           <StackPanel Orientation="Horizontal" Spacing="8">

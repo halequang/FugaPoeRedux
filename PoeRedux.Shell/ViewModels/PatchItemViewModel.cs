@@ -60,6 +60,7 @@ public sealed partial class PatchGroupViewModel : ObservableObject
                 {
                     OnPropertyChanged(nameof(Count));
                     OnPropertyChanged(nameof(AllLabel));
+                    OnPropertyChanged(nameof(AllName));
                 }
             };
     }
@@ -75,6 +76,9 @@ public sealed partial class PatchGroupViewModel : ObservableObject
     public string Count => $"{Items.Count(i => i.IsSelected)}/{Items.Count}";
 
     public string AllLabel => AllOn ? "All off" : "All on";
+
+    /// <summary>The label with its column, for a screen reader: there is one such button in each.</summary>
+    public string AllName => $"{AllLabel}: {Title[0]}{Title[1..].ToLowerInvariant()}";
 
     [CommunityToolkit.Mvvm.Input.RelayCommand]
     private void ToggleAll()

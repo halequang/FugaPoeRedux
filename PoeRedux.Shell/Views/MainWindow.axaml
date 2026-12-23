@@ -93,6 +93,7 @@
         <TextBox Grid.Column="1" Classes="path" Text="{Binding GamePath}" VerticalAlignment="Center"
                  VerticalContentAlignment="Center" IsEnabled="{Binding CanChoose}"
                  PlaceholderText="Content.ggpk or Bundles2\_.index.bin"
+                 AutomationProperties.Name="Game file" AutomationProperties.HelpText="{Binding PathProblem}"
                  ToolTip.Tip="{Binding PathProblem}" />
         <Button Grid.Column="2" Margin="10,0,0,0" VerticalAlignment="Center" Command="{Binding BrowseCommand}">
           <StackPanel Orientation="Horizontal" Spacing="8">
@@ -127,13 +128,13 @@
               </MenuFlyout>
             </Button.Flyout>
           </Button>
-          <Button Classes="caption" Click="OnMinimizeClick" ToolTip.Tip="Minimize">
+          <Button Classes="caption" Click="OnMinimizeClick" ToolTip.Tip="Minimize" AutomationProperties.Name="Minimize">
             <Path Data="M0,0.5 H11" />
           </Button>
-          <Button Name="MaximizeButton" Classes="caption" Click="OnMaximizeClick" ToolTip.Tip="Maximize">
+          <Button Name="MaximizeButton" Classes="caption" Click="OnMaximizeClick" ToolTip.Tip="Maximize" AutomationProperties.Name="Maximize">
             <Path Name="MaximizeIcon" Data="M0.5,0.5 H10.5 V10.5 H0.5 Z" />
           </Button>
-          <Button Classes="caption close" Click="OnCloseClick" ToolTip.Tip="Close">
+          <Button Classes="caption close" Click="OnCloseClick" ToolTip.Tip="Close" AutomationProperties.Name="Close">
             <Path Data="M0,0 L10,10 M10,0 L0,10" />
           </Button>
         </StackPanel>
@@ -165,11 +166,11 @@
       </StackPanel>
     </Border>
 
-    <views:SearchBar Grid.Row="1" IsVisible="{Binding IsSearching}" />
+    <views:SearchBar x:Name="SearchArea" Grid.Row="1" IsVisible="{Binding IsSearching}" />
 
     <!-- Patch tiles in three category columns on the left, the chosen patch's settings on the right. -->
     <Grid Grid.Row="2" ColumnDefinitions="*,360" Margin="16,0,16,16">
-      <ScrollViewer Grid.Column="0" Margin="0,0,8,0" IsEnabled="{Binding IsIdle}">
+      <ScrollViewer x:Name="PatchArea" Grid.Column="0" Margin="0,0,8,0" IsEnabled="{Binding IsIdle}">
         <!-- Off while a search runs, but it can still be scrolled. -->
         <ItemsControl ItemsSource="{Binding Groups}" IsEnabled="{Binding !IsSearching}">
           <ItemsControl.ItemsPanel>
@@ -183,7 +184,7 @@
                              TextTrimming="CharacterEllipsis" />
                   <TextBlock Grid.Column="1" Classes="mono secondary" Text="{Binding Count}" Margin="8,0,0,0"
                              VerticalAlignment="Center" />
-                  <Button Grid.Column="3" Classes="text link" Content="{Binding AllLabel}"
+                  <Button Grid.Column="3" Classes="text link" Content="{Binding AllLabel}" AutomationProperties.Name="{Binding AllName}"
                           Command="{Binding ToggleAllCommand}" VerticalAlignment="Center" />
                 </Grid>
                 <ItemsControl ItemsSource="{Binding Items}">
@@ -216,7 +217,7 @@
         </ItemsControl>
       </ScrollViewer>
 
-      <Border Grid.Column="1" Classes="panel" Padding="16,12,16,16" IsEnabled="{Binding CanChoose}">
+      <Border x:Name="PanelArea" Grid.Column="1" Classes="panel" Padding="16,12,16,16" IsEnabled="{Binding CanChoose}">
         <Grid RowDefinitions="Auto,Auto,*">
           <Grid ColumnDefinitions="*,Auto,Auto" MinHeight="30">
             <TextBlock Classes="title" Text="{Binding Current.Name, FallbackValue=''}" VerticalAlignment="Center"
@@ -245,7 +246,7 @@
     </Grid>
 
     <!-- Status bar: backup state, progress, and the actions that change game files. -->
-    <Border Grid.Row="3" Background="{StaticResource DeepBrush}" Padding="16,0">
+    <Border x:Name="StatusBar" Grid.Row="3" Background="{StaticResource DeepBrush}" Padding="16,0">
       <Grid ColumnDefinitions="200,*,Auto,Auto,Auto,Auto">
         <!-- Status: a dot colored by state, then the running stage, the last result or the backup state. -->
         <Grid x:Name="StatusArea" Grid.Column="0" Grid.ColumnSpan="2" ColumnDefinitions="Auto,Auto,Auto" VerticalAlignment="Center">
@@ -255,7 +256,10 @@
                    Classes.error="{Binding StatusKind, Converter={x:Static vm:EqualsConverter.Instance}, ConverterParameter=error}" />
           <TextBlock x:Name="StatusLine" Grid.Column="1" Text="{Binding ShownStatus}" Classes="number secondary" Margin="10,0,0,0"
                      VerticalAlignment="Center" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
-                     ToolTip.Tip="{Binding StatusText}" />
+                     ToolTip.Tip="{Binding StatusText}" AutomationProperties.AccessibilityView="Raw" />
+          <!-- What a screen reader reads instead: a text block is always called by its text, and that has every stage (SP-2). -->
+          <TextBlock x:Name="SpokenLine" Grid.Column="1" Text="{Binding SpokenStatus}" Opacity="0" IsHitTestVisible="False" Width="1" Height="1"
+                     HorizontalAlignment="Left" AutomationProperties.LiveSetting="Polite" />
           <!-- It opens upward, so that it never covers Apply or Restore. -->
           <Button x:Name="DetailsButton" Grid.Column="2" Classes="text link" Content="Details" Margin="8,0,0,0" VerticalAlignment="Center"
                   IsVisible="{Binding HasDetails}">
@@ -274,7 +278,7 @@
         </Grid>
         <!-- The bar starts at a fixed place, past the longest stage text, so the text never resizes it. -->
         <ProgressBar Grid.Column="1" Margin="0,0,8,0" VerticalAlignment="Center" IsVisible="{Binding IsBusy}"
-                     Value="{Binding Progress}" Maximum="{Binding ProgressMax}"
+                     AutomationProperties.Name="{Binding Stage}" Value="{Binding Progress}" Maximum="{Binding ProgressMax}"
                      IsIndeterminate="{Binding ProgressIsIndeterminate}" Height="4" MinHeight="4"
                      Foreground="{StaticResource AccentBrush}" />
 

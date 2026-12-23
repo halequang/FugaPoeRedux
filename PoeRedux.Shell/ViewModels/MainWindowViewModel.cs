@@ -199,6 +199,18 @@ public partial class MainWindowViewModel : ObservableObject
     /// <summary>The status bar line: the running stage, else what keeps the app from working, else the last result, else the backup state.</summary>
     public string StatusText => IsBusy ? Stage : OodleProblem?.Text ?? Notice?.Text ?? BackupText;
 
+    /// <summary>
+    /// What a screen reader announces: how a run ended, with what the dot says by its color (SP-3). During a run it stays
+    /// the same, because each change is read aloud, and there are too many stages (SP-2).
+    /// </summary>
+    public string SpokenStatus => StatusKind switch
+    {
+        "busy" => "Working",
+        "warning" => "Warning: " + StatusText,
+        "error" => "Error: " + StatusText,
+        _ => StatusText,
+    };
+
     /// <summary>Whether <see cref="StatusText"/> fits into the status bar. The window measures it.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShownStatus), nameof(HasDetails))]
@@ -367,12 +379,13 @@ public partial class MainWindowViewModel : ObservableObject
     protected override void OnPropertyChanged(System.ComponentModel.PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
-        if (e.PropertyName is not (nameof(ApplyTip) or nameof(RestoreTip) or nameof(DeleteTip) or nameof(OffersSearch)))
+        if (e.PropertyName is not (nameof(ApplyTip) or nameof(RestoreTip) or nameof(DeleteTip) or nameof(OffersSearch) or nameof(SpokenStatus)))
         {
             base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(ApplyTip)));
             base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(RestoreTip)));
             base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(DeleteTip)));
             base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(OffersSearch)));
+            base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(SpokenStatus)));
         }
     }
 
