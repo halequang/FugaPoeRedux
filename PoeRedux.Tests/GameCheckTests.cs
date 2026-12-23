@@ -45,7 +45,7 @@ public class GameCheckTests
         Assert.True(Of(report, "post-process/depth_of_field").Failed);
         Assert.False(Of(report, "post-process/vignette").Failed);
         Assert.False(Of(report, "post-process/desaturation").Failed);
-        Assert.False(Of(report, "post-process").Failed);
+        Assert.Equal(["Background blur"], Of(report, "post-process").MissingParts); // what an Apply would say
         Assert.Equal(1, report.ExitCode);
         Assert.Contains("FAIL   post-process/depth_of_field: 1 file planned, 0 would change", report.Lines());
     }

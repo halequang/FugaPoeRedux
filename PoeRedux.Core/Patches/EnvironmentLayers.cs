@@ -1,5 +1,6 @@
 using LibBundle3.Nodes;
 using PoeRedux.Helpers;
+using System.Text;
 
 namespace PoeRedux.Patches;
 
@@ -28,8 +29,9 @@ public class EnvironmentLayers : SwitchPatch
 
     public override void Collect(DirectoryNode root, PatchPlan plan)
     {
+        BeginParts();
         if (OnSwitches.Any())
-            EnvironmentSettings.EditAll(root, plan, ApplySwitches);
+            EnvironmentSettings.EditAll(root, plan, ApplySwitches, file => LookForParts(plan, file, Encoding.Unicode.GetString));
     }
 }
 
@@ -50,7 +52,8 @@ public class Light : SwitchPatch
 
     public override void Collect(DirectoryNode root, PatchPlan plan)
     {
+        BeginParts();
         if (OnSwitches.Any())
-            EnvironmentSettings.EditAll(root, plan, ApplySwitches);
+            EnvironmentSettings.EditAll(root, plan, ApplySwitches, file => LookForParts(plan, file, Encoding.Unicode.GetString));
     }
 }

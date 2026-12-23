@@ -12,11 +12,15 @@ internal static class EnvironmentSettings
     /// <summary>
     /// Adds <paramref name="edit"/> for every .env file under metadata/environmentsettings.
     /// </summary>
-    public static void EditAll(DirectoryNode root, PatchPlan plan, Func<string, string> edit)
+    /// <param name="each">Also called for every file, or null.</param>
+    public static void EditAll(DirectoryNode root, PatchPlan plan, Func<string, string> edit, Action<FileNode>? each = null)
     {
         var transform = Utf16.Edit(edit);
         foreach (var file in GameTree.FindFiles(GameTree.FindDirectory(root, "metadata/environmentsettings"), ".env"))
+        {
             plan.Add(file, transform);
+            each?.Invoke(file);
+        }
     }
 
     /// <summary>

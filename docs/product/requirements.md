@@ -13,7 +13,7 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 | 1 | **Test the branch on Windows** with copies of real installs, with the list of `play-check` | Only the tests have run there, on GitHub. Start with `wrong-game`: with a real file of each game, Apply must be available |
 | 2 | `trusted-download`, `game-check` | Before the next release. `start-check` is built and needs a try on a clean Windows, `small-screens` on a small one, and `safe-release` in a test repository |
 | 3 | `find-game`: built, needs a look on a PC with each launcher | The most reported problem: #10, #14, #32, #42 |
-| 4 | `keep-together`: built, needs the count for PoE 1 and a look in the game. `delirium-own-switch`: built, needs a look in the game. `ground-dangers`, then `effect-presets`, `corpse-boss-revive`. `gone-choices`: built, needs a real game update | Players die to what they cannot see: #71, #74. The first four change the same lists. `effect-presets` and `corpse-boss-revive` need the owner to play: the test for `corpse-boss-revive` is in its section |
+| 4 | `keep-together`: built, needs the count for PoE 1 and a look in the game. `delirium-own-switch`: built, needs a look in the game. Then `effect-presets`, `corpse-boss-revive`. `gone-choices`: built, needs a real game update | Players die to what they cannot see: #71, #74. The first three change the same lists. `effect-presets` and `corpse-boss-revive` need the owner to play: the test for `corpse-boss-revive` is in its section |
 | 5 | `right-advice` and `security-block`: built. Then `apply-preflight` | Errors that do not say what to do. They share their texts, and a rule with `one-bad-patch` |
 | 6 | `undo-reset`, then `save-choices` | In this order: once choices are saved at once, a wrong Reset is too |
 | 7 | `one-window`: built | Small, and `quick-apply` needs it |
@@ -312,7 +312,7 @@ Six more gaps, found on 2026-12-22 by asking what the player sees when a game up
 |---|---|---|
 | **Built** | `missing-uniques` | S |
 | **Next** | `one-bad-patch` | M |
-| **Next** | `partial-result` | M |
+| **Built** | `partial-result` | M |
 | **Next** | `undo-reset` | S |
 | **Later** | `known-outdated` | S |
 | **Later** | `one-unique-icon` | S |
@@ -383,6 +383,8 @@ Six more gaps, found on 2026-12-22 by asking what the player sees when a game up
 - *Given* the unchanged files of the current version of each game, *when* applied with the defaults, *then* nothing is reported.
 
 **Risk.** False warnings teach people to ignore the real ones. The second case must pass on real files of both games before release.
+
+**Built** 2026-12-23. `PartReport` holds the parts of a run. The switches look at the original of each file, so a part counts as found also when another part or patch changed the same text. Nothing had to be hidden for PR-6: `game-check` found that every switch changes something in both games.
 
 ### `undo-reset`: take back a Reset
 
@@ -772,7 +774,7 @@ Choices made while building it:
 | `metadata/monsters/monstermods` | Yes | Yes |
 | `metadata/particles/monster_effects` | No such files | Yes |
 
-  Safe also turns on "Show dangerous ground" of `ground-dangers`: on a real PoE 2 install, burning, shocking and ice ground were in none of these folders.
+  Safe also turns on "Show dangerous ground" of `ground-dangers`: on a real PoE 2 install, burning, shocking and ice ground were in none of these folders. This waits for the look in the game that `ground-dangers` needs.
 - **EP-3** Changing the list by hand makes it Custom. If the list then equals Clean or Safe again, that name shows again.
 - **EP-4** The name of the choice is saved, not only the folders. Otherwise a later version that improves Safe would leave players on the old list and call it Custom.
 - **EP-5** Settings from an older version load unchanged, and get the name that fits their list. An older version that reads new settings still gets the right folders.
@@ -1838,13 +1840,13 @@ Three features from the upstream issues, compared with one real PoE 2 install on
 
 | Moment | What happens today | How it was found | Feature |
 |---|---|---|---|
-| The player walks with Effects on and the built-in list | Burning, shocking, scorched, lightning and ice ground lose their effects. Of 27 folders with ground effects, only 4 are kept. The Safe list planned in `effect-presets` does not have the others either | Measured; #40 and #71 ask to see the ground | `ground-dangers` |
+| The player walks with Effects on and the built-in list | The effect files for burning, shocking, scorched, lightning and ice ground are emptied. The owner still sees such ground in PoE 2, so other files seem to draw it. Of 27 folders with ground effects, only 4 are kept. The Safe list planned in `effect-presets` does not have the others either | Measured; #40 and #71 ask to see the ground | `ground-dangers` |
 | The launcher puts its own files back after each Apply | The app says "probably by a game update. Apply again." That never helps. It happened to players of the standalone client in December, and was fixed upstream on 2026-12-13 | Read; #63, #64, #65, #66 | `launcher-loop` |
 | The player looks for a strongbox or an encounter on the map | The game marks many of them, but the player cannot choose a clearer icon, as Monster Icons allows for monsters | Measured; #62 and #77 ask for a highlight | `louder-icons` |
 
 | | Feature | Can hide a danger | Size |
 |---|---|---|---|
-| **Now** | `ground-dangers` | Yes | S |
+| **Later** | `ground-dangers` | Yes, if Particles hides the ground | S |
 | **Next** | `launcher-loop` | No | S |
 | **Later** | `louder-icons` | No | M |
 
@@ -1875,6 +1877,10 @@ Three features from the upstream issues, compared with one real PoE 2 install on
 - *Given* Effects and Particles on and the option on, *when* applied, *then* every file in the folders of GD-2 holds its original.
 - *Given* the option off, *then* the result is the same as today, byte for byte.
 - *Given* a game patched by an older version, *when* the option is on and the player applies again, *then* these files get their originals back.
+
+**Seen on 2026-12-23.** The owner sees burning or shocked ground in PoE 2. In the game as it was before that morning's Apply, Effects had changed these files and Particles had not. The Apply came between that count and the look, and nobody confirmed that Effects was still on. So this went from **Now** to **Later**: with Effects alone, the ground can probably be seen.
+
+**Still open.** The same look with Particles on too, which empties other files of the same ground. That is round 5 of [play-check.md](../harness/play-check.md). If the ground can be seen there as well, drop this feature and question 11.
 
 **Check first.** The owner stands on burning and shocked ground in PoE 2 with only Effects on, and then with the option. If the ground can be seen without the option, the game draws it from other files and this is not needed. The same ground may come from the player's own skills, so also look whether it becomes too much.
 
@@ -2160,5 +2166,5 @@ Most of each time is the opening, which is done anew for every list.
 8. Who publishes the next release: this fork, or upstream after a pull request? `safe-release` and `trusted-download` depend on it.
 9. ~~Should Effects leave the Delirium fog alone, so that only the Delirium switch removes it?~~ Yes, the owner decided on 2026-12-23.
 10. May a developer read the backup list of a real install, without changing it, to check the matches of `recover-originals`?
-11. Should "Show dangerous ground" be on for players who already use Effects? Recommended: they see more after the update, but the ground they could not see can kill them. It would be an exception to EP-9.
+11. Only if `ground-dangers` is built: should "Show dangerous ground" be on for players who already use Effects? Recommended: they see more after the update, but the ground they could not see can kill them. It would be an exception to EP-9.
 12. Who plays the session of `play-check`, and for which game first? Recommended: PoE 2, because the open questions of Parts 14, 16 and 17 are about it.

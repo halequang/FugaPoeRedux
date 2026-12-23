@@ -12,7 +12,7 @@ public sealed record PatchSwitch(string Id, string Name, Func<string, string> Ed
 /// A patch made of independent switches, on by default unless a switch says otherwise. The settings store only the
 /// switches that differ from their defaults, so a switch added in a later version starts at its default.
 /// </summary>
-public abstract class SwitchPatch : IPatch, IPatchSettings
+public abstract class SwitchPatch : IPatch, IPatchSettings, IPatchParts
 {
     public abstract string Id { get; }
     public abstract string Name { get; }
@@ -30,6 +30,26 @@ public abstract class SwitchPatch : IPatch, IPatchSettings
     public bool NothingChosen => !OnSwitches.Any();
 
     public abstract void Collect(LibBundle3.Nodes.DirectoryNode root, PatchPlan plan);
+
+    /// <summary>Which switches found nothing in the last run. <see cref="Collect"/> starts it, also when no switch is on.</summary>
+    public PartReport Parts { get; } = new();
+
+    protected void BeginParts() => Parts.Begin(OnSwitches.Select(s => (s.Id, s.Name)));
+
+    /// <summary>Notes which switches would change the original text of <paramref name="file"/>. Call <see cref="BeginParts"/> first.</summary>
+    protected void LookForParts(PatchPlan plan, LibBundle3.Nodes.FileNode file, Func<byte[], string> decode)
+    {
+        var (search, on) = (Parts.Search, OnSwitches.ToArray());
+        plan.Look(file, bytes =>
+        {
+            // Most switches are found in the first files; the others cost an edit in each file.
+            var open = Array.FindAll(on, s => !search.Found(s.Id));
+            if (open.Length == 0)
+                return [];
+            var text = decode(bytes);
+            return open.Where(s => s.Edit(text) != text).Select(s => s.Id);
+        }, search);
+    }
 
     /// <summary>The text after every switch that is on has edited it.</summary>
     protected string ApplySwitches(string text) => OnSwitches.Aggregate(text, (current, s) => s.Edit(current));

@@ -117,6 +117,19 @@ internal static class RenderMode
                                 Save(window, Path.Combine(outDir, $"{game}-gone-{patchId}-{width}x{height}.png"));
                             }
                             continue;
+                        case "@parts":
+                            // Parts that found nothing in the last Apply, in the panels that can say so.
+                            foreach (var (patchId, missing) in new[] { ("environment", new[] { "fog", "clouds_intensity" }), ("monster-icons", ["magic"]),
+                                ("minimap", [Minimap.RevealPart, Minimap.FloorPart]) })
+                            {
+                                vm.Current = vm.Groups.SelectMany(g => g.Items).Single(i => i.Id == patchId);
+                                ((IPatchParts)vm.Current.Patch).Parts.Begin(missing.Select(m => (m, m)));
+                                PartReport.Show([vm.Current.Patch], new PatchResult(0, 0, 0, 0, 0, []));
+                                vm.Current.Settings.ShowParts();
+                                await Task.Delay(500);
+                                Save(window, Path.Combine(outDir, $"{game}-parts-{patchId}-{width}x{height}.png"));
+                            }
+                            continue;
                         case "@blocked":
                             vm.OodleProblem = new OodleProblem(ErrorAdvice.MayBeBlocked("oo2core.dll"), false, new DllNotFoundException(), Denied: true);
                             break;

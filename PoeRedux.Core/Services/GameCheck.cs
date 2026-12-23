@@ -17,9 +17,11 @@ namespace PoeRedux.Services;
 /// <param name="NothingChosen">Its options leave nothing to do, so changing nothing is right.</param>
 /// <param name="Error">Why it could not run, or null.</param>
 /// <param name="Notes">What it could not do as set.</param>
-public sealed record CheckedPatch(string Id, int Planned, int Changed, int Added, int Unchecked, bool NothingChosen, string? Error, IReadOnlyList<string> Notes)
+/// <param name="MissingParts">Parts of the whole patch that an Apply would report as finding nothing.</param>
+public sealed record CheckedPatch(string Id, int Planned, int Changed, int Added, int Unchecked, bool NothingChosen, string? Error, IReadOnlyList<string> Notes,
+    IReadOnlyList<string> MissingParts)
 {
-    public bool Failed => Error is not null || (Changed + Added == 0 && Unchecked == 0 && !NothingChosen);
+    public bool Failed => Error is not null || (Unchecked == 0 && !NothingChosen && (Changed + Added == 0 || MissingParts.Count > 0));
 }
 
 /// <param name="Game">The game the file is from.</param>
@@ -50,6 +52,8 @@ public sealed record GameCheckReport(PoeGame Game, IReadOnlyList<CheckedPatch> P
             yield return $"{state} {(p.Id.Contains('/') ? "  " : "")}{p.Id}: {p.Error ?? (p.NothingChosen ? "nothing chosen" : Numbers(p))}";
             foreach (var note in p.Notes)
                 yield return "         " + note;
+            if (p.MissingParts.Count > 0)
+                yield return "         found nothing: " + string.Join(", ", p.MissingParts);
         }
 
         yield return "";
@@ -257,7 +261,8 @@ public static class GameCheck
 
         return new GameCheckReport(game,
             checks.Select((c, i) => new CheckedPatch(c.Id, planned[i], changed[i], added[i], skipped[i], c.Patch.NothingChosen, errors[i],
-                c.Patch is MonsterIcons icons ? [.. c.Notes, .. icons.Notes] : c.Notes)).ToList(),
+                c.Patch is MonsterIcons icons ? [.. c.Notes, .. icons.Notes] : c.Notes,
+                c.Whole && errors[i] is null && c.Patch is IPatchParts { Parts: var parts } ? parts.Missing : [])).ToList(),
             checks.Where(c => c.Whole).Select(c => c.Patch).OfType<FolderSweepPatch>().SelectMany(p => p.DefaultKept)
                 .Distinct(StringComparer.Ordinal).Where(f => !IsInGame(root, f)).Order(StringComparer.Ordinal).ToList(),
             new SortedDictionary<string, IReadOnlyList<string>>(overlaps.GroupBy(o => o.Pair, o => o.Path)
