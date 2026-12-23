@@ -19,7 +19,7 @@ public partial class MainWindowViewModel
     public string UndoCopyText => _copy is { } copy ? $"Undo the copy to {WrongGameException.ShortName(copy.Target)}" : "Undo the copy";
 
     /// <summary>Whether the status bar offers to take the copy back: right after it. The menu does so for longer.</summary>
-    public bool OffersCopyUndo => HasCopy && CanChoose && Notice is not null && ReferenceEquals(Notice, _copyNotice);
+    public bool OffersCopyUndo => HasCopy && CanChoose && !OffersRepair && Notice is not null && ReferenceEquals(Notice, _copyNotice);
 
     /// <summary>What is copied, what is replaced and what is not (CG-3, CG-4).</summary>
     public static string CopyQuestion(PoeGame from, int on)

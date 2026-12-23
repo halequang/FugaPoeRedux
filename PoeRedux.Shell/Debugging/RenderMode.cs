@@ -308,6 +308,11 @@ internal static class RenderMode
                             vm.PatchedFiles = 50732;
                             vm.ShowReplaced(50732, 0, ReplacedBy.LauncherAgain);
                             break;
+                        case "@stopped":
+                            vm.PatchedFiles = 50732;
+                            vm.State = InstallState.Unfinished;
+                            vm.Notice = MainWindowViewModel.ErrorNotice(new IOException("The device is not ready."), "");
+                            break;
                         case "@unfinished":
                             vm.PatchedFiles = 50732;
                             vm.Notice = null;
