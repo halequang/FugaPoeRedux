@@ -423,12 +423,12 @@
       "area": "core",
       "name": "Repair a damaged backup list",
       "files": ["PoeRedux.Core/Services/BackupManager.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
-      "status": "planned",
+      "status": "unverified",
       "priority": "next",
       "source": "Gap analysis 2026-12-22, confirmed by a run",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for BR-1 to BR-4 with a damaged list, two damaged lists and a damaged archive.",
-      "evidence": null
+      "evidence": "2026-12-23, Windows 11, SDK 10.0.405: ./init.sh --publish passes, 571 tests. BackupRepairTests and BackupRepairUpdateTests, also on Content.ggpk: BR-1 (previous list used, originals of the last run added from the archives), BR-2 (rebuilt with hashes, also without the game file), BR-3 (asked before Restore, both answers), BR-4 (damaged lists kept, never overwritten), a damaged archive counted. Game updates between the damage and the run are handled: no old original over an update, no patch on a patch (cases found by another session). Not done: a real damaged list on a real install."
     },
     {
       "id": "applied-state",

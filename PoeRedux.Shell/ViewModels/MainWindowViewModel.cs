@@ -718,6 +718,10 @@ public partial class MainWindowViewModel : ObservableObject
             log.Line($"unknown bytes in PoE Redux's bundles: {files.Count} files: {string.Join(", ", files.Take(named))}{(files.Count > named ? ", ..." : "")}");
     }
 
+    public const string RebuiltWarning =
+        "The list of the backup was damaged and was made again from the saved originals. Files that a game update changed "
+        + "since PoeRedux patched them may be put back to an older version. Verify the game files in your launcher afterwards if the game does not start.";
+
     private bool CanRestore() => !IsBusy && HasBackup && PathProblem is null && State != InstallState.PatchedElsewhere;
 
     [RelayCommand(CanExecute = nameof(CanRestore))]
@@ -725,8 +729,14 @@ public partial class MainWindowViewModel : ObservableObject
     {
         var path = GamePath.Trim();
         var game = Game;
+        // A list made from the archives has no hashes: it cannot tell a file the game updated from one it patched (BR-3).
+        if (_backup?.Repair == BackupRepair.Rebuilt
+            && (Window is null || !await Window.ConfirmAsync("Restore from a repaired backup?", RebuiltWarning, "Restore", "Cancel")))
+            return;
         using var log = RunLog.Start("restore", game.ToString());
         log.Line("file: " + path);
+        if (_backup is { Repair: not BackupRepair.None } repaired)
+            log.Line("backup list: " + (repaired.Repair == BackupRepair.Previous ? "damaged, the previous one was used" : "damaged, rebuilt from the archives"));
         await RunAsync(log, async progress =>
         {
             var preflight = new Preflight(path, game, restoring: true, log.Line);

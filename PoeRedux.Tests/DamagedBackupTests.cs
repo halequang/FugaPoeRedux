@@ -166,7 +166,7 @@ public class DamagedBackupTests
 
         Assert.Equal(before, game.Snapshot());
         Assert.Equal(1, game.Backup!.PatchedCount);
-        Assert.Equal(["poe1.backup.json", "poe1.zip"], Directory.GetFiles(BackupStore.BackupDirectory).Select(f => Path.GetFileName(f)).Order());
+        Assert.Equal(["poe1.backup.json", "poe1.backup.json.previous", "poe1.zip"], Directory.GetFiles(BackupStore.BackupDirectory).Select(f => Path.GetFileName(f)).Order());
         game.Apply(Append("2", A, B, C));
         game.Restore();
         Assert.Equal(("a", "b", "c"), Texts(game));
