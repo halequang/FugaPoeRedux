@@ -72,6 +72,18 @@ internal static class Vietnamese
         ["There is no backup for this game file."] = "Không có bản sao lưu cho tệp game này.",
         ["Stop the search first. Your choices are kept."] = "Hãy dừng việc tìm trước. Các lựa chọn của bạn vẫn được giữ.",
 
+        // The ready sets of patches
+        ["Balanced"] = "Cân bằng",
+        ["Info Only"] = "Chỉ thông tin",
+        ["Recommended."] = "Nên dùng.",
+        ["Turns on {0}, and turns off the rest. Zoom, colors and other options stay."] = "Bật {0} và tắt các mục còn lại. Độ thu phóng, màu và các tùy chọn khác được giữ nguyên.",
+        ["Your own choice of patches"] = "Các mục do bạn tự chọn",
+        ["Turn on patches yourself first."] = "Trước tiên hãy tự bật vài mục.",
+        ["{0} turned on. Click Apply to put it into the game."] = "Đã bật {0}. Bấm Áp dụng để đưa vào game.",
+        ["{0} turned on. Now choose the game file."] = "Đã bật {0}. Giờ hãy chọn tệp game.",
+        ["{0} turned on."] = "Đã bật {0}.",
+        ["Brings back the patches from before"] = "Trở lại các mục đã bật trước đó",
+
         // The game file
         ["Choose the game file"] = "Chọn tệp game",
         ["Content.ggpk or Bundles2\\_.index.bin"] = "Content.ggpk hoặc Bundles2\\_.index.bin",

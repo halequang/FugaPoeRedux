@@ -39,6 +39,8 @@ public enum StatusOffer
     Replaced,
     /// <summary>Switches to the game that the file is from.</summary>
     SwitchGame,
+    /// <summary>Takes back the preset that was just chosen.</summary>
+    Undo,
     /// <summary>The search for the patch that breaks the game.</summary>
     Search,
 }
@@ -289,6 +291,7 @@ public partial class MainWindowViewModel : ObservableObject
         : CanReport ? StatusOffer.Report
         : AsksAboutReplaced ? StatusOffer.Replaced
         : SwitchText is not null ? StatusOffer.SwitchGame
+        : CanUndoPreset ? StatusOffer.Undo
         : CanSearch ? StatusOffer.Search
         : StatusOffer.None;
 
@@ -623,6 +626,9 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if (e.PropertyName == nameof(PatchItemViewModel.IsSelected))
         {
+            // Undo of a preset would take back this change by hand too.
+            if (CanUndoPreset && !_usingPreset)
+                Notice = _beforePreset.Notice;
             OnSelectionChanged();
             SaveSoon();
         }
@@ -634,6 +640,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(SelectedCount));
         OnPropertyChanged(nameof(ApplyText));
+        RefreshPresets();
         RefreshWaiting();
         ApplyCommand.NotifyCanExecuteChanged();
     }
@@ -722,7 +729,7 @@ public partial class MainWindowViewModel : ObservableObject
         }
 
         // What is wrong with a file matters more than that it was found, or than a result from before a switch of game.
-        bool CanReplaceNotice() => Notice is null || Notice == _foundNotice || Notice == _returnedNotice;
+        bool CanReplaceNotice() => Notice is null || Notice == _foundNotice || Notice == _returnedNotice || Notice == _presetNotice;
     }
 
     internal void ShowReplaced(int count, int stillPatched, ReplacedBy by)

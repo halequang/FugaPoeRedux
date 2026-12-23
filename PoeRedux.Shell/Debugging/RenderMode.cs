@@ -421,6 +421,18 @@ internal static class RenderMode
                             await Task.Delay(300);
                             PrintFocus($"after Escape, open {menu.Flyout!.IsOpen}");
                             continue;
+                        case "@presets":
+                            // Each preset after own patches, then Undo. The window does what a click does.
+                            foreach (var (name, use) in new (string, Action)[] { ("own", () => { }), ("balanced", () => vm.IsBalanced = true), ("info", () => vm.IsInfoOnly = true),
+                                ("undone", () => vm.UndoPresetCommand.Execute(null)), ("custom", () => vm.IsCustom = true) })
+                            {
+                                use();
+                                await Task.Delay(500);
+                                Save(window, Path.Combine(outDir, $"{game}-presets-{name}-{width}x{height}.png"));
+                                Console.WriteLine($"{name}: {string.Join(", ", vm.Groups.SelectMany(g => g.Items).Where(i => i.IsSelected).Select(i => i.Id))}; marked: "
+                                    + string.Join(", ", window.GetVisualDescendants().OfType<RadioButton>().Where(r => r.GroupName == "preset" && r.IsChecked == true).Select(r => r.Content)));
+                            }
+                            continue;
                         case "@wronggame":
                             vm.PatchedFiles = 0;
                             vm.FileGame = vm.Game == PoeGame.PoE1 ? PoeGame.PoE2 : PoeGame.PoE1;

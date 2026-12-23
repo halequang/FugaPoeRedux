@@ -189,8 +189,20 @@
     <views:SearchBar Grid.Row="1" IsVisible="{Binding IsSearching}" />
 
     <!-- Patch tiles in three category columns on the left, the chosen patch's settings on the right. -->
-    <Grid Grid.Row="2" ColumnDefinitions="*,360" Margin="16,0,16,16">
-      <ScrollViewer Grid.Column="0" Margin="0,0,8,0" IsEnabled="{Binding IsIdle}">
+    <Grid Grid.Row="2" ColumnDefinitions="*,360" RowDefinitions="Auto,*" Margin="16,0,16,16">
+      <!-- Ready sets of patches. Custom brings the player's own back. Off while a search runs, as every choice is. -->
+      <Border Margin="0,0,0,8" Padding="3" CornerRadius="8" HorizontalAlignment="Left" Background="{StaticResource DeepBrush}"
+              IsEnabled="{Binding CanChoose}">
+        <StackPanel Orientation="Horizontal" Spacing="2">
+          <RadioButton Classes="segment" GroupName="preset" Content="{l:T 'Balanced'}" IsChecked="{Binding IsBalanced}"
+                       ToolTip.Tip="{Binding BalancedTip}" AutomationProperties.HelpText="{Binding BalancedTip}" />
+          <RadioButton Classes="segment" GroupName="preset" Content="{l:T 'Info Only'}" IsChecked="{Binding IsInfoOnly}"
+                       ToolTip.Tip="{Binding InfoOnlyTip}" AutomationProperties.HelpText="{Binding InfoOnlyTip}" />
+          <RadioButton Classes="segment" GroupName="preset" Content="{l:T 'Custom'}" IsChecked="{Binding IsCustom}" IsEnabled="{Binding CanUseCustom}"
+                       ToolTip.Tip="{Binding CustomTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding CustomTip}" />
+        </StackPanel>
+      </Border>
+      <ScrollViewer Grid.Row="1" Grid.Column="0" Margin="0,0,8,0" IsEnabled="{Binding IsIdle}">
         <!-- Off while a search runs, but it can still be scrolled. -->
         <ItemsControl ItemsSource="{Binding Groups}" IsEnabled="{Binding !IsSearching}">
           <ItemsControl.ItemsPanel>
@@ -237,7 +249,7 @@
         </ItemsControl>
       </ScrollViewer>
 
-      <Border Grid.Column="1" Classes="panel" Padding="16,12,16,16" IsEnabled="{Binding CanChoose}">
+      <Border Grid.RowSpan="2" Grid.Column="1" Classes="panel" Padding="16,12,16,16" IsEnabled="{Binding CanChoose}">
         <Grid RowDefinitions="Auto,Auto,*">
           <Grid ColumnDefinitions="*,Auto,Auto" MinHeight="30">
             <TextBlock Classes="title" Text="{Binding Current.Name, FallbackValue=''}" VerticalAlignment="Center"
@@ -324,6 +336,8 @@
           <!-- The file is from the other game: one click switches to it and takes the path along. -->
           <Button Classes="update" Content="{Binding SwitchText}" Command="{Binding SwitchToFileGameCommand}" ToolTip.Tip="{Binding WrongGameText}"
                   IsVisible="{Binding Offer, Converter={x:Static vm:EqualsConverter.Instance}, ConverterParameter=SwitchGame}" />
+          <Button Content="{l:T 'Undo'}" Command="{Binding UndoPresetCommand}" ToolTip.Tip="{l:T 'Brings back the patches from before'}"
+                  IsVisible="{Binding Offer, Converter={x:Static vm:EqualsConverter.Instance}, ConverterParameter=Undo}" />
           <Button Classes="text link" Content="{l:T 'Problem in the game?'}" Command="{Binding StartSearchCommand}" ToolTip.Tip="{l:T 'Finds the patch that causes it'}"
                   IsVisible="{Binding Offer, Converter={x:Static vm:EqualsConverter.Instance}, ConverterParameter=Search}" />
         </Panel>

@@ -172,6 +172,9 @@ public sealed class GameSettings
     /// <summary>Ids of the ticked patches, or null when the user never changed the selection.</summary>
     public HashSet<string>? Selected { get; set; }
 
+    /// <summary>The patches that were on before the player chose a preset, for Custom to bring back (QP-1), or null.</summary>
+    public HashSet<string>? Own { get; set; }
+
     /// <summary>Options per patch id, as <see cref="IPatchSettings.SaveSettings"/> wrote them.</summary>
     public Dictionary<string, JsonObject> PatchSettings { get; } = new(StringComparer.Ordinal);
 
@@ -191,7 +194,7 @@ public sealed class GameSettings
         if (ignored is not null)
         {
             var known = patches.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
-            foreach (var id in (Selected ?? []).Concat(PatchSettings.Keys).Where(id => !known.Contains(id)).Distinct())
+            foreach (var id in (Selected ?? []).Concat(Own ?? []).Concat(PatchSettings.Keys).Where(id => !known.Contains(id)).Distinct())
                 ignored($"unknown patch: {id}");
         }
         foreach (var patch in patches.OfType<IPatchSettings>())
@@ -228,7 +231,9 @@ public sealed class GameSettings
     {
         var json = new JsonObject { ["path"] = Path };
         if (Selected is not null)
-            json["selected"] = new JsonArray(Selected.Order(StringComparer.Ordinal).Select(s => (JsonNode?)s).ToArray());
+            json["selected"] = List(Selected);
+        if (Own is not null)
+            json["own"] = List(Own);
         if (PatchSettings.Count > 0)
             json["patches"] = ById(PatchSettings);
         if (_memories.Count > 0)
@@ -238,6 +243,8 @@ public sealed class GameSettings
         if (Search is not null)
             json["search"] = Search.ToJson();
         return json;
+
+        static JsonArray List(HashSet<string> ids) => new(ids.Order(StringComparer.Ordinal).Select(s => (JsonNode?)s).ToArray());
 
         static JsonObject ById(Dictionary<string, JsonObject> values)
         {
@@ -256,6 +263,9 @@ public sealed class GameSettings
         var selected = SavedValue.Strings(json["selected"], "selected", ignored);
         if (json["selected"] is JsonArray)
             settings.Selected = selected.ToHashSet(StringComparer.Ordinal);
+        var own = SavedValue.Strings(json["own"], "own", ignored);
+        if (own.Count > 0)
+            settings.Own = own.ToHashSet(StringComparer.Ordinal);
         Read(settings.PatchSettings, json["patches"], "patches", ignored);
         // What the app noted for itself is no choice of the player, so it is left out without a word.
         Read(settings._memories, json["found"], "found", null);
