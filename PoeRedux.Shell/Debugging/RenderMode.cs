@@ -298,6 +298,9 @@ internal static class RenderMode
                             vm.PatchedFiles = 50732;
                             vm.ShowReplaced(48210, 2522, ReplacedBy.Update);
                             break;
+                        case "@settings":
+                            vm.Notice = new Notice(NoticeKind.Warning, MainWindowViewModel.SettingsLostText);
+                            break;
                         case "@putback":
                             vm.PatchedFiles = 50732;
                             vm.ShowReplaced(50732, 0, ReplacedBy.Launcher);

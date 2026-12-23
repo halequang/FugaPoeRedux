@@ -37,6 +37,7 @@ One section per version, newest first. The release takes the text of its version
 - **One failed patch**: If a patch does not work with your game version, the others are still applied. The app names the one that failed and why, and takes its earlier changes out of the game.
 - **Parts that find nothing**: If only a part of a patch finds nothing, such as Fog in Environment, the result and the panel name it.
 - **All shown lines**: In Color Mods and Unique Items, one click turns everything the search shows on or off. Color Mods can also move it to a group. Undo takes the last such click back.
+- **Damaged settings**: If your settings cannot be read, the app says so and keeps the old file. A single value that is not valid goes back to its default, and a log names it.
 - **Files in use**: If another program holds the backup list, a new backup or the settings for a moment, PoeRedux tries again for a short time instead of stopping.
 - **Plain notes**: Each patch says what you will see and what you may miss. The game files it changes are under "Details".
 - **Gray buttons**: Apply, Restore original and Delete backup say why they are off, also to screen readers. Without a game file, the status bar asks for one instead of calling the game files untouched.
@@ -51,6 +52,7 @@ One section per version, newest first. The release takes the text of its version
 - **Crashes**: If PoeRedux closes because of an error, it saves the error in the Logs folder and says so at the next start. Logs of Apply and Restore now show each step and how many files each patch wanted to change.
 - **Patches undone on purpose**: If you verified the game files to get rid of the patches, click `Leave it` in the notice and the app stops asking. `Apply again` is beside it.
 - **Launcher undoes the patches**: The notice about replaced files now tells a game update from a launcher that puts its own files back. If that happens again after the next Apply, it says that applying again will not help.
+- **Icons after an update**: If the game updates while PoeRedux is open, the icon picker shows the new icons without a restart. An icon you chose that is gone stays chosen and says so.
 - **Remove PoeRedux**: The new menu beside Minimize restores every patched game and then deletes PoeRedux's own files. The README says how to do it by hand.
 - **Vietnamese**: PoeRedux speaks English and Vietnamese. EN and VI at the top change every text at once. Names from the game, the log and the bug report stay as they are.
 

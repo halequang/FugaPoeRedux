@@ -35,7 +35,8 @@ public interface IPatchSettings
     JsonObject? SettingsInUse() => SaveSettings();
 
     /// <summary>Applies options saved by <see cref="SaveSettings"/>. Unknown or invalid values are ignored.</summary>
-    void LoadSettings(JsonObject settings);
+    /// <param name="ignored">Gets the name and value of each one that was.</param>
+    void LoadSettings(JsonObject settings, Action<string>? ignored = null);
 
     /// <summary>Puts every option back to its default.</summary>
     void ResetSettings();

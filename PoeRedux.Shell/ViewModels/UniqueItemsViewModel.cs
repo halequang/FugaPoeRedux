@@ -137,6 +137,8 @@ public sealed partial class UniqueItemsViewModel : BulkViewModel
         FindMissing();
     }
 
+    public override Task LookAgain(string path) => _icons.LookAgain(path);
+
     public override async Task LoadAsync(string? path)
     {
         var loading = _icons.LoadAsync(path);

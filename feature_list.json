@@ -470,13 +470,13 @@
       "id": "settings-recovery",
       "area": "ui",
       "name": "Say when settings were lost",
-      "files": ["PoeRedux.Core/Services/AppSettings.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
-      "status": "planned",
+      "files": ["PoeRedux.Core/Services/AppSettings.cs", "PoeRedux.Core/Patches/Infrastructure/SavedValue.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
+      "status": "passing",
       "priority": "later",
       "source": "Gap analysis 2026-12-22, from the code",
       "spec": "docs/product/requirements.md",
       "verify": "With a damaged settings.json the notice shows once and the copy exists. Without the file, no notice shows.",
-      "evidence": null
+      "evidence": "2026-12-23, macOS, SDK 10.0.405: SettingsRecoveryTests (18) pass, among 879 tests; scripts/check.cs passes and the release exe builds. SR-1 with five kinds of damaged file, SR-2 for the file itself and for the options of seven patches, SR-3 with a game that the search finds and whose patched files were replaced. The notice was drawn with --render @settings at 1280x860 and 1000x540 and looked at. On GitHub, Windows with the real Oodle: all 913 tests pass at 1cb9ec5. The release exe was not started."
     },
     {
       "id": "find-bad-patch",
@@ -1005,13 +1005,14 @@
       "area": "ui",
       "name": "Icon list follows game updates",
       "files": [
-        "PoeRedux.Shell/ViewModels/IconPickerViewModel.cs"
+        "PoeRedux.Shell/ViewModels/IconPickerViewModel.cs",
+        "PoeRedux.Tests/FreshIconsTests.cs"
       ],
-      "status": "planned",
+      "status": "passing",
       "priority": "later",
       "spec": "docs/product/requirements.md",
       "verify": "A test that replaces the game file and reads the list again.",
-      "evidence": null
+      "evidence": "2026-12-23, macOS: ./init.sh passed with FreshIconsTests, which replace the game file of a generated install and read the list again (FI-1 to FI-4). The mark for an icon that is gone is tested, but was not seen: --render on macOS does not draw the open picker. A real game update was not tried."
     },
     {
       "id": "update-notes",
@@ -1654,6 +1655,128 @@
       "evidence": null
     },
     {
+      "id": "install-status-badges",
+      "area": "ui",
+      "name": "Show patched state badge on each detected install in Setup Step 2",
+      "games": ["PoE1", "PoE2"],
+      "files": [
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
+        "PoeRedux.Shell/Views/MainWindow.axaml"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for IS-1 and IS-2: patched vs untouched badge shown without blocking Step 2.",
+      "evidence": null
+    },
+    {
+      "id": "unapplied-changes-guard",
+      "area": "safety",
+      "name": "Warn when closing the window with unapplied patch changes",
+      "files": [
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
+        "PoeRedux.Shell/Views/MainWindow.axaml.cs",
+        "PoeRedux.Core/Services/AppSettings.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for UC-1 to UC-3: prompt on pending changes, Don't ask again persisted.",
+      "evidence": null
+    },
+    {
+      "id": "mod-color-palette",
+      "area": "patch",
+      "name": "Colorblind-safe palette and colors-only reset in Color Mods",
+      "games": ["PoE1", "PoE2"],
+      "files": [
+        "PoeRedux.Shell/ViewModels/ColorModsViewModel.cs",
+        "PoeRedux.Shell/Views/ColorModsView.axaml"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for MC-1 and MC-2: palette updates group colors without altering mod-line assignments.",
+      "evidence": null
+    },
+    {
+      "id": "taskbar-progress-and-flash",
+      "area": "ui",
+      "name": "Windows taskbar progress and completion flash during runs",
+      "files": [
+        "PoeRedux.Shell/Views/MainWindow.axaml.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Windows manual/CI check for TP-1 to TP-3; safe no-op on macOS/Linux.",
+      "evidence": null
+    },
+    {
+      "id": "system-info-in-report",
+      "area": "diagnostics",
+      "name": "Include GPU, free disk space, and PoE renderer in reports",
+      "games": ["PoE1", "PoE2"],
+      "files": [
+        "PoeRedux.Core/Services/ProblemReport.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for SI-1 and SI-2: reads renderer_type from production_Config.ini without failing if missing or leaking personal data.",
+      "evidence": null
+    },
+    {
+      "id": "reset-all-settings",
+      "area": "ui",
+      "name": "Reset all patches and options for the current game",
+      "files": [
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
+        "PoeRedux.Core/Services/AppSettings.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for RA-1 and RA-2: resets current game only, preserving other game settings, GamePath, language, and backups.",
+      "evidence": null
+    },
+    {
+      "id": "unique-items-bulk-import",
+      "area": "patch",
+      "name": "Paste a list of unique names to select them in bulk",
+      "games": ["PoE1", "PoE2"],
+      "files": [
+        "PoeRedux.Shell/ViewModels/UniqueItemsViewModel.cs",
+        "PoeRedux.Shell/Views/UniqueItemsView.axaml"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for UI-1 and UI-2: selects valid matches case-insensitively and reports unmatched names without saving invalid entries.",
+      "evidence": null
+    },
+    {
+      "id": "changelog-in-app",
+      "area": "ui",
+      "name": "View bundled release notes offline inside the app",
+      "files": [
+        "PoeRedux.Shell/PoeRedux.Shell.csproj"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for CL-1 and CL-2: renders bundled CHANGELOG.md offline with current version first.",
+      "evidence": null
+    },
+    {
       "id": "preset-summary",
       "area": "ui",
       "name": "What a preset shows and hides",
@@ -1696,6 +1819,421 @@
       "source": "docs/product/redesign-additions.md",
       "spec": "docs/product/redesign-additions.md",
       "verify": "Tests for FT-1 to FT-6.",
+      "evidence": null
+    },
+    {
+      "id": "launch-game-shortcut",
+      "area": "ui",
+      "name": "One-click Launch Game button after Apply or Restore",
+      "games": ["PoE1", "PoE2"],
+      "files": [
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
+        "PoeRedux.Shell/Views/MainWindow.axaml"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for LA-1 to LA-3: resolves Steam AppID or standalone exe and stays disabled while busy.",
+      "evidence": null
+    },
+    {
+      "id": "folder-sweep-diff-preview",
+      "area": "patch",
+      "name": "Highlight custom and removed kept folders against defaults",
+      "games": ["PoE1", "PoE2"],
+      "files": [
+        "PoeRedux.Shell/ViewModels/SettingsViewModels.cs",
+        "PoeRedux.Shell/Views/FoldersView.axaml"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for FD-1 and FD-2: Custom/Removed badges and per-patch Reset.",
+      "evidence": null
+    },
+    {
+      "id": "backup-check-timestamp",
+      "area": "safety",
+      "name": "Record and display when backups were last verified",
+      "files": [
+        "PoeRedux.Core/Services/BackupManager.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for BT-1 and BT-2: persists LastVerifiedUtc on clean check and displays it across restarts.",
+      "evidence": null
+    },
+    {
+      "id": "minimap-color-presets",
+      "area": "patch",
+      "name": "One-click color themes for Minimap floor, edges, and boundary",
+      "games": ["PoE1", "PoE2"],
+      "files": [
+        "PoeRedux.Shell/ViewModels/SettingsViewModels.cs",
+        "PoeRedux.Shell/Views/MinimapView.axaml"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for MP-1 and MP-2: applying a theme updates all 4 colors and persists in settings.json.",
+      "evidence": null
+    },
+    {
+      "id": "steam-library-vdf-parser",
+      "area": "core",
+      "name": "Discover PoE installs in custom Steam libraryfolders.vdf paths",
+      "games": ["PoE1", "PoE2"],
+      "files": [
+        "PoeRedux.Core/Services/GameFinder.cs"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for SL-1 to SL-3: parses libraryfolders.vdf paths and ignores malformed lines.",
+      "evidence": null
+    },
+    {
+      "id": "color-mods-batch-group",
+      "area": "patch",
+      "name": "Assign all filtered Color Mods lines to a group in one click",
+      "games": ["PoE1", "PoE2"],
+      "files": [
+        "PoeRedux.Shell/ViewModels/ColorModsViewModel.cs",
+        "PoeRedux.Shell/Views/ColorModsView.axaml"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for MR-1 and MR-2: updates only filtered lines and leaves others unchanged.",
+      "evidence": null
+    },
+    {
+      "id": "ggpk-bloat-notice",
+      "area": "safety",
+      "name": "Advise Standalone Content.ggpk users on fragmentation",
+      "games": ["PoE1"],
+      "files": [
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
+        "PoeRedux.Core/Services/BackupManager.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for GD-1 and GD-2: shown only for Content.ggpk without blocking Apply or Restore.",
+      "evidence": null
+    },
+    {
+      "id": "cli-apply-restore",
+      "area": "core",
+      "name": "Headless --apply and --restore CLI flags",
+      "games": ["PoE1", "PoE2"],
+      "files": [
+        "PoeRedux.Shell/Program.cs",
+        "PoeRedux.Core/Services/PatchRunner.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for SA-1 to SA-3: headless apply/restore enforces safety guards, logs RunLog, and returns exit code.",
+      "evidence": null
+    },
+    {
+      "id": "epic-manifest-finder",
+      "area": "core",
+      "name": "Discover PoE installs from Epic Games Launcher manifests",
+      "games": ["PoE1", "PoE2"],
+      "files": [
+        "PoeRedux.Core/Services/GameFinder.cs"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for EL-1 to EL-3: parses .item manifests with JsonNode and ignores malformed files.",
+      "evidence": null
+    },
+    {
+      "id": "corpse-keep-rare-boss",
+      "area": "patch",
+      "name": "Option to keep Rare and Boss corpses visible",
+      "games": ["PoE1", "PoE2"],
+      "files": [
+        "PoeRedux.Core/Patches/Corpse.cs",
+        "PoeRedux.Shell/ViewModels/SettingsViewModels.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for CE-1 and CE-2: Normal/Magic corpses hidden while Rare/Unique stay visible.",
+      "evidence": null
+    },
+    {
+      "id": "settings-json-export",
+      "area": "storage",
+      "name": "Export and import portable settings JSON without local paths",
+      "files": [
+        "PoeRedux.Core/Services/AppSettings.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for SE-1 and SE-2: preserves patch/mod choices while keeping target PC GamePath.",
+      "evidence": null
+    },
+    {
+      "id": "skip-update-version",
+      "area": "ui",
+      "name": "Persist skipped update version in settings",
+      "files": [
+        "PoeRedux.Core/Services/AppSettings.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for US-1 and US-2: skipped tag stays hidden across restarts until a newer tag appears.",
+      "evidence": null
+    },
+    {
+      "id": "release-sha256-checksums",
+      "area": "release",
+      "name": "Publish .sha256 checksum file and hash in release notes",
+      "files": [
+        ".github/workflows/release.yml",
+        "scripts/release.cs"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for RC-1 and RC-2: release workflow produces .exe.sha256 and notes include certutil command.",
+      "evidence": null
+    },
+    {
+      "id": "antivirus-false-positive-help",
+      "area": "ui",
+      "name": "Bilingual SmartScreen and Controlled Folder Access help section",
+      "files": [
+        "README.md"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Check AV-1 and AV-2 in EN and VI Help sheet and README.",
+      "evidence": null
+    },
+    {
+      "id": "unique-items-copy-list",
+      "area": "patch",
+      "name": "Copy selected unique item names as plain text",
+      "games": ["PoE1", "PoE2"],
+      "files": [
+        "PoeRedux.Shell/ViewModels/UniqueItemsViewModel.cs",
+        "PoeRedux.Shell/Views/UniqueItemsView.axaml"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for UE-1 and UE-2: copies one name per line and disables when empty.",
+      "evidence": null
+    },
+    {
+      "id": "mod-color-contrast-check",
+      "area": "ui",
+      "name": "Warn when a custom Color Mods color has low contrast",
+      "games": ["PoE1", "PoE2"],
+      "files": [
+        "PoeRedux.Shell/ViewModels/ColorModsViewModel.cs",
+        "PoeRedux.Shell/Views/ColorModsView.axaml"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for CC-4 and CC-5: dark colors trigger low-contrast badge; defaults clear it.",
+      "evidence": null
+    },
+    {
+      "id": "oodle-dll-auto-locate",
+      "area": "core",
+      "name": "Locate oo2core DLL from detected PoE install folder if missing beside exe",
+      "games": ["PoE1", "PoE2"],
+      "files": [
+        "PoeRedux.Core/Services/OodleCheck.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for OD-1 and OD-2: resolves oo2core_*.dll from game folder without modifying it; falls back to OodleProblem.",
+      "evidence": null
+    },
+    {
+      "id": "monster-icons-presets",
+      "area": "patch",
+      "name": "One-click Bosses & Rares and League Objects pills in Monster Icons",
+      "games": ["PoE1", "PoE2"],
+      "files": [
+        "PoeRedux.Shell/ViewModels/MonsterIconsViewModel.cs",
+        "PoeRedux.Shell/Views/MonsterIconsView.axaml"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for MI-1 and MI-2: quick pills update switches and Summary while preserving chosen icons.",
+      "evidence": null
+    },
+    {
+      "id": "apply-time-estimate",
+      "area": "ui",
+      "name": "Show live remaining-time ETA during Apply and Restore",
+      "files": [
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
+        "PoeRedux.Shell/Views/MainWindow.axaml"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for AT-1 and AT-2: smoothed non-negative ETA in EN and VI after 10% progress.",
+      "evidence": null
+    },
+    {
+      "id": "manual-update-check",
+      "area": "ui",
+      "name": "On-demand Check for updates button in menu",
+      "files": [
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for UM-1 and UM-2: reports up-to-date or surfaces available update without restart.",
+      "evidence": null
+    },
+    {
+      "id": "unique-boss-drops-preset",
+      "area": "patch",
+      "name": "One-click Boss & Pinnacle Uniques preset in Unique Items",
+      "games": ["PoE1", "PoE2"],
+      "files": [
+        "PoeRedux.Shell/ViewModels/UniqueItemsViewModel.cs",
+        "PoeRedux.Shell/Views/UniqueItemsView.axaml"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for UT-1 and UT-2: selects only items present in the loaded game catalog.",
+      "evidence": null
+    },
+    {
+      "id": "log-folder-size-cap",
+      "area": "diagnostics",
+      "name": "Enforce 25 MB total size cap on Logs folder while keeping newest logs",
+      "files": [
+        "PoeRedux.Core/Services/RunLog.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for LR-1 and LR-2: prunes oldest logs above 25 MB while keeping newest 5 run logs and 3 crash logs.",
+      "evidence": null
+    },
+    {
+      "id": "render-mode-bilingual-ci",
+      "area": "harness",
+      "name": "Render Wizard, Basic, and Advanced screenshots in EN and VI via init.sh --render",
+      "files": [
+        "PoeRedux.Shell/Debugging/RenderMode.cs",
+        "init.sh"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Run ./init.sh --render and inspect non-empty EN/VI PNGs at 1000x540 and 1120x740.",
+      "evidence": null
+    },
+    {
+      "id": "wizard-skip-returning",
+      "area": "ui",
+      "name": "Skip setup wizard for returning users with a saved GamePath",
+      "files": [
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
+        "PoeRedux.Core/Services/AppSettings.cs"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for WS-1 and WS-2: empty settings open Wizard Step 1; saved GamePath opens workspace directly.",
+      "evidence": null
+    },
+    {
+      "id": "log-ui-context",
+      "area": "diagnostics",
+      "name": "Record UI mode, preset, and language in RunLog",
+      "files": [
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
+        "PoeRedux.Core/Services/RunLog.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for PD-1 and PD-2: RunLog header includes UI mode, preset, and language without personal paths.",
+      "evidence": null
+    },
+    {
+      "id": "delirium-layer-switches",
+      "area": "patch",
+      "name": "Separate Fog and Ash layer switches in Delirium",
+      "games": ["PoE1", "PoE2"],
+      "files": [
+        "PoeRedux.Core/Patches/Delirium.cs",
+        "PoeRedux.Shell/ViewModels/SettingsViewModels.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for DL-1 and DL-2: toggling individual layers updates planned files and SaveSettings returns null at defaults.",
+      "evidence": null
+    },
+    {
+      "id": "cloud-drive-backup-warning",
+      "area": "safety",
+      "name": "Warn when backup or game path is on OneDrive or network share",
+      "files": [
+        "PoeRedux.Core/Services/BackupManager.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for SG-1 and SG-2: OneDrive/UNC path triggers non-blocking warning without blocking Restore.",
       "evidence": null
     }
   ]
