@@ -196,7 +196,7 @@ Six more gaps, found on 2026-12-22 by following a player from the first start to
 | **Built** | `bulk-select` | M |
 | **Built** | `leave-clean` | S |
 | **Later** | `new-lines` | M |
-| **Later** | `starter-set` | S |
+| **Replaced** by `quick-presets` | `starter-set` | S |
 
 The first two are small, need no game to test, and occur together: "All on" for INFO turns on Unique Items, which starts with nothing selected.
 
@@ -288,6 +288,8 @@ The first two are small, need no game to test, and occur together: "All on" for 
 **Open.** Should Unique Items do the same? Only if players ask.
 
 ### `starter-set`: a first choice for new users
+
+**Closed on 2026-12-23.** `quick-presets` takes its place.
 
 **As** a new user, **I want** a sensible start, **so that** I see a result before I learn 18 patches.
 
@@ -2233,7 +2235,7 @@ Most of each time is the opening, which is done anew for every list.
 **As** a player, **I want** the app to bring itself up to date, **so that** I do not have to find, download and replace a file after each release.
 
 **Rules**
-- **SU-1** At the start the app asks GitHub for the newest release of `halequang/FugaPoeRedux`. If it is newer, the "Update" button shows. Drafts and pre-releases do not count.
+- **SU-1** At the start the app asks GitHub for the newest release of `runninghorseq/FugaPoeRedux`. If it is newer, the "Update" button shows. Drafts and pre-releases do not count.
 - **SU-2** The app installs only the file that `release.yml` makes: with that name, from that project, and with a SHA-256 from GitHub. For anything else, the button opens the page of the release, as before.
 - **SU-3** The download goes next to the program and is compared with the hash. A wrong one is deleted, and the program is not touched.
 - **SU-4** Nothing is downloaded or changed before the player says yes. The question names the size, and says that choices and backups stay.
@@ -2256,7 +2258,7 @@ Most of each time is the opening, which is done anew for every list.
 
 ## Part 21: the new design
 
-Seven features that turn the [design](../design/ui-ux-design.md) of 2026-12-23 into steps that can be built one by one: English and Vietnamese, a Basic and an Advanced mode, a setup in two steps, and a black and gold look. Nothing of it is built. Rules such as PR-1 are in the design. They hold here and are not repeated; the rules below add what is needed to build, test and release each step.
+Seven features that turn the [design](../design/ui-ux-design.md) of 2026-12-23 into steps that can be built one by one: English and Vietnamese, a Basic and an Advanced mode, a setup in two steps, and a black and gold look. `two-languages`, `quiet-status` and `quick-presets` are built. Rules such as PR-1 are in the design. They hold here and are not repeated; the rules below add what is needed to build, test and release each step.
 
 **The problem.** A new player sees 17 or 18 patches and an empty path box, all in English. Where new players give up was not measured.
 
@@ -2345,7 +2347,9 @@ Seven features that turn the [design](../design/ui-ux-design.md) of 2026-12-23 i
 - *Given* own patches, zoom and colors, *when* Balanced, Info Only and Custom are clicked, *then* the choices and options are the same as before.
 - *Given* Balanced, *when* one patch is turned off by hand, *then* Custom is marked.
 
-**Relation.** This takes the place of `starter-set`, which is closed when this is built. The choices Clean, Safe and Custom of `effect-presets` are for one patch; these are for all patches. Both say "Custom". If players confuse them, this one gets another name.
+**Built (2026-12-23).** The set for Custom is the one that was on when a preset was clicked. With no patch on there is nothing to bring back, so Custom stays off. When the status bar shows something that the player has to act on, a preset does not replace it, and Undo is not offered then.
+
+**Relation.** This takes the place of `starter-set`, which is closed. The choices Clean, Safe and Custom of `effect-presets` are for one patch; these are for all patches. Both say "Custom". If players confuse them, this one gets another name.
 
 ### `basic-mode`: four cards instead of 18 patches
 
@@ -2914,7 +2918,7 @@ Four features for cloud-sync safety, granular PoE 2 Delirium control, fast start
 1. Do players in your group use both Steam and the standalone client? It does not change the order, but it decides whether to warn users before the fix is out.
 2. ~~May the backup format change in a way that older versions cannot read?~~ Not needed: see `backup-per-install`.
 3. Is Delete backup used for anything but freeing space?
-4. Which patches belong in the `starter-set`?
+4. ~~Which patches belong in the `starter-set`?~~ Balanced took its place, and the owner chose its patches on 2026-12-23.
 5. In `one-bad-patch`, is it right that the failed patch goes out of the game while the others are applied? The other choice is to stop everything, as today.
 6. Have players in your group patched one game while the other was selected? If so, `wrong-game` needs a warning in the release notes too.
 7. Does anyone in your group play in a language other than English, or have trouble telling the mod colors apart? Without a yes, `own-language` can wait.

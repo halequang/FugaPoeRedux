@@ -31,6 +31,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `self-update`: `AppUpdater` downloads, checks and replaces the program; `GitHubUpdateChecker` names the project it trusts, and the links to releases and questions use it. Debug builds only open the page. The new program starts with `--updated` and waits until the old window has closed (`OneWindow.Open`, `takesOver`).
 - App code, `read-only-file-guard`: `Preflight` stops at a read-only game file or `PoeRedux_N` bundle (`ReadOnlyFilesException`), and `MainWindowViewModel.ReadOnly.cs` clears it and runs again. A new command that starts a run must set `_again`. The render id is `@readonly`.
 - App code, `quiet-status`: one place in the status bar for what helps now (`MainWindowViewModel.Offer`, `StatusOffer`), and Check, Delete and Copy report in the menu "…". A new kind of button there needs a value in `StatusOffer`. The render ids are `@menu` and `@wronggame`.
+- App code, `quick-presets`: Balanced, Info Only and Custom above the patches (`MainWindowViewModel.Presets.cs`). `GameSettings.Own` keeps the patches for Custom. The render id is `@presets`. It closed `starter-set`.
 - Planned: the rest of Part 21 of `requirements.md`, from `docs/design/ui-ux-design.md`.
 - App code, `keep-together`: Effects and Particles offer to keep a folder in both lists, and a row says when the other patch still hides half of it (`FoldersViewModel.Pair`, `FolderSweepPatch.PartnerId`). The `--render` id `@kept` draws it. Merged into `main`.
 - App code, `right-advice`: the status bar gives the next step that fits an error (`ErrorAdvice`, `MainWindowViewModel.ErrorNotice`). `apply-preflight` should use the same texts. Merged into `main`.
@@ -64,6 +65,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `problem-report`: "Copy report" shows a text for an issue (`ProblemReport`, `RunLog.ForReport`, `ReportDialog`). The `--render` id `@report` draws it.
 - App code, `plain-notes`: `PatchNotes.For` returns a `PatchNote(Plain, Details)`; a loss in a plain text needs a source in a comment above it (`PlainNotesTests`). The details open with the `ToggleButton.details` style in `Theme.axaml`.
 - App code, `fresh-icons`: the icon list is read again when the game file changed (`IconCatalog.LoadAsync`), also when the user comes back to the window (`SettingsViewModel.LookAgain`). The old icons stay until the new ones are read. On branch `feature/fresh-icons`.
+- App code, `named-file`: "Problem in the game?" first asks for the game's error (`GameError`, `MainWindowViewModel.GameError.cs`, the first bar in `SearchBar`). Each Apply saves which patches changed each file in `poeN.patched-by.json` (`BackupStore.SavePatches`, `PatchesOf`). The `--render` id `@gameerror` draws it.
 - App code, `settings-recovery`: damaged settings are told once per start (`MainWindowViewModel.TellSettingsLoss`), and a log named `settings` lists values that are not valid. New options must be read with `SavedValue`, so that the log names them. A game file that the search fills in no longer counts as a change by the player, so it does not replace a settings file that could not be read. The `--render` id `@settings` draws the notice.
 
 - App code, `two-languages`: every text of the window is a `Phrase` (`T(...)`, `{l:T ...}`), and `Vietnamese.cs` has the Vietnamese. `MainWindowViewModel.Language.cs` changes it. The program's culture stays en-US. `POEREDUX_RENDER_LANGUAGE=vi` draws the `--render` states in Vietnamese, and `@language` changes it in the open window.
@@ -80,6 +82,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 ## Not checked
 
 - `read-only-file-guard` on Windows with a copy of a real install: the attribute on `_.index.bin`, then on a `PoeRedux_N.bundle.bin`.
+- `quick-presets`: the owner applies Balanced and looks at it in the game.
 - `quiet-status` on Windows, and with a screen reader.
 - **`self-update` with a real release.** It needs two published releases of the fork: install the first by hand, then click Update. GitHub runs the test that replaces a running program on Windows, but not with the real exe.
 - `leave-clean` with a copy of a real install, and with the release exe.
@@ -88,6 +91,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - `hide-only` in a game: hide one skill in Effects and Particles, such as `metadata/effects/spells/shock_nova`, and look that it is gone and nothing else is. Only then can it become a ready-made entry (HO-6).
 - `clear-colors` in a game, and by a player with color blindness.
 - `launcher-loop` on a copy of a real install: apply and verify twice, and once with a real game update in between. Not known: whether a launcher that repairs the game always leaves the names and sizes of the bundles alone.
+- `named-file` with a real error of the game, and how long an Apply takes to save its record on a real install.
 - `problem-report` by hand: Copy, and the button that opens the issue page.
 - `backup-check` with a copy of a real backup: how long it takes, and that Stop answers at once.
 - `bulk-select` in the real window: click "Move to…" and choose a group. The menu must close.
