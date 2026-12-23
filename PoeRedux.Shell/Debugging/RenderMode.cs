@@ -5,6 +5,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using PoeRedux.Models;
 using PoeRedux.Patches;
 using PoeRedux.Services;
 using PoeRedux.ViewModels;
@@ -48,7 +49,7 @@ internal static class RenderMode
         File.WriteAllText(AppSettings.FilePath, settings.ToJsonString());
 
         // Popups drawn inside the window, so a window capture includes an open flyout.
-        Program.BuildAvaloniaApp().With(new Win32PlatformOptions { OverlayPopups = true }).AfterSetup(_ =>
+        Program.BuildAvaloniaApp().With(new Win32PlatformOptions { OverlayPopups = true }).With(new AvaloniaNativePlatformOptions { OverlayPopups = true }).AfterSetup(_ =>
         {
             Dispatcher.UIThread.Post(async () =>
             {
@@ -377,6 +378,38 @@ internal static class RenderMode
                                 Save(question, Path.Combine(outDir, $"{game}-remove-{part}.png"));
                                 question.Close();
                             }
+                            continue;
+                        case "@menu":
+                            // The menu with a backup, opened and closed by keyboard. It prints where the focus is (MN-3, QS-3).
+                            (vm.Notice, vm.PatchedFiles) = (null, 50732);
+                            var menu = window.FindControl<Button>("MoreButton")!;
+                            void Press(Avalonia.Input.Key key)
+                            {
+                                var target = window.FocusManager?.GetFocusedElement() ?? window;
+                                foreach (var pressed in new[] { Avalonia.Input.InputElement.KeyDownEvent, Avalonia.Input.InputElement.KeyUpEvent })
+                                    target.RaiseEvent(new Avalonia.Input.KeyEventArgs { RoutedEvent = pressed, Key = key, Source = target });
+                            }
+                            void PrintFocus(string when)
+                            {
+                                var focused = window.FocusManager?.GetFocusedElement();
+                                Console.WriteLine($"{when}: {(focused as MenuItem)?.Header ?? (focused as Control)?.Name ?? focused?.GetType().Name ?? "nothing"} has the focus");
+                            }
+                            menu.Focus(Avalonia.Input.NavigationMethod.Tab);
+                            Press(Avalonia.Input.Key.Enter);
+                            await Task.Delay(700);
+                            PrintFocus("menu open");
+                            Save(window, Path.Combine(outDir, $"{game}-menu-{width}x{height}.png"));
+                            Press(Avalonia.Input.Key.Escape);
+                            await Task.Delay(300);
+                            PrintFocus($"after Escape, open {menu.Flyout!.IsOpen}");
+                            continue;
+                        case "@wronggame":
+                            vm.PatchedFiles = 0;
+                            vm.FileGame = vm.Game == PoeGame.PoE1 ? PoeGame.PoE2 : PoeGame.PoE1;
+                            vm.Notice = new Notice(NoticeKind.Warning, vm.WrongGameText!);
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-wronggame-{width}x{height}.png"));
+                            (vm.FileGame, vm.Notice) = (null, null);
                             continue;
                         case "@flyout":
                             // Opens the group picker of the second mod line in Color Mods.

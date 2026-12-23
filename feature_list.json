@@ -1505,12 +1505,12 @@
         "PoeRedux.Shell/Views/MainWindow.axaml",
         "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
       ],
-      "status": "planned",
+      "status": "passing",
       "priority": "next",
       "source": "docs/design/ui-ux-design.md",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for MN-1 to MN-5, ST-5 to ST-8 and QS-1 to QS-4. Each state of the design drawn at 1000 by 540.",
-      "evidence": null
+      "evidence": "2026-12-23, macOS: all tests pass, QuietStatusTests and WhyOffTests cover MN-1, MN-2, ST-5 to ST-7 and QS-2 to QS-4, and FullResultTests covers ST-8. The states with buttons were drawn at 1000 by 540 and looked at, also the longest text with Vietnamese labels put in by hand, since two-languages is not built. --render @menu opens the menu with Enter: Check the backup has the focus, and Escape gives it back to the button. Not tried on Windows or with a screen reader."
     },
     {
       "id": "quick-presets",

@@ -26,6 +26,22 @@ public interface IWindowServices
     Task ShowReportAsync(string report, string issuePage) => Task.CompletedTask;
 }
 
+/// <summary>The kinds of buttons that the status bar can offer beside Restore original.</summary>
+public enum StatusOffer
+{
+    None,
+    /// <summary>Stops a check of the backup.</summary>
+    Stop,
+    /// <summary>A report, and for a missing or blocked Oodle also the way to solve it.</summary>
+    Report,
+    /// <summary>Apply again or leave it, after the game replaced patched files.</summary>
+    Replaced,
+    /// <summary>Switches to the game that the file is from.</summary>
+    SwitchGame,
+    /// <summary>The search for the patch that breaks the game.</summary>
+    Search,
+}
+
 public partial class MainWindowViewModel : ObservableObject
 {
     private readonly AppSettings _settings = AppSettings.Load();
@@ -150,7 +166,7 @@ public partial class MainWindowViewModel : ObservableObject
     public partial PatchItemViewModel? Current { get; set; }
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand), nameof(BrowseCommand), nameof(RemoveFilesCommand), nameof(UpdateCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand), nameof(BrowseCommand), nameof(RemoveFilesCommand), nameof(ReportCommand), nameof(UpdateCommand))]
     [NotifyPropertyChangedFor(nameof(IsIdle), nameof(CanChoose), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(HasDetails), nameof(CanReport), nameof(AsksAboutReplaced), nameof(OffersReleases))]
     public partial bool IsBusy { get; set; }
 
@@ -240,7 +256,7 @@ public partial class MainWindowViewModel : ObservableObject
         PatchedFiles, LostFiles, OodleProblem is { } problem ? $"{DetailsText}{Environment.NewLine}{problem.Error}" : DetailsText).ToString();
 
     // The fork takes no issues, so a report goes to the original project.
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(IsIdle))]
     private Task Report() => Window?.ShowReportAsync(MakeReport(), "https://github.com/Gineticus/PoeRedux/issues/new") ?? Task.CompletedTask;
 
     /// <summary>Whether the notice about replaced files shows, with its buttons Apply again and Leave it (UP-1).</summary>
@@ -248,6 +264,18 @@ public partial class MainWindowViewModel : ObservableObject
 
     /// <summary>Whether that notice also links to the releases, because only a new version can help (LL-4).</summary>
     public bool OffersReleases => AsksAboutReplaced && _applyingWillNotHelp;
+
+    /// <summary>
+    /// The one kind of button beside Restore original (ST-5): what the state needs, and only when nothing does, the
+    /// search for a bad patch.
+    /// </summary>
+    public StatusOffer Offer => IsChecking ? StatusOffer.Stop
+        : IsBusy ? StatusOffer.None
+        : CanReport ? StatusOffer.Report
+        : AsksAboutReplaced ? StatusOffer.Replaced
+        : SwitchText is not null ? StatusOffer.SwitchGame
+        : CanSearch ? StatusOffer.Search
+        : StatusOffer.None;
 
     public int SelectedCount => Items.Count(i => i.IsSelected);
 
@@ -368,19 +396,31 @@ public partial class MainWindowViewModel : ObservableObject
         : PathProblem ?? (State == InstallState.PatchedElsewhere ? PatchedElsewhereException.Text : NothingToRestoreText);
 
     /// <summary>The tooltip of Delete backup: what it does, or while it is off, why (WO-2).</summary>
-    public string DeleteTip => CanDeleteBackup() ? "Delete the backup" : IsBusy ? BusyText : IsSearching ? SearchingText : NoBackupText;
+    public string DeleteTip => MenuTip("Deletes the originals. Restore original will no longer work.", needsBackup: true);
 
-    // The tooltips depend on most of the window's state: they follow every change, which costs three string builds.
+    /// <summary>The tooltip of Check the backup: what it does, or while it is off, why (MN-2).</summary>
+    public string CheckTip => MenuTip("Reads every original and changes nothing", needsBackup: true);
+
+    /// <summary>The tooltip of Copy report: what it does, or while it is off, why (MN-2).</summary>
+    public string ReportTip => IsBusy ? BusyText : "Shows a text for a bug report first";
+
+    /// <summary>The tooltip of Remove PoeRedux's files: what it does, or while it is off, why (MN-2).</summary>
+    public string RemoveTip => MenuTip("Restores the originals and deletes PoeRedux's files. It asks first.", needsBackup: false);
+
+    private string MenuTip(string does, bool needsBackup) =>
+        IsBusy ? BusyText : IsSearching ? SearchingText : needsBackup && !HasBackup ? NoBackupText : does;
+
+    // They depend on most of the window's state.
+    private static readonly string[] FollowEveryChange =
+        [nameof(ApplyTip), nameof(RestoreTip), nameof(DeleteTip), nameof(CheckTip), nameof(ReportTip), nameof(RemoveTip), nameof(Offer)];
+
     protected override void OnPropertyChanged(System.ComponentModel.PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
-        if (e.PropertyName is not (nameof(ApplyTip) or nameof(RestoreTip) or nameof(DeleteTip) or nameof(OffersSearch)))
-        {
-            base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(ApplyTip)));
-            base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(RestoreTip)));
-            base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(DeleteTip)));
-            base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(OffersSearch)));
-        }
+        if (FollowEveryChange.Contains(e.PropertyName))
+            return;
+        foreach (var name in FollowEveryChange)
+            base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(name));
     }
 
     /// <summary>Why Apply is off.</summary>
@@ -1039,15 +1079,13 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     // The rounds of a search need the backup.
-    private bool CanDeleteBackup() => CanChoose && HasBackup;
-
-    private bool CanCheckBackup() => !IsBusy && HasBackup;
+    private bool CanUseBackup() => CanChoose && HasBackup;
 
     public static string DeleteBackupWarning(int files) =>
         $"Restore original will no longer undo the patches to {Files(files)}. Verify integrity in Steam or PackCheck.exe can still bring the originals back. "
         + "You will have to verify the game files before you can apply patches again.";
 
-    [RelayCommand(CanExecute = nameof(CanDeleteBackup))]
+    [RelayCommand(CanExecute = nameof(CanUseBackup))]
     private async Task DeleteBackupAsync()
     {
         if (Window is null)
@@ -1083,7 +1121,7 @@ public partial class MainWindowViewModel : ObservableObject
     public void StopCheck() => _checkStop?.Cancel();
 
     /// <summary>Compares every original in the backup with its hash (BC-4).</summary>
-    [RelayCommand(CanExecute = nameof(CanCheckBackup))]
+    [RelayCommand(CanExecute = nameof(CanUseBackup))]
     private async Task CheckBackupAsync()
     {
         using var stop = _checkStop = new CancellationTokenSource();
@@ -1176,7 +1214,7 @@ public partial class MainWindowViewModel : ObservableObject
         + $"PoeRedux does not delete itself. To finish, delete {exe ?? "PoeRedux.exe"}.";
 
     /// <summary>Restores every patched install, then deletes PoeRedux's own files and closes the app.</summary>
-    [RelayCommand(CanExecute = nameof(IsIdle))]
+    [RelayCommand(CanExecute = nameof(CanChoose))]
     private async Task RemoveFilesAsync()
     {
         if (Window is null)
