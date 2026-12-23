@@ -464,7 +464,7 @@ Six more gaps, found on 2026-12-22 by asking what happens when the player picks 
 | **Next** | `right-advice` | No | S |
 | **Built** | `one-window` | Choices only, as far as known | S |
 | **Next** | `save-choices` | Choices only | S |
-| **Later** | `recent-installs` | No | M |
+| **Built** | `recent-installs` | No | M |
 | **Later** | `backup-size` | No | S |
 
 `wrong-game` comes first: it is the last known way to lose originals with ordinary clicks. `recent-installs` makes choosing the wrong file less likely, but does not prevent it.
@@ -585,6 +585,13 @@ Restoring as PoE 2 first and PoE 1 second does return `a`, but nothing tells the
 **Accepted when** two installs can be patched one after the other without Browse, and the list shows both as patched.
 
 **Relation.** `find-game` offers installs the app has never seen; both use one list.
+
+**Built** 2026-12-23. Choices made while building it:
+- The list opens with the arrow beside the path box. It is made anew each time, so "patched" and "missing" are as they are then.
+- An install with a backup is listed even if no Apply was remembered, as after an update from an older version. Installs that the launchers name come last, as "found on this PC".
+- More than five stay when the older ones are patched (RI-4).
+- Taking a missing install off the list keeps its backup. If the game comes back, it is listed again.
+- While a backup cannot be read, no install that exists can be taken off.
 
 ### `backup-size`: show what the backup takes
 

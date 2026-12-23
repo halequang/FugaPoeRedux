@@ -375,6 +375,26 @@ internal static class RenderMode
                             vm.ShowSearch(null);
                             vm.PatchedFiles = 0;
                             continue;
+                        case "@recent":
+                            // The list of installs beside the path box: in use, missing, and one that was only found. Empty first.
+                            vm.IsBusy = false;
+                            var choose = window.FindControl<Button>("InstallsButton")!;
+                            foreach (var part in new[] { "empty", "list" })
+                            {
+                                choose.Flyout!.ShowAt(choose);
+                                await Task.Delay(1500);
+                                vm.KnownInstalls = part == "empty" ? [] :
+                                [
+                                    new(@"D:\SteamLibrary\steamapps\common\Path of Exile\Bundles2\_.index.bin", true, true, true, false, false),
+                                    new(@"C:\Program Files (x86)\Grinding Gear Games\Path of Exile\Content.ggpk", false, true, false, true, false),
+                                    new(@"G:\Games\A folder with a long name to see how it ends\Grinding Gear Games\Path of Exile\Content.ggpk", true, false, false, true, false),
+                                    new(@"E:\Epic Games\PathOfExile\Bundles2\_.index.bin", false, true, false, false, true),
+                                ];
+                                await Task.Delay(500);
+                                Save(window, Path.Combine(outDir, $"{game}-recent-{part}-{width}x{height}.png"));
+                                choose.Flyout.Hide();
+                            }
+                            continue;
                         case "@installs":
                             vm.Installs =
                             [

@@ -68,6 +68,8 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `plain-notes`: `PatchNotes.For` returns a `PatchNote(Plain, Details)`; a loss in a plain text needs a source in a comment above it (`PlainNotesTests`). The details open with the `ToggleButton.details` style in `Theme.axaml`.
 - App code, `lists-that-fit`: built-in folders that the game does not have are in the group "Not in this game" (`FoldersViewModel.Missing`, `PatchFolders.Missing`, `ChoiceMemory.IsAbsent`). The panel never reads the game unasked. The `--render` id `@fit` draws it and needs a real game file, which it only reads. Merged into `main`.
 - App code, `copy-to-other-game`: the menu beside Minimize copies choices to the other game (`ChoiceCopy`, `MainWindowViewModel.Copy.cs`). A new patch with options needs a place in `ChoiceCopy.WithOptions` or in the list of `CopyChoicesTests`. The `--render` id `@copy` draws it. Merged into `main`.
+- App code, `try-first`: `PatchRunner.Try` is `Run` with `trying`, which returns before the first write (and skips the bundle staging in `PrepareObjects`). It needs `BackupStore.OpenToTry`, which reads like `Open` but never saves or sets a list aside. A step added to `Run` before `BeginSession` must not write.
+- App code, `recent-installs`: the arrow beside the path box lists installs (`KnownInstalls`, `MainWindowViewModel.Installs.cs`, `GameSettings.Recent`). The `--render` id `@recent` draws it. Two of about 30 drawings with `@recent` were complete but did not exit; the cause was not found, and `dotnet-stack` was ready but it did not happen again. Not seen without `@recent`. Merged into `main`.
 
 ## In progress
 
@@ -80,6 +82,7 @@ Nothing.
 
 ## Not checked
 
+- `recent-installs` by hand: switch between two real installs with the list.
 - `spoken-status` with Narrator: does it read each name, and the result of an Apply on a copy?
 - `whole-index` on a copy of a real install of each kind: Apply and Restore, then end the process during "Saving index…" and look for **Repair the game**. Then start the game. No real power cut was tried.
 - `copy-to-other-game` by hand: copy, switch to the other game, undo from the menu.

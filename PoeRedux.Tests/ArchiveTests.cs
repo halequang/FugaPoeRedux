@@ -44,6 +44,12 @@ public sealed class UnknownBytesTestsInGgpk : UnknownBytesTests, IDisposable
     public void Dispose() => AsArchive = false;
 }
 
+public sealed class RecentInstallsTestsInGgpk : RecentInstallsTests, IDisposable
+{
+    public RecentInstallsTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}
+
 public sealed class WrongGameTestsInGgpk : WrongGameTests, IDisposable
 {
     public WrongGameTestsInGgpk() => AsArchive = true;
@@ -175,5 +181,11 @@ public sealed class LauncherLoopTestsInGgpk : LauncherLoopTests, IDisposable
 public sealed class RemovalTestsInGgpk : RemovalTests, IDisposable
 {
     public RemovalTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}
+
+public sealed class TryFirstTestsInGgpk : TryFirstTests, IDisposable
+{
+    public TryFirstTestsInGgpk() => AsArchive = true;
     public void Dispose() => AsArchive = false;
 }

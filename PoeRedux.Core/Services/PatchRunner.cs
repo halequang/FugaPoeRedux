@@ -37,9 +37,10 @@ public readonly record struct PatchProgress(PatchStage Stage, int Done, int Tota
 /// They are not among <paramref name="PatchesThatFoundNothing"/>.
 /// </param>
 /// <param name="Planned">For each selected patch, in their order, how many files it wanted to change or add.</param>
+/// <param name="OriginalBytes">Only from <see cref="PatchRunner.Try"/>: the bytes of the originals that would be added to the backup.</param>
 public sealed record PatchResult(int FilesChecked, int FilesWritten, int FilesRestored, int FilesBackedUp,
     int FilesReplacedByGame, IReadOnlyList<IPatch> PatchesThatFoundNothing, int FilesDamaged = 0, IReadOnlyList<string>? UnknownFiles = null, IReadOnlyList<FailedPatch>? Failed = null,
-    IReadOnlyList<int>? Planned = null);
+    IReadOnlyList<int>? Planned = null, long OriginalBytes = 0);
 
 /// <summary>A patch that was left out of a run, and why.</summary>
 public sealed record FailedPatch(IPatch Patch, Exception Error);
@@ -134,7 +135,22 @@ public static class PatchRunner
     /// <param name="stop">Stops the run with an <see cref="OperationCanceledException"/>, as if it had never started. It has no effect any
     /// more once the new originals are in the backup: from there the run goes on to its end (CA-2, CA-3).</param>
     public static PatchResult Run(LibBundle3.Index index, IReadOnlyList<IPatch> patches, BackupStore store, IProgress<PatchProgress>? progress = null,
-        bool notPatched = false, Preflight? preflight = null, CancellationToken stop = default)
+        bool notPatched = false, Preflight? preflight = null, CancellationToken stop = default) =>
+        Run(index, patches, store, progress, notPatched, preflight, stop, trying: false);
+
+    /// <summary>
+    /// What <see cref="Run"/> would do with <paramref name="patches"/>, without writing (TF-1). It is the same run up to
+    /// the first write, so the numbers are those of the Apply that follows (TF-4), and it throws what that Apply would
+    /// throw (TF-5). <see cref="PatchResult.FilesWritten"/> counts the files that would be written, and
+    /// <see cref="PatchResult.OriginalBytes"/> the room the new originals need at most (TF-3).
+    /// </summary>
+    /// <param name="store">From <see cref="BackupStore.OpenToTry"/>: the run changes it in memory.</param>
+    public static PatchResult Try(LibBundle3.Index index, IReadOnlyList<IPatch> patches, BackupStore store, IProgress<PatchProgress>? progress = null,
+        bool notPatched = false, CancellationToken stop = default) =>
+        Run(index, patches, store, progress, notPatched, preflight: null, stop, trying: true);
+
+    private static PatchResult Run(LibBundle3.Index index, IReadOnlyList<IPatch> patches, BackupStore store, IProgress<PatchProgress>? progress,
+        bool notPatched, Preflight? preflight, CancellationToken stop, bool trying)
     {
         progress?.Report(new(PatchStage.Preparing, 0, 0));
         stop.ThrowIfCancellationRequested();
@@ -218,7 +234,20 @@ public static class PatchRunner
             var patched = keepAll || plan.Objects.Count > 0 || (patches.Count > 0 && work.Exists(w => w.Outcome == Outcome.Write
                 || (w.Outcome == Outcome.Unchanged && !w.HoldsOriginal && store.Find(w.Path) is { IsPatched: true })));
             var mark = MarkToWrite(index, store, patched, writes: toWrite.Count > 0);
-            var objects = PrepareObjects(index, store, plan, changed, toWrite, mark, keepAll, stop);
+            var objects = PrepareObjects(index, store, plan, changed, toWrite, mark, keepAll, stop, write: !trying);
+            if (trying)
+                return new PatchResult(
+                    FilesChecked: work.Count + objects.Checked,
+                    FilesWritten: toWrite.Count + objects.Writes,
+                    FilesRestored: work.Count(w => w.Outcome == Outcome.Restore) + objects.Removed.Count,
+                    FilesBackedUp: work.Count(w => w.NewOriginal is not null),
+                    FilesReplacedByGame: work.Count(w => w.Stale),
+                    PatchesThatFoundNothing: patches.Where((p, i) => !changed[i] && !p.NothingChosen && !failed.Exists(f => f.Patch == p)).ToList(),
+                    FilesDamaged: damaged.Count,
+                    UnknownFiles: unknown,
+                    Failed: failed,
+                    Planned: plan.CountByPatch(patches.Count),
+                    OriginalBytes: toWrite.Sum(w => (long)(w.NewOriginal?.Length ?? 0)));
             // Once the run knows what it writes, and before it writes (AP-3). Added objects are small and count with the game's.
             // The new index is written beside the old one.
             var room = toWrite.Count > 0 || objects.Writes > 0 || mark is not null ? (index as PatchIndex)?.IndexRoom ?? default : default;
@@ -333,7 +362,8 @@ public static class PatchRunner
     }
 
     private static (int Checked, int Writes, List<string> Removed) PrepareObjects(
-        LibBundle3.Index index, BackupStore store, PatchPlan plan, bool[] changed, List<Work> writes, InstallMark? mark, bool keepAll, CancellationToken stop)
+        LibBundle3.Index index, BackupStore store, PatchPlan plan, bool[] changed, List<Work> writes, InstallMark? mark, bool keepAll, CancellationToken stop,
+        bool write = true)
     {
         var paths = plan.Objects.Keys.Union(store.Entries.Where(p => p.Value.Created).Select(p => p.Key)).ToArray();
         if (index is not PatchIndex target)
@@ -400,6 +430,9 @@ public static class PatchRunner
             added.Add((InstallMark.Path, mark.Bytes));
         }
 
+        // A run that only tries counts, and stops here: below, the bundles change.
+        if (!write)
+            return (paths.Length, writeCount, removed);
         foreach (var record in detach)
             target.RemoveObject(record);
         if (writes.Count != 0 || detach.Count != 0 || added.Count != 0)

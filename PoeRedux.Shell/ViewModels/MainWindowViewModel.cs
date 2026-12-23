@@ -768,6 +768,45 @@ public partial class MainWindowViewModel : ObservableObject
 
     private bool CanApply() => CanChoose && SelectedCount > 0 && ApplyProblem is null;
 
+    /// <summary>
+    /// Runs the chosen patches as Apply would, without writing, and says what that Apply would do (TF-1 to TF-3). It can
+    /// be stopped like an Apply (TF-6), and what would stop an Apply is shown as for one (TF-5).
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanApply))]
+    private async Task TryAsync()
+    {
+        var patches = Items.Where(i => i.IsSelected).Select(i => i.Patch).ToList();
+        var path = GamePath.Trim();
+        var game = Game;
+        using var log = RunLog.Start("try", game.ToString());
+        log.Line("file: " + path);
+        log.Line("patches: " + string.Join(", ", patches.Select(p => p.Id)));
+        await RunAsync(log, async progress =>
+        {
+            var result = await Task.Run(() => GameIndex.Use(path, parsePaths: true,
+                index => PatchRunner.Try(index, patches, BackupStore.OpenToTry(game, path, index), progress, stop: Stopping)));
+            log.Line($"would: write {result.FilesWritten}, restore {result.FilesRestored}, back up {result.FilesBackedUp} ({result.OriginalBytes} bytes)");
+            return TriedNotice(patches, result);
+        }, stoppable: true);
+    }
+
+    /// <summary>What Try says: per patch how many files it would change, then the whole run (TF-2, TF-3).</summary>
+    public static Notice TriedNotice(IReadOnlyList<IPatch> patches, PatchResult result)
+    {
+        var failed = result.Failed ?? [];
+        var each = patches.Select((p, i) =>
+            failed.Any(f => f.Patch == p) ? $"{p.Name} fails"
+            : p.NothingChosen ? $"{p.Name}: nothing chosen"
+            : result.PatchesThatFoundNothing.Contains(p) ? $"{p.Name} finds nothing"
+            : $"{p.Name}: {Files(result.Planned?.ElementAtOrDefault(i) ?? 0)}");
+        var all = result.FilesWritten == 0 ? "Apply would change nothing"
+            : $"Apply would write {Files(result.FilesWritten)}"
+              + (result.FilesRestored > 0 ? $", {result.FilesRestored:N0} of them back to the original" : "")
+              + (result.FilesBackedUp > 0 ? $". The backup needs up to {Preflight.Size(result.OriginalBytes)} more" : "");
+        var text = "Tried, nothing was changed. " + string.Join(", ", each) + ". " + all + ".";
+        return new Notice(failed.Count > 0 ? NoticeKind.Warning : NoticeKind.Success, text);
+    }
+
     [RelayCommand(CanExecute = nameof(CanApply))]
     private Task ApplyAsync() => ApplyPatchesAsync(Items.Where(i => i.IsSelected).Select(i => i.Patch).ToList());
 
@@ -849,6 +888,7 @@ public partial class MainWindowViewModel : ObservableObject
             var failed = (result.Failed ?? []).Select(f => f.Patch).ToHashSet();
             _settings.For(game).Applied = AppliedState.Of(path, patches.Where(p => !failed.Contains(p) && !result.PatchesThatFoundNothing.Contains(p)),
                 result.PatchesThatFoundNothing.Where(p => !failed.Contains(p)));
+            _settings.For(game).Remember(path, p => Services.KnownInstalls.MustStay(game, p));
             _replaced = 0;
             SaveSettings();
             finished = true;

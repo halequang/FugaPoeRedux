@@ -108,7 +108,7 @@ public sealed class Preflight(string gamePath, PoeGame game, bool restoring, Act
     }
 
     // Rounded up, so that freeing what it says is always enough.
-    internal static string Size(long bytes) => bytes >= 1L << 30
+    public static string Size(long bytes) => bytes >= 1L << 30
         ? FormattableString.Invariant($"{Math.Ceiling(bytes / (double)(1L << 30) * 10) / 10:0.0} GB")
         : FormattableString.Invariant($"{Math.Max(1, Math.Ceiling(bytes / (double)(1L << 20))):0} MB");
 
