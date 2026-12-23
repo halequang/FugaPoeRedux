@@ -114,9 +114,9 @@
           </StackPanel>
         </Button>
 
-        <!-- How much the window shows. Also during a run: it changes nothing but that. -->
+        <!-- How much the window shows. Also during a run: it changes nothing but that. The setup is the same in both. -->
         <Border Grid.Column="4" Margin="10,0,0,0" Padding="3" CornerRadius="8" VerticalAlignment="Center"
-                Background="{StaticResource DeepBrush}">
+                Background="{StaticResource DeepBrush}" IsVisible="{Binding !ShowsSetup}">
           <StackPanel Orientation="Horizontal" Spacing="2">
             <RadioButton Classes="segment" GroupName="mode" Content="{l:T 'Basic'}" IsChecked="{Binding IsBasic}"
                          ToolTip.Tip="{l:T 'What most players need'}" />
