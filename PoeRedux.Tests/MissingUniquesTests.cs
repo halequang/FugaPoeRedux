@@ -15,7 +15,7 @@ public sealed class MissingUniquesTests
     private const string Other = "metadata/a.ot", World = "metadata/miscellaneousobjects/worlditem.ot";
 
     // Headhunter and Mageblood each have their own look. Twin A and Twin B share one, and Old Art has only alternate art.
-    private static Dictionary<string, byte[]> Files(bool withMageblood = true)
+    internal static Dictionary<string, byte[]> Files(bool withMageblood = true)
     {
         string[] names = ["Headhunter", withMageblood ? "Mageblood" : "Renamed", "Twin A", "Twin B", "Old Art"];
         int[] looks = [0, 1, 2, 2, 0];

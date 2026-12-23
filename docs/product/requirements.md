@@ -1729,6 +1729,12 @@ Five features about finding a problem before it costs something: before a releas
 
 **Known.** A trial of this took 23 seconds on the real PoE 2 file.
 
+**Built**, with these choices:
+- Unique Items has nothing selected by default, so the check selects every unique that can be marked.
+- The exit code is 2 when a file could not be checked, or the check could not run, so that a partly checked game does not pass.
+- GK-4: "new" marks a built-in folder that the saved run still found. GK-5: ten files for each two patches are printed, and the number of the rest.
+- A patch passes when at least one file would change. Camera and Minimap make several edits without switches, so one that is gone does not show.
+
 **Relation.** `partial-result` tells the player the same after an Apply. This tells the developer before.
 
 ### `backup-check`: know that the way back works

@@ -19,6 +19,7 @@ PoeRedux is a Windows desktop app (.NET 10, Avalonia 12) that edits the game fil
 | `./init.sh --publish` | Also builds the release exe. Run it after changes to packages, project files, JSON or reflection. |
 | `dotnet test --project PoeRedux.Tests` | Only the tests. |
 | `dotnet run -c Release scripts/benchmark.cs` | Core timings. Use `--save-baseline` before a performance change. |
+| `dotnet run scripts/game-check.cs -- <game file>` | Every patch on a real game, only reading. Run it on both games before a release. `--save` keeps the numbers to compare with. |
 | `scripts/cleanup.sh` | Reports leftovers. `--apply` deletes build output. |
 
 The tests run `PatchRunner` and `PatchIndex` on a small generated install (`PoeRedux.Tests/TestGame.cs`) with patches made for the test. `ArchiveTests.cs` runs the tests of applying, restoring and backups again on a generated `Content.ggpk`; add a class there for a new one that writes game files. `scripts/check.cs` covers the catalog, settings and backup store. Neither covers what a real patch does to real game files.
@@ -28,7 +29,7 @@ On Windows the tests use the real `oo2core.dll`. There is no Oodle for macOS and
 ## Map
 
 - `PoeRedux.Core/Patches`: one class per patch. `Infrastructure/` has `IPatch`, `PatchPlan`, `PatchCatalog` and the base classes `SwitchPatch` and `FolderSweepPatch`.
-- `PoeRedux.Core/Services`: `PatchRunner` (apply and restore), `PatchIndex` and `PatchArchive` (writing bundles and GGPK), `BackupManager`, `GameIndex` (opening), `GameFinder` (installs of Steam, Epic and standalone), `AppSettings`, `RunLog`.
+- `PoeRedux.Core/Services`: `PatchRunner` (apply and restore), `PatchIndex` and `PatchArchive` (writing bundles and GGPK), `BackupManager`, `GameIndex` (opening), `GameCheck` (every patch without writing, for `scripts/game-check.cs`), `GameFinder` (installs of Steam, Epic and standalone), `AppSettings`, `RunLog`.
 - `PoeRedux.Core/Data`: readers for the game's table, stat description and icon formats.
 - `PoeRedux.Tests`: xunit tests. They run one at a time, because `BackupStore.BackupDirectory` is static.
 - `PoeRedux.Shell`: views, view models, and `Debugging/RenderMode.cs`, whose `@` ids draw special window states.
