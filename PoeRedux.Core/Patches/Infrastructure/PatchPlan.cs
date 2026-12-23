@@ -83,7 +83,16 @@ public sealed class PatchPlan
 
     public void Add(FileNode file, FileTransform transform) => Add(file.Record, transform);
 
-    public void Add(FileRecord record, FileTransform transform)
+    public void Add(FileRecord record, FileTransform transform) => For(record).Transforms.Add((transform, Patch));
+
+    /// <summary>
+    /// Notes in <paramref name="search"/> what <paramref name="namesIn"/> finds in the original of a file, when the run
+    /// reads it anyway. Transforms cannot do this, as they must not change shared state.
+    /// </summary>
+    internal void Look(FileNode file, Func<byte[], IEnumerable<string>> namesIn, ChoiceSearch search) =>
+        For(file.Record).Looks.Add((namesIn, search));
+
+    private PlannedFile For(FileRecord record)
     {
         if (!_byRecord.TryGetValue(record, out var planned))
         {
@@ -91,7 +100,32 @@ public sealed class PatchPlan
             _byRecord.Add(record, planned);
             _files.Add(planned);
         }
-        planned.Transforms.Add((transform, Patch));
+        return planned;
+    }
+
+    /// <summary>How many files each of <paramref name="patches"/> patches plans to change or add.</summary>
+    internal int[] CountByPatch(int patches)
+    {
+        var counts = new int[patches];
+        foreach (var patch in _files.SelectMany(f => f.Transforms.Select(t => t.Patch).Distinct()).Concat(Objects.Values.SelectMany(o => o.Owners.Distinct())))
+            counts[patch]++;
+        return counts;
+    }
+
+    /// <summary>Takes out everything that <paramref name="patch"/> planned, and leaves what others planned for the same files.</summary>
+    internal void Drop(int patch)
+    {
+        foreach (var file in _files)
+            file.Transforms.RemoveAll(t => t.Patch == patch);
+        foreach (var file in _files.Where(f => f.Transforms.Count == 0))
+            _byRecord.Remove(file.Record);
+        _files.RemoveAll(f => f.Transforms.Count == 0);
+        foreach (var (path, planned) in Objects)
+        {
+            // Removing during the loop is allowed for a Dictionary.
+            if (planned.Owners.Remove(patch) && planned.Owners.Count == 0)
+                Objects.Remove(path);
+        }
     }
 }
 
@@ -101,6 +135,8 @@ public sealed class PlannedFile(FileRecord record)
     /// <summary>The transforms in order, each with the patch that added it.</summary>
     public List<(FileTransform Transform, int Patch)> Transforms { get; } = [];
 
+    internal List<(Func<byte[], IEnumerable<string>> NamesIn, ChoiceSearch Search)> Looks { get; } = [];
+
     /// <summary>
     /// Runs the transforms in order, each on the output of the previous one, and marks in <paramref name="changed"/>
     /// every patch whose transform changed the content. Runs on several threads at once: it only ever sets entries.
@@ -108,6 +144,11 @@ public sealed class PlannedFile(FileRecord record)
     /// <returns>The final content, or <see langword="null"/> if it is byte-for-byte the same as <paramref name="original"/>.</returns>
     public byte[]? Apply(byte[] original, bool[]? changed = null)
     {
+        foreach (var (namesIn, search) in Looks)
+        {
+            foreach (var name in namesIn(original))
+                search.Add(name);
+        }
         var current = original;
         foreach (var (transform, patch) in Transforms)
         {

@@ -15,6 +15,9 @@ public sealed record UpdateFile(string Url, long Size, string Sha256);
 /// <param name="start">Replaces starting the program in tests.</param>
 public sealed class AppUpdater(string exe, HttpClient http, Action<string>? start = null)
 {
+    /// <summary>Tells the new program that the old one is about to close, so that it waits for that.</summary>
+    public const string UpdatedArgument = "--updated";
+
     // A server that stops sending must not keep the app waiting for ever.
     private static readonly TimeSpan Silence = TimeSpan.FromSeconds(30);
 
@@ -113,7 +116,7 @@ public sealed class AppUpdater(string exe, HttpClient http, Action<string>? star
 
     private static void Start(string path)
     {
-        using var process = Process.Start(new ProcessStartInfo(path) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(path) });
+        using var process = Process.Start(new ProcessStartInfo(path, UpdatedArgument) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(path) });
     }
 
     private static bool TryDelete(string path)

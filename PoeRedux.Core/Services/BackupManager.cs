@@ -1,3 +1,4 @@
+using PoeRedux.Helpers;
 using PoeRedux.Models;
 using System.Globalization;
 using System.IO.Compression;
@@ -36,22 +37,39 @@ public sealed class BackupEntry
     [JsonIgnore]
     public bool Legacy => !Created && Original is null;
 
+    /// <summary>
+    /// Made from an archive because the list was damaged: the original is known, what the game holds is not yet. The first
+    /// run that has the game's index finds that out (<see cref="BackupStore.ResolveRebuilt"/>). Kept in the list until then.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Rebuilt { get; set; }
+
     /// <summary>Whether the game file holds bytes PoE Redux wrote, as far as this entry knows.</summary>
     [JsonIgnore]
-    public bool IsPatched => Legacy || Written.Count > 0;
+    public bool IsPatched => Legacy || Rebuilt || Written.Count > 0;
 
     /// <summary>
     /// The original is gone, because the backup was deleted while the file was patched. The entry only remembers that
     /// the file is patched, so that the next apply does not take it for an original.
     /// </summary>
     [JsonIgnore]
-    public bool Lost => !Created && Archive.Length == 0;
+    public bool Lost => !Created && (Archive.Length == 0 || Missing);
+
+    /// <summary>
+    /// The archive is not in the backup folder now. It counts as lost, but the list goes on naming it: a drive may just not be
+    /// connected, and then the original is back with it (BC-3).
+    /// </summary>
+    [JsonIgnore]
+    public bool Missing { get; set; }
 
     public bool Wrote(string hash) => Written.Contains(hash, StringComparer.Ordinal);
 }
 
 /// <summary>The game holds patched files whose originals are gone, so nothing can be patched before they are replaced.</summary>
 public sealed class LostBackupException(string message) : InvalidOperationException(message);
+
+/// <summary>The game was patched under another path, and the backup belongs to that one. Nothing was written.</summary>
+public sealed class OtherPathException(string message) : InvalidOperationException(message);
 
 /// <summary>Originals in the backup are damaged, so nothing was patched. Restore puts the others back.</summary>
 public sealed class DamagedBackupException(int files) : InvalidOperationException(
@@ -104,9 +122,16 @@ public sealed class BackupStore
         _prefix = Prefix(game);
         _entries = entries;
         Archives = archives;
+        _empty.UnionWith(archives.Where(a => new FileInfo(a) is { Exists: true, Length: 0 }).Select(a => Path.GetFileName(a)));
     }
 
     public PoeGame Game { get; }
+
+    /// <summary>How the list of this backup was read: as saved, from the copy before the last save, or rebuilt from the archives.</summary>
+    public BackupRepair Repair { get; private init; }
+
+    // Whether the list on the disk is one this app could read, so that a save may keep it as the previous one (BR-1).
+    private bool _listIsGood;
 
     /// <summary>The game file this backup belongs to, or null for a backup from a version that did not record it.</summary>
     public string? Install { get; private set; }
@@ -118,6 +143,29 @@ public sealed class BackupStore
     internal string? Id { get; private set; }
 
     internal string EnsureId() => Id ??= Guid.NewGuid().ToString("N");
+
+    /// <summary>The <see cref="BundleList.Fingerprint"/> of the game at the last Apply, or null when that version did not keep it (LL-1).</summary>
+    public string? GameBundles { get; private set; }
+
+    /// <summary>How many times in a row an Apply had to repeat the one before, without an update of the game in between.</summary>
+    public int PutBack { get; private set; }
+
+    /// <summary>Why files that this backup lists as patched are the game's own again.</summary>
+    internal ReplacedBy WhoReplaced(LibBundle3.Index index) =>
+        GameBundles is null ? ReplacedBy.Unknown
+        : GameBundles != BundleList.Fingerprint(index) ? ReplacedBy.Update
+        : PutBack > 0 ? ReplacedBy.LauncherAgain : ReplacedBy.Launcher;
+
+    /// <summary>Remembers the game of an Apply that is done. <paramref name="replacedBy"/> is null when it found no replaced files.</summary>
+    internal void RecordApply(LibBundle3.Index index, ReplacedBy? replacedBy)
+    {
+        var bundles = BundleList.Fingerprint(index);
+        if (GameBundles != bundles)
+            PutBack = 0;
+        else if (replacedBy is ReplacedBy.Launcher or ReplacedBy.LauncherAgain)
+            PutBack++;
+        GameBundles = bundles;
+    }
 
     /// <summary>Archive paths, oldest first.</summary>
     public List<string> Archives { get; }
@@ -132,12 +180,22 @@ public sealed class BackupStore
         ? _entries.Values.Count(e => e.IsPatched && !e.Lost && !e.Created)
         : _entries.Values.Count(e => e.IsPatched);
 
+    /// <summary>Patched files whose archive the list names, and that is not there or empty (BC-1).</summary>
+    public int MissingCount => _entries.Values.Count(e => e.IsPatched && IsOutOfReach(e));
+
+    // Archives without a single byte. Reading one says it is damaged, but nothing in it can come back.
+    private readonly HashSet<string> _empty = new(StringComparer.OrdinalIgnoreCase);
+
+    internal bool IsOutOfReach(BackupEntry entry) => !entry.Created && (entry.Missing || _empty.Contains(entry.Archive));
+
     /// <summary>Patched files whose originals are gone.</summary>
     public int LostCount => _entries.Values.Count(e => e.Lost);
 
-    private static string Prefix(PoeGame game) => game == PoeGame.PoE2 ? "poe2" : "poe1";
+    internal static string Prefix(PoeGame game) => game == PoeGame.PoE2 ? "poe2" : "poe1";
 
     private static string ManifestPath(string folder, string prefix) => Path.Combine(folder, prefix + ".backup.json");
+
+    private static string PreviousPath(string folder, string prefix) => ManifestPath(folder, prefix) + ".previous";
 
     public static string Hash(ReadOnlySpan<byte> bytes) => Convert.ToHexString(SHA256.HashData(bytes));
 
@@ -147,7 +205,9 @@ public sealed class BackupStore
     // An unreadable backup may be the one that is wanted: without a match, say so rather than report no backup.
     private static BackupStore? Find(List<BackupStore> stores, string install, Exception? error)
     {
-        var found = stores.Find(s => s.Install is not null && SameFile(s.Install, install));
+        var found = stores.Find(s => s.Install is not null && SameFile(s.Install, install))
+            // A list rebuilt from the archives may not know its game file. With one such backup, it is the one (BR-2).
+            ?? (stores.FindAll(s => s.Install is null && s.Repair == BackupRepair.Rebuilt) is [var rebuilt] ? rebuilt : null);
         if (found is null && error is not null)
             ExceptionDispatchInfo.Throw(error);
         return found;
@@ -182,6 +242,7 @@ public sealed class BackupStore
             var held = stores.FindAll(s => s.WroteTo(index));
             if (held is [var only] && IsUnclaimed(only))
             {
+                only.ResolveRebuilt(index);
                 only.Install = install;
                 only.Save();
                 return only;
@@ -189,13 +250,25 @@ public sealed class BackupStore
             if (held.Count > 0 && held.TrueForAll(s => s.LostCount > 0))
                 throw new LostBackupException("This game holds patched files that have no backup. Verify the game files in your launcher, then apply again.");
             if (held.Count > 0)
-                throw new InvalidOperationException(PatchedAs(held.Find(s => !IsUnclaimed(s))?.Install ?? held[0].Install));
+                throw new OtherPathException(PatchedAs(held.Find(s => !IsUnclaimed(s))?.Install ?? held[0].Install));
         }
 
         var folder = BackupDirectory;
         for (var number = 2; stores.Exists(s => s._folder == folder) || (number > 2 && Directory.Exists(folder)); number++)
             folder = Path.Combine(BackupDirectory, $"{Prefix(game)}-{number}");
         return new BackupStore(game, folder, install, new(StringComparer.Ordinal), []);
+    }
+
+    /// <summary>
+    /// The backup with the originals of the install that <paramref name="index"/> belongs to, or null. Unlike <see cref="Open"/> it
+    /// changes nothing on the disk, and takes the backup of another path too, as for a copy of a patched game.
+    /// </summary>
+    internal static BackupStore? Peek(PoeGame game, string install, LibBundle3.Index index)
+    {
+        var stores = ReadAll(game, out var error, readOnly: true);
+        return stores.Find(s => s.Install is not null && SameFile(s.Install, install))
+            ?? stores.Find(s => s.WroteTo(index))
+            ?? Find([], install, error);
     }
 
     /// <summary>
@@ -211,7 +284,7 @@ public sealed class BackupStore
         {
             if (!entry.IsPatched || !index.TryGetFile(path, out var record) || !PatchIndex.IsPatchedFile(record))
                 continue;
-            if (entry.Legacy || entry.Wrote(Hash(record.Read().Span)))
+            if (entry.Legacy || entry.Rebuilt || entry.Wrote(Hash(record.Read().Span)))
                 return true;
             if (++checks == MaxChecks)
                 break;
@@ -255,7 +328,7 @@ public sealed class BackupStore
         }
         // A copy of an install of this account, from before that was patched again.
         if (InstallMark.Read(index)?.Backup is { } id && id != Id && ReadAll(Game, out _).Find(s => s.Id == id) is { Install: { } install })
-            throw new InvalidOperationException(PatchedAs(install));
+            throw new OtherPathException(PatchedAs(install));
     }
 
     private static string PatchedAs(string? install) =>
@@ -300,24 +373,37 @@ public sealed class BackupStore
     }
 
     // Windows paths: neither case nor the direction of a slash matters.
-    private static bool SameFile(string a, string b)
+    internal static bool SameFile(string a, string b)
     {
         static string Key(string path) => Path.GetFullPath(path).Replace('\\', '/');
         return Key(a).Equals(Key(b), StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>The folders that can hold a backup of <paramref name="game"/>.</summary>
+    internal static IEnumerable<string> Folders(PoeGame game) => !Directory.Exists(BackupDirectory) ? []
+        : Directory.GetDirectories(BackupDirectory, Prefix(game) + "-*").Order(StringComparer.Ordinal).Prepend(BackupDirectory);
+
+    /// <summary>Every backup of <paramref name="game"/>, without repairing any. A backup that cannot be read is an error.</summary>
+    internal static IReadOnlyList<BackupStore> All(PoeGame game)
+    {
+        var stores = ReadAll(game, out var error, readOnly: true);
+        if (error is not null)
+            ExceptionDispatchInfo.Throw(error);
+        return stores;
+    }
+
     /// <summary>Every backup of <paramref name="game"/> that holds something. <paramref name="error"/> is the first read error.</summary>
-    private static List<BackupStore> ReadAll(PoeGame game, out Exception? error)
+    private static List<BackupStore> ReadAll(PoeGame game, out Exception? error, bool readOnly = false)
     {
         error = null;
         var stores = new List<BackupStore>();
         if (!Directory.Exists(BackupDirectory))
             return stores;
-        foreach (var folder in Directory.GetDirectories(BackupDirectory, Prefix(game) + "-*").Order(StringComparer.Ordinal).Prepend(BackupDirectory))
+        foreach (var folder in Folders(game))
         {
             try
             {
-                if (Read(game, folder) is { _entries.Count: > 0 } store)
+                if (Read(game, folder, readOnly) is { _entries.Count: > 0 } store)
                     stores.Add(store);
             }
             catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException or JsonException)
@@ -328,18 +414,17 @@ public sealed class BackupStore
         return stores;
     }
 
-    // Archives that cannot be opened are set aside as .broken.
-    private static BackupStore Read(PoeGame game, string folder)
+    // Archives that cannot be opened are set aside as .broken, or only left out when readOnly.
+    private static BackupStore Read(PoeGame game, string folder, bool readOnly)
     {
         var prefix = Prefix(game);
         var archives = GetArchives(folder, prefix);
         var entries = new Dictionary<string, BackupEntry>(StringComparer.Ordinal);
 
         var manifestPath = ManifestPath(folder, prefix);
-        if (File.Exists(manifestPath))
+        var (manifest, repair, salvagedInstall) = ReadList(folder, prefix, readOnly);
+        if (manifest is not null)
         {
-            var manifest = JsonSerializer.Deserialize(File.ReadAllText(manifestPath), BackupJson.Default.Manifest)
-                ?? throw new InvalidDataException("The backup list is empty: " + manifestPath);
             var names = archives.Select(Path.GetFileName).ToHashSet(StringComparer.OrdinalIgnoreCase);
             manifest.Files.Remove(InstallMark.Path);
             foreach (var (path, entry) in manifest.Files)
@@ -349,15 +434,31 @@ public sealed class BackupStore
                 {
                     if (!entry.IsPatched)
                         continue;
-                    entry.Archive = "";
+                    entry.Missing = entry.Archive.Length > 0;
                 }
                 entries[path] = entry;
             }
-            return new BackupStore(game, folder, manifest.Install, entries, archives) { Id = manifest.Id };
+            // The previous list does not know the originals of the last run; their archives do. Without hashes they
+            // count as patched, as in a rebuilt list.
+            // An archive that cannot be opened stays, so that Restore counts its files as damaged.
+            if (repair == BackupRepair.Previous)
+                RebuildFromArchives(entries, archives);
+            return new BackupStore(game, folder, manifest.Install, entries, archives)
+                { Id = manifest.Id, GameBundles = manifest.GameBundles, PutBack = Math.Max(0, manifest.PutBack), Repair = repair, _listIsGood = repair == BackupRepair.None };
         }
 
-        // Archives from before the backup list existed: every path is an original of unknown age. The oldest
-        // archive that has a path holds its original.
+        if (repair == BackupRepair.Rebuilt)
+            RebuildFromArchives(entries, archives);
+        else
+            AddFromArchives(entries, archives, readOnly);
+        // Without any list, these are archives of a version from before there was one. Otherwise the list was damaged.
+        return new BackupStore(game, folder, salvagedInstall, entries, archives) { Repair = repair };
+    }
+
+    // Archives without a list that names their files: every path is an original of unknown age. The oldest archive that
+    // has a path holds its original. Archives that cannot be opened are set aside, or only left out when readOnly.
+    private static void AddFromArchives(Dictionary<string, BackupEntry> entries, List<string> archives, bool readOnly)
+    {
         foreach (var archive in archives.ToList())
         {
             try
@@ -371,16 +472,129 @@ public sealed class BackupStore
             }
             catch (InvalidDataException)
             {
-                SetAside(archive);
+                if (!readOnly)
+                    SetAside(archive);
                 archives.Remove(archive);
             }
         }
-        return new BackupStore(game, folder, null, entries, archives);
+    }
+
+    /// <summary>
+    /// Entries from the archives for a damaged list (BR-1, BR-2). The newest archive that has a path holds its original: a
+    /// path is backed up again only when the game replaced the file. An entry of the previous list that names an older
+    /// archive is out of date, so it is made again too. Each entry gets the hash of its original, so that the run can tell
+    /// a patched file from an original or one the game replaced. An archive that cannot be opened stays, so that Restore
+    /// counts its files as damaged.
+    /// </summary>
+    private static void RebuildFromArchives(Dictionary<string, BackupEntry> entries, List<string> archives)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var archive in Enumerable.Reverse(archives))
+        {
+            var name = Path.GetFileName(archive);
+            try
+            {
+                using var zip = ZipFile.OpenRead(archive);
+                foreach (var e in zip.Entries)
+                {
+                    if (e.FullName.EndsWith('/') || !seen.Add(e.FullName))
+                        continue;
+                    if (entries.TryGetValue(e.FullName, out var listed) && (listed.Created || listed.Archive == name))
+                        continue;
+                    entries[e.FullName] = new BackupEntry { Archive = name, Original = Hash(Read(zip, e.FullName)), Rebuilt = true };
+                }
+            }
+            catch (Exception e) when (IsDamage(e)) { }
+        }
+    }
+
+    /// <summary>
+    /// Finds out what the game holds for each entry made from an archive: its original, bytes PoE Redux wrote, which are in
+    /// its own bundles, or a file the game replaced, which is forgotten. Then the run decides as with a whole list.
+    /// </summary>
+    internal void ResolveRebuilt(LibBundle3.Index index)
+    {
+        foreach (var (path, entry) in _entries.Where(e => e.Value.Rebuilt).ToList())
+        {
+            entry.Rebuilt = false;
+            if (!index.TryGetFile(path, out var record))
+            {
+                Forget(path);
+                continue;
+            }
+            var hash = Hash(record.Read().Span);
+            if (hash == entry.Original)
+                entry.Written.Clear();
+            else if (PatchIndex.IsPatchedFile(record))
+                entry.Written = [hash];
+            else
+                Forget(path);
+        }
+    }
+
+    /// <summary>
+    /// The backup list, or the one before it when the list cannot be read (BR-1). A damaged list is set aside as .damaged
+    /// and never overwritten (BR-4). Null with <see cref="BackupRepair.Rebuilt"/> when neither can be read (BR-2), with the
+    /// game file when the damaged text still names it; null with <see cref="BackupRepair.None"/> when there is no list.
+    /// </summary>
+    private static (BackupManifest? List, BackupRepair Repair, string? Install) ReadList(string folder, string prefix, bool readOnly)
+    {
+        var current = ManifestPath(folder, prefix);
+        var previous = PreviousPath(folder, prefix);
+        string damaged;
+        if (File.Exists(current))
+        {
+            damaged = File.ReadAllText(current);
+            if (Parse(damaged) is { } manifest)
+                return (manifest, BackupRepair.None, null);
+            if (!readOnly)
+                KeepDamaged(current);
+        }
+        else if (File.Exists(previous))
+        {
+            // The list was set aside as damaged by an earlier read, or deleted by hand.
+            damaged = Directory.GetFiles(folder, prefix + ".backup.json.damaged*").OrderBy(File.GetLastWriteTimeUtc).LastOrDefault() is { } file
+                ? File.ReadAllText(file) : "";
+        }
+        else
+        {
+            return (null, BackupRepair.None, null); // no list: nothing, or archives of a version from before lists
+        }
+
+        if (File.Exists(previous) && Parse(File.ReadAllText(previous)) is { } older)
+            return (older, BackupRepair.Previous, null);
+        return (null, BackupRepair.Rebuilt, SalvageInstall(damaged));
+    }
+
+    private static BackupManifest? Parse(string text)
+    {
+        try { return JsonSerializer.Deserialize(text, BackupJson.Default.Manifest); }
+        catch (JsonException) { return null; }
+    }
+
+    // Never over an earlier one: each damaged list may be needed for a bug report.
+    private static void KeepDamaged(string list)
+    {
+        var target = list + ".damaged";
+        for (var n = 2; File.Exists(target); n++)
+            target = $"{list}.damaged{n}";
+        BusyFile.Move(list, target, overwrite: false, BusyFile.ShortPatience);
+    }
+
+    // The game file of a damaged list, if its text still holds it whole.
+    private static string? SalvageInstall(string text)
+    {
+        var match = System.Text.RegularExpressions.Regex.Match(text, "\"install\"\\s*:\\s*(\"(?:[^\"\\\\]|\\\\.)*\")");
+        if (!match.Success)
+            return null;
+        try { return JsonSerializer.Deserialize<string>(match.Groups[1].Value, BackupJson.Default.String); }
+        catch (JsonException) { return null; }
     }
 
     private static void SetAside(string archive)
     {
-        try { File.Move(archive, archive + ".broken", true); } catch (IOException) { /* best effort */ }
+        try { BusyFile.Move(archive, archive + ".broken", overwrite: true, BusyFile.ShortPatience); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* best effort */ }
     }
 
     // Oldest first.
@@ -473,6 +687,14 @@ public sealed class BackupStore
         entry.Archive = "";
     }
 
+    /// <summary>Closes the archives and lets those that could not be opened be tried again.</summary>
+    internal void ForgetReads()
+    {
+        CloseArchives();
+        lock (_readLock)
+            _unreadable.Clear();
+    }
+
     /// <summary>Closes the archives opened by <see cref="ReadOriginal"/>.</summary>
     public void CloseArchives()
     {
@@ -490,9 +712,7 @@ public sealed class BackupStore
         Directory.CreateDirectory(_folder);
         // Left over from an apply that was interrupted before it finished.
         foreach (var temp in Directory.GetFiles(_folder, _prefix + ".*.zip.tmp"))
-        {
-            try { File.Delete(temp); } catch (IOException) { /* best effort */ }
-        }
+            BusyFile.TryDelete(temp);
         var last = Archives.Count == 0 ? 0 : GetArchiveNumber(Path.GetFileName(Archives[^1]), _prefix);
         var next = last + 1;
         var archive = Path.Combine(_folder, next == 1 ? _prefix + ".zip" : $"{_prefix}.{next}.zip");
@@ -549,15 +769,22 @@ public sealed class BackupStore
             Version = ManifestVersion,
             Install = Install,
             Id = Id,
+            GameBundles = GameBundles,
+            PutBack = PutBack,
             Files = new SortedDictionary<string, BackupEntry>(_entries, StringComparer.Ordinal),
         };
         // Only for version 1.2.4, which then removes the mark when it restores. This version finds it by itself.
         if (Id is not null)
             manifest.Files[InstallMark.Path] = new BackupEntry { Archive = "", Created = true, Written = [Hash(new InstallMark(Id).Bytes)] };
-        var path = ManifestPath(_folder, _prefix);
-        var temp = path + ".tmp";
-        File.WriteAllText(temp, JsonSerializer.Serialize(manifest, BackupJson.Default.Manifest));
-        File.Move(temp, path, true);
+        var list = ManifestPath(_folder, _prefix);
+        // The list before this save stays as the previous one, but only a list that could be read (BR-1).
+        if (_listIsGood && File.Exists(list))
+        {
+            try { File.Copy(list, PreviousPath(_folder, _prefix), overwrite: true); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* the save matters more */ }
+        }
+        BusyFile.Write(list, JsonSerializer.Serialize(manifest, BackupJson.Default.Manifest), BusyFile.RunPatience);
+        _listIsGood = true;
 
         CloseArchives();
         var used = _entries.Values.Select(e => e.Archive).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -571,12 +798,8 @@ public sealed class BackupStore
                 Archives.Remove(archive);
                 continue;
             }
-            try
-            {
-                File.Delete(archive);
+            if (BusyFile.TryDelete(archive)) // otherwise next time
                 Archives.Remove(archive);
-            }
-            catch (IOException) { /* deleted next time */ }
         }
     }
 
@@ -584,13 +807,14 @@ public sealed class BackupStore
     /// Deletes the originals and remembers which files are still patched, so that the next apply can refuse to take
     /// them for originals. Nothing is left when no file is patched.
     /// </summary>
-    public void DeleteOriginals()
+    /// <param name="keepMissing">Goes on naming archives that are out of reach now, so that their originals can still come back.</param>
+    public void DeleteOriginals(bool keepMissing = false)
     {
         foreach (var (path, entry) in _entries.ToList())
         {
             if (!entry.IsPatched)
                 _entries.Remove(path);
-            else if (!entry.Created)
+            else if (!entry.Created && !(keepMissing && entry.Missing))
                 entry.Archive = "";
         }
         if (LostCount == 0)
@@ -637,11 +861,13 @@ public sealed class BackupStore
             var name = Path.GetFileName(path);
             if (GetArchiveNumber(name, _prefix) > 0
                 || (!keepList && name.Equals(_prefix + ".backup.json", StringComparison.OrdinalIgnoreCase))
+                // It names originals that are gone now, also when the list stays.
+                || name.Equals(_prefix + ".backup.json.previous", StringComparison.OrdinalIgnoreCase)
                 || (_damaged.Count == 0 && name.EndsWith(".zip.broken", StringComparison.OrdinalIgnoreCase))
                 || name.EndsWith(".zip.tmp", StringComparison.OrdinalIgnoreCase)
                 || name.EndsWith(".backup.json.tmp", StringComparison.OrdinalIgnoreCase))
             {
-                try { File.Delete(path); } catch (IOException) { /* best effort */ }
+                BusyFile.TryDelete(path);
             }
         }
         if (_folder != BackupDirectory && !Directory.EnumerateFileSystemEntries(_folder).Any())
@@ -651,17 +877,31 @@ public sealed class BackupStore
     }
 }
 
+/// <summary>How a backup list was read.</summary>
+public enum BackupRepair
+{
+    /// <summary>As it was saved.</summary>
+    None,
+    /// <summary>The list was damaged, so the one from before the last save was used.</summary>
+    Previous,
+    /// <summary>No list could be read, so it was made from the archives. It cannot tell a game update from a patch.</summary>
+    Rebuilt,
+}
+
 internal sealed class BackupManifest
 {
     public int Version { get; set; }
     public string? Install { get; set; }
     public string? Id { get; set; }
+    public string? GameBundles { get; set; }
+    public int PutBack { get; set; }
     public SortedDictionary<string, BackupEntry> Files { get; set; } = new(StringComparer.Ordinal);
 }
 
 [JsonSourceGenerationOptions(WriteIndented = true, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(BackupManifest), TypeInfoPropertyName = "Manifest")]
+[JsonSerializable(typeof(string))]
 internal sealed partial class BackupJson : JsonSerializerContext;
 
 /// <summary>
@@ -726,7 +966,7 @@ public sealed class BackupSession : IDisposable
         Written?.Invoke(_tempPath);
         ReadBack(); // Dispose deletes the file if this fails
         _finished = true;
-        File.Move(_tempPath, ArchivePath);
+        BusyFile.Move(_tempPath, ArchivePath, overwrite: false, BusyFile.RunPatience);
         return true;
     }
 
@@ -760,6 +1000,6 @@ public sealed class BackupSession : IDisposable
         _stream?.Dispose();
         _zip = null;
         _stream = null;
-        try { File.Delete(_tempPath); } catch (IOException) { /* best effort */ }
+        BusyFile.TryDelete(_tempPath);
     }
 }

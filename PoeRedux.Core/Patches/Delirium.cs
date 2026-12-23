@@ -17,23 +17,30 @@ public class Delirium : IPatch
     private static readonly HashSet<string> Ash = ["ParticleEffects", "WindEvents", "Lights", "SoundEvents"];
     private static readonly HashSet<string> Emitter = ["ParticleEffects"];
 
+    private static readonly FileTransform EmptyFog = Utf16.Edit(Edit);
+
+    // Every file of the fog and ash, with what is done to it. The only place that names them.
+    private static readonly (string Path, FileTransform Transform)[] Changes =
+    [
+        (Environment + "fogattachment.ao", EmptyFog),
+        (Environment + "fogattachment_debug.ao", EmptyFog),
+        (Environment + "ashes.ao", Utf16.Edit(text => AoFile.EmptyClientBlocks(text, Ash))),
+        // Keep the wind_stream_01 attachment that draws the directional ribbons.
+        (Weather + "guidingfog.ao", Utf16.Edit(text => AoFile.EmptyClientBlocks(text, Fog))),
+        (Spells + "fog_origin.ao", Utf16.Edit(text => AoFile.EmptyClientBlocks(text, Emitter))),
+        (Spells + "fog_origin/fx/fog_start_01/line.pet", Particles.Blank),
+    ];
+
+    /// <summary>The files that only this patch changes. Effects and Particles leave them out, so that its switch decides about the fog.</summary>
+    internal static IReadOnlyList<string> Files { get; } = [.. Changes.Select(c => c.Path)];
+
     public void Collect(DirectoryNode root, PatchPlan plan)
     {
-        void Add(string path, FileTransform transform)
+        foreach (var (path, transform) in Changes)
         {
             if (GameTree.FindFile(root, path) is { } file)
                 plan.Add(file, transform);
         }
-
-        var fog = Utf16.Edit(Edit);
-        Add(Environment + "fogattachment.ao", fog);
-        Add(Environment + "fogattachment_debug.ao", fog);
-        Add(Environment + "ashes.ao", Utf16.Edit(text => AoFile.EmptyClientBlocks(text, Ash)));
-
-        // Keep the wind_stream_01 attachment that draws the directional ribbons.
-        Add(Weather + "guidingfog.ao", Utf16.Edit(text => AoFile.EmptyClientBlocks(text, Fog)));
-        Add(Spells + "fog_origin.ao", Utf16.Edit(text => AoFile.EmptyClientBlocks(text, Emitter)));
-        Add(Spells + "fog_origin/fx/fog_start_01/line.pet", Particles.Blank);
     }
 
     internal static string? Edit(string data)

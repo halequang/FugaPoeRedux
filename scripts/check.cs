@@ -10,6 +10,7 @@ using PoeRedux.Patches;
 using PoeRedux.Services;
 using System.Runtime.CompilerServices;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 
 var root = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(SourcePath())!, ".."));
 var failures = 0;
@@ -31,6 +32,7 @@ Check("settings file round trip", SettingsFile);
 Check("backup store keeps originals and discards uncommitted ones", Backups);
 Check("feature_list.json matches the catalog", FeatureList);
 Check("README, PatchNotes and column table cover every patch", Tables);
+Check("play-check.md has every patch once", PlayCheck);
 
 Console.WriteLine(failures == 0 ? "All checks passed." : $"{failures} check(s) failed.");
 return failures == 0 ? 0 : 1;
@@ -63,6 +65,8 @@ static IEnumerable<string> SettingsRoundTrip()
         ["minimap"] = """{"edgeOpacity":0.35}""",
         ["environment"] = """{"off":["fog"]}""",
         ["unique-items"] = """{"items":["Mageblood"]}""",
+        ["effects"] = """{"keep":["metadata/harness_check"]}""",
+        ["particles"] = """{"choice":"safe","keep":["metadata/effects/spells/monsters_effects","metadata/monsters/monstermods","metadata/particles/monster_effects"]}""",
         ["mtx"] = """{"keep":["metadata/effects/microtransactions/harness_check"]}""",
     };
     foreach (var game in Enum.GetValues<PoeGame>())
@@ -197,15 +201,40 @@ IEnumerable<string> FeatureList()
     }
 }
 
+// Tables of patches start with "| Patch", and the looks that a planned feature waits for with "| For".
+IEnumerable<string> PlayCheck()
+{
+    const string file = "docs/harness/play-check.md";
+    var patches = catalogs.Values.SelectMany(p => p).Select(p => p.Id).ToHashSet();
+    var features = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "feature_list.json")))!["features"]!.AsArray()
+        .Select(f => (string)f!["id"]!).ToHashSet();
+    var seen = new List<string>();
+    var known = patches;
+    foreach (var line in File.ReadLines(Path.Combine(root, file)))
+    {
+        if (line.StartsWith("| Patch ", StringComparison.Ordinal)) known = patches;
+        if (line.StartsWith("| For ", StringComparison.Ordinal)) known = features;
+        if (Regex.Match(line, @"^\| `([^`]+)` \|") is not { Success: true } row)
+            continue;
+        var id = row.Groups[1].Value;
+        if (!known.Contains(id)) yield return $"{file}: there is no {(known == patches ? "patch" : "feature")} {id}";
+        if (known == patches) seen.Add(id);
+    }
+    foreach (var id in patches.Except(seen)) yield return $"{file} has no line for {id}";
+    foreach (var id in seen.GroupBy(i => i).Where(g => g.Count() > 1).Select(g => g.Key)) yield return $"{file} has {id} twice";
+}
+
 IEnumerable<string> Tables()
 {
     var readme = File.ReadAllText(Path.Combine(root, "README.md"));
+    // The menu of the app links to this heading.
+    if (!Regex.IsMatch(readme, @"^## Questions\r?$", RegexOptions.Multiline)) yield return "README.md has no section Questions";
     var notes = File.ReadAllText(Path.Combine(root, "PoeRedux.Shell/ViewModels/PatchNotes.cs"));
     var columns = File.ReadAllText(Path.Combine(root, "PoeRedux.Shell/ViewModels/PatchItemViewModel.cs"));
     foreach (var patch in catalogs.Values.SelectMany(p => p).DistinctBy(p => p.Id))
     {
         if (!readme.Contains(patch.Name, StringComparison.Ordinal)) yield return $"README.md does not name {patch.Name}";
-        if (!notes.Contains($"\"{patch.Id}\" =>", StringComparison.Ordinal)) yield return $"PatchNotes.cs has no note for {patch.Id}";
+        if (!notes.Contains($"\"{patch.Id}\" => new(\"", StringComparison.Ordinal)) yield return $"PatchNotes.cs has no plain note for {patch.Id}";
         if (!columns.Contains($"\"{patch.Id}\"", StringComparison.Ordinal)) yield return $"PatchItemViewModel.cs gives {patch.Id} no column";
     }
 }

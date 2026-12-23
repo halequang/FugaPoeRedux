@@ -1,3 +1,4 @@
+using PoeRedux.Helpers;
 using PoeRedux.Models;
 using PoeRedux.Patches;
 using System.Text.Json;
@@ -30,6 +31,15 @@ public sealed class AppSettings
 
     public GameSettings For(PoeGame game) => Games[game];
 
+    /// <summary>
+    /// The file was there but could not be read: its choices may only be out of reach for a moment, so the caller saves
+    /// only after the player changed something (SC-5), and <see cref="Save"/> first keeps a copy of the old file.
+    /// </summary>
+    public bool WasUnreadable { get; private set; }
+
+    // What the file holds now, so a save without a change writes nothing (SC-2).
+    private string? _written;
+
     /// <summary>Reads the settings file; a missing or unreadable file gives the defaults.</summary>
     public static AppSettings Load()
     {
@@ -55,12 +65,35 @@ public sealed class AppSettings
         catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException)
         {
             // Keep the unreadable file for a bug report and start from the defaults.
-            try { File.Copy(FilePath, FilePath + ".unreadable", true); } catch (IOException) { }
+            settings.WasUnreadable = true;
+            try { File.Copy(FilePath, UnreadableCopy, true); } catch (Exception copy) when (copy is IOException or UnauthorizedAccessException) { }
+            return settings;
         }
+        settings._written = settings.ToJsonText();
         return settings;
     }
 
-    public void Save()
+    private static string UnreadableCopy => FilePath + ".unreadable";
+
+    /// <summary>Writes the settings when they differ from the file, and says whether it wrote.</summary>
+    /// <exception cref="IOException">The file or its folder cannot be written.</exception>
+    /// <exception cref="UnauthorizedAccessException">The file or its folder cannot be written.</exception>
+    public bool Save()
+    {
+        var text = ToJsonText();
+        if (text == _written)
+            return false;
+        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+        // Never replace choices that were only out of reach before a copy of them exists; a failed copy stops the save.
+        if (WasUnreadable && File.Exists(FilePath) && !File.Exists(UnreadableCopy))
+            File.Copy(FilePath, UnreadableCopy);
+        BusyFile.Write(FilePath, text, BusyFile.ShortPatience);
+        _written = text;
+        WasUnreadable = false;
+        return true;
+    }
+
+    private string ToJsonText()
     {
         var games = new JsonObject();
         foreach (var (game, settings) in Games)
@@ -73,10 +106,7 @@ public sealed class AppSettings
         };
         if (Window is { } window)
             root["window"] = window.ToJson();
-        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-        var temp = FilePath + ".tmp";
-        File.WriteAllText(temp, root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
-        File.Move(temp, FilePath, true);
+        return root.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
     }
 }
 
@@ -110,6 +140,15 @@ public sealed class GameSettings
     /// <summary>Options per patch id, as <see cref="IPatchSettings.SaveSettings"/> wrote them.</summary>
     public Dictionary<string, JsonObject> PatchSettings { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>What the last successful Apply put into the game, or null when nothing is known, as after an update of the app.</summary>
+    public AppliedState? Applied { get; set; }
+
+    /// <summary>The running search for the patch that breaks the game, or null.</summary>
+    public PatchSearch? Search { get; set; }
+
+    /// <summary>Which choices of a patch the game had, per patch id, as <see cref="ChoiceMemory"/> wrote them.</summary>
+    private readonly Dictionary<string, JsonObject> _memories = new(StringComparer.Ordinal);
+
     /// <summary>Copies the saved options into <paramref name="patches"/>.</summary>
     public void ApplyTo(IEnumerable<IPatch> patches)
     {
@@ -121,16 +160,24 @@ public sealed class GameSettings
             else
                 patch.ResetSettings();
         }
+        foreach (var patch in patches)
+        {
+            if (patch is IGameChoices choices)
+                choices.Memory.Load(_memories.GetValueOrDefault(patch.Id));
+        }
     }
 
     /// <summary>Takes the options and selection from <paramref name="patches"/>.</summary>
     public void CaptureFrom(IEnumerable<IPatch> patches, IEnumerable<string> selectedIds)
     {
         PatchSettings.Clear();
+        _memories.Clear();
         foreach (var patch in patches)
         {
             if (patch is IPatchSettings settings && settings.SaveSettings() is { } saved)
                 PatchSettings[patch.Id] = saved;
+            if (patch is IGameChoices choices && choices.Memory.ToJson() is { } memory)
+                _memories[patch.Id] = memory;
         }
         Selected = selectedIds.ToHashSet(StringComparer.Ordinal);
     }
@@ -141,13 +188,22 @@ public sealed class GameSettings
         if (Selected is not null)
             json["selected"] = new JsonArray(Selected.Order(StringComparer.Ordinal).Select(s => (JsonNode?)s).ToArray());
         if (PatchSettings.Count > 0)
-        {
-            var patches = new JsonObject();
-            foreach (var (id, settings) in PatchSettings.OrderBy(p => p.Key, StringComparer.Ordinal))
-                patches[id] = settings.DeepClone();
-            json["patches"] = patches;
-        }
+            json["patches"] = ById(PatchSettings);
+        if (_memories.Count > 0)
+            json["found"] = ById(_memories);
+        if (Applied is not null)
+            json["applied"] = Applied.ToJson();
+        if (Search is not null)
+            json["search"] = Search.ToJson();
         return json;
+
+        static JsonObject ById(Dictionary<string, JsonObject> values)
+        {
+            var result = new JsonObject();
+            foreach (var (id, value) in values.OrderBy(p => p.Key, StringComparer.Ordinal))
+                result[id] = value.DeepClone();
+            return result;
+        }
     }
 
     internal static GameSettings FromJson(JsonObject json)
@@ -157,14 +213,21 @@ public sealed class GameSettings
             settings.Path = path;
         if (json["selected"] is JsonArray selected)
             settings.Selected = selected.OfType<JsonValue>().Select(v => v.TryGetValue<string>(out var s) ? s : null).OfType<string>().ToHashSet(StringComparer.Ordinal);
-        if (json["patches"] is JsonObject patches)
+        Read(settings.PatchSettings, json["patches"]);
+        Read(settings._memories, json["found"]);
+        settings.Applied = AppliedState.FromJson(json["applied"]);
+        settings.Search = PatchSearch.FromJson(json["search"]);
+        return settings;
+
+        static void Read(Dictionary<string, JsonObject> values, JsonNode? node)
         {
-            foreach (var (id, node) in patches)
+            if (node is not JsonObject byId)
+                return;
+            foreach (var (id, value) in byId)
             {
-                if (node is JsonObject o)
-                    settings.PatchSettings[id] = o.DeepClone().AsObject();
+                if (value is JsonObject o)
+                    values[id] = o.DeepClone().AsObject();
             }
         }
-        return settings;
     }
 }

@@ -32,8 +32,17 @@ public readonly record struct PatchProgress(PatchStage Stage, int Done, int Tota
 /// <param name="UnknownFiles">
 /// Files that a restore found in PoE Redux's bundles with bytes it did not write. The game was damaged, so the backup was kept.
 /// </param>
+/// <param name="Failed">
+/// Selected patches that failed while they planned. Nothing of them is in the game: what they had changed before was restored.
+/// They are not among <paramref name="PatchesThatFoundNothing"/>.
+/// </param>
+/// <param name="Planned">For each selected patch, in their order, how many files it wanted to change or add.</param>
 public sealed record PatchResult(int FilesChecked, int FilesWritten, int FilesRestored, int FilesBackedUp,
-    int FilesReplacedByGame, IReadOnlyList<IPatch> PatchesThatFoundNothing, int FilesDamaged = 0, IReadOnlyList<string>? UnknownFiles = null);
+    int FilesReplacedByGame, IReadOnlyList<IPatch> PatchesThatFoundNothing, int FilesDamaged = 0, IReadOnlyList<string>? UnknownFiles = null, IReadOnlyList<FailedPatch>? Failed = null,
+    IReadOnlyList<int>? Planned = null);
+
+/// <summary>A patch that was left out of a run, and why.</summary>
+public sealed record FailedPatch(IPatch Patch, Exception Error);
 
 /// <summary>
 /// Makes the game files match the selected patches in one pass over the index.
@@ -97,13 +106,14 @@ public static class PatchRunner
     /// the backup, unless the game turns out to be damaged. Files whose originals are lost or damaged stay patched, and the backup goes on listing them. Files are found by
     /// path hash, so <paramref name="index"/> needs no parsed paths.
     /// </summary>
-    public static PatchResult Restore(LibBundle3.Index index, BackupStore store, IProgress<PatchProgress>? progress = null)
+    /// <param name="preflight">Checks what is in the way before anything is written, or null to skip them.</param>
+    public static PatchResult Restore(LibBundle3.Index index, BackupStore store, IProgress<PatchProgress>? progress = null, Preflight? preflight = null)
     {
-        var result = Run(index, [], store, progress);
+        var result = Run(index, [], store, progress, preflight: preflight);
         if (result.UnknownFiles is { Count: > 0 })
             return result; // something is wrong with the game, so the originals may be needed again
         if (store.LostCount > 0)
-            store.DeleteOriginals();
+            store.DeleteOriginals(keepMissing: true);
         else
             store.Delete();
         return result;
@@ -117,7 +127,10 @@ public static class PatchRunner
     /// <exception cref="MaybePatchedException">With patches: only the user can know if the game is patched. Nothing was written.</exception>
     /// <exception cref="DamagedGameException">With patches: PoE Redux's bundles hold bytes it did not write. Nothing was written.</exception>
     /// <exception cref="DamagedBackupException">With patches: an original in the backup is damaged. Nothing was written.</exception>
-    public static PatchResult Run(LibBundle3.Index index, IReadOnlyList<IPatch> patches, BackupStore store, IProgress<PatchProgress>? progress = null, bool notPatched = false)
+    /// <exception cref="PreflightException">A bundle is missing, or a drive has too little room. Nothing was written.</exception>
+    /// <param name="preflight">Checks what is in the way before anything is written, or null to skip them.</param>
+    public static PatchResult Run(LibBundle3.Index index, IReadOnlyList<IPatch> patches, BackupStore store, IProgress<PatchProgress>? progress = null,
+        bool notPatched = false, Preflight? preflight = null)
     {
         progress?.Report(new(PatchStage.Preparing, 0, 0));
 
@@ -125,6 +138,8 @@ public static class PatchRunner
         {
             if (patches.Count > 0 && GameIndex.GameOf(index) is { } game && game != store.Game)
                 throw new WrongGameException(WrongGameException.TextFor(store.Game, game), game);
+            // A list made from the archives learns here what the game holds, before anything is decided.
+            store.ResolveRebuilt(index);
             store.CheckOtherGame(index, restoring: patches.Count == 0);
             // Restoring without a backup writes nothing, so there is nothing to ask.
             store.CheckMark(index, confirmed: notPatched || patches.Count == 0);
@@ -133,6 +148,9 @@ public static class PatchRunner
             if (lost > 0 && patches.Count > 0)
                 throw new LostBackupException((lost == 1 ? "1 file is still patched and has" : $"{lost:N0} files are still patched and have")
                     + " no backup. Verify the game files in your launcher, then apply again.");
+
+            // Before the run changes what it is judged by.
+            ReplacedBy? replacedBy = patches.Count > 0 && GameIndex.CountReplaced(index, store) > 0 ? store.WhoReplaced(index) : null;
 
             var plan = new PatchPlan
             {
@@ -145,12 +163,19 @@ public static class PatchRunner
             };
             // Restoring alone needs no tree: files are found by path hash, and the index may be opened without paths.
             var root = patches.Count > 0 ? index.BuildTree(true) : null;
+            var failed = new List<FailedPatch>();
             try
             {
                 for (var i = 0; i < patches.Count; i++)
                 {
                     plan.Patch = i;
-                    patches[i].Collect(root!, plan);
+                    try { patches[i].Collect(root!, plan); }
+                    catch (Exception e) when (ErrorAdvice.IsOfPatch(e))
+                    {
+                        // As if it were off: the files that only it changed before are restored below.
+                        plan.Drop(i);
+                        failed.Add(new FailedPatch(patches[i], e));
+                    }
                 }
             }
             catch (DamagedOriginalException)
@@ -170,6 +195,7 @@ public static class PatchRunner
                     work.Add(new Work(path, record, null));
             }
 
+            preflight?.BundlesExist(work.Select(w => w.Record.BundleRecord.Path));
             ReadAndDecide(work, store, changed, progress);
 
             var unknown = work.Where(w => w.Unknown).Select(w => w.Path).Order(StringComparer.Ordinal).ToList();
@@ -186,6 +212,9 @@ public static class PatchRunner
                 || (w.Outcome == Outcome.Unchanged && !w.HoldsOriginal && store.Find(w.Path) is { IsPatched: true })));
             var mark = MarkToWrite(index, store, patched, writes: toWrite.Count > 0);
             var objects = PrepareObjects(index, store, plan, changed, toWrite, mark, keepAll);
+            // Once the run knows what it writes, and before it writes (AP-3). Added objects are small and count with the game's.
+            preflight?.Room(toWrite.Sum(w => (long)w.Content!.Length) + plan.Objects.Values.Sum(o => (long)o.Content.Length),
+                toWrite.Sum(w => (long)(w.NewOriginal?.Length ?? 0)));
             using var session = store.BeginSession();
             for (var i = 0; i < toWrite.Count; i++)
             {
@@ -225,6 +254,13 @@ public static class PatchRunner
                 store.Save();
             }
 
+            // Only now: an Apply that did not finish is not one that the launcher undid (LL-4).
+            if (patches.Count > 0)
+            {
+                store.RecordApply(index, replacedBy);
+                store.Save();
+            }
+
             // Only now: after a crash before this, the next restore finds the damage again.
             if (damaged.Count > 0)
             {
@@ -238,9 +274,11 @@ public static class PatchRunner
                 FilesRestored: work.Count(w => w.Outcome == Outcome.Restore) + objects.Removed.Count,
                 FilesBackedUp: work.Count(w => w.NewOriginal is not null),
                 FilesReplacedByGame: work.Count(w => w.Stale),
-                PatchesThatFoundNothing: patches.Where((p, i) => !changed[i] && !p.NothingChosen).ToList(),
+                PatchesThatFoundNothing: patches.Where((p, i) => !changed[i] && !p.NothingChosen && !failed.Exists(f => f.Patch == p)).ToList(),
                 FilesDamaged: damaged.Count,
-                UnknownFiles: unknown);
+                UnknownFiles: unknown,
+                Failed: failed,
+                Planned: plan.CountByPatch(patches.Count));
         }
         finally
         {

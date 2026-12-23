@@ -15,7 +15,8 @@ public sealed record UniqueChoice(string Name, int[] Rows, bool Partial);
 
 /// <param name="Items">The uniques that can be marked.</param>
 /// <param name="AlternateNames">Uniques with alternate art, which is not marked.</param>
-public sealed record UniqueCatalog(IReadOnlyList<UniqueChoice> Items, IReadOnlySet<string> AlternateNames)
+/// <param name="WithoutModel">Uniques left out because the game has no file for the model that its table names.</param>
+public sealed record UniqueCatalog(IReadOnlyList<UniqueChoice> Items, IReadOnlySet<string> AlternateNames, IReadOnlyList<string> WithoutModel)
 {
     /// <summary>
     /// The names in <paramref name="selected"/> that cannot be marked: the game has no such unique, or none with a look
@@ -104,9 +105,12 @@ public sealed class UniqueItems(PoeGame game) : IPatch, IPatchSettings
 
     public UniqueCatalog ReadCatalog(string path) => GameIndex.ReadOnly(path, index =>
         Catalog(index.ReadRequired(Table("words")), index.ReadRequired(Table("uniquestashlayout")),
-            new Dat64(index.ReadRequired(Table("itemvisualidentity")))));
+            new Dat64(index.ReadRequired(Table("itemvisualidentity"))), model => index.TryGetFile(model.ToLowerInvariant(), out _)));
 
-    private UniqueCatalog Catalog(byte[] words, byte[] layout, Dat64 visuals)
+    // PoE 1 names the model of Hide of the Vendigo with a double slash; the file has a single one (checked on 23 Dec 2026).
+    private static string Model(Dat64 visuals, int row) => Regex.Replace(visuals.String(row, 16), "/+", "/");
+
+    private UniqueCatalog Catalog(byte[] words, byte[] layout, Dat64 visuals, Func<string, bool> hasFile)
     {
         if (visuals.RowWidth != (Game == PoeGame.PoE2 ? 1033 : 620))
             throw new InvalidDataException("Unsupported ItemVisualIdentity layout.");
@@ -133,6 +137,8 @@ public sealed class UniqueItems(PoeGame game) : IPatch, IPatchSettings
                 owners[row] = set = new(StringComparer.Ordinal);
             set.Add(name);
         }
+        // PoE 2 has uniques whose model is not in the game, three on 23 Dec 2026. They cannot be marked.
+        var withoutModel = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
         // Keep distinguishable regular variants, including those with different ground models.
         var items = owners.SelectMany(p => p.Value.Select(name => (name, row: p.Key)))
             .GroupBy(x => x.name, StringComparer.Ordinal)
@@ -141,11 +147,14 @@ public sealed class UniqueItems(PoeGame game) : IPatch, IPatchSettings
                 var rows = g.Where(x => owners[x.row].Count == 1).Select(x => x.row).ToArray();
                 if (rows.Any(row => row < 0 || row >= visuals.RowCount))
                     throw new InvalidDataException("Invalid unique visual row.");
-                return new UniqueChoice(g.Key, rows, rows.Length != g.Count());
+                var usable = Array.FindAll(rows, row => hasFile(Model(visuals, row)));
+                if (usable.Length == 0 && rows.Length > 0)
+                    withoutModel.Add(g.Key);
+                return new UniqueChoice(g.Key, usable, usable.Length != g.Count());
             })
             .Where(item => item.Rows.Length > 0)
             .OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase).ToArray();
-        return new UniqueCatalog(items, alternateNames);
+        return new UniqueCatalog(items, alternateNames, [.. withoutModel]);
     }
 
     public void Collect(DirectoryNode root, PatchPlan plan)
@@ -154,7 +163,7 @@ public sealed class UniqueItems(PoeGame game) : IPatch, IPatchSettings
         if (NothingChosen)
             return;
         FileNode Require(string path) => GameTree.FindFile(root, path.ToLowerInvariant())
-            ?? throw new InvalidDataException("Unique Items requires " + path);
+            ?? throw new InvalidDataException("The game has no " + path + ": verify the game files in your launcher.");
         var world = Require(World);
         var script = Encoding.Unicode.GetString(plan.ReadOriginal(world.Record));
         if (script.Contains("ekDropMarker"))
@@ -167,7 +176,8 @@ public sealed class UniqueItems(PoeGame game) : IPatch, IPatchSettings
         var source = plan.ReadOriginal(file.Record);
         var table = new Dat64(source);
         var catalog = Catalog(Require(Table("words")).Record.Read().ToArray(),
-            Require(Table("uniquestashlayout")).Record.Read().ToArray(), table);
+            Require(Table("uniquestashlayout")).Record.Read().ToArray(), table,
+            model => GameTree.FindFile(root, model.ToLowerInvariant()) is not null);
         var chosen = catalog.Items.Where(c => Selected.Contains(c.Name)).ToArray();
         // One removed or renamed item must not cost the user every patch.
         Missing = catalog.Missing(Selected);
@@ -234,7 +244,7 @@ public sealed class UniqueItems(PoeGame game) : IPatch, IPatchSettings
     {
         var rows = chosen.SelectMany(c => c.Rows.Select(row => (Row: row, c.Name))).OrderBy(x => x.Row).ToArray();
         // Different uniques can share one ground model. Preserve the name in the dispatch key.
-        var groups = rows.GroupBy(x => (Model: table.String(x.Row, 16), x.Name), x => x.Row).ToArray();
+        var groups = rows.GroupBy(x => (Model: Model(table, x.Row), x.Name), x => x.Row).ToArray();
         // Use the first visual row as a stable id even when other items are deselected.
         var slots = groups.Select(g => new Slot(
             FormattableString.Invariant($"{PatchPlan.UniqueSlotPrefix}{g.First()}.ao"), g.Key.Model, g.Key.Name)).ToArray();

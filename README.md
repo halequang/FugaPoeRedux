@@ -12,7 +12,7 @@ Click a patch to see its settings in the panel on the right; the switch turns it
 |---|---|
 | Camera | Sets the starting zoom, from 1.2 to 10, and removes the game's own camera moves. Presets from 1.2 to 2.4 are one click away. |
 | Minimap | Shows the whole minimap from the start. The exploration boundary and the faint tint of unexplored areas share color and opacity settings. Floor and edges have separate controls. |
-| Color Mods | Gives chosen map and waystone mod lines a group color: Dangerous, Annoying, Good, Great or Neutral. Group colors can be changed, and each line can move to another group or stay uncolored. The list is read from the game's own mod data, so it holds every line a map or waystone can roll, plus strongbox, Expedition and altar lines in PoE 1. |
+| Color Mods | Gives chosen map and waystone mod lines a group color: Dangerous, Annoying, Good, Great or Neutral. Group colors can be changed, one click sets five that are easy to tell apart, also with color blindness, and each line can move to another group or stay uncolored. The list is read from the game's own mod data, so it holds every line a map or waystone can roll, plus strongbox, Expedition and altar lines in PoE 1. |
 | Monster Icons | Adds minimap icons to monsters by rarity, to bosses and to chosen objects: Breach chests, and in PoE 1 also Delve chests, Azmeri wisps and Bestiary beasts. Each switch can use any icon from the game's own icon sheet. |
 | Unique Items | Shows the name and a configurable minimap icon for each selected unique drop until pickup. Search by name or filter by selection. Only identifiable variants are listed. Selected items that a game update removed are marked and left out. |
 | Atlas Fog | Removes the fog that hides the Atlas. PoE 2 only. |
@@ -21,17 +21,29 @@ Click a patch to see its settings in the panel on the right; the switch turns it
 | Light | Turns off sun and moon light, the light around your character, reflections and bounced light. |
 | Shadows | Turns off shadows. |
 | Screen Filters | Turns off dark screen edges, background blur and gray-out. |
-| Delirium | Removes the fog and ash, including the second fog layer in PoE 2. |
+| Delirium | Removes the fog and ash, including the second fog layer in PoE 2. Effects does not remove the fog. |
 | Corpses | Makes bodies vanish a second after monsters die. |
-| Particles, Effects, Microtransactions | Remove particle, skill, buff and shop effects. Boss mechanics, dangerous ground, portals, map devices and waypoints are kept, and the list of kept folders can be changed. |
+| Particles, Effects, Microtransactions | Remove particle, skill, buff and shop effects. Boss mechanics, dangerous ground, portals, map devices and waypoints are kept, and the list of kept folders can be changed: type a word such as "ritual" to find a folder. A folder you add is kept in both Particles and Effects, unless you clear the box. Particles and Effects also offer Safe, which leaves attacks and modifiers of monsters visible. |
 | Loading Screen | Hides the loading screen picture, tip and area name. |
 | Black Screen | Makes the game screen black. Experimental. |
 
 ## Installation
 
-1. Go to the [Releases page](https://github.com/halequang/FugaPoeRedux/releases).
+1. Go to the [Releases page](https://github.com/halequang/FugaPoeRedux/releases). Take this version from nowhere else; a copy from another place can be changed.
 2. Download the latest `PoeRedux-vX.Y.Z-win-x64.exe`.
-3. Run it. It needs no installation and no separate .NET runtime.
+3. Check the file. Each release lists the SHA-256 of its exe under **SHA-256**. In PowerShell, in the folder of the download, run this with your file's name:
+
+   ```powershell
+   (Get-FileHash .\PoeRedux-vX.Y.Z-win-x64.exe -Algorithm SHA256).Hash
+   ```
+
+   It must print the same 64 characters as the release. If it does not, delete the file and do not open it.
+4. Run it. It needs no installation and no separate .NET runtime.
+
+PoeRedux is not signed, so Windows does not know who made it:
+
+- SmartScreen may show **Windows protected your PC**. If the checksum matched, click **More info**, then **Run anyway**. If it did not, click **Don't run**.
+- An antivirus may stop a new version for a while, because few people have run it yet. Do not turn off your antivirus or Windows protection for PoeRedux. If the checksum matched, report the file to your antivirus as a false detection, or wait for a later version.
 
 When there is a new version, an **Update** button shows at the top. PoeRedux asks first, then downloads the new version from the same page, checks it, and starts again. Your choices and backups stay. If its folder cannot be changed, PoeRedux opens the page instead.
 
@@ -68,6 +80,31 @@ The backup is in your Windows account, and the game is not. Click **Restore orig
 
 The trash button next to Restore original deletes the backup after asking. Do not delete it while patches are applied: without it, Restore original cannot undo them, and Apply stops until the game files are verified, so that patches do not stack. On Steam, *Properties > Installed Files > Verify integrity of game files* replaces changed files with Steam's copies. In the standalone client, `PackCheck.exe` does the same.
 
+## Questions
+
+**Do I have to click Restore original before a game update?** No. The update replaces the files it changes, and PoeRedux patches the new ones when you apply again.
+
+**What do I do after an update?** Open PoeRedux: the status bar says if the update replaced patched files. Close the game and apply again.
+
+**Will it work in a new league?** Nobody can know before the update is out. Apply again after it: patches that still fit are applied, and PoeRedux names those that fail or find nothing.
+
+**PoeRedux says "Nothing found" for a patch. What now?** The other patches are applied, and this one changes nothing. Usually a game update moved its files: get the newest version from the [Releases page](https://github.com/halequang/FugaPoeRedux/releases), or open an issue if you have it.
+
+**The game does not start, crashes or looks wrong. What now?** Close it, verify its files in your launcher (see [Backups](#backups) for how) and apply again. If the problem is still there, click **Problem in the game?** at the bottom of the window: PoeRedux finds the patch that causes it, or shows that no patch does. That link is there while the game is patched.
+
+**Can I be banned for using it?** PoeRedux changes files of the game, and whether that is allowed is decided by the game's terms. Nobody here can promise you anything about it.
+
+## Removing PoeRedux
+
+Deleting `PoeRedux.exe` alone leaves the game patched and the backups on the disk. Do this instead:
+
+1. Close the game, open the menu **…** at the top right and choose **Remove PoeRedux's files…**. PoeRedux restores every install it has a backup of, one after the other. Then it asks before it deletes `%LOCALAPPDATA%\PoeRedux` with your choices, settings and logs, and closes.
+2. Delete `PoeRedux.exe`.
+
+If an install cannot be restored, PoeRedux says why and deletes nothing more: its backup may still be needed.
+
+To do it by hand, click **Restore original** for each game and each install first. Only then delete `%LOCALAPPDATA%\PoeRedux` and the exe.
+
 ## System requirements
 
 - Windows 10 version 2004 or later, or Windows 11.
@@ -76,3 +113,28 @@ The trash button next to Restore original deletes the backup after asking. Do no
 ## Support
 
 For bugs and suggestions, open an issue in the [GitHub repository](https://github.com/Gineticus/PoeRedux/issues).
+
+## Building from source
+
+You need Git and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). On Windows, run the scripts in Git Bash.
+
+```bash
+git clone https://github.com/runninghorseq/FugaPoeRedux.git
+cd FugaPoeRedux
+./init.sh             # Debug build, tests and consistency checks
+./init.sh --publish   # also builds artifacts/publish/out/PoeRedux.exe
+```
+
+None of this opens your game files. The code can be built and tested on macOS and Linux too, but the app itself is for Windows.
+
+| Folder | Contents |
+|---|---|
+| `PoeRedux.Core` | The patches, the readers for the game's formats, and Apply, Restore and backups. |
+| `PoeRedux.Shell` | The window, made with Avalonia. |
+| `PoeRedux.Tests` | The tests. They run on a small generated game, not a real one. |
+
+Before you change the code, read [AGENTS.md](AGENTS.md): it has the safety rules and the steps for adding a patch. Changes in each version are in [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+PoeRedux is under the [MIT License](LICENSE).

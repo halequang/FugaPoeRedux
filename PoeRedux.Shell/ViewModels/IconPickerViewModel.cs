@@ -14,6 +14,8 @@ public interface IIconRow
     string Name { get; }
     IconPickerViewModel? Icon { get; }
     bool IsOn { get; set; }
+    /// <summary>What the last Apply could not do for this row, or null.</summary>
+    string? Note => null;
 }
 
 /// <summary>One minimap icon of the game, with its picture from the game's icon sheet.</summary>

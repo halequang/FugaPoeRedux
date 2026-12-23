@@ -103,6 +103,15 @@ public sealed partial class ModLineViewModel : ObservableObject
     }
 }
 
+/// <summary>A colored line that the game no longer has. Its text is gone with it, so its key stands for it.</summary>
+public sealed partial class GoneLineViewModel(string key, ColorModsViewModel owner)
+{
+    public string Key => key;
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void Remove() => owner.RemoveGoneLines([key]);
+}
+
 public sealed class ModCategoryViewModel(string title, IReadOnlyList<ModLineViewModel> lines)
 {
     /// <summary>Set in capitals, as section headings are.</summary>
@@ -117,7 +126,7 @@ public enum LineFilter
     NotColored,
 }
 
-public sealed partial class ColorModsViewModel : SettingsViewModel
+public sealed partial class ColorModsViewModel : BulkViewModel
 {
     private (string Path, DateTime Modified)? _source;
     private int _version;
@@ -128,12 +137,17 @@ public sealed partial class ColorModsViewModel : SettingsViewModel
         Groups = patch.Groups.Select(g => new ModGroupViewModel(g, GroupChanged)).ToList();
         ItemName = patch.Game == PoeGame.PoE2 ? "Waystone (Tier 15)" : "Cemetery Map";
         TierLine = patch.Game == PoeGame.PoE2 ? "Waystone Tier: 15" : "Map Tier: 16";
+        ShowColors();
         Rebuild();
     }
 
     public new ColorMods Patch { get; }
     public IReadOnlyList<ModLineViewModel> Lines { get; private set; } = [];
     public IReadOnlyList<ModGroupViewModel> Groups { get; }
+
+    /// <summary>What the row of chips shows: each group, then this panel for the color sets.</summary>
+    public IReadOnlyList<object> Chips => [.. Groups, this];
+
     public ObservableCollection<ModCategoryViewModel> Categories { get; } = [];
     public ObservableCollection<ModLineViewModel> PreviewLines { get; } = [];
 
@@ -183,7 +197,7 @@ public sealed partial class ColorModsViewModel : SettingsViewModel
             if (version != _version)
                 return;
             EmptyMessage = "No mod line matches.";
-            SetLines(catalog.Select(l => new ModLineViewModel(l, this)).ToArray());
+            ShowLines(catalog);
         }
         catch (Exception e)
         {
@@ -194,12 +208,41 @@ public sealed partial class ColorModsViewModel : SettingsViewModel
         }
     }
 
+    /// <summary>Colored lines that an Apply no longer found, unless the list has them again.</summary>
+    public IReadOnlyList<GoneLineViewModel> GoneLines =>
+        [.. Patch.GoneLines.Except(Lines.Select(l => l.Key), StringComparer.Ordinal).Select(k => new GoneLineViewModel(k, this))];
+
+    public bool HasGoneLines => GoneLines.Count > 0;
+
+    public override void ShowGone()
+    {
+        base.ShowGone();
+        OnPropertyChanged(nameof(GoneLines));
+        OnPropertyChanged(nameof(HasGoneLines));
+    }
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void RemoveAllGone() => RemoveGoneLines(GoneLines.Select(l => l.Key));
+
+    internal void RemoveGoneLines(IEnumerable<string> keys)
+    {
+        foreach (var key in keys)
+            Patch.Remove(key);
+        ShowGone();
+        OnPropertyChanged(nameof(ColoredLines));
+        NotifyChanged();
+    }
+
+    /// <summary>Fills the list; tests do it without a game.</summary>
+    public void ShowLines(IEnumerable<ModLine> lines) => SetLines(lines.Select(l => new ModLineViewModel(l, this)).ToArray());
+
     private void SetLines(IReadOnlyList<ModLineViewModel> lines)
     {
         Lines = lines;
         SelectedLine = null;
         OnPropertyChanged(nameof(Lines));
         OnPropertyChanged(nameof(ColoredLines));
+        ShowGone();
         Rebuild();
         NotifyChanged();
     }
@@ -211,11 +254,58 @@ public sealed partial class ColorModsViewModel : SettingsViewModel
     partial void OnFilterChanged(LineFilter value) => Rebuild();
     partial void OnSelectedLineChanged(ModLineViewModel? value) => RebuildPreview();
 
+    // The player's own colors, so that a click on Custom brings them back after another set or a Reset (CC-5).
+    // They live as long as the panel, like the undo of a Reset.
+    private Rgb[]? _ownColors;
+    private bool _settingColors;
+
+    private bool Uses(Func<ModColorGroup, Rgb> set) => Patch.Groups.TrueForAll(g => g.Color == set(g));
+
+    public bool IsStandard { get => Uses(g => g.DefaultColor); set => UseColors(value, [.. Patch.Groups.Select(g => g.DefaultColor)]); }
+    public bool IsClear { get => Uses(g => g.ClearColor); set => UseColors(value, [.. Patch.Groups.Select(g => g.ClearColor)]); }
+    public bool IsOwn { get => !IsStandard && !IsClear; set => UseColors(value, _ownColors); }
+    public bool CanOwn => _ownColors is not null;
+
+    /// <summary>The groups whose colors are easy to mix up, or null (CC-4).</summary>
+    public string? CloseColors
+    {
+        get
+        {
+            var colors = Patch.Groups.Select(g => (Name: g.Id, g.Color)).Append((Name: "the game's own blue", Color: ColorSight.GameBlue)).ToList();
+            var pairs = colors.SelectMany((a, i) => colors.Skip(i + 1).Where(b => ColorSight.Difference(a.Color, b.Color) < ColorSight.Close)
+                .Select(b => $"{a.Name} and {b.Name}")).ToList();
+            return pairs.Count == 0 ? null : $"Hard to tell apart: {string.Join(", ", pairs)}.";
+        }
+    }
+
+    private void UseColors(bool chosen, Rgb[]? colors)
+    {
+        // A radio button also reports that it was switched off.
+        if (!chosen || colors is null || Patch.Groups.Select(g => g.Color).SequenceEqual(colors))
+            return;
+        _settingColors = true;
+        foreach (var (group, color) in Patch.Groups.Zip(colors))
+            group.Color = color;
+        foreach (var group in Groups)
+            group.Reload();
+        _settingColors = false;
+        GroupChanged();
+    }
+
+    private void ShowColors()
+    {
+        if (IsOwn)
+            _ownColors = [.. Patch.Groups.Select(g => g.Color)];
+        foreach (var name in (string[])[nameof(IsStandard), nameof(IsClear), nameof(IsOwn), nameof(CanOwn), nameof(CloseColors)])
+            OnPropertyChanged(name);
+    }
+
     private void GroupChanged()
     {
         // Groups set their color while this view model is still being built.
-        if (Groups is null)
+        if (Groups is null || _settingColors)
             return;
+        ShowColors();
         foreach (var line in Lines)
             line.Refresh();
         RebuildPreview();
@@ -228,8 +318,51 @@ public sealed partial class ColorModsViewModel : SettingsViewModel
         RebuildPreview();
         if (Filter != LineFilter.All)
             Rebuild();
+        else
+            CountShown();
         NotifyChanged();
     }
+
+    private IEnumerable<ModLineViewModel> Shown => Categories.SelectMany(c => c.Lines);
+
+    protected override Action SwitchShown(bool on) => SetShown(choice => choice with { Enabled = on });
+
+    /// <summary>Moves every shown line to a group, which turns it on, as for one line (BS-2).</summary>
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void MoveShown(ModGroupViewModel group)
+    {
+        if (HasShown)
+            Bulk(() => SetShown(_ => new ModLineChoice(true, group.Id)));
+    }
+
+    private Action SetShown(Func<ModLineChoice, ModLineChoice> edit)
+    {
+        // Null for a line without a choice of its own, so that the undo leaves none behind.
+        var before = Shown.ToDictionary(l => l.Key, l => Patch.Choices.TryGetValue(l.Key, out var own) ? own : (ModLineChoice?)null, StringComparer.Ordinal);
+        foreach (var key in before.Keys)
+            Patch.Choices[key] = edit(Patch.ChoiceFor(key));
+        LinesChanged();
+        return () =>
+        {
+            foreach (var (key, choice) in before)
+            {
+                if (choice is { } own)
+                    Patch.Choices[key] = own;
+                else
+                    Patch.Choices.Remove(key);
+            }
+            LinesChanged();
+        };
+    }
+
+    private void LinesChanged()
+    {
+        foreach (var line in Lines)
+            line.Refresh();
+        LineChanged();
+    }
+
+    private void CountShown() => CountShown(Shown.Count(), Shown.Count(l => l.IsOn));
 
     private void Rebuild()
     {
@@ -241,6 +374,7 @@ public sealed partial class ColorModsViewModel : SettingsViewModel
         foreach (var category in shown.GroupBy(l => l.Category))
             Categories.Add(new ModCategoryViewModel(category.Key, category.ToList()));
         HasNoMatches = Categories.Count == 0;
+        CountShown();
         RebuildPreview();
     }
 
@@ -261,11 +395,16 @@ public sealed partial class ColorModsViewModel : SettingsViewModel
 
     public override void Reload()
     {
+        // All at once: half of a set is not the player's own.
+        _settingColors = true;
         foreach (var group in Groups)
             group.Reload();
+        _settingColors = false;
+        ShowColors();
         foreach (var line in Lines)
             line.Refresh();
         OnPropertyChanged(nameof(ColoredLines));
+        ShowGone();
         Rebuild();
     }
 }

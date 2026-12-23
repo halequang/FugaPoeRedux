@@ -23,14 +23,14 @@ The source is the public issue list of the upstream project, `Gineticus/PoeRedux
 
 | | Feature | Problem | Size |
 |---|---|---|---|
-| **Now** | `effect-presets` | Dangerous effects are hidden | S |
+| **Built** | `effect-presets` | Dangerous effects are hidden | S |
 | **Built** | `reapply-notice` | An update undoes patches without a word | M |
 | **Built** | `find-game` | The game file is hard to find | M |
 | **Now** | `corpse-boss-revive` | A boss can be invisible | S |
 | **Next** | `apply-preflight` | Errors do not say what to do | M |
 | **Next** | `league-icons` | League encounters are easy to miss | M |
-| **Next** | `problem-report` | Reports lack what is needed to fix them | S |
-| **Next** | `folder-search` | Kept folders need paths nobody knows | M |
+| **Built** | `problem-report` | Reports lack what is needed to fix them | S |
+| **Built** | `folder-search` | Kept folders need paths nobody knows | M |
 | **Next** | `find-bad-patch` | Finding the patch that breaks the game is manual | M |
 | **Later** | `profiles` | Settings cannot be shared or switched | M |
 | **Later** | `mute-sounds` | Some sounds annoy | M |
@@ -99,6 +99,20 @@ Rules and tests: [requirements.md](requirements.md#part-6-the-roadmaps-next-feat
 
 **Check first.** Whether this also covers the Vaal Temple encounters of #77. If the object can carry an icon, no separate highlight is needed.
 
+**Counted for PoE 2** on 2026-12-23, on one real install. The game already gives an icon to many of these objects, some through the object they extend:
+
+| Encounter | With an icon | Without, for example |
+|---|---|---|
+| Strongboxes | 24 of 29 | Some unique ones |
+| Delirium | 11 of 14 | Helper objects |
+| Vaal Temple | 17 of 28 | Pedestal crystals |
+| Expedition | 11 of 33 | Helper objects |
+| Abyss | 9 of 53 | The chests that appear |
+| Breach | 7 of 26 | Helper objects |
+| Ritual | 1 of 5 | Blood pool, blocker |
+
+So an object can carry an icon, which answers the question for #77. For PoE 2, first look in the game which encounter is really missing on the map: this may be a few chests, and `louder-icons` may be what players want. PoE 1 was not counted.
+
 ### `problem-report`: one click for a useful report
 
 **Story.** As a player with a problem I want to send what is needed without searching for log files.
@@ -164,6 +178,7 @@ Evidence is thin: #55 asked to remember the selection so that applying again is 
 | A route line to a target (#62) | It needs the player's position while playing. PoeRedux only edits files and should not read the running game. |
 | Hide only my own or only my party's effects (#60) | All players use the same files. The upstream author calls it impossible. |
 | Remove terrain (#12) | High risk of hiding walls and doors, for one request. |
+| Delete textures or shaders to save space | Nobody asked; it came up when a real install was read. High-quality textures take 81 of its 145 GiB, but whether the game needs them at low settings is unknown, and the launcher may download them again. |
 
 ## Measuring success
 

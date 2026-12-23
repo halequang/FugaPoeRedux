@@ -40,9 +40,19 @@ jobs:
       run: mv publish/PoeRedux.exe "PoeRedux-$TAG-win-x64.exe"
       shell: bash
 
+    # Computed here, from the exe that is uploaded, so the notes can never name another file's hash.
+    - name: Add the SHA-256 of the exe to the notes
+      run: |
+        exe="PoeRedux-$TAG-win-x64.exe"
+        hash=$(sha256sum "$exe" | cut -d' ' -f1 | tr 'a-f' 'A-F')
+        test ${#hash} -eq 64
+        echo "$hash  $exe" > "$exe.sha256"
+        printf '\n### SHA-256\n```\n%s\n```\nCompare it as the README says under Installation. Open the file only if it matches.\n' "$hash" >> notes.md
+      shell: bash
+
     # A draft: players and the app's update check see it only after the owner publishes it by hand.
     - name: Create the draft of the release
-      run: gh release create "$TAG" "PoeRedux-$TAG-win-x64.exe" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "$TAG" --notes-file notes.md
+      run: gh release create "$TAG" "PoeRedux-$TAG-win-x64.exe" "PoeRedux-$TAG-win-x64.exe.sha256" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "$TAG" --notes-file notes.md
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}

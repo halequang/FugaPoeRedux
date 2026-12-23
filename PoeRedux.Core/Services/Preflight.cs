@@ -1,0 +1,120 @@
+using PoeRedux.Models;
+
+namespace PoeRedux.Services;
+
+/// <summary>A check before Apply or Restore found what is in the way. Nothing was written.</summary>
+/// <param name="cause">The error Windows gave, for the log: its number and path (SB-6).</param>
+public sealed class PreflightException(string message, Exception? cause = null) : InvalidOperationException(message, cause);
+
+/// <summary>
+/// What is checked before a run writes anything, so that the player can fix it and go on. The AP rules are in
+/// docs/product/requirements.md; the texts are those of <see cref="ErrorAdvice"/>, which covers what still fails during the run.
+/// </summary>
+/// <param name="gamePath">Content.ggpk or Bundles2\_.index.bin.</param>
+/// <param name="restoring">Whether the run is a Restore, for the end of each message (AP-5).</param>
+/// <param name="log">Where a check that cannot be made is noted (AP-6).</param>
+public sealed class Preflight(string gamePath, PoeGame game, bool restoring, Action<string>? log = null)
+{
+    private string Again => restoring ? "then restore again." : "then apply again.";
+
+    /// <summary>Free space by drive root; tests replace it. Null means the drive cannot tell.</summary>
+    public Func<string, long?> FreeSpace { get; init; } = Free;
+
+    /// <summary>
+    /// The checks before the game file is opened, in the order of AP-1: the game is closed, and the folder can be written.
+    /// They open the file and make one small file that deletes itself, so they take a few milliseconds (AP-8).
+    /// </summary>
+    /// <exception cref="PreflightException">The first check that failed.</exception>
+    public void BeforeOpening()
+    {
+        // The file decides, not a list of program names (AP-2): the game keeps it open while it runs.
+        try
+        {
+            using var _ = new FileStream(gamePath, FileMode.Open, FileAccess.ReadWrite, FileShare.Read);
+        }
+        catch (IOException e) when ((e.HResult & 0xFFFF) is 32 or 33) // ERROR_SHARING_VIOLATION, ERROR_LOCK_VIOLATION
+        {
+            throw new PreflightException($"Close {(game == PoeGame.PoE2 ? "Path of Exile 2" : "Path of Exile")}, {Again}", e);
+        }
+        catch (Exception e) when (e is UnauthorizedAccessException || (e is IOException && (e.HResult & 0xFFFF) == 19))
+        {
+            throw NoRight(e);
+        }
+
+        try
+        {
+            using var _ = new FileStream(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(gamePath))!, $"PoeRedux-{Guid.NewGuid():N}.tmp"),
+                FileMode.CreateNew, FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            throw NoRight(e);
+        }
+    }
+
+    private PreflightException NoRight(Exception cause) =>
+        new("Windows does not let PoeRedux change this folder. Check that it is not read-only, " + Again, cause);
+
+    /// <summary>The bundles that the run reads are there (AP-1). Bundles inside Content.ggpk are always there.</summary>
+    /// <param name="bundles">Paths of bundles in the index, such as Folders/x.bundle.bin.</param>
+    /// <exception cref="PreflightException">One is missing.</exception>
+    public void BundlesExist(IEnumerable<string> bundles)
+    {
+        if (!gamePath.EndsWith(".bin", StringComparison.OrdinalIgnoreCase))
+            return;
+        var root = Path.GetDirectoryName(Path.GetFullPath(gamePath))!;
+        foreach (var bundle in bundles.Distinct(StringComparer.Ordinal))
+        {
+            if (!File.Exists(Path.Combine(root, bundle)))
+            {
+                log?.Invoke("missing bundle: " + bundle);
+                throw new PreflightException("A game file is missing. Verify the game files in your launcher, " + Again);
+            }
+        }
+    }
+
+    /// <summary>
+    /// There is room for what the run will write (AP-3): <paramref name="gameBytes"/> on the game's drive and
+    /// <paramref name="backupBytes"/> on the backup's, added up when they are one drive. Both are counted before compression,
+    /// so the need is never too low (AP-4).
+    /// </summary>
+    /// <exception cref="PreflightException">A drive has too little free space.</exception>
+    public void Room(long gameBytes, long backupBytes)
+    {
+        var needs = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+        void Need(string path, long bytes)
+        {
+            if (bytes <= 0)
+                return;
+            var drive = Path.GetPathRoot(Path.GetFullPath(path)) ?? "";
+            needs[drive] = needs.GetValueOrDefault(drive) + bytes;
+        }
+        Need(gamePath, gameBytes);
+        Need(BackupStore.BackupDirectory, backupBytes);
+
+        foreach (var (drive, need) in needs)
+        {
+            if (FreeSpace(drive) is not { } free)
+            {
+                log?.Invoke($"preflight: free space on {drive} unknown, needs up to {need:N0} bytes");
+                continue;
+            }
+            if (free < need)
+            {
+                var name = drive.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                throw new PreflightException($"Drive {(name.Length > 0 ? name : drive)} needs up to {Size(need - free)} more. Free some space, " + Again);
+            }
+        }
+    }
+
+    // Rounded up, so that freeing what it says is always enough.
+    internal static string Size(long bytes) => bytes >= 1L << 30
+        ? FormattableString.Invariant($"{Math.Ceiling(bytes / (double)(1L << 30) * 10) / 10:0.0} GB")
+        : FormattableString.Invariant($"{Math.Max(1, Math.Ceiling(bytes / (double)(1L << 20))):0} MB");
+
+    private static long? Free(string drive)
+    {
+        try { return new DriveInfo(drive).AvailableFreeSpace; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { return null; } // such as a network folder
+    }
+}

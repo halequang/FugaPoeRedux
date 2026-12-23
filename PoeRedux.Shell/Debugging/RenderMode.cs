@@ -5,6 +5,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using PoeRedux.Patches;
 using PoeRedux.Services;
 using PoeRedux.ViewModels;
 using PoeRedux.Views;
@@ -72,12 +73,43 @@ internal static class RenderMode
                             break;
                         case "@error":
                             vm.PatchedFiles = 0;
-                            vm.Notice = new Notice(NoticeKind.Error, "Error: The process cannot access the file because it is being used by another process. Close the game and retry.");
+                            vm.Notice = new Notice(NoticeKind.Error, ErrorAdvice.NoRight);
                             break;
                         case "@elsewhere":
                             vm.Notice = null;
                             vm.State = InstallState.PatchedElsewhere;
                             break;
+                        case "@details":
+                            // A result with four things to look at, closed and open.
+                            var all = vm.Groups.SelectMany(g => g.Items).Select(i => i.Patch).ToList();
+                            var environment = all.OfType<EnvironmentLayers>().Single();
+                            environment.Parts.Begin([("fog", "Fog"), ("rain", "Rain")]);
+                            var ran = all.Where(p => p is not UniqueItems).Append(new UniqueItems(vm.Game)).ToList();
+                            vm.PatchedFiles = 50732;
+                            vm.Notice = MainWindowViewModel.AppliedNotice(ran, new PatchResult(0, 50732, 0, 0, 0, [all.Single(p => p.Id == "corpse")],
+                                Failed: [new FailedPatch(all.Single(p => p.Id == "monster-icons"), new InvalidDataException("Unsupported stats layout."))]));
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-details-closed-{width}x{height}.png"));
+                            var details = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "DetailsButton");
+                            details.Flyout!.ShowAt(details);
+                            await Task.Delay(700);
+                            Save(window, Path.Combine(outDir, $"{game}-details-{width}x{height}.png"));
+                            details.Flyout.Hide();
+                            environment.Parts.Clear();
+                            continue;
+                        case "@report":
+                            // An error that names a file of this user, and its report.
+                            vm.Notice = MainWindowViewModel.ErrorNotice(new InvalidDataException(
+                                $@"Unexpected data in {Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)}\PoeRedux\poe2.backup.json."), vm.GamePath);
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-report-offer-{width}x{height}.png"));
+                            var report = new ReportDialog(vm.MakeReport(), () => { });
+                            report.Show(window);
+                            await Task.Delay(500);
+                            Save(report, Path.Combine(outDir, $"{game}-report-{width}x{height}.png"));
+                            report.Close();
+                            vm.Notice = null;
+                            continue;
                         case "@runtime":
                             vm.OodleProblem = new OodleProblem("The Visual C++ runtime that PoeRedux needs is missing.", true, new DllNotFoundException());
                             break;
@@ -89,6 +121,175 @@ internal static class RenderMode
                             vm.ProgressMax = 23;
                             vm.Progress = 9;
                             break;
+                        case "@safe":
+                            // The Effects panel on Safe while Particles is still on Clean, then with both on Safe.
+                            var sweeps = vm.Groups.SelectMany(g => g.Items).Where(i => i.Id is "effects" or "particles").ToList();
+                            sweeps.ForEach(i => i.IsSelected = true);
+                            vm.Current = sweeps.Find(i => i.Id == "effects");
+                            var effects = (FoldersViewModel)vm.Current!.Settings;
+                            effects.IsSafe = true;
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-safe-{width}x{height}.png"));
+                            effects.SafeInOtherCommand.Execute(null);
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-safe-both-{width}x{height}.png"));
+                            continue;
+                        case "@search":
+                            // The folder search in Effects, with one folder kept. With a real game file it also says how long the read took.
+                            vm.Current = vm.Groups.SelectMany(g => g.Items).Single(i => i.Id == "effects");
+                            var search = (FoldersViewModel)vm.Current.Settings;
+                            var watch = System.Diagnostics.Stopwatch.StartNew();
+                            search.NewFolder = "ritual";
+                            await Task.Delay(100);
+                            Save(window, Path.Combine(outDir, $"{game}-search-reading-{width}x{height}.png"));
+                            await search.Reading;
+                            Console.WriteLine($"{game}: folders read in {watch.ElapsedMilliseconds} ms, {search.ListCount} found");
+                            watch.Restart();
+                            search.NewFolder = "e";
+                            Console.WriteLine($"{game}: searched in {watch.ElapsedMilliseconds} ms, {search.ListCount} found");
+                            search.NewFolder = "ritual";
+                            search.Found.FirstOrDefault(f => f.CanKeep)?.KeepCommand.Execute(null);
+                            foreach (var row in search.Found.Take(12))
+                                Console.WriteLine($"{row.Folder} | {row.Count} | {row.More} | {row.KeptText}");
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-search-{width}x{height}.png"));
+                            search.ClearSearchCommand.Execute(null);
+                            continue;
+                        case "@colors":
+                            // The color sets of Color Mods: the clear one, then own colors of which two are close.
+                            vm.Current = vm.Groups.SelectMany(g => g.Items).Single(i => i.Id == "color-mods");
+                            var colors = (ColorModsViewModel)vm.Current.Settings;
+                            for (var waited = 0; vm.PathProblem is null && colors.Lines.Count == 0 && waited < 60; waited++)
+                                await Task.Delay(500);
+                            colors.Filter = LineFilter.Colored;
+                            colors.IsClear = true;
+                            await Task.Delay(300);
+                            Console.WriteLine($"{width}x{height}: room for mod lines {window.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "LineList").Bounds.Height:0}");
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-colors-clear-{width}x{height}.png"));
+                            colors.Groups[1].Color = Avalonia.Media.Color.Parse("#C8F0A0");
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-colors-close-{width}x{height}.png"));
+                            var sets = window.GetVisualDescendants().OfType<Button>().Single(b => b.Flyout is not null && b.DataContext == colors && b.Classes.Contains("modchip"));
+                            sets.Flyout!.ShowAt(sets);
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-colors-sets-{width}x{height}.png"));
+                            sets.Flyout.Hide();
+                            colors.IsStandard = true;
+                            colors.Filter = LineFilter.All;
+                            continue;
+                        case "@kept":
+                            // The notes of the Effects panel: a folder that only Effects keeps, one just removed, and a typed folder of Particles.
+                            var panels = vm.Groups.SelectMany(g => g.Items).Where(i => i.Id is "effects" or "particles").ToList();
+                            panels.ForEach(i => i.IsSelected = true);
+                            vm.Current = panels.Find(i => i.Id == "effects");
+                            var kept = (FoldersViewModel)vm.Current!.Settings;
+                            kept.AddToBoth = false;
+                            kept.NewFolder = "metadata/a_boss";
+                            kept.AddCommand.Execute(null);
+                            kept.AddToBoth = true;
+                            kept.NewFolder = "metadata/another_boss";
+                            kept.AddCommand.Execute(null);
+                            kept.Kept.First(k => k.Folder == "metadata/another_boss").RemoveCommand.Execute(null);
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-kept-{width}x{height}.png"));
+                            kept.NewFolder = "metadata/particles/a_boss";
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-kept-wrong-list-{width}x{height}.png"));
+                            continue;
+                        case "@gone":
+                            // Choices that an update removed, in the panels of Effects and Color Mods.
+                            foreach (var (patchId, gone) in new[] { ("effects", "metadata/effects/environment/act8"), ("color-mods", "") })
+                            {
+                                vm.Current = vm.Groups.SelectMany(g => g.Items).Single(i => i.Id == patchId);
+                                var choices = (IGameChoices)vm.Current.Patch;
+                                var names = choices is ColorMods mods ? mods.Choices.Keys.Take(2).ToArray() : [gone];
+                                choices.Memory.Load(new System.Text.Json.Nodes.JsonObject
+                                {
+                                    ["gone"] = new System.Text.Json.Nodes.JsonArray([.. names.Select(n => (System.Text.Json.Nodes.JsonNode?)n)]),
+                                });
+                                vm.Current.Settings.ShowGone();
+                                await Task.Delay(500);
+                                Save(window, Path.Combine(outDir, $"{game}-gone-{patchId}-{width}x{height}.png"));
+                            }
+                            continue;
+                        case "@hideonly":
+                            // Effects hides one folder, first with Particles on Clean and then on the same list. With a game file also a search.
+                            var pair = vm.Groups.SelectMany(g => g.Items).Where(i => i.Id is "effects" or "particles").ToList();
+                            pair.ForEach(i => i.IsSelected = true);
+                            vm.Current = pair.Find(i => i.Id == "effects");
+                            var only = (FoldersViewModel)vm.Current!.Settings;
+                            only.IsOnly = true;
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-hideonly-empty-{width}x{height}.png"));
+                            only.OnlyInOtherCommand.Execute(null);
+                            only.AddToBoth = false;
+                            only.Keep("metadata/effects/spells/shock_nova");
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-hideonly-{width}x{height}.png"));
+                            if (path.Length > 0)
+                            {
+                                only.NewFolder = "nova";
+                                await only.Reading;
+                                await Task.Delay(500);
+                                Save(window, Path.Combine(outDir, $"{game}-hideonly-search-{width}x{height}.png"));
+                                only.NewFolder = "";
+                            }
+                            continue;
+                        case "@bulk":
+                            // Actions for all shown rows, after one was used. They need a real game file, which is only read.
+                            foreach (var patchId in new[] { "color-mods", "unique-items" })
+                            {
+                                var bulkItem = vm.Groups.SelectMany(g => g.Items).Single(i => i.Id == patchId);
+                                bulkItem.IsSelected = true;
+                                vm.Current = bulkItem;
+                                for (var i = 0; i < 100 && !((BulkViewModel)bulkItem.Settings).HasShown; i++)
+                                    await Task.Delay(200);
+                                if (bulkItem.Settings is ColorModsViewModel lines)
+                                {
+                                    await Task.Delay(500);
+                                    Save(window, Path.Combine(outDir, $"{game}-bulk-all-{width}x{height}.png"));
+                                    lines.Search = "damage";
+                                    lines.MoveShownCommand.Execute(lines.Groups[0]);
+                                }
+                                else if (bulkItem.Settings is UniqueItemsViewModel uniques)
+                                {
+                                    uniques.ItemSearch = "the";
+                                    uniques.TurnOnShownCommand.Execute(null);
+                                }
+                                await Task.Delay(500);
+                                Save(window, Path.Combine(outDir, $"{game}-bulk-{patchId}-{width}x{height}.png"));
+                            }
+                            continue;
+                        case "@parts":
+                            // Parts that found nothing in the last Apply, in the panels that can say so.
+                            foreach (var (patchId, missing) in new[] { ("environment", new[] { "fog", "clouds_intensity" }), ("monster-icons", ["magic"]),
+                                ("minimap", [Minimap.RevealPart, Minimap.FloorPart]) })
+                            {
+                                vm.Current = vm.Groups.SelectMany(g => g.Items).Single(i => i.Id == patchId);
+                                ((IPatchParts)vm.Current.Patch).Parts.Begin(missing.Select(m => (m, m)));
+                                PartReport.Show([vm.Current.Patch], new PatchResult(0, 0, 0, 0, 0, []));
+                                vm.Current.Settings.ShowParts();
+                                await Task.Delay(500);
+                                Save(window, Path.Combine(outDir, $"{game}-parts-{patchId}-{width}x{height}.png"));
+                            }
+                            continue;
+                        case "@blocked":
+                            vm.OodleProblem = new OodleProblem(ErrorAdvice.MayBeBlocked("oo2core.dll"), false, new DllNotFoundException(), Denied: true);
+                            break;
+                        case "@replaced":
+                            // An update replaced most of the patched files.
+                            vm.PatchedFiles = 50732;
+                            vm.ShowReplaced(48210, 2522, ReplacedBy.Update);
+                            break;
+                        case "@putback":
+                            vm.PatchedFiles = 50732;
+                            vm.ShowReplaced(50732, 0, ReplacedBy.Launcher);
+                            break;
+                        case "@loop":
+                            vm.PatchedFiles = 50732;
+                            vm.ShowReplaced(50732, 0, ReplacedBy.LauncherAgain);
+                            break;
                         case "@busy":
                             vm.Notice = null;
                             vm.IsBusy = true;
@@ -96,6 +297,46 @@ internal static class RenderMode
                             vm.ProgressMax = 65145;
                             vm.Progress = 21504;
                             break;
+                        case "@checking":
+                            (vm.PatchedFiles, vm.IsBusy, vm.IsChecking) = (50732, true, true);
+                            (vm.Stage, vm.ProgressMax, vm.Progress) = ("Backup 21,504/50,732", 50732, 21504);
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-checking-{width}x{height}.png"));
+                            (vm.IsChecking, vm.IsBusy) = (false, false);
+                            vm.MissingFiles = 4210;
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-missing-{width}x{height}.png"));
+                            vm.MissingFiles = 0;
+                            continue;
+                        case "@find":
+                            async Task Draw(string name)
+                            {
+                                await Task.Delay(500);
+                                Save(window, Path.Combine(outDir, $"{game}-find-{name}-{width}x{height}.png"));
+                            }
+                            foreach (var row in vm.Groups.SelectMany(g => g.Items))
+                                row.IsSelected = true;
+                            vm.PatchedFiles = 50732;
+                            await Draw("offer");
+                            var everyId = vm.Groups.SelectMany(g => g.Items).Select(i => i.Id).ToList();
+                            var hunt = PatchSearch.Start(path.Length > 0 ? path : "Content.ggpk", everyId);
+                            vm.ShowSearch(hunt);
+                            await Draw("first");
+                            while (hunt.Step != SearchStep.Found)
+                            {
+                                hunt.Applied(everyId, null);
+                                if (hunt.Step is SearchStep.Half or SearchStep.Others)
+                                {
+                                    vm.ShowSearch(hunt);
+                                    await Draw(hunt.Step.ToString().ToLowerInvariant());
+                                }
+                                hunt.Answer(hunt.Step == SearchStep.Again || hunt.Testing.Contains("camera"));
+                            }
+                            vm.ShowSearch(hunt);
+                            await Draw("found");
+                            vm.ShowSearch(null);
+                            vm.PatchedFiles = 0;
+                            continue;
                         case "@installs":
                             vm.Installs =
                             [
@@ -110,6 +351,32 @@ internal static class RenderMode
                             await Task.Delay(700);
                             Save(dialog, Path.Combine(outDir, $"{game}-confirm.png"));
                             dialog.Close();
+                            continue;
+                        case "@remove":
+                            // The menu beside Minimize, then both questions before PoeRedux's files go.
+                            vm.IsBusy = false;
+                            var more = window.FindControl<Button>("MoreButton")!;
+                            more.Flyout!.ShowAt(more);
+                            await Task.Delay(700);
+                            Save(window, Path.Combine(outDir, $"{game}-remove-menu-{width}x{height}.png"));
+                            more.Flyout.Hide();
+                            PatchedInstall[] patched =
+                            [
+                                new(Models.PoeGame.PoE1, @"C:\Program Files (x86)\Grinding Gear Games\Path of Exile\Content.ggpk", 50732, false),
+                                new(Models.PoeGame.PoE2, @"D:\SteamLibrary\steamapps\common\Path of Exile 2\Bundles2\_.index.bin", 38110, false),
+                            ];
+                            foreach (var (part, question) in new[]
+                            {
+                                ("restore", new ConfirmDialog("Remove PoeRedux's files?", MainWindowViewModel.RemoveQuestion(patched), "Restore the originals", "Cancel")),
+                                ("delete", new ConfirmDialog("Delete PoeRedux's files?",
+                                    MainWindowViewModel.DeleteFilesQuestion(@"C:\Users\Ann\AppData\Local\PoeRedux", @"C:\Users\Ann\Downloads\PoeRedux.exe"), "Delete them", "Keep them")),
+                            })
+                            {
+                                question.Show(window);
+                                await Task.Delay(700);
+                                Save(question, Path.Combine(outDir, $"{game}-remove-{part}.png"));
+                                question.Close();
+                            }
                             continue;
                         case "@flyout":
                             // Opens the group picker of the second mod line in Color Mods.

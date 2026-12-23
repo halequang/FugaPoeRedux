@@ -17,17 +17,14 @@ public interface IWindowServices
 
     /// <summary>Saves the choices and the window size now, for the program that is about to start.</summary>
     void SaveState() { }
+
+    /// <summary>Closes the window, and the app with it.</summary>
     void Close() { }
-}
 
-public enum NoticeKind
-{
-    Success,
-    Warning,
-    Error,
+    /// <summary>Shows the text of a report, to read and to copy.</summary>
+    /// <param name="issuePage">The page for a new issue.</param>
+    Task ShowReportAsync(string report, string issuePage) => Task.CompletedTask;
 }
-
-public sealed record Notice(NoticeKind Kind, string Text);
 
 public partial class MainWindowViewModel : ObservableObject
 {
@@ -36,10 +33,18 @@ public partial class MainWindowViewModel : ObservableObject
     private bool _switchingGame;
     private BackupStore? _backup;
     private Notice? _replacedNotice;
+
+    // From the last check: patched files that the game still loads.
+    private int _stillPatched;
+    private bool _applyingWillNotHelp;
     private Task _replacedCheck = Task.CompletedTask;
 
     private readonly GameFinder? _finder;
     private Notice? _foundNotice;
+
+    // The last Apply or Restore of each game (FR-4), and the one that a switch of game brought back.
+    private readonly Dictionary<PoeGame, Notice> _results = [];
+    private Notice? _returnedNotice;
     private string? _likelyFolder;
     private bool _searchLogged;
 
@@ -47,26 +52,56 @@ public partial class MainWindowViewModel : ObservableObject
     private string _ownPath = "";
 
     private readonly Func<OodleProblem?> _checkOodle;
+    private readonly Func<PoeGame, List<IPatch>> _catalog;
+
+    /// <summary>How long after the last change the choices are saved (SC-1). Dragging a color restarts it.</summary>
+    public static TimeSpan SaveDelay { get; set; } = TimeSpan.FromSeconds(1.5);
+
+    private readonly Timer _saveTimer;
+    private readonly SynchronizationContext? _ui = SynchronizationContext.Current;
+    private bool _savePending;
+    private bool _playerChanged;
+    private bool _saveProblemShown;
 
     public MainWindowViewModel() : this(checkForUpdate: true, GameFinder.Current, updater: AppUpdater.Current) { }
 
     /// <param name="finder">Looks for the game file when there is none, or null to never look.</param>
     /// <param name="checkOodle">Replaces <see cref="OodleCheck.Run()"/> in tests.</param>
+    /// <param name="catalog">Replaces <see cref="PatchCatalog.Create"/> in tests.</param>
     /// <param name="updater">Installs new versions, or null to only open their page.</param>
-    public MainWindowViewModel(bool checkForUpdate, GameFinder? finder = null, Func<OodleProblem?>? checkOodle = null, AppUpdater? updater = null)
+    public MainWindowViewModel(bool checkForUpdate, GameFinder? finder = null, Func<OodleProblem?>? checkOodle = null, Func<PoeGame, List<IPatch>>? catalog = null, AppUpdater? updater = null)
     {
         _updater = updater;
+        _catalog = catalog ?? PatchCatalog.Create;
         _finder = finder;
+        _saveTimer = new Timer(_ => { if (_ui is null) SavePendingNow(); else _ui.Post(_ => SavePendingNow(), null); });
         // Before anything opens a game file.
         _checkOodle = checkOodle ?? OodleCheck.Run;
         CheckOodle();
         LoadGame(_settings.Game);
+        CrashCheck = ShowCrashAsync();
         if (checkForUpdate)
             _ = CheckForUpdateAsync();
     }
 
     /// <summary>The running or last look at the chosen game file.</summary>
     public Task InstallCheck => _replacedCheck;
+
+    /// <summary>The look for a crash of the last start.</summary>
+    public Task CrashCheck { get; }
+
+    // Once, and after the checks of the game: what they found goes first, and then the crash is told at the next start (TL-5).
+    private async Task ShowCrashAsync()
+    {
+        if (RunLog.UnreadCrash() is not { } text)
+            return;
+        await InstallSearch;
+        await _replacedCheck;
+        if (IsBusy || OodleProblem is not null || (Notice is not null && Notice != _foundNotice))
+            return;
+        Notice = _crashNotice = new Notice(NoticeKind.Warning, text);
+        RunLog.CrashWasRead();
+    }
 
     /// <summary>The running or last search for installs.</summary>
     public Task InstallSearch { get; private set; } = Task.CompletedTask;
@@ -107,35 +142,40 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(PathProblem), nameof(ApplyProblem))]
-    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand))]
+    [NotifyPropertyChangedFor(nameof(PathProblem), nameof(ApplyProblem), nameof(BackupText), nameof(StatusText), nameof(ShownStatus))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand))]
     public partial string GamePath { get; set; } = "";
 
     [ObservableProperty]
     public partial PatchItemViewModel? Current { get; set; }
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(DeleteBackupCommand), nameof(BrowseCommand), nameof(UpdateCommand))]
-    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(StatusText), nameof(StatusKind))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand), nameof(BrowseCommand), nameof(RemoveFilesCommand), nameof(UpdateCommand))]
+    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(CanChoose), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(HasDetails), nameof(CanReport), nameof(AsksAboutReplaced), nameof(OffersReleases))]
     public partial bool IsBusy { get; set; }
 
     public bool IsIdle => !IsBusy;
 
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(StatusText))] public partial string Stage { get; set; } = "";
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(StatusText), nameof(ShownStatus))] public partial string Stage { get; set; } = "";
     [ObservableProperty] public partial double Progress { get; set; }
     [ObservableProperty] public partial double ProgressMax { get; set; } = 1;
     [ObservableProperty] public partial bool ProgressIsIndeterminate { get; set; }
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind))] public partial Notice? Notice { get; set; }
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(CanReport), nameof(ShownStatus), nameof(HasDetails), nameof(AsksAboutReplaced), nameof(OffersReleases), nameof(DetailsText))] public partial Notice? Notice { get; set; }
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(RestoreCommand), nameof(DeleteBackupCommand))]
-    [NotifyPropertyChangedFor(nameof(BackupText), nameof(HasBackup), nameof(StatusText), nameof(StatusKind), nameof(WrongGameText), nameof(SwitchText), nameof(ApplyProblem))]
+    [NotifyCanExecuteChangedFor(nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand))]
+    [NotifyPropertyChangedFor(nameof(BackupText), nameof(HasBackup), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(DetailsText), nameof(WrongGameText), nameof(SwitchText), nameof(ApplyProblem))]
     public partial int PatchedFiles { get; set; }
 
     /// <summary>Patched files whose originals are gone, after Delete backup.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(BackupText), nameof(StatusText), nameof(StatusKind))]
+    [NotifyPropertyChangedFor(nameof(BackupText), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(DetailsText))]
     public partial int LostFiles { get; set; }
+
+    /// <summary>Patched files whose archive is not in the backup folder.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(BackupText), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(DetailsText))]
+    public partial int MissingFiles { get; set; }
 
     [ObservableProperty] public partial string? UpdateText { get; set; }
     private GitHubUpdateChecker.UpdateInfo? _update;
@@ -144,13 +184,19 @@ public partial class MainWindowViewModel : ObservableObject
     /// <summary>Closing is safe although <see cref="IsBusy"/>: only a download is lost.</summary>
     public bool IsDownloading { get; private set; }
 
+    public const string ReleasesPage = $"https://github.com/{GitHubUpdateChecker.Owner}/{GitHubUpdateChecker.Repository}/releases";
+
     public bool HasBackup => PatchedFiles > 0;
 
     public string BackupText => PatchedFiles switch
     {
         _ when State == InstallState.PatchedElsewhere => PatchedElsewhereException.Text,
         _ when State == InstallState.MaybePatched => MaybePatchedException.Text,
+        _ when MissingFiles > 0 => $"Part of the backup is missing: {Files(MissingFiles)} cannot be restored. Verify the game files in your launcher.",
         _ when LostFiles > 0 => $"{Files(PatchedFiles + LostFiles)} patched, {(HasBackup ? $"{LostFiles:N0} without a" : "no")} backup",
+        _ when Search is { } search => $"Finding the patch: round {search.Round}",
+        // The app has not looked at any game files yet, so it cannot say they are untouched (WO-4).
+        0 when GamePath.Trim().Length == 0 => ChooseGameText,
         0 => "Game files untouched",
         1 => "1 file patched, backed up",
         _ => $"{PatchedFiles:N0} files patched, backed up",
@@ -159,13 +205,77 @@ public partial class MainWindowViewModel : ObservableObject
     /// <summary>The status bar line: the running stage, else what keeps the app from working, else the last result, else the backup state.</summary>
     public string StatusText => IsBusy ? Stage : OodleProblem?.Text ?? Notice?.Text ?? BackupText;
 
+    /// <summary>Whether <see cref="StatusText"/> fits into the status bar. The window measures it.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShownStatus), nameof(HasDetails))]
+    public partial bool StatusFits { get; set; } = true;
+
+    private Notice? ShownNotice => OodleProblem is null ? Notice : null;
+
+    /// <summary>What the status bar shows: all of <see cref="StatusText"/>, or its start when it does not fit (FR-1).</summary>
+    public string ShownStatus => IsBusy || StatusFits ? StatusText : ShownNotice?.Short ?? Notice.FirstSentence(StatusText);
+
+    // Another notice, such as one about replaced files, may stand in the place of the last result.
+    private Notice? HiddenResult => _results.GetValueOrDefault(Game) is { } result && result != ShownNotice ? result : null;
+
+    public bool HasDetails => !IsBusy && (!StatusFits || HiddenResult is not null);
+
+    /// <summary>Everything there is to read, with the last result of this game (FR-1, FR-4).</summary>
+    public string DetailsText => (ShownNotice?.Details ?? StatusText)
+        + (HiddenResult is { } result ? $"{Environment.NewLine}{Environment.NewLine}Last result: {result.Details}" : "");
+
     /// <summary>The color of the status dot: busy, success, warning, error or idle.</summary>
     public string StatusKind => IsBusy ? "busy"
         : OodleProblem is not null ? "error"
         : Notice is { } n ? n.Kind switch { NoticeKind.Warning => "warning", NoticeKind.Error => "error", _ => "success" }
-        : LostFiles > 0 || State != InstallState.Known ? "warning" : HasBackup ? "success" : "idle";
+        : LostFiles > 0 || MissingFiles > 0 || State != InstallState.Known ? "warning" : HasBackup ? "success" : "idle";
+
+    private Notice? _crashNotice;
+
+    /// <summary>Whether the status bar offers a report: after an error or a crash (RP-1). Details always does.</summary>
+    public bool CanReport => StatusKind == "error" || (!IsBusy && Notice is not null && Notice == _crashNotice);
+
+    /// <summary>What the player can add to an issue. Nothing is sent (RP-4).</summary>
+    public string MakeReport() => new ProblemReport(Game, GamePath.Trim(), [.. Items.Where(i => i.IsSelected).Select(i => i.Patch)],
+        PatchedFiles, LostFiles, OodleProblem is { } problem ? $"{DetailsText}{Environment.NewLine}{problem.Error}" : DetailsText).ToString();
+
+    // The fork takes no issues, so a report goes to the original project.
+    [RelayCommand]
+    private Task Report() => Window?.ShowReportAsync(MakeReport(), "https://github.com/Gineticus/PoeRedux/issues/new") ?? Task.CompletedTask;
+
+    /// <summary>Whether the notice about replaced files shows, with its buttons Apply again and Leave it (UP-1).</summary>
+    public bool AsksAboutReplaced => !IsBusy && !IsSearching && _replaced > 0 && Notice is not null && ReferenceEquals(Notice, _replacedNotice);
+
+    /// <summary>Whether that notice also links to the releases, because only a new version can help (LL-4).</summary>
+    public bool OffersReleases => AsksAboutReplaced && _applyingWillNotHelp;
 
     public int SelectedCount => Items.Count(i => i.IsSelected);
+
+    // Files of the install that the game replaced, from the check when it opens. Every applied patch then waits (AS-4).
+    private int _replaced;
+    private bool _knowsApplied;
+
+    /// <summary>
+    /// Whether the Apply button stands out: something waits, or nothing is known about this install. It always works,
+    /// because applying again is how patches return after a game update (AS-3).
+    /// </summary>
+    public bool ApplyHighlighted => !_knowsApplied || Items.Any(i => i.Waits);
+
+    /// <summary>Marks the rows whose choices are not in the game yet, by what the last Apply to this install put there.</summary>
+    private void RefreshWaiting()
+    {
+        var applied = PathProblem is null && GamePath.Trim() is { Length: > 0 } path ? _settings.For(Game).Applied : null;
+        _knowsApplied = false;
+        foreach (var item in Items)
+        {
+            bool? waits = null;
+            try { waits = applied?.Waits(item.Patch, item.IsSelected, GamePath.Trim(), _replaced > 0); }
+            catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException) { } // a path being typed
+            _knowsApplied |= waits is not null;
+            item.Waits = waits ?? false;
+        }
+        OnPropertyChanged(nameof(ApplyHighlighted));
+    }
 
     public string ApplyText => SelectedCount switch
     {
@@ -176,11 +286,14 @@ public partial class MainWindowViewModel : ObservableObject
 
     /// <summary>Why no game file can be opened on this PC, or null when it can. Apply and Restore are off until then.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(PathProblem), nameof(ApplyProblem), nameof(NeedsRuntime))]
-    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand))]
+    [NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(CanReport), nameof(ShownStatus), nameof(HasDetails), nameof(DetailsText), nameof(PathProblem), nameof(ApplyProblem), nameof(NeedsRuntime), nameof(CanRetryOodle))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand))]
     public partial OodleProblem? OodleProblem { get; set; }
 
     public bool NeedsRuntime => OodleProblem is { NeedsRuntime: true };
+
+    /// <summary>Whether the user can solve it while the app is open.</summary>
+    public bool CanRetryOodle => OodleProblem is { NeedsRuntime: true } or { Denied: true };
 
     private void CheckOodle()
     {
@@ -189,13 +302,14 @@ public partial class MainWindowViewModel : ObservableObject
             return;
         using var log = RunLog.Start("start", _settings.Game.ToString());
         log.Line(OodleProblem.Text);
+        log.Line("looked for oo2core.dll in: " + OodleCheck.Folders);
         log.Line("error: " + OodleProblem.Error);
     }
 
     [RelayCommand]
     private void OpenRuntimePage() => Window?.Open(OodleCheck.RuntimePage);
 
-    /// <summary>Checks again, for a user who installed the runtime while the app was open.</summary>
+    /// <summary>Checks again, for a user who installed the runtime or allowed the file while the app was open.</summary>
     [RelayCommand]
     private void RetryOodle()
     {
@@ -205,6 +319,8 @@ public partial class MainWindowViewModel : ObservableObject
             // The same text again would look as if the button did nothing.
             if (problem.NeedsRuntime)
                 OodleProblem = problem with { Text = "The Visual C++ runtime is still missing. Install the X64 version." };
+            else if (problem.Denied)
+                OodleProblem = problem with { Text = "Still blocked. " + problem.Text };
             return;
         }
         LoadCurrentSettings();
@@ -233,13 +349,47 @@ public partial class MainWindowViewModel : ObservableObject
     /// <summary>The button that switches to the file's game. What was patched under this one is restored first.</summary>
     public string? SwitchText => WrongGameText is null || HasBackup ? null : "Switch to " + WrongGameException.ShortName(FileGame!.Value);
 
+    public const string ChooseGameText = "Choose the game file";
+    public const string BusyText = "Wait until PoeRedux is done.";
+    public const string NoPatchText = "Turn on at least one patch.";
+    public const string TakeOutText = " To take patches out, click Restore original.";
+    public const string NothingToRestoreText = "There is nothing to restore.";
+    public const string NoBackupText = "There is no backup for this game file.";
+
+    /// <summary>The tooltip of Apply: while it is off, the first reason that holds (WO-2, WO-3), else null.</summary>
+    public string? ApplyTip => CanApply() ? null
+        : IsBusy ? BusyText
+        : IsSearching ? SearchingText
+        : ApplyProblem ?? NoPatchText + (HasBackup ? TakeOutText : "");
+
+    /// <summary>The tooltip of Restore original: what it does, or while it is off, why (WO-2).</summary>
+    public string RestoreTip => CanRestore() ? "Puts the backed-up originals back into the game and deletes the backup"
+        : IsBusy ? BusyText
+        : PathProblem ?? (State == InstallState.PatchedElsewhere ? PatchedElsewhereException.Text : NothingToRestoreText);
+
+    /// <summary>The tooltip of Delete backup: what it does, or while it is off, why (WO-2).</summary>
+    public string DeleteTip => CanDeleteBackup() ? "Delete the backup" : IsBusy ? BusyText : IsSearching ? SearchingText : NoBackupText;
+
+    // The tooltips depend on most of the window's state: they follow every change, which costs three string builds.
+    protected override void OnPropertyChanged(System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.PropertyName is not (nameof(ApplyTip) or nameof(RestoreTip) or nameof(DeleteTip) or nameof(OffersSearch)))
+        {
+            base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(ApplyTip)));
+            base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(RestoreTip)));
+            base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(DeleteTip)));
+            base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(OffersSearch)));
+        }
+    }
+
     /// <summary>Why Apply is off.</summary>
     public string? ApplyProblem => PathProblem ?? WrongGameText ?? (State == InstallState.PatchedElsewhere ? PatchedElsewhereException.Text : null);
 
     /// <summary>Whether the game is patched without a backup in this Windows account, once it was looked at.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(BackupText), nameof(StatusText), nameof(StatusKind), nameof(ApplyProblem))]
-    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand))]
+    [NotifyPropertyChangedFor(nameof(BackupText), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(DetailsText), nameof(ApplyProblem))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand))]
     public partial InstallState State { get; set; }
 
     private DateTime _lookedAt;
@@ -280,11 +430,14 @@ public partial class MainWindowViewModel : ObservableObject
         Game = game;
         _settings.Game = game;
         var saved = _settings.For(game);
-        _patches = PatchCatalog.Create(game);
+        _patches = _catalog(game);
         saved.ApplyTo(_patches);
 
         foreach (var item in Items)
+        {
             item.PropertyChanged -= ItemChanged;
+            item.Settings.Changed -= ChoiceChanged;
+        }
         Groups.Clear();
         var icons = new IconCatalog(game);
         foreach (var group in _patches.GroupBy(PatchGroupViewModel.ColumnOf).OrderBy(g => g.Key))
@@ -295,12 +448,20 @@ public partial class MainWindowViewModel : ObservableObject
             }).ToList();
             Groups.Add(new PatchGroupViewModel(PatchGroupViewModel.TitleOf(group.Key), items));
         }
+        FoldersViewModel.Pair(Items.Select(i => i.Settings));
         foreach (var item in Items)
+        {
             item.PropertyChanged += ItemChanged;
+            item.Settings.Changed += ChoiceChanged;
+        }
 
         GamePath = _ownPath = saved.Path;
         Current = Items.FirstOrDefault();
-        Notice = null;
+        DropStaleSearch();
+        Notice = _returnedNotice = IsSearching ? null : _results.GetValueOrDefault(game);
+        // Notice does not change when neither game has one, but Game did.
+        OnPropertyChanged(nameof(HasDetails));
+        OnPropertyChanged(nameof(DetailsText));
         OnPropertyChanged(nameof(IsPoe1));
         OnPropertyChanged(nameof(IsPoe2));
         OnSelectionChanged();
@@ -356,7 +517,11 @@ public partial class MainWindowViewModel : ObservableObject
 
     partial void OnCurrentChanged(PatchItemViewModel? oldValue, PatchItemViewModel? newValue)
     {
-        if (oldValue is not null) oldValue.IsCurrent = false;
+        if (oldValue is not null)
+        {
+            oldValue.IsCurrent = false;
+            oldValue.Settings.Close();
+        }
         if (newValue is not null) newValue.IsCurrent = true;
         LoadCurrentSettings();
     }
@@ -364,7 +529,10 @@ public partial class MainWindowViewModel : ObservableObject
     private void ItemChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(PatchItemViewModel.IsSelected))
+        {
             OnSelectionChanged();
+            SaveSoon();
+        }
         else if (e.PropertyName == nameof(PatchItemViewModel.IsCurrent) && sender is PatchItemViewModel { IsCurrent: true } item)
             Current = item;
     }
@@ -373,6 +541,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(SelectedCount));
         OnPropertyChanged(nameof(ApplyText));
+        RefreshWaiting();
         ApplyCommand.NotifyCanExecuteChanged();
     }
 
@@ -396,6 +565,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         PatchedFiles = _backup?.PatchedCount ?? 0;
         LostFiles = _backup?.LostCount ?? 0;
+        MissingFiles = _backup?.MissingCount ?? 0;
     }
 
     /// <summary>
@@ -407,8 +577,11 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if (Notice is not null && (Notice == _replacedNotice || Notice == _foundNotice))
             Notice = null;
+        _stillPatched = 0;
         FileGame = null;
         State = InstallState.Known;
+        _replaced = 0;
+        RefreshWaiting();
         if (PathProblem is null)
             _replacedCheck = CheckReplacedAsync(_replacedCheck, GamePath.Trim(), Game, _backup);
     }
@@ -423,7 +596,8 @@ public partial class MainWindowViewModel : ObservableObject
         try
         {
             var changed = File.GetLastWriteTimeUtc(path);
-            var (found, count, fileGame, state) = await Task.Run(() => GameIndex.Check(path, game));
+            var check = await Task.Run(() => GameIndex.Check(path, game));
+            var (found, count, fileGame, state) = check;
             if (!Current())
                 return;
             if (backup is not null || found.Entries.Count > 0)
@@ -433,6 +607,8 @@ public partial class MainWindowViewModel : ObservableObject
             }
             FileGame = fileGame;
             (_lookedAt, State) = (changed, state);
+            _replaced = state == InstallState.Known ? count : 0;
+            RefreshWaiting();
             if (WrongGameText is null)
                 _ownPath = path;
             else if (_ownPath == path)
@@ -440,28 +616,93 @@ public partial class MainWindowViewModel : ObservableObject
             if (WrongGameText is { } wrong && CanReplaceNotice())
                 Notice = _replacedNotice = new Notice(NoticeKind.Warning, wrong);
             // The status bar says it below any notice.
-            if (state != InstallState.Known && Notice is not null && Notice == _foundNotice)
+            if (state != InstallState.Known && CanReplaceNotice())
                 Notice = null;
-            if (count > 0 && state == InstallState.Known && CanReplaceNotice())
-                Notice = _replacedNotice = new Notice(NoticeKind.Warning,
-                    $"{(count == 1 ? "1 patched file was" : $"{count:N0} patched files were")} replaced, probably by a game update. Apply again.");
+            if (IsSearching)
+                SearchSaw(check);
+            else if (count > 0 && state == InstallState.Known && CanReplaceNotice())
+                ShowReplaced(count, check.StillPatched, check.ReplacedBy);
         }
         catch (Exception)
         {
             // The check is only a convenience: Apply reports what is wrong with the game file.
         }
 
-        // What is wrong with a file matters more than that it was found.
-        bool CanReplaceNotice() => Notice is null || Notice == _foundNotice;
+        // What is wrong with a file matters more than that it was found, or than a result from before a switch of game.
+        bool CanReplaceNotice() => Notice is null || Notice == _foundNotice || Notice == _returnedNotice;
     }
 
+    internal void ShowReplaced(int count, int stillPatched, ReplacedBy by)
+    {
+        (_replaced, _stillPatched, _applyingWillNotHelp) = (count, stillPatched, by == ReplacedBy.LauncherAgain);
+        Notice = _replacedNotice = new Notice(NoticeKind.Warning, ReplacedText(count, by));
+        OnPropertyChanged(nameof(OffersReleases));
+    }
+
+    /// <summary>What the notice says about files that the game replaced (LL-2 to LL-4).</summary>
+    public static string ReplacedText(int count, ReplacedBy by) => by switch
+    {
+        ReplacedBy.Launcher => "Your launcher put its own files back, or they were verified.",
+        ReplacedBy.LauncherAgain => "Your launcher undoes the patches each time. Applying again will not help until there is a new PoeRedux.",
+        _ => $"{(count == 1 ? "1 patched file was" : $"{count:N0} patched files were")} replaced{(by == ReplacedBy.Unknown ? ", probably" : "")} by a game update. Apply again.",
+    };
+
+    private void ChoiceChanged(object? sender, EventArgs e)
+    {
+        RefreshWaiting();
+        SaveSoon();
+    }
+
+    /// <summary>Saves the choices once no change came for <see cref="SaveDelay"/>, so a crash does not cost them (SC-1).</summary>
+    public void SaveSoon()
+    {
+        if (_switchingGame)
+            return;
+        _playerChanged = true;
+        _savePending = true;
+        _saveTimer.Change(SaveDelay, Timeout.InfiniteTimeSpan);
+    }
+
+    /// <summary>Whether a change waits for <see cref="SaveDelay"/> to pass.</summary>
+    public bool SavePending => _savePending;
+
+    /// <summary>Saves a change that still waits; the timer calls it, and tests do.</summary>
+    public void SavePendingNow()
+    {
+        if (!_savePending)
+            return;
+        // Apply saves before its run, and reads the choices then; a save half way would only repeat that.
+        if (IsBusy)
+        {
+            _saveTimer.Change(SaveDelay, Timeout.InfiniteTimeSpan);
+            return;
+        }
+        SaveSettings();
+    }
+
+    /// <summary>Takes the choices from the window and writes them when they changed (SC-2).</summary>
     public void SaveSettings()
     {
+        if (IsRemoved)
+            return; // it would bring the folder back
+        _savePending = false;
+        _saveTimer.Change(Timeout.Infinite, Timeout.Infinite);
         var saved = _settings.For(Game);
         saved.Path = GamePath.Trim();
         saved.CaptureFrom(_patches, Items.Where(i => i.IsSelected).Select(i => i.Id));
+        // Choices that were only out of reach at the start stay in the file until the player makes new ones (SC-5).
+        if (_settings.WasUnreadable && !_playerChanged)
+            return;
         try { _settings.Save(); }
-        catch (IOException) { /* settings are a convenience; never block the user on them */ }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Settings are a convenience: never stop Apply or the close for them, and say so once (SC-3).
+            // A run's own result comes first; the next save says it.
+            if (_saveProblemShown || IsBusy || Notice is not (null or { Kind: NoticeKind.Success }))
+                return;
+            _saveProblemShown = true;
+            Notice = new Notice(NoticeKind.Warning, "Your choices cannot be saved: " + e.Message);
+        }
     }
 
     partial void OnGamePathChanged(string value)
@@ -470,6 +711,8 @@ public partial class MainWindowViewModel : ObservableObject
             return;
         if (!NeedsFile)
             Installs = [];
+        SaveSoon();
+        DropStaleSearch();
         LoadCurrentSettings();
         RefreshBackup();
         CheckReplaced();
@@ -481,7 +724,7 @@ public partial class MainWindowViewModel : ObservableObject
             _ = Current.Settings.LoadAsync(PathProblem is null ? GamePath.Trim() : null);
     }
 
-    private bool CanBrowse() => !IsBusy;
+    private bool CanBrowse() => CanChoose;
 
     [RelayCommand(CanExecute = nameof(CanBrowse))]
     private async Task BrowseAsync()
@@ -494,17 +737,23 @@ public partial class MainWindowViewModel : ObservableObject
             GamePath = path;
     }
 
-    private bool CanApply() => !IsBusy && SelectedCount > 0 && ApplyProblem is null;
+    private bool CanApply() => CanChoose && SelectedCount > 0 && ApplyProblem is null;
 
     [RelayCommand(CanExecute = nameof(CanApply))]
-    private async Task ApplyAsync()
+    private Task ApplyAsync() => ApplyPatchesAsync(Items.Where(i => i.IsSelected).Select(i => i.Patch).ToList());
+
+    /// <summary>Applies <paramref name="patches"/> and says whether the run came to its end.</summary>
+    /// <param name="round">For the log: the round of a search that this is.</param>
+    private async Task<bool> ApplyPatchesAsync(List<IPatch> patches, string? round = null)
     {
         SaveSettings();
-        var patches = Items.Where(i => i.IsSelected).Select(i => i.Patch).ToList();
+        var finished = false;
         var path = GamePath.Trim();
         var game = Game;
         using var log = RunLog.Start("apply", game.ToString());
         log.Line("file: " + path);
+        if (round is not null)
+            log.Line("search: " + round);
         log.Line("patches: " + string.Join(", ", patches.Select(p => p.Id)));
         foreach (var patch in patches.OfType<IPatchSettings>())
         {
@@ -514,8 +763,13 @@ public partial class MainWindowViewModel : ObservableObject
 
         await RunAsync(log, async progress =>
         {
-            Task<PatchResult> Run(bool notPatched) => Task.Run(() => GameIndex.Use(path, parsePaths: true,
-                index => PatchRunner.Run(index, patches, OpenBackup(log, game, path, index), progress, notPatched)));
+            var preflight = new Preflight(path, game, restoring: false, log.Line);
+            Task<PatchResult> Run(bool notPatched) => Task.Run(() =>
+            {
+                preflight.BeforeOpening();
+                return GameIndex.Use(path, parsePaths: true,
+                    index => PatchRunner.Run(index, patches, OpenBackup(log, game, path, index), progress, notPatched, preflight));
+            });
             PatchResult result;
             try
             {
@@ -533,18 +787,44 @@ public partial class MainWindowViewModel : ObservableObject
                 result = await Run(notPatched: true);
             }
             State = InstallState.Known;
+            if (BackupStore.Find(game, path) is { GameBundles: { } bundles } applied)
+                log.Line($"game bundles: {bundles[..Math.Min(12, bundles.Length)]}, put back without an update: {applied.PutBack}");
+            ChoiceMemory.Remember(patches, result);
+            PartReport.Show(patches, result);
+            SaveSettings();
+            foreach (var item in Items)
+            {
+                item.Settings.ShowGone();
+                item.Settings.ShowParts();
+            }
+            if (result.Planned is { } planned)
+                log.Line("planned files: " + string.Join(", ", patches.Zip(planned, (p, n) => $"{p.Id} {n}")));
             log.Line($"result: checked {result.FilesChecked}, written {result.FilesWritten}, restored {result.FilesRestored}, backed up {result.FilesBackedUp}, replaced by game {result.FilesReplacedByGame}");
             foreach (var note in patches.OfType<MonsterIcons>().SelectMany(p => p.Notes))
                 log.Line("monster-icons: " + note);
 
+            foreach (var (patch, parts) in MissingParts(patches, result))
+                log.Line($"{patch.Id}: found nothing: {string.Join(", ", parts)}");
+
             if (patches.Where(p => p.NothingChosen).ToList() is { Count: > 0 } empty)
                 log.Line("nothing chosen: " + string.Join(", ", empty.Select(p => p.Id)));
+            foreach (var (patch, error) in result.Failed ?? [])
+                log.Line($"failed: {patch.Id}: {error}");
             if (result.PatchesThatFoundNothing.Count > 0)
                 log.Line("found nothing: " + string.Join(", ", result.PatchesThatFoundNothing.Select(p => p.Id)));
             if (patches.OfType<UniqueItems>().SelectMany(p => p.Missing).ToList() is { Count: > 0 } missing)
                 log.Line("unique-items: not available: " + string.Join(", ", missing));
+            foreach (var patch in patches.OfType<IGameChoices>().Where(p => p.Memory.JustGone.Count > 0))
+                log.Line($"{((IPatch)patch).Id}: no longer in the game: {string.Join(", ", patch.Memory.JustGone)}");
+            // Only what was written: a patch that found nothing or failed is not in the game (AS-1, AS-6).
+            var failed = (result.Failed ?? []).Select(f => f.Patch).ToHashSet();
+            _settings.For(game).Applied = AppliedState.Of(path, patches.Where(p => !failed.Contains(p) && !result.PatchesThatFoundNothing.Contains(p)));
+            _replaced = 0;
+            SaveSettings();
+            finished = true;
             return AppliedNotice(patches, result);
         });
+        return finished;
     }
 
     public const string MaybePatchedQuestion = MaybePatchedException.Text
@@ -554,50 +834,119 @@ public partial class MainWindowViewModel : ObservableObject
     /// <summary>The status bar line after an Apply: what was done, then what needs the user's attention.</summary>
     public static Notice AppliedNotice(IReadOnlyList<IPatch> patches, PatchResult result)
     {
-        var empty = patches.Where(p => p.NothingChosen).ToList();
+        var failed = result.Failed ?? [];
+        var worked = patches.Except(failed.Select(f => f.Patch)).ToList();
+        var empty = worked.Where(p => p.NothingChosen).ToList();
         var used = patches.Count - empty.Count;
-        var applied = used - result.PatchesThatFoundNothing.Count;
-        var text = applied == used
-            ? $"Applied {Patches(applied)}, {Files(result.FilesWritten)} changed"
-            : $"Applied {applied} of {Patches(used)}, {Files(result.FilesWritten)} changed";
+        var applied = used - result.PatchesThatFoundNothing.Count - failed.Count;
+        var done = applied == used ? $"Applied {Patches(applied)}" : $"Applied {applied} of {Patches(used)}";
+        var text = $"{done}, {Files(result.FilesWritten)} changed";
         if (result.FilesRestored > 0)
             text += $", {result.FilesRestored:N0} restored";
         if (result.FilesReplacedByGame > 0)
             text += $", {result.FilesReplacedByGame:N0} re-patched after a game update";
 
         var kind = NoticeKind.Success;
-        var missing = patches.OfType<UniqueItems>().SelectMany(p => p.Missing).ToList();
-        // Unique Items with only missing items had nothing to look for; the line below says why.
-        var foundNothing = result.PatchesThatFoundNothing.Where(p => p is not UniqueItems { Missing.Count: > 0 }).ToList();
-        if (foundNothing.Count > 0)
+        // Each as the paragraph says it, with long lists cut, and whole for Details.
+        var things = new List<(string Text, string Whole)>();
+        void Add(string thing, string? whole = null) => things.Add((thing, whole ?? thing));
+        void Warn(string thing, string? whole = null)
         {
             kind = NoticeKind.Warning;
-            text += $". Nothing found for {string.Join(", ", foundNothing.Select(p => p.Name))}: wrong game or outdated PoE Redux";
+            Add(thing, whole);
         }
+
+        const int explained = 2;
+        for (var i = 0; i < failed.Count; i++)
+        {
+            var (patch, error) = failed[i];
+            // The app's own readers say what they miss. The text of any other error helps only a developer.
+            var why = $"{patch.Name} failed: " + (error is InvalidDataException ? error.Message.TrimEnd().TrimEnd('.') : "the log has the details");
+            var left = i < explained ? why : "";
+            if (i == failed.Count - 1)
+            {
+                if (failed.Count > explained)
+                    left = $"{Patches(failed.Count - explained)} more failed: the log has the details";
+                left += failed.Count == 1 ? ". Its changes are not in the game" : ". Their changes are not in the game";
+            }
+            Warn(left, why + ". Its changes are not in the game");
+        }
+        var missing = worked.OfType<UniqueItems>().SelectMany(p => p.Missing).ToList();
+        // Unique Items with only missing items had nothing to look for; the line below says why.
+        var foundNothing = result.PatchesThatFoundNothing.Where(p => p is not (UniqueItems { Missing.Count: > 0 } or FolderSweepPatch { HidesOnly: true })).ToList();
+        if (foundNothing.Count > 0)
+            Warn($"Nothing found for {string.Join(", ", foundNothing.Select(p => p.Name))}: wrong game or outdated PoE Redux");
+        foreach (var patch in result.PatchesThatFoundNothing.OfType<FolderSweepPatch>().Where(p => p.HidesOnly))
+            Warn($"{patch.Name}: none of the folders to hide has files in this game");
         if (missing.Count > 0)
         {
-            const int named = 3;
-            kind = NoticeKind.Warning;
-            text += $". {(missing.Count == 1 ? "1 selected unique is" : $"{missing.Count} selected uniques are")} not available in this game version: "
-                + string.Join(", ", missing.Take(named)) + (missing.Count > named ? $" and {missing.Count - named} more" : "");
+            var many = missing.Count == 1 ? "1 selected unique is" : $"{missing.Count} selected uniques are";
+            Warn($"{many} not available in this game version: {FirstOf(missing)}", $"{many} not available in this game version: {string.Join(", ", missing)}");
+        }
+        // Effects and Particles often keep the same folder.
+        var folders = patches.OfType<FolderSweepPatch>().Where(p => !p.HidesOnly).SelectMany(p => p.Memory.JustGone).Distinct(StringComparer.Ordinal).ToList();
+        if (folders.Count > 0)
+        {
+            string Gone(string names) => folders.Count == 1 ? $"1 folder you kept is no longer in the game: {names}. Its effects may be hidden"
+                : $"{folders.Count} folders you kept are no longer in the game: {names}. Their effects may be hidden";
+            Warn(Gone(FirstOf(folders)), Gone(string.Join(", ", folders)));
+        }
+        var shown = patches.OfType<FolderSweepPatch>().Where(p => p.HidesOnly).SelectMany(p => p.Memory.JustGone).Distinct(StringComparer.Ordinal).ToList();
+        if (shown.Count > 0)
+        {
+            string Gone(string names) => shown.Count == 1 ? $"1 folder you hide is no longer in the game: {names}. Its effects may show again"
+                : $"{shown.Count} folders you hide are no longer in the game: {names}. Their effects may show again";
+            Warn(Gone(FirstOf(shown)), Gone(string.Join(", ", shown)));
+        }
+        var lines = patches.OfType<ColorMods>().SelectMany(p => p.Memory.JustGone).ToList();
+        if (lines.Count > 0)
+            Warn(lines.Count == 1 ? "1 colored line is no longer in the game" : $"{lines.Count} colored lines are no longer in the game");
+        // A part of the last of the two, not a thing of its own.
+        if (patches.OfType<IGameChoices>().Any(p => p.Memory.JustGone.Any(p.IsDefaultChoice)))
+        {
+            const string hint = ". A newer PoeRedux may know the new place";
+            things[^1] = (things[^1].Text + hint, things[^1].Whole + hint);
+        }
+        // The rest of the patch works, so this alone is no warning.
+        foreach (var (patch, parts) in MissingParts(patches, result))
+        {
+            const int named = 6;
+            var whole = $"{patch.Name}: {(parts.Count == 1 ? parts[0] : $"{string.Join(", ", parts.SkipLast(1))} and {parts[^1]}")} found nothing";
+            Add(parts.Count > named ? $"{patch.Name}: {string.Join(", ", parts.Take(named))} and {parts.Count - named} more found nothing" : whole, whole);
         }
         if (empty.Count > 0)
         {
+            var last = empty[^1].Name;
+            Add(empty.Count == 1 ? $"{last} has nothing chosen"
+                : $"{string.Join(", ", empty.SkipLast(1).Select(p => p.Name))} and {last} have nothing chosen");
             // Turning off the last option is a way to take a patch out, so this is a warning only when nothing happened.
             if (used == 0 && result.FilesRestored == 0)
                 kind = NoticeKind.Warning;
-            var last = empty[^1].Name;
-            text += empty.Count == 1 ? $". {last} has nothing chosen"
-                : $". {string.Join(", ", empty.SkipLast(1).Select(p => p.Name))} and {last} have nothing chosen";
         }
-        return new Notice(kind, text);
+        return Notice.Of(kind, done, text, [.. things]);
+
+        static string FirstOf(List<string> names)
+        {
+            const int named = 3;
+            return string.Join(", ", names.Take(named)) + (names.Count > named ? $" and {names.Count - named} more" : "");
+        }
     }
+
+    // The parts that found nothing, of patches that did something. A patch that found nothing at all is reported as a whole.
+    private static IEnumerable<(IPatch Patch, IReadOnlyList<string> Parts)> MissingParts(IReadOnlyList<IPatch> patches, PatchResult result) =>
+        from patch in patches
+        where !result.PatchesThatFoundNothing.Contains(patch) && result.Failed?.Any(f => f.Patch == patch) != true
+        let missing = (patch as IPatchParts)?.Parts.Missing ?? []
+        where missing.Count > 0
+        select (patch, missing);
 
     private static BackupStore OpenBackup(RunLog log, PoeGame game, string path, LibBundle3.Index index)
     {
         var backup = BackupStore.Open(game, path, index);
         if (backup.Entries.Values.Count(e => e.Legacy) is > 0 and var old)
             log.Line($"backup: {old} originals from an old version have no hash and are not checked");
+        if (backup.GameBundles is { } bundles)
+            log.Line($"game bundles at the last apply: {bundles[..Math.Min(12, bundles.Length)]}, put back without an update: {backup.PutBack}");
         return backup;
     }
 
@@ -608,33 +957,91 @@ public partial class MainWindowViewModel : ObservableObject
             log.Line($"unknown bytes in PoE Redux's bundles: {files.Count} files: {string.Join(", ", files.Take(named))}{(files.Count > named ? ", ..." : "")}");
     }
 
+    public const string RebuiltWarning =
+        "The list of the backup was damaged and was made again from the saved originals. Files that a game update changed "
+        + "since PoeRedux patched them may be put back to an older version. Verify the game files in your launcher afterwards if the game does not start.";
+
     private bool CanRestore() => !IsBusy && HasBackup && PathProblem is null && State != InstallState.PatchedElsewhere;
 
     [RelayCommand(CanExecute = nameof(CanRestore))]
     private async Task RestoreAsync()
     {
+        // The player wants the game without patches, so a search has nothing more to try (FB-8).
+        if (await RestoreGameAsync() && IsSearching)
+            EndSearch(null);
+    }
+
+    /// <summary>Restores the game and says whether the run came to its end.</summary>
+    /// <param name="round">For the log: the round of a search that this is.</param>
+    private async Task<bool> RestoreGameAsync(string? round = null)
+    {
+        var finished = false;
         var path = GamePath.Trim();
         var game = Game;
+        // A list made from the archives has no hashes: it cannot tell a file the game updated from one it patched (BR-3).
+        if (_backup?.Repair == BackupRepair.Rebuilt
+            && (Window is null || !await Window.ConfirmAsync("Restore from a repaired backup?", RebuiltWarning, "Restore", "Cancel")))
+            return false;
         using var log = RunLog.Start("restore", game.ToString());
         log.Line("file: " + path);
+        if (round is not null)
+            log.Line("search: " + round);
+        if (_backup is { Repair: not BackupRepair.None } repaired)
+            log.Line("backup list: " + (repaired.Repair == BackupRepair.Previous ? "damaged, the previous one was used" : "damaged, rebuilt from the archives"));
         await RunAsync(log, async progress =>
         {
-            var result = await Task.Run(() => GameIndex.Use(path, parsePaths: false, index => PatchRunner.Restore(index, OpenBackup(log, game, path, index), progress)));
+            var preflight = new Preflight(path, game, restoring: true, log.Line);
+            var result = await Task.Run(() =>
+            {
+                preflight.BeforeOpening();
+                return GameIndex.Use(path, parsePaths: false, index => PatchRunner.Restore(index, OpenBackup(log, game, path, index), progress, preflight));
+            });
             log.Line($"result: restored {result.FilesRestored}, replaced by game {result.FilesReplacedByGame}, damaged in the backup {result.FilesDamaged}");
             LogUnknown(log, result.UnknownFiles ?? []);
-            var text = $"Restored {Files(result.FilesRestored)}";
+            // Restore clears what was remembered (AS-5). With files left patched, nothing is claimed until the next Apply.
+            var clean = result.UnknownFiles is not { Count: > 0 } && (BackupStore.Find(game, path)?.LostCount ?? 0) == 0;
+            _settings.For(game).Applied = clean ? AppliedState.Of(path, []) : null;
+            SaveSettings();
+            finished = true;
+            var done = $"Restored {Files(result.FilesRestored)}";
+            var text = done;
+            Notice Warning(string thing) => Notice.Of(NoticeKind.Warning, done, text, [(thing, thing)]);
             if (result.FilesReplacedByGame > 0)
                 text += $", {result.FilesReplacedByGame:N0} skipped (updated by the game)";
             if (result.UnknownFiles is { Count: > 0 })
-                return new Notice(NoticeKind.Warning, $"{text}. The game's files were damaged: verify them in your launcher. The backup is kept");
+                return Warning("The game's files were damaged: verify them in your launcher. The backup is kept");
             var lost = BackupStore.Find(game, path)?.LostCount ?? 0;
             if (lost > 0)
-                return new Notice(NoticeKind.Warning, $"{text}. {Files(lost)} still patched {(result.FilesDamaged > 0 ? "because the backup is damaged" : "without a backup")}: verify the game files in your launcher");
+                return Warning($"{Files(lost)} still patched {(result.FilesDamaged > 0 ? "because the backup is damaged" : "without a backup")}: verify the game files in your launcher");
+            // "Skipped" and "0 files" would sound as if something was left to do (UP-4). Verified files count as neither.
+            if (result.FilesReplacedByGame > 0 || result.FilesRestored == 0)
+                text = "The patches are out of the game" + (result.FilesRestored > 0 ? $". Restored {Files(result.FilesRestored)}" : "");
             return new Notice(NoticeKind.Success, text);
         });
+        return finished;
     }
 
-    private bool CanDeleteBackup() => !IsBusy && HasBackup;
+    public static string LeaveItQuestion(int files) =>
+        $"{Files(files)} {(files == 1 ? "is" : "are")} still patched. PoeRedux puts the originals back. Files that were replaced stay as they are now.";
+
+    /// <summary>
+    /// The user wants the game without the patches, as after verifying its files to be rid of them. Restore does that: what the
+    /// game replaced stays, and the backup goes, so that nothing asks again (UP-2).
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanRestore))]
+    private async Task LeaveItAsync()
+    {
+        // Restore asks by itself when the list was rebuilt.
+        if (_stillPatched > 0 && _backup?.Repair != BackupRepair.Rebuilt
+            && (Window is null || !await Window.ConfirmAsync("Take the patches out?", LeaveItQuestion(_stillPatched), "Restore them", "Cancel")))
+            return;
+        await RestoreAsync();
+    }
+
+    // The rounds of a search need the backup.
+    private bool CanDeleteBackup() => CanChoose && HasBackup;
+
+    private bool CanCheckBackup() => !IsBusy && HasBackup;
 
     public static string DeleteBackupWarning(int files) =>
         $"Restore original will no longer undo the patches to {Files(files)}. Verify integrity in Steam or PackCheck.exe can still bring the originals back. "
@@ -666,6 +1073,195 @@ public partial class MainWindowViewModel : ObservableObject
         RefreshBackup();
         Notice = new Notice(NoticeKind.Success, "Backup deleted. Verify the game files before you apply again");
     }
+
+    private CancellationTokenSource? _checkStop;
+
+    /// <summary>The backup is being checked. That only reads, so it can be stopped, also by closing the window.</summary>
+    [ObservableProperty] public partial bool IsChecking { get; set; }
+
+    [RelayCommand]
+    public void StopCheck() => _checkStop?.Cancel();
+
+    /// <summary>Compares every original in the backup with its hash (BC-4).</summary>
+    [RelayCommand(CanExecute = nameof(CanCheckBackup))]
+    private async Task CheckBackupAsync()
+    {
+        using var stop = _checkStop = new CancellationTokenSource();
+        var game = Game;
+        using var log = RunLog.Start("check", game.ToString());
+        (IsBusy, IsChecking) = (true, true);
+        Notice? notice;
+        Stage = "Checking the backup…";
+        ProgressIsIndeterminate = true;
+        var progress = new Progress<(int Done, int Total)>(p =>
+        {
+            if (!IsChecking)
+                return; // a report that came after the end
+            ProgressIsIndeterminate = false;
+            (ProgressMax, Progress) = (Math.Max(p.Total, 1), p.Done);
+            Stage = $"Backup {p.Done:N0}/{p.Total:N0}";
+        });
+        try
+        {
+            await _replacedCheck; // it may save the backup list
+            if (_backup is not { } backup)
+                return;
+            var check = await Task.Run(() => BackupCheck.Run(backup, progress, stop.Token));
+            log.Line($"result: good {check.Good}, missing {check.Missing.Count}, damaged {check.Damaged.Count}, cannot be checked {check.Unknown.Count}");
+            LogFirst(log, "missing", check.Missing);
+            LogFirst(log, "damaged", check.Damaged);
+            LogFirst(log, "cannot be checked", check.Unknown);
+            notice = CheckedNotice(check);
+        }
+        catch (OperationCanceledException)
+        {
+            log.Line("stopped");
+            notice = new Notice(NoticeKind.Success, "The check was stopped. Nothing was changed.");
+        }
+        catch (Exception e)
+        {
+            log.Line($"error: 0x{e.HResult:X8} {e}");
+            // Only a file that is in use is sure to be fine later (BC-7).
+            notice = new Notice(NoticeKind.Error, e is IOException && (e.HResult & 0xFFFF) is 32 or 33
+                ? "Another program is using the backup. Close it and check again."
+                : $"The backup could not be checked: {e.Message.TrimEnd().TrimEnd('.')}. The log has the details.");
+        }
+        finally
+        {
+            _checkStop = null;
+            (IsChecking, IsBusy) = (false, false);
+            Stage = "";
+        }
+        Notice = notice;
+    }
+
+    /// <summary>What a check of the backup found, and what to do (BC-5).</summary>
+    public static Notice CheckedNotice(BackupCheck check)
+    {
+        static string Originals(int count) => count == 1 ? "1 original" : $"{count:N0} originals";
+        if (check.Good == check.Total)
+            return new Notice(NoticeKind.Success, check.Good == 1 ? "The 1 original is good" : $"All {check.Good:N0} originals are good");
+        var things = new List<string>();
+        if (check.Missing.Count > 0)
+            things.Add($"{Originals(check.Missing.Count)} missing");
+        if (check.Damaged.Count > 0)
+            things.Add($"{Originals(check.Damaged.Count)} damaged");
+        if (things.Count > 0)
+            things[^1] += ". Click Restore original to put the others back, then verify the game files in your launcher";
+        if (check.Unknown.Count > 0)
+            things.Add($"{Originals(check.Unknown.Count)} cannot be checked, because the list has nothing to compare with");
+        return Notice.Of(NoticeKind.Warning, $"Checked {Originals(check.Total)}", $"{check.Good:N0} of {Originals(check.Total)} are good", [.. things.Select(t => (t, t))]);
+    }
+
+    private static void LogFirst(RunLog log, string what, IReadOnlyList<string> files)
+    {
+        const int named = 10;
+        if (files.Count > 0)
+            log.Line($"{what}: {string.Join(", ", files.Take(named))}{(files.Count > named ? ", ..." : "")}");
+    }
+
+    /// <summary>PoeRedux's files were deleted, and the app is about to close.</summary>
+    public bool IsRemoved { get; private set; }
+
+    /// <summary>What is restored before anything is deleted (LC-2).</summary>
+    public static string RemoveQuestion(IReadOnlyList<PatchedInstall> installs) =>
+        "PoeRedux first puts the originals back into:\n\n"
+        + string.Join("\n", installs.Select(i => $"\u2022 {i.Name}: {Files(i.Files)}"))
+        + "\n\nClose the game first. Then PoeRedux asks before it deletes its own files."
+        + (installs.Any(i => i.Rebuilt) ? "\n\n" + RebuiltWarning : "");
+
+    /// <summary>What is deleted, and what is not (LC-4, LC-5).</summary>
+    public static string DeleteFilesQuestion(string folder, string? exe) =>
+        $"This deletes your choices, settings and logs in {folder} and closes PoeRedux. No game needs them any more.\n\n"
+        + $"PoeRedux does not delete itself. To finish, delete {exe ?? "PoeRedux.exe"}.";
+
+    /// <summary>Restores every patched install, then deletes PoeRedux's own files and closes the app.</summary>
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private async Task RemoveFilesAsync()
+    {
+        if (Window is null)
+            return;
+        SaveSettings(); // the chosen game file tells where a moved game is
+        await _replacedCheck; // it may save a backup list
+        IReadOnlyList<PatchedInstall> installs;
+        try { installs = await Task.Run(() => Removal.Installs(_settings)); }
+        catch (Exception e)
+        {
+            Notice = new Notice(NoticeKind.Error, "Nothing was deleted: a backup cannot be read. " + e.Message);
+            return;
+        }
+        if (installs.Count > 0)
+        {
+            if (!await Window.ConfirmAsync("Remove PoeRedux's files?", RemoveQuestion(installs), "Restore the originals", "Cancel"))
+                return;
+            var failed = new List<(string, string)>();
+            using (var log = RunLog.Start("remove", "all"))
+                await RunAsync(log, progress => RestoreAllAsync(log, installs, failed, progress));
+            if (failed.Count > 0 || Notice is not { Kind: NoticeKind.Success })
+                return;
+        }
+        if (!await Window.ConfirmAsync("Delete PoeRedux's files?", DeleteFilesQuestion(Removal.Folder, System.Environment.ProcessPath), "Delete them", "Keep them"))
+            return;
+        try
+        {
+            IsRemoved = true;
+            var left = await Task.Run(Removal.DeleteFiles);
+            if (left.Count == 0)
+            {
+                Window.Close();
+                return;
+            }
+            IsRemoved = false;
+            Notice = new Notice(NoticeKind.Warning, $"{Files(left.Count)} could not be deleted, such as {left[0]}. Close other programs and try again");
+        }
+        catch (Exception e)
+        {
+            IsRemoved = false;
+            Notice = new Notice(NoticeKind.Error, "PoeRedux's files could not be deleted: " + e.Message);
+        }
+    }
+
+    // One after the other. An install that fails keeps its backup and does not stop the others (LC-3).
+    private async Task<Notice> RestoreAllAsync(RunLog log, IReadOnlyList<PatchedInstall> installs, List<(string, string)> failed, IProgress<PatchProgress> progress)
+    {
+        foreach (var install in installs)
+        {
+            log.Line($"install: {install.Game} {install.Path}, {install.Files} files");
+            try
+            {
+                var result = await Task.Run(() => Removal.Restore(install, progress, log.Line));
+                log.Line($"result: restored {result.FilesRestored}, replaced by game {result.FilesReplacedByGame}");
+                // Restore clears what was remembered (AS-5).
+                if (_settings.For(install.Game).Applied is { } applied && string.Equals(applied.Install, install.Path, StringComparison.OrdinalIgnoreCase))
+                    _settings.For(install.Game).Applied = AppliedState.Of(applied.Install, []);
+                // And a search has nothing more to try (FB-8).
+                if (_settings.For(install.Game).Search?.IsFor(install.Path!) == true)
+                    _settings.For(install.Game).Search = null;
+            }
+            catch (Exception e)
+            {
+                log.Line($"error: 0x{e.HResult:X8} {e}");
+                var why = e is InvalidOperationException ? e.Message : ErrorNotice(e, install.Path ?? "").Text;
+                var text = $"{install.Name}: {why.TrimEnd('.')}";
+                failed.Add((text, text));
+            }
+        }
+        SaveSettings();
+        RefreshSearch();
+        var restored = installs.Count - failed.Count;
+        var done = $"Restored {(restored == 1 ? "1 game" : $"{restored} games")}";
+        return failed.Count == 0 ? new Notice(NoticeKind.Success, done + ". PoeRedux's files are still there")
+            : Notice.Of(NoticeKind.Warning, done, done + ". Nothing else was deleted", failed);
+    }
+
+    [RelayCommand]
+    private void OpenReleases() => Window?.Open(ReleasesPage);
+
+    /// <summary>The answers to common questions (PQ-1).</summary>
+    public const string QuestionsPage = $"https://github.com/{GitHubUpdateChecker.Owner}/{GitHubUpdateChecker.Repository}#questions";
+
+    [RelayCommand]
+    private void OpenQuestions() => Window?.Open(QuestionsPage);
 
     /// <summary>Shows the button for a new version.</summary>
     public void OfferUpdate(GitHubUpdateChecker.UpdateInfo update)
@@ -744,19 +1340,31 @@ public partial class MainWindowViewModel : ObservableObject
     private async Task RunAsync(RunLog log, Func<IProgress<PatchProgress>, Task<Notice>> work)
     {
         IsBusy = true;
-        Notice = null;
+        var game = Game;
+        _results.Remove(game);
+        Notice = _returnedNotice = null;
+        // What the last Apply found is no longer true, whatever comes of this run.
+        foreach (var item in Items)
+        {
+            (item.Patch as IPatchParts)?.Parts.Clear();
+            item.Settings.ShowParts();
+        }
         Stage = "Reading index…";
         ProgressIsIndeterminate = true;
         Progress = 0;
-        var progress = new Progress<PatchProgress>(ShowProgress);
+        var progress = log.Stages(new Progress<PatchProgress>(ShowProgress));
         try
         {
             await _replacedCheck; // it has the game file open
+            await Task.WhenAll(Items.Select(i => i.Settings.Reading)); // and so does this
+            log.Stage("opening the game file");
             Notice = await work(progress);
         }
-        catch (InvalidOperationException e) when (e is LostBackupException or DamagedBackupException or DamagedGameException or WrongGameException or PatchedElsewhereException)
+        catch (InvalidOperationException e) when (e is PreflightException or LostBackupException or OtherPathException or DamagedBackupException or DamagedGameException or WrongGameException or PatchedElsewhereException)
         {
             log.Line("error: " + e.Message);
+            if (e is PreflightException { InnerException: { } cause })
+                log.Line($"error: 0x{cause.HResult:X8} {cause}");
             if (e is DamagedGameException damaged)
                 LogUnknown(log, damaged.Files);
             if (e is WrongGameException { FileGame: { } file })
@@ -767,16 +1375,23 @@ public partial class MainWindowViewModel : ObservableObject
         }
         catch (Exception e)
         {
-            log.Line("error: " + e);
-            Notice = new Notice(NoticeKind.Error, $"Error: {e.Message} Close the game and retry.");
+            log.Line($"error: 0x{e.HResult:X8} {e}");
+            Notice = ErrorNotice(e, GamePath.Trim());
         }
         finally
         {
+            if (Notice is { } ended)
+                _results[game] = ended;
             IsBusy = false;
             Stage = "";
             RefreshBackup();
+            RefreshWaiting();
         }
     }
+
+    /// <summary>The status bar line for an error: the next step, or for an unknown cause what failed. The log has the error itself.</summary>
+    public static Notice ErrorNotice(Exception error, string gamePath) => new(NoticeKind.Error,
+        ErrorAdvice.For(error, gamePath) ?? $"Error: {error.Message.TrimEnd().TrimEnd('.')}. The log has the details.");
 
     private void ShowProgress(PatchProgress p)
     {

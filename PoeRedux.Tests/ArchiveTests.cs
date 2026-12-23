@@ -56,6 +56,42 @@ public sealed class PatchedElsewhereTestsInGgpk : PatchedElsewhereTests, IDispos
     public void Dispose() => AsArchive = false;
 }
 
+public sealed class RightAdviceTestsInGgpk : RightAdviceTests, IDisposable
+{
+    public RightAdviceTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}
+
+public sealed class SecurityBlockTestsInGgpk : SecurityBlockTests, IDisposable
+{
+    public SecurityBlockTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}
+
+public sealed class GameCheckTestsInGgpk : GameCheckTests, IDisposable
+{
+    public GameCheckTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}
+
+public sealed class OneBadPatchTestsInGgpk : OneBadPatchTests, IDisposable
+{
+    public OneBadPatchTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}
+
+public sealed class BackupCheckTestsInGgpk : BackupCheckTests, IDisposable
+{
+    public BackupCheckTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}
+
+public sealed class FindBadPatchTestsInGgpk : FindBadPatchTests, IDisposable
+{
+    public FindBadPatchTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}
+
 /// <summary>What only an archive can get wrong.</summary>
 public sealed class ArchiveTests : IDisposable
 {
@@ -104,4 +140,34 @@ public sealed class ArchiveTests : IDisposable
         Assert.Equal(before["other.txt"], game.Snapshot()["other.txt"]);
         Assert.Equal(BackupStore.Hash(Text("a")), BackupStore.Hash(game.Read(A)!));
     }
+}
+
+public sealed class BackupRepairTestsInGgpk : BackupRepairTests, IDisposable
+{
+    public BackupRepairTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}
+
+public sealed class BackupRepairUpdateTestsInGgpk : BackupRepairUpdateTests, IDisposable
+{
+    public BackupRepairUpdateTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}
+
+public sealed class UndoneOnPurposeTestsInGgpk : UndoneOnPurposeTests, IDisposable
+{
+    public UndoneOnPurposeTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}
+
+public sealed class LauncherLoopTestsInGgpk : LauncherLoopTests, IDisposable
+{
+    public LauncherLoopTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}
+
+public sealed class RemovalTestsInGgpk : RemovalTests, IDisposable
+{
+    public RemovalTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
 }

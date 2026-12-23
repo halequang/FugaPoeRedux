@@ -3,8 +3,10 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PoeRedux.Patches;
 using PoeRedux.Patches.ModColors;
+using PoeRedux.Services;
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Text.Json.Nodes;
 
 namespace PoeRedux.ViewModels;
 
@@ -18,28 +20,83 @@ public abstract partial class SettingsViewModel : ObservableObject
     public string Description => Patch.Description;
 
     public virtual string Summary => "";
-    public virtual bool CanReset => Patch is IPatchSettings;
+
+    // The options from before the last Reset, until another change makes them stale (UR-2). The panel lives
+    // only as long as its game is shown and the app is open, so a game switch or a close drops it too.
+    private JsonObject? _beforeReset;
+    private bool _resetting;
+
+    /// <summary>Whether the patch has options, and so a Reset button.</summary>
+    public bool HasSettings => Patch is IPatchSettings;
+
+    /// <summary>Whether the patch has options away from the defaults, or a Reset to take back (UR-1, UR-3).</summary>
+    public bool CanReset => Patch is IPatchSettings settings && (_beforeReset is not null || settings.SaveSettings() is not null);
+
+    /// <summary>The button says what a click does: there is no question before a Reset, because it can be undone (UR-4).</summary>
+    public string ResetText => _beforeReset is null ? "Reset" : "Undo reset";
+
+    /// <summary>A read of the game file that this panel started. Apply and Restore wait for it.</summary>
+    public virtual Task Reading => Task.CompletedTask;
 
     /// <summary>Raised when a setting changes, so the row summary and the saved settings follow.</summary>
     public event EventHandler? Changed;
 
     protected void NotifyChanged()
     {
+        // A panel's own Reload can set its fields again; only a change by the player ends the undo.
+        if (!_resetting)
+            _beforeReset = null;
         OnPropertyChanged(nameof(Summary));
+        OnPropertyChanged(nameof(CanReset));
+        OnPropertyChanged(nameof(ResetText));
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
     [RelayCommand]
     private void Reset()
     {
-        if (Patch is IPatchSettings settings)
-            settings.ResetSettings();
-        Reload();
-        NotifyChanged();
+        if (Patch is not IPatchSettings settings)
+            return;
+        var undo = _beforeReset;
+        _resetting = true;
+        try
+        {
+            if (undo is null)
+            {
+                _beforeReset = settings.SaveSettings();
+                settings.ResetSettings();
+            }
+            else
+            {
+                // LoadSettings leaves options that the saved object does not name, so start from the defaults.
+                _beforeReset = null;
+                settings.ResetSettings();
+                settings.LoadSettings(undo.DeepClone().AsObject());
+            }
+            Reload();
+            NotifyChanged();
+        }
+        finally
+        {
+            _resetting = false;
+        }
     }
+
+    /// <summary>Whether Apply uses the patch. Its row sets this.</summary>
+    [ObservableProperty]
+    public partial bool IsOn { get; set; }
+
+    /// <summary>Called when another panel is shown instead of this one.</summary>
+    public virtual void Close() { }
 
     /// <summary>Reads every value back from the patch after it changed outside this view model.</summary>
     public abstract void Reload();
+
+    /// <summary>Called after an Apply, which may have found that some choices are no longer in the game.</summary>
+    public virtual void ShowGone() { }
+
+    /// <summary>Called when <see cref="PartReport.NoteOf"/> may say something else: after an Apply, and when the next run starts.</summary>
+    public virtual void ShowParts() { }
 
     /// <summary>Loads game data when the panel opens or the game file changes.</summary>
     public virtual Task LoadAsync(string? path) => Task.CompletedTask;
@@ -132,6 +189,19 @@ public sealed partial class MinimapViewModel : SettingsViewModel
     [ObservableProperty, NotifyPropertyChangedFor(nameof(EdgeBrush))]
     public partial double EdgeOpacityPercent { get; set; }
 
+    public string? RevealNote => _minimap.Parts.NoteOf(Minimap.RevealPart) is { } note ? "Whole minimap: " + char.ToLowerInvariant(note[0]) + note[1..] : null;
+    public string? BoundaryNote => _minimap.Parts.NoteOf(Minimap.BoundaryPart);
+    public string? FloorNote => _minimap.Parts.NoteOf(Minimap.FloorPart);
+    public string? EdgesNote => _minimap.Parts.NoteOf(Minimap.EdgesPart);
+
+    public override void ShowParts()
+    {
+        OnPropertyChanged(nameof(RevealNote));
+        OnPropertyChanged(nameof(BoundaryNote));
+        OnPropertyChanged(nameof(FloorNote));
+        OnPropertyChanged(nameof(EdgesNote));
+    }
+
     public IBrush WalkableBrush => new SolidColorBrush(WalkableColor, WalkableOpacityPercent / 100);
     public IBrush EdgeBrush => EdgeShade(EdgeColor, EdgeOpacityPercent / 100);
 
@@ -198,9 +268,13 @@ public sealed partial class SwitchItemViewModel(PatchSwitch patchSwitch, SwitchP
             if (value) patch.Off.Remove(patchSwitch.Id);
             else patch.Off.Add(patchSwitch.Id);
             OnPropertyChanged();
+            OnPropertyChanged(nameof(Note));
             changed();
         }
     }
+
+    /// <summary>What the last Apply could not do for this switch. Nothing while it is off.</summary>
+    public string? Note => IsOn ? patch.Parts.NoteOf(Id) : null;
 
     /// <summary>The icon this switch shows, for Monster Icons; null for switches without one.</summary>
     public IconPickerViewModel? Icon { get; init; }
@@ -208,6 +282,7 @@ public sealed partial class SwitchItemViewModel(PatchSwitch patchSwitch, SwitchP
     public void Refresh()
     {
         OnPropertyChanged(nameof(IsOn));
+        OnPropertyChanged(nameof(Note));
         Icon?.Refresh();
     }
 }
@@ -226,6 +301,8 @@ public sealed class SwitchesViewModel : SettingsViewModel
     public IReadOnlyList<SwitchItemViewModel> Switches { get; }
     public override string Summary => $"{Patch.OnSwitches.Count()} of {Patch.Switches.Count}";
 
+    public override void ShowParts() => Reload();
+
     public override void Reload()
     {
         foreach (var s in Switches)
@@ -233,8 +310,40 @@ public sealed class SwitchesViewModel : SettingsViewModel
     }
 }
 
+/// <summary>One row of the kept folders.</summary>
+public sealed partial class KeptFolderViewModel(string folder, FoldersViewModel list) : ObservableObject
+{
+    public string Folder => folder;
+
+    /// <summary>False for a folder that was just removed and that the other patch still keeps.</summary>
+    [ObservableProperty]
+    public partial bool IsKept { get; set; }
+
+    /// <summary>What the player should know: the folder is gone, or what the other patch does with it.</summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasNote))]
+    public partial string? Note { get; set; }
+
+    /// <summary>The button next to the note, or null for none.</summary>
+    [ObservableProperty]
+    public partial string? NoteAction { get; set; }
+
+    public bool HasNote => Note is not null;
+
+    [RelayCommand]
+    private void Remove() => list.Remove(folder);
+
+    /// <summary>Does in the other patch what was done here: keeps the folder, or stops keeping it.</summary>
+    [RelayCommand]
+    private void FollowInOther() => list.FollowInOther(folder);
+}
+
+/// <summary>The kept folders of a patch. Effects and Particles know each other: see <see cref="Pair"/>.</summary>
 public sealed partial class FoldersViewModel : SettingsViewModel
 {
+    // Folders removed here that the other patch still keeps: their rows stay until the panel closes.
+    private readonly HashSet<string> _removed = new(StringComparer.Ordinal);
+    private FoldersViewModel? _other;
+
     public FoldersViewModel(FolderSweepPatch patch) : base(patch)
     {
         Patch = patch;
@@ -242,37 +351,330 @@ public sealed partial class FoldersViewModel : SettingsViewModel
     }
 
     public new FolderSweepPatch Patch { get; }
-    public ObservableCollection<string> Kept { get; } = [];
+    public ObservableCollection<KeptFolderViewModel> Kept { get; } = [];
+    public int KeptCount => Patch.Listed.Count;
     public string Root => Patch.Root + "/";
-    public override string Summary => $"{Patch.Kept.Count} kept";
+    public override string Summary => !HasChoices ? $"{Patch.Kept.Count} kept"
+        : Patch.HidesOnly ? Patch.Hidden.Count switch { 0 => "hides nothing", 1 => "hides 1 folder", var count => $"hides {count} folders" }
+        : Patch.Choice == KeptChoice.Custom ? $"Custom, {Patch.Kept.Count} kept"
+        : Patch.Choice.ToString();
+
+    /// <summary>Whether the patch offers Clean, Safe and Custom.</summary>
+    public bool HasChoices => Patch.SafeKept.Count > 0;
+
+    // The player's own list, so that a click on Custom brings it back after Clean, Safe or Reset (EP-7).
+    // It lives as long as the panel, like the undo of a Reset.
+    private string[]? _custom;
+
+    public bool IsClean { get => Patch.Choice == KeptChoice.Clean; set => Choose(value, KeptChoice.Clean); }
+    public bool IsSafe { get => Patch.Choice == KeptChoice.Safe; set => Choose(value, KeptChoice.Safe); }
+    public bool IsCustom { get => Patch.Choice == KeptChoice.Custom; set => Choose(value, KeptChoice.Custom); }
+
+    public bool IsOnly { get => Patch.Choice == KeptChoice.Only; set => Choose(value, KeptChoice.Only); }
+
+    /// <summary>Custom needs a list: the one in use, or the last one before another choice.</summary>
+    public bool CanCustom => _custom is not null;
+
+    public string ChoiceText => Patch.Choice switch
+    {
+        KeptChoice.Clean => "Hides the most. The folders below are left as they are.",
+        KeptChoice.Safe => "Also shows attacks and modifiers of monsters. This can cost frames per second.",
+        KeptChoice.Only when Patch.NothingChosen => "Nothing is hidden yet. Find a folder below and hide it.",
+        KeptChoice.Only => "Hides only the folders below. Everything else stays as it is.",
+        _ => "Your own list. After Clean or Safe, Custom brings it back until you close PoE Redux.",
+    };
+
+    /// <summary>With Safe here and Clean in the other patch, half of what monsters cast is still hidden.</summary>
+    public string? SafeNote => Patch.Choice == KeptChoice.Safe && OtherIsClean ? $"{_other!.Name} is on Clean and still hides part of them." : null;
+    public string SafeAction => $"Use Safe in {_other?.Name} too";
+
+    private bool OtherIsClean => _other is { IsOn: true, Patch.Choice: KeptChoice.Clean };
+
+    /// <summary>The game draws one effect from the files of both patches, so one alone hides half of it.</summary>
+    public string? OnlyNote => !Patch.HidesOnly || _other is null ? null
+        : !_other.IsOn ? $"{_other.Name} is off, so its part of these effects stays."
+        : !_other.Patch.HidesOnly ? $"{_other.Name} still hides everything except its own list."
+        : null;
+    public string? OnlyAction => OnlyNote is null || _other!.Patch.HidesOnly ? null : $"Hide only these in {_other.Name} too";
+
+    /// <summary>Adds the folders to the other list and uses it. What was on that list stays (HO-2).</summary>
+    [RelayCommand]
+    private void OnlyInOther()
+    {
+        if (_other is null)
+            return;
+        _other.Patch.Hidden.UnionWith(Patch.Hidden.Where(_other.Patch.CanHaveFilesIn));
+        _other.Choose(true, KeptChoice.Only);
+    }
+
+    // The other patch while both lists mean the same. Otherwise a folder to hide would land among those it keeps.
+    private FoldersViewModel? Peer => _other?.Patch.HidesOnly == Patch.HidesOnly ? _other : null;
+
+    [RelayCommand]
+    private void SafeInOther() => _other?.Choose(true, KeptChoice.Safe);
+
+    private void Choose(bool chosen, KeptChoice choice)
+    {
+        // A radio button also reports that it was switched off.
+        if (!chosen || choice == Patch.Choice)
+            return;
+        if (choice != KeptChoice.Custom)
+        {
+            Patch.Choice = choice;
+        }
+        else if (_custom is not null)
+        {
+            Patch.HidesOnly = false;
+            Patch.Kept.Clear();
+            Patch.Kept.UnionWith(_custom);
+        }
+        _removed.Clear();
+        Search();
+        Refresh();
+        NotifyChanged();
+    }
+
+    /// <summary>Lets the panels of two patches that draw the same effects keep a folder in both.</summary>
+    public static void Pair(IEnumerable<SettingsViewModel> panels)
+    {
+        var folders = panels.OfType<FoldersViewModel>().ToList();
+        var source = new FolderSource(folders.ConvertAll(f => f.Patch));
+        foreach (var panel in folders)
+        {
+            panel._source = source;
+            source.Read += (_, _) => panel.Search();
+        }
+        foreach (var panel in folders)
+        {
+            if (folders.Find(f => f.Patch.Id == panel.Patch.PartnerId) is not { } other)
+                continue;
+            panel._other = other;
+            other.Changed += (_, _) => panel.Refresh();
+            other.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(IsOn))
+                    panel.Refresh();
+            };
+            panel.Refresh();
+        }
+    }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(AddCommand))]
+    [NotifyPropertyChangedFor(nameof(WrongList), nameof(ShowAlso), nameof(CanAlso))]
     public partial string NewFolder { get; set; } = "";
 
-    private bool CanAdd() => NewFolder.Trim().TrimEnd('/') is var f && f.StartsWith(Root, StringComparison.Ordinal) && f.Length > Root.Length && !Patch.Kept.Contains(f);
+    // The folders of the game, shared with the other panels. Null for a panel on its own, as in tests.
+    private FolderSource? _source;
+
+    public override Task Reading => _source?.Reading ?? Task.CompletedTask;
+
+    /// <summary>Whether the panel shows what the search found instead of the kept folders.</summary>
+    public bool IsSearching => _source is not null && Typed.Length > 0;
+
+    public string ListTitle => IsSearching ? "FOLDERS IN THE GAME" : Patch.HidesOnly ? "HIDDEN FOLDERS" : "KEPT FOLDERS";
+    public string ListCount => !IsSearching ? $"{KeptCount}" : _source!.For(Patch) is null ? "" : $"{_matches.Count:N0}";
+
+    private IReadOnlyList<GameFolder> _matches = [];
+
+    /// <summary>The first folders the search found.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<FoundFolderViewModel> Found { get; set; } = [];
+
+    /// <summary>Why the list is empty, or how many it leaves out.</summary>
+    [ObservableProperty]
+    public partial string? SearchNote { get; set; }
+
+    partial void OnNewFolderChanged(string value) => Search();
+
+    [RelayCommand]
+    private void ClearSearch() => NewFolder = "";
+
+    private void Search()
+    {
+        var folders = IsSearching ? _source!.For(Patch) : null;
+        _matches = folders is null ? [] : GameFolders.Find(folders, Typed);
+        Found = _matches.Take(GameFolders.MaxShown).Select(f => new FoundFolderViewModel(f, this) { KeptBy = Patch.ListedBy(f.Path) }).ToArray();
+        SearchNote = !IsSearching ? null
+            : _source!.Path is null ? "Choose the game file to search its folders. A full path can be added without it."
+            : _source.Error is { } error ? "Cannot read the folders of the game: " + error
+            : folders is null ? "Reading the folders of the game. This takes a few seconds…"
+            : _matches.Count == 0 ? $"{Name} has no files in a folder like this.{MatchesInOther()}"
+            : _matches.Count > Found.Count ? $"And {_matches.Count - Found.Count:N0} more. Another word makes the list shorter."
+            : null;
+        foreach (var name in (string[])[nameof(IsSearching), nameof(ListTitle), nameof(ListCount)])
+            OnPropertyChanged(name);
+    }
+
+    private string MatchesInOther() =>
+        _other is not null && _source!.For(_other.Patch) is { } folders && GameFolders.Find(folders, Typed).Count is > 0 and var count
+            ? $" {_other.Name} has {(count == 1 ? "1" : $"{count:N0}")}." : "";
+
+    /// <summary>The files of the same folder in the other patch, as text to add to the own number.</summary>
+    internal string CountInOther(string folder) =>
+        _other is not null && _source?.For(_other.Patch)?.FirstOrDefault(f => f.Path == folder) is { } same
+            ? $", {same.Files:N0} in {_other.Name}" : "";
+
+    public override Task LoadAsync(string? path)
+    {
+        if (_source is not null)
+        {
+            _source.Path = path;
+            _source.Retry();
+            Search();
+        }
+        return Task.CompletedTask;
+    }
+
+    /// <summary>Whether Add also keeps the folder in the other patch.</summary>
+    [ObservableProperty]
+    public partial bool AddToBoth { get; set; } = true;
+
+    public string AlsoText => $"Also in {_other?.Name}";
+    public bool ShowAlso => Peer is not null && WrongList is null;
+    public bool CanAlso => !Typed.StartsWith(Root, StringComparison.Ordinal) || _other?.Patch.CanHaveFilesIn(Typed) == true;
+
+    /// <summary>Says so when the typed folder has files of the other patch only.</summary>
+    public string? WrongList => _other is not null && !Patch.CanHaveFilesIn(Typed) && _other.Patch.CanHaveFilesIn(Typed)
+        ? $"{Name} has no files there. Add it in {_other.Name}."
+        : null;
+
+    // The game's paths are in lowercase with '/'; a pasted one may not be.
+    private string Typed => NewFolder.Trim().Replace('\\', '/').TrimEnd('/').ToLowerInvariant();
+
+    private bool CanAdd() => Typed.Length > Root.Length && Patch.CanHaveFilesIn(Typed) && !Patch.Listed.Contains(Typed);
 
     [RelayCommand(CanExecute = nameof(CanAdd))]
     private void Add()
     {
-        Patch.Kept.Add(NewFolder.Trim().TrimEnd('/'));
+        var folder = Typed;
         NewFolder = "";
-        Reload();
+        Keep(folder);
+    }
+
+    /// <summary>Puts a folder on the list in use, and on that of the other patch when the box says so. A search stays open, to choose more.</summary>
+    internal void Keep(string folder)
+    {
+        Patch.Listed.Add(folder);
+        _removed.Remove(folder);
+        if (AddToBoth && Peer is { } other && other.Patch.CanHaveFilesIn(folder))
+            other.Set(folder, keep: true);
+        Refresh();
         NotifyChanged();
     }
 
-    [RelayCommand]
-    private void Remove(string folder)
+    internal void Remove(string folder)
     {
-        Patch.Kept.Remove(folder);
-        Reload();
+        Patch.Listed.Remove(folder);
+        if (Peer?.Patch.Listed.Contains(folder) == true)
+            _removed.Add(folder);
+        Refresh();
         NotifyChanged();
+    }
+
+    internal void FollowInOther(string folder) => Peer?.Set(folder, keep: Patch.Listed.Contains(folder));
+
+    // A change made from the other panel, which refreshes itself through Changed.
+    private void Set(string folder, bool keep)
+    {
+        if (keep ? !Patch.Listed.Add(folder) : !Patch.Listed.Remove(folder))
+            return;
+        Refresh();
+        NotifyChanged();
+    }
+
+    /// <summary>How many kept folders the game no longer has, or null when none.</summary>
+    public string? GoneText => Patch.HidesOnly ? GoneFolders.Count() switch
+    {
+        0 => null,
+        1 => "1 hidden folder is no longer in the game",
+        var count => $"{count} hidden folders are no longer in the game",
+    } : GoneFolders.Count() switch
+    {
+        0 => null,
+        1 => "1 kept folder is no longer in the game",
+        var count => $"{count} kept folders are no longer in the game",
+    };
+
+    private IEnumerable<string> GoneFolders => Patch.Listed.Where(Patch.Memory.IsGone);
+
+    /// <summary>What taking a folder off the list means.</summary>
+    public string StopText => Patch.HidesOnly ? "Stop hiding" : "Stop keeping";
+
+    [RelayCommand]
+    private void RemoveGone()
+    {
+        foreach (var folder in GoneFolders.ToList())
+            Remove(folder);
+    }
+
+    public override void ShowGone() => Refresh();
+
+    public override void Close()
+    {
+        _removed.Clear();
+        Refresh();
     }
 
     public override void Reload()
     {
-        Kept.Clear();
-        foreach (var folder in Patch.Kept)
-            Kept.Add(folder);
+        _removed.Clear();
+        Refresh();
     }
+
+    // Changes only the rows that differ, so that the list stays where the player scrolled it.
+    private void Refresh()
+    {
+        if (Patch.KeptAs == KeptChoice.Custom)
+            _custom = [.. Patch.Kept];
+        _removed.RemoveWhere(f => Patch.Listed.Contains(f) || Peer?.Patch.Listed.Contains(f) != true);
+        // Folders that are gone come first: they need a decision.
+        var folders = Patch.Listed.Concat(_removed).OrderByDescending(IsGone).ThenBy(f => f, StringComparer.Ordinal).ToList();
+        var shown = folders.ToHashSet(StringComparer.Ordinal);
+        for (var i = Kept.Count - 1; i >= 0; i--)
+        {
+            if (!shown.Contains(Kept[i].Folder))
+                Kept.RemoveAt(i);
+        }
+        for (var i = 0; i < folders.Count; i++)
+        {
+            if (i == Kept.Count || Kept[i].Folder != folders[i])
+            {
+                if (Kept.FirstOrDefault(k => k.Folder == folders[i]) is { } row)
+                    Kept.Move(Kept.IndexOf(row), i);
+                else
+                    Kept.Insert(i, new KeptFolderViewModel(folders[i], this));
+            }
+            Describe(Kept[i]);
+        }
+        foreach (var row in Found)
+            row.KeptBy = Patch.ListedBy(row.Folder);
+        OnPropertyChanged(nameof(KeptCount));
+        OnPropertyChanged(nameof(ListCount));
+        OnPropertyChanged(nameof(GoneText));
+        foreach (var name in (string[])[nameof(IsClean), nameof(IsSafe), nameof(IsCustom), nameof(IsOnly), nameof(CanCustom), nameof(ChoiceText), nameof(SafeNote),
+            nameof(OnlyNote), nameof(OnlyAction), nameof(ListTitle), nameof(StopText), nameof(ShowAlso)])
+            OnPropertyChanged(name);
+    }
+
+    private bool IsGone(string folder) => Patch.Listed.Contains(folder) && Patch.Memory.IsGone(folder);
+
+    private void Describe(KeptFolderViewModel row)
+    {
+        row.IsKept = Patch.Listed.Contains(row.Folder);
+        (row.Note, row.NoteAction) = IsGone(row.Folder) ? ("No longer in the game.", null)
+            : Peer is not { } other ? (null, null)
+            : !row.IsKept ? ($"Still {(Patch.HidesOnly ? "hidden" : "kept")} in {other.Name}.", $"Also stop in {other.Name}")
+            : Patch.HidesOnly ? (ShownByOther(row.Folder) ? ($"{other.Name} still shows its {other.Name.ToLowerInvariant()}.", $"Hide in {other.Name}") : (null, null))
+            : HiddenByOther(row.Folder) ? ($"{other.Name} still hides its {other.Name.ToLowerInvariant()}.", $"Keep in {other.Name}")
+            : (null, null);
+    }
+
+    private bool ShownByOther(string folder) =>
+        _other is { IsOn: true } && _other.Patch.CanHaveFilesIn(folder) && _other.Patch.LeavesAlone(folder);
+
+    // Only for folders the player added: the built-in lists differ in places on purpose, and SafeNote speaks for Safe.
+    private bool HiddenByOther(string folder) =>
+        _other is { IsOn: true } && _other.Patch.CanHaveFilesIn(folder) && !_other.Patch.LeavesAlone(folder)
+        && !Patch.DefaultKept.Contains(folder) && !(SafeNote is not null && Patch.SafeKept.Contains(folder));
 }

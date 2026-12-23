@@ -19,9 +19,28 @@ internal static class Program
             Debugging.RenderMode.Start(args);
             return;
         }
+        if (args.Length > 1 && args[0] == "--data")
+            Debugging.DataFolder.Use(args[1]);
 #endif
-        BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => Services.RunLog.Crash(e.ExceptionObject);
+        // Before anything reads the settings or the game: two copies would work against each other.
+        var updated = args.Contains(Services.AppUpdater.UpdatedArgument);
+        switch (OneWindow.Open(TimeSpan.FromSeconds(updated ? 15 : 3), out var window, updated))
+        {
+            case OneWindow.Start.Shown:
+                return;
+            case OneWindow.Start.NoAnswer:
+                OneWindow.SayNoAnswer();
+                return;
+        }
+        using (Window = window)
+            BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+        if (App.WasRemoved)
+            Services.Removal.Finish(OneWindow.LockPath);
     }
+
+    /// <summary>What answers a second start. Null in the previewer and in render mode.</summary>
+    internal static OneWindow? Window { get; private set; }
 
     // Also used by the XAML previewer.
     public static AppBuilder BuildAvaloniaApp() =>

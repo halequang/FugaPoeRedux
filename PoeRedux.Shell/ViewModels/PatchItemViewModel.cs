@@ -9,7 +9,7 @@ public partial class PatchItemViewModel : ObservableObject
     public PatchItemViewModel(IPatch patch, SettingsViewModel settings)
     {
         Patch = patch;
-        Notes = PatchNotes.For(patch.Id);
+        (Notes, Details) = PatchNotes.For(patch.Id);
         Settings = settings;
         settings.Changed += (_, _) => OnPropertyChanged(nameof(Summary));
     }
@@ -20,15 +20,26 @@ public partial class PatchItemViewModel : ObservableObject
     public string Name => Patch.Name;
     public string Description => Patch.Description;
 
-    /// <summary>What the patch changes in the game files, shown above its settings.</summary>
+    /// <summary>What the player sees and may miss, shown above the settings (PN-1).</summary>
     public string Notes { get; }
 
+    /// <summary>Which game files the patch changes, in a part that starts closed (PN-2).</summary>
+    public string Details { get; }
+
     /// <summary>Short state shown at the end of the row, such as "zoom 2.4".</summary>
-    public string Summary => IsSelected && Patch.NothingChosen ? "nothing chosen" : Settings.Summary;
+    public string Summary => (IsSelected && Patch.NothingChosen ? "nothing chosen" : Settings.Summary) is var text && Waits
+        ? (text.Length > 0 ? text + " · not applied yet" : "not applied yet")
+        : text;
+
+    /// <summary>Whether the switch or options differ from what the last Apply put into the game (AS-2). The window sets it.</summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(Summary))]
+    public partial bool Waits { get; set; }
 
     /// <summary>Whether Apply uses this patch.</summary>
     [ObservableProperty, NotifyPropertyChangedFor(nameof(Summary))]
     public partial bool IsSelected { get; set; }
+
+    partial void OnIsSelectedChanged(bool value) => Settings.IsOn = value;
 
     /// <summary>Whether this row's settings are shown.</summary>
     [ObservableProperty]

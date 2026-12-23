@@ -196,6 +196,7 @@ public class LostBackupTests
         using var game = new TestGame(Files());
         game.Apply(Append("1", A));
         File.Delete(Path.Combine(BackupStore.BackupDirectory, "poe1.backup.json"));
+        File.Delete(Path.Combine(BackupStore.BackupDirectory, "poe1.backup.json.previous")); // as old versions left it
         game.CountReplaced(); // takes the archives over
         Assert.True(game.Backup!.Find(A)!.Legacy);
         game.Backup.DeleteOriginals();

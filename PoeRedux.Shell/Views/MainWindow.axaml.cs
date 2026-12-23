@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Media.TextFormatting;
 using Avalonia.Platform.Storage;
 using Avalonia.VisualTree;
 using PoeRedux.Services;
@@ -22,16 +23,52 @@ public partial class MainWindow : Window, IWindowServices
             if (DataContext is not MainWindowViewModel vm)
                 return;
             vm.Window = this;
+            vm.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName is nameof(MainWindowViewModel.StatusText) or nameof(MainWindowViewModel.HasDetails))
+                    FitStatus();
+                if (e.PropertyName == nameof(MainWindowViewModel.IsBusy) && vm.IsBusy)
+                    DetailsButton.Flyout?.Hide();
+            };
             FitToScreen(vm.WindowSize);
         };
+        StatusArea.SizeChanged += (_, _) => FitStatus();
         Closing += OnClosing;
         Opened += (_, _) => MatchTitleBar();
         Activated += (_, _) => ViewModel?.LookAgain();
         PropertyChanged += (_, e) =>
         {
-            if (e.Property == WindowStateProperty)
-                ShowWindowState();
+            if (e.Property != WindowStateProperty)
+                return;
+            if (WindowState == WindowState.Minimized)
+                _beforeMinimized = e.GetOldValue<WindowState>();
+            ShowWindowState();
         };
+    }
+
+    // Measures the whole text against the room without the Details button, so that the button cannot change the answer.
+    private void FitStatus()
+    {
+        const double rounding = 4;
+        if (ViewModel is not { } vm || StatusArea.Bounds.Width <= 0)
+            return;
+        var room = Math.Max(0, StatusArea.Bounds.Width - StatusLine.Bounds.X - rounding);
+        using var layout = new TextLayout(vm.StatusText, new Typeface(StatusLine.FontFamily, StatusLine.FontStyle, StatusLine.FontWeight),
+            StatusLine.FontSize, null, textWrapping: TextWrapping.Wrap, maxWidth: room);
+        vm.StatusFits = layout.TextLines.Count <= StatusLine.MaxLines;
+        DetailsButton.Measure(Size.Infinity);
+        StatusLine.MaxWidth = Math.Max(0, room - (vm.HasDetails ? DetailsButton.DesiredSize.Width : 0));
+    }
+
+    private WindowState _beforeMinimized;
+
+    /// <summary>Shows the window again as it was, in front of the others. The user started PoeRedux a second time.</summary>
+    public void BringToFront()
+    {
+        if (WindowState == WindowState.Minimized)
+            WindowState = _beforeMinimized;
+        // An open question blocks the window, so that comes to the front with it.
+        (OwnedWindows.LastOrDefault(w => w.IsVisible) ?? this).Activate();
     }
 
     // The size the window opened with, and the one it had before it was maximized.
@@ -128,8 +165,10 @@ public partial class MainWindow : Window, IWindowServices
     {
         if (ViewModel is not { } vm)
             return;
+        if (vm.IsChecking)
+            vm.StopCheck(); // it only reads
         // Closing now would stop the game index save half way.
-        if (vm.IsBusy && !vm.IsDownloading)
+        else if (vm.IsBusy && !vm.IsDownloading)
         {
             e.Cancel = true;
             return;
@@ -167,6 +206,15 @@ public partial class MainWindow : Window, IWindowServices
 
     public Task<bool> ConfirmAsync(string title, string message, string confirm, string cancel) =>
         new ConfirmDialog(title, message, confirm, cancel).ShowDialog<bool>(this);
+
+    private void OnReportClick(object? sender, RoutedEventArgs e)
+    {
+        DetailsButton.Flyout?.Hide();
+        ViewModel?.ReportCommand.Execute(null);
+    }
+
+    public Task ShowReportAsync(string report, string issuePage) =>
+        new ReportDialog(report, () => Open(issuePage)).ShowDialog(this);
 
     public void Open(string pathOrUrl)
     {
