@@ -852,6 +852,23 @@ public sealed class BackupStore
     /// <summary>Deletes every archive and the list of this backup. Other installs keep theirs.</summary>
     public void Delete() => DeleteFiles(keepList: false);
 
+    // The files that deleting the originals removes, besides the small list.
+    private bool HoldsOriginals(string name) => GetArchiveNumber(name, _prefix) > 0
+        || (_damaged.Count == 0 && name.EndsWith(".zip.broken", StringComparison.OrdinalIgnoreCase))
+        || name.EndsWith(".zip.tmp", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The bytes that <see cref="DeleteOriginals"/> frees, read from the file system without opening an archive (BZ-3). 0 when that fails.
+    /// </summary>
+    public long ArchiveBytes()
+    {
+        try
+        {
+            return new DirectoryInfo(_folder).EnumerateFiles(_prefix + ".*").Where(f => HoldsOriginals(f.Name)).Sum(f => f.Length);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return 0; }
+    }
+
     private void DeleteFiles(bool keepList)
     {
         if (!Directory.Exists(_folder))
@@ -859,12 +876,10 @@ public sealed class BackupStore
         foreach (var path in Directory.GetFiles(_folder, _prefix + ".*"))
         {
             var name = Path.GetFileName(path);
-            if (GetArchiveNumber(name, _prefix) > 0
+            if (HoldsOriginals(name)
                 || (!keepList && name.Equals(_prefix + ".backup.json", StringComparison.OrdinalIgnoreCase))
                 // It names originals that are gone now, also when the list stays.
                 || name.Equals(_prefix + ".backup.json.previous", StringComparison.OrdinalIgnoreCase)
-                || (_damaged.Count == 0 && name.EndsWith(".zip.broken", StringComparison.OrdinalIgnoreCase))
-                || name.EndsWith(".zip.tmp", StringComparison.OrdinalIgnoreCase)
                 || name.EndsWith(".backup.json.tmp", StringComparison.OrdinalIgnoreCase))
             {
                 BusyFile.TryDelete(path);

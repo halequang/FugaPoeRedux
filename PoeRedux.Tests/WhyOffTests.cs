@@ -51,7 +51,7 @@ public class WhyOffTests
         Assert.False(window.ApplyCommand.CanExecute(null));
         Assert.Equal(MainWindowViewModel.NoPatchText + MainWindowViewModel.TakeOutText, window.ApplyTip);
         Assert.True(window.RestoreCommand.CanExecute(null));
-        Assert.Equal("Delete the backup", window.DeleteTip);
+        Assert.Equal("Delete the backup and free less than 1 MB", window.DeleteTip);
     }
 
     [Fact]
