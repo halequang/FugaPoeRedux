@@ -1211,6 +1211,12 @@ From the [roadmap](roadmap.md), where #50, #61, #69 and #70 are the reason.
 
 **Depends on** `true-log` for the version. **Open.** Which project the button of RP-6 opens is the roadmap's first decision.
 
+**Built** on 2026-12-23. Choices made while building it:
+- RP-6: the button opens the project that the update check asks, upstream today. Both use `ProjectOwner` in `MainWindowViewModel`.
+- RP-1: a crash that is told at the next start offers a report too, and the report then has the log of the crash.
+- RP-3: the folder under `Users` is hidden whatever its name is, and the user name also outside of paths, as a whole word. The place of the game is also hidden for the game file that the log names.
+- RP-2: the launcher is told by the path: `Content.ggpk` is the standalone client, `steamapps` is Steam, a folder `.egstore` is Epic.
+
 ### `folder-search`: find a folder by name
 
 From the [roadmap](roadmap.md), where #40, #45 and #75 are the reason.
