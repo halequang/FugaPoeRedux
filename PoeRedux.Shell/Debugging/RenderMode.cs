@@ -147,6 +147,22 @@ internal static class RenderMode
                             Save(window, Path.Combine(outDir, $"{game}-search-{width}x{height}.png"));
                             search.ClearSearchCommand.Execute(null);
                             continue;
+                        case "@colors":
+                            // The color sets of Color Mods: the clear one, then own colors of which two are close.
+                            vm.Current = vm.Groups.SelectMany(g => g.Items).Single(i => i.Id == "color-mods");
+                            var colors = (ColorModsViewModel)vm.Current.Settings;
+                            for (var waited = 0; vm.PathProblem is null && colors.Lines.Count == 0 && waited < 60; waited++)
+                                await Task.Delay(500);
+                            colors.Filter = LineFilter.Colored;
+                            colors.IsClear = true;
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-colors-clear-{width}x{height}.png"));
+                            colors.Groups[1].Color = Avalonia.Media.Color.Parse("#C8F0A0");
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-colors-close-{width}x{height}.png"));
+                            colors.IsStandard = true;
+                            colors.Filter = LineFilter.All;
+                            continue;
                         case "@kept":
                             // The notes of the Effects panel: a folder that only Effects keeps, one just removed, and a typed folder of Particles.
                             var panels = vm.Groups.SelectMany(g => g.Items).Where(i => i.Id is "effects" or "particles").ToList();
@@ -249,7 +265,15 @@ internal static class RenderMode
                         case "@replaced":
                             // An update replaced most of the patched files.
                             vm.PatchedFiles = 50732;
-                            vm.ShowReplaced(48210, 2522);
+                            vm.ShowReplaced(48210, 2522, ReplacedBy.Update);
+                            break;
+                        case "@putback":
+                            vm.PatchedFiles = 50732;
+                            vm.ShowReplaced(50732, 0, ReplacedBy.Launcher);
+                            break;
+                        case "@loop":
+                            vm.PatchedFiles = 50732;
+                            vm.ShowReplaced(50732, 0, ReplacedBy.LauncherAgain);
                             break;
                         case "@busy":
                             vm.Notice = null;

@@ -780,15 +780,16 @@
       "area": "ui",
       "name": "Colors that everyone can tell apart",
       "files": [
+        "PoeRedux.Core/Patches/ModColors/ColorSight.cs",
         "PoeRedux.Core/Patches/ModColors/ModColorGroup.cs",
         "PoeRedux.Shell/ViewModels/ColorModsViewModel.cs"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "next",
       "source": "Gap analysis 2026-12-22, computed from the default colors",
       "spec": "docs/product/requirements.md",
       "verify": "Tests that compute CC-2 and CC-3. Then a screenshot from the game, read by a color-blind player.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-23, Windows: ClearColorsTests passed for CC-1 to CC-5; they compute CC-2 and CC-3 with the published simulation. The panel was drawn with the lines of a real PoE 2. No color-blind player has looked, and nobody has seen the set in the game."
     },
     {
       "id": "own-language",
@@ -1055,11 +1056,11 @@
         "PoeRedux.Shell/Views/MainWindow.axaml",
         "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "next",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for WO-2 to WO-4. On Windows, the tooltip shows on a button that is off.",
-      "evidence": null
+      "evidence": "2026-12-23, Windows 11, SDK 10.0.405: ./init.sh --render passes, 668 tests; render checked by eye (status bar says \"Choose the game file\" without a game). WhyOffTests (8) on the real window: WO-1 and WO-5 (Apply, Apply again, Restore original and Delete backup show their tooltip while off and give it to screen readers, read from MainWindow.axaml), WO-2 (first reason: working, game file, no patch, nothing to restore, no backup), WO-3 (how to take patches out only with a backup), WO-4. Not done: hovering a gray button by hand."
     },
     {
       "id": "undone-on-purpose",
@@ -1320,16 +1321,18 @@
       "area": "core",
       "name": "Say when applying again will not help",
       "files": [
+        "PoeRedux.Core/Services/BundleList.cs",
         "PoeRedux.Core/Services/GameIndex.cs",
+        "PoeRedux.Core/Services/PatchRunner.cs",
         "PoeRedux.Core/Services/BackupManager.cs",
         "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "next",
       "source": "#63, #64, #65, #66",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for LL-1 to LL-6 with an index that was put back and one that was updated, also in a Content.ggpk.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-23, Windows 11: LauncherLoopTests passed for LL-1 to LL-4 and the log of LL-6 with an index and with a generated Content.ggpk: files put back once and twice, a changed and a new bundle, a crash, a backup of an older version. Both notices were looked at in a drawn window of 1000x540. Not tried on a real install."
     },
     {
       "id": "louder-icons",

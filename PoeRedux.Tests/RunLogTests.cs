@@ -174,7 +174,7 @@ public sealed class RunLogTests : IDisposable
         var window = Window(game.IndexPath);
         await window.CrashCheck;
 
-        Assert.StartsWith("1 patched file was replaced", window.StatusText);
+        Assert.Equal(MainWindowViewModel.ReplacedText(1, ReplacedBy.Launcher), window.StatusText);
         Assert.NotNull(RunLog.UnreadCrash());
     }
 

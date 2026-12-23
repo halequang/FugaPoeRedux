@@ -30,6 +30,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     // From the last check: patched files that the game still loads.
     private int _stillPatched;
+    private bool _applyingWillNotHelp;
     private Task _replacedCheck = Task.CompletedTask;
 
     private readonly GameFinder? _finder;
@@ -130,7 +131,7 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(PathProblem), nameof(ApplyProblem))]
+    [NotifyPropertyChangedFor(nameof(PathProblem), nameof(ApplyProblem), nameof(BackupText), nameof(StatusText), nameof(ShownStatus))]
     [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand))]
     public partial string GamePath { get; set; } = "";
 
@@ -139,7 +140,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand), nameof(BrowseCommand))]
-    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(HasDetails), nameof(CanReport), nameof(AsksAboutReplaced))]
+    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(HasDetails), nameof(CanReport), nameof(AsksAboutReplaced), nameof(OffersReleases))]
     public partial bool IsBusy { get; set; }
 
     public bool IsIdle => !IsBusy;
@@ -148,7 +149,7 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty] public partial double Progress { get; set; }
     [ObservableProperty] public partial double ProgressMax { get; set; } = 1;
     [ObservableProperty] public partial bool ProgressIsIndeterminate { get; set; }
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(CanReport), nameof(ShownStatus), nameof(HasDetails), nameof(AsksAboutReplaced), nameof(DetailsText))] public partial Notice? Notice { get; set; }
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(CanReport), nameof(ShownStatus), nameof(HasDetails), nameof(AsksAboutReplaced), nameof(OffersReleases), nameof(DetailsText))] public partial Notice? Notice { get; set; }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand))]
@@ -168,6 +169,8 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty] public partial string? UpdateText { get; set; }
     private string? _updateUrl;
 
+    public const string ReleasesPage = $"https://github.com/{ProjectOwner}/{ProjectName}/releases";
+
     public bool HasBackup => PatchedFiles > 0;
 
     public string BackupText => PatchedFiles switch
@@ -176,6 +179,8 @@ public partial class MainWindowViewModel : ObservableObject
         _ when State == InstallState.MaybePatched => MaybePatchedException.Text,
         _ when MissingFiles > 0 => $"Part of the backup is missing: {Files(MissingFiles)} cannot be restored. Verify the game files in your launcher.",
         _ when LostFiles > 0 => $"{Files(PatchedFiles + LostFiles)} patched, {(HasBackup ? $"{LostFiles:N0} without a" : "no")} backup",
+        // The app has not looked at any game files yet, so it cannot say they are untouched (WO-4).
+        0 when GamePath.Trim().Length == 0 => ChooseGameText,
         0 => "Game files untouched",
         1 => "1 file patched, backed up",
         _ => $"{PatchedFiles:N0} files patched, backed up",
@@ -223,6 +228,9 @@ public partial class MainWindowViewModel : ObservableObject
 
     /// <summary>Whether the notice about replaced files shows, with its buttons Apply again and Leave it (UP-1).</summary>
     public bool AsksAboutReplaced => !IsBusy && _replaced > 0 && Notice is not null && ReferenceEquals(Notice, _replacedNotice);
+
+    /// <summary>Whether that notice also links to the releases, because only a new version can help (LL-4).</summary>
+    public bool OffersReleases => AsksAboutReplaced && _applyingWillNotHelp;
 
     public int SelectedCount => Items.Count(i => i.IsSelected);
 
@@ -323,6 +331,38 @@ public partial class MainWindowViewModel : ObservableObject
 
     /// <summary>The button that switches to the file's game. What was patched under this one is restored first.</summary>
     public string? SwitchText => WrongGameText is null || HasBackup ? null : "Switch to " + WrongGameException.ShortName(FileGame!.Value);
+
+    public const string ChooseGameText = "Choose the game file";
+    public const string BusyText = "Wait until PoeRedux is done.";
+    public const string NoPatchText = "Turn on at least one patch.";
+    public const string TakeOutText = " To take patches out, click Restore original.";
+    public const string NothingToRestoreText = "There is nothing to restore.";
+    public const string NoBackupText = "There is no backup for this game file.";
+
+    /// <summary>The tooltip of Apply: while it is off, the first reason that holds (WO-2, WO-3), else null.</summary>
+    public string? ApplyTip => CanApply() ? null
+        : IsBusy ? BusyText
+        : ApplyProblem ?? NoPatchText + (HasBackup ? TakeOutText : "");
+
+    /// <summary>The tooltip of Restore original: what it does, or while it is off, why (WO-2).</summary>
+    public string RestoreTip => CanRestore() ? "Puts the backed-up originals back into the game and deletes the backup"
+        : IsBusy ? BusyText
+        : PathProblem ?? (State == InstallState.PatchedElsewhere ? PatchedElsewhereException.Text : NothingToRestoreText);
+
+    /// <summary>The tooltip of Delete backup: what it does, or while it is off, why (WO-2).</summary>
+    public string DeleteTip => CanDeleteBackup() ? "Delete the backup" : IsBusy ? BusyText : NoBackupText;
+
+    // The tooltips depend on most of the window's state: they follow every change, which costs three string builds.
+    protected override void OnPropertyChanged(System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.PropertyName is not (nameof(ApplyTip) or nameof(RestoreTip) or nameof(DeleteTip)))
+        {
+            base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(ApplyTip)));
+            base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(RestoreTip)));
+            base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(DeleteTip)));
+        }
+    }
 
     /// <summary>Why Apply is off.</summary>
     public string? ApplyProblem => PathProblem ?? WrongGameText ?? (State == InstallState.PatchedElsewhere ? PatchedElsewhereException.Text : null);
@@ -559,7 +599,7 @@ public partial class MainWindowViewModel : ObservableObject
             if (state != InstallState.Known && CanReplaceNotice())
                 Notice = null;
             if (count > 0 && state == InstallState.Known && CanReplaceNotice())
-                ShowReplaced(count, check.StillPatched);
+                ShowReplaced(count, check.StillPatched, check.ReplacedBy);
         }
         catch (Exception)
         {
@@ -570,12 +610,20 @@ public partial class MainWindowViewModel : ObservableObject
         bool CanReplaceNotice() => Notice is null || Notice == _foundNotice || Notice == _returnedNotice;
     }
 
-    internal void ShowReplaced(int count, int stillPatched)
+    internal void ShowReplaced(int count, int stillPatched, ReplacedBy by)
     {
-        (_replaced, _stillPatched) = (count, stillPatched);
-        Notice = _replacedNotice = new Notice(NoticeKind.Warning,
-            $"{(count == 1 ? "1 patched file was" : $"{count:N0} patched files were")} replaced, probably by a game update. Apply again.");
+        (_replaced, _stillPatched, _applyingWillNotHelp) = (count, stillPatched, by == ReplacedBy.LauncherAgain);
+        Notice = _replacedNotice = new Notice(NoticeKind.Warning, ReplacedText(count, by));
+        OnPropertyChanged(nameof(OffersReleases));
     }
+
+    /// <summary>What the notice says about files that the game replaced (LL-2 to LL-4).</summary>
+    public static string ReplacedText(int count, ReplacedBy by) => by switch
+    {
+        ReplacedBy.Launcher => "Your launcher put its own files back, or they were verified.",
+        ReplacedBy.LauncherAgain => "Your launcher undoes the patches each time. Applying again will not help until there is a new PoeRedux.",
+        _ => $"{(count == 1 ? "1 patched file was" : $"{count:N0} patched files were")} replaced{(by == ReplacedBy.Unknown ? ", probably" : "")} by a game update. Apply again.",
+    };
 
     private void ChoiceChanged(object? sender, EventArgs e)
     {
@@ -708,6 +756,8 @@ public partial class MainWindowViewModel : ObservableObject
                 result = await Run(notPatched: true);
             }
             State = InstallState.Known;
+            if (BackupStore.Find(game, path) is { GameBundles: { } bundles } applied)
+                log.Line($"game bundles: {bundles[..Math.Min(12, bundles.Length)]}, put back without an update: {applied.PutBack}");
             ChoiceMemory.Remember(patches, result);
             PartReport.Show(patches, result);
             SaveSettings();
@@ -862,6 +912,8 @@ public partial class MainWindowViewModel : ObservableObject
         var backup = BackupStore.Open(game, path, index);
         if (backup.Entries.Values.Count(e => e.Legacy) is > 0 and var old)
             log.Line($"backup: {old} originals from an old version have no hash and are not checked");
+        if (backup.GameBundles is { } bundles)
+            log.Line($"game bundles at the last apply: {bundles[..Math.Min(12, bundles.Length)]}, put back without an update: {backup.PutBack}");
         return backup;
     }
 
@@ -1057,6 +1109,9 @@ public partial class MainWindowViewModel : ObservableObject
         if (files.Count > 0)
             log.Line($"{what}: {string.Join(", ", files.Take(named))}{(files.Count > named ? ", ..." : "")}");
     }
+
+    [RelayCommand]
+    private void OpenReleases() => Window?.Open(ReleasesPage);
 
     [RelayCommand]
     private void OpenUpdate()
