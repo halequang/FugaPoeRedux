@@ -61,6 +61,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `why-off`: `ApplyTip`, `RestoreTip` and `DeleteTip` in `MainWindowViewModel` give the first reason a button is off; `OnPropertyChanged` raises them on every change. The buttons use `ToolTip.ShowOnDisabled` and `AutomationProperties.HelpText`.
 - App code, `problem-report`: "Copy report" shows a text for an issue (`ProblemReport`, `RunLog.ForReport`, `ReportDialog`). The `--render` id `@report` draws it.
 - App code, `plain-notes`: `PatchNotes.For` returns a `PatchNote(Plain, Details)`; a loss in a plain text needs a source in a comment above it (`PlainNotesTests`). The details open with the `ToggleButton.details` style in `Theme.axaml`.
+- App code, `named-file`, on branch `feature/named-file`: "Problem in the game?" first asks for the game's error (`GameError`, `MainWindowViewModel.GameError.cs`, the first bar in `SearchBar`). Each Apply saves which patches changed each file in `poeN.patched-by.json` (`BackupStore.SavePatches`, `PatchesOf`). The `--render` id `@gameerror` draws it. `quiet-status` moves the button that opens it.
 
 - App code, `two-languages`: every text of the window is a `Phrase` (`T(...)`, `{l:T ...}`), and `Vietnamese.cs` has the Vietnamese. `MainWindowViewModel.Language.cs` changes it. The program's culture stays en-US. `POEREDUX_RENDER_LANGUAGE=vi` draws the `--render` states in Vietnamese, and `@language` changes it in the open window.
 
@@ -81,6 +82,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - `hide-only` in a game: hide one skill in Effects and Particles, such as `metadata/effects/spells/shock_nova`, and look that it is gone and nothing else is. Only then can it become a ready-made entry (HO-6).
 - `clear-colors` in a game, and by a player with color blindness.
 - `launcher-loop` on a copy of a real install: apply and verify twice, and once with a real game update in between. Not known: whether a launcher that repairs the game always leaves the names and sizes of the bundles alone.
+- `named-file` with a real error of the game, and how long an Apply takes to save its record on a real install.
 - `problem-report` by hand: Copy, and the button that opens the issue page.
 - `backup-check` with a copy of a real backup: how long it takes, and that Stop answers at once.
 - `bulk-select` in the real window: click "Move to…" and choose a group. The menu must close.

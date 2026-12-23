@@ -352,6 +352,29 @@ internal static class RenderMode
                             vm.ShowSearch(null);
                             vm.PatchedFiles = 0;
                             continue;
+                        case "@gameerror":
+                            // The game's error, before and after it was read. Without a game nothing is patched, so the answer is given.
+                            foreach (var row in vm.Groups.SelectMany(g => g.Items))
+                                row.IsSelected = true;
+                            vm.PatchedFiles = 50732;
+                            vm.AsksForError = true;
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-gameerror-ask-{width}x{height}.png"));
+                            vm.ErrorText = "\"Metadata/Effects/Environment/League_Affliction/fogAttachment.ao\": Error: Wrong version number";
+                            foreach (var (name, ids) in new (string, string[])[] { ("one", ["delirium"]), ("two", ["effects", "particles"]) })
+                            {
+                                vm.ShowError(new GameError("metadata/effects/environment/league_affliction/fogattachment.ao", true, ids));
+                                await Task.Delay(500);
+                                Save(window, Path.Combine(outDir, $"{game}-gameerror-{name}-{width}x{height}.png"));
+                            }
+                            vm.IsVietnamese = true;
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-gameerror-vi-{width}x{height}.png"));
+                            vm.IsEnglish = true;
+                            vm.CloseErrorCommand.Execute(null);
+                            vm.ErrorText = "";
+                            vm.PatchedFiles = 0;
+                            continue;
                         case "@installs":
                             vm.Installs =
                             [

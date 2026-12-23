@@ -90,7 +90,7 @@ The trash button next to Restore original deletes the backup after asking. Do no
 
 **PoeRedux says "Nothing found" for a patch. What now?** The other patches are applied, and this one changes nothing. Usually a game update moved its files: get the newest version from the [Releases page](https://github.com/halequang/FugaPoeRedux/releases), or open an issue if you have it.
 
-**The game does not start, crashes or looks wrong. What now?** Close it, verify its files in your launcher (see [Backups](#backups) for how) and apply again. If the problem is still there, click **Problem in the game?** at the bottom of the window: PoeRedux finds the patch that causes it, or shows that no patch does. That link is there while the game is patched.
+**The game does not start, crashes or looks wrong. What now?** Close it, verify its files in your launcher (see [Backups](#backups) for how) and apply again. If the problem is still there, click **Problem in the game?** at the bottom of the window, which is there while the game is patched. There PoeRedux says which patch changed the file that the game's error names, or finds the patch that causes the problem by trying, or shows that no patch does.
 
 **Can I be banned for using it?** PoeRedux changes files of the game, and whether that is allowed is decided by the game's terms. Nobody here can promise you anything about it.
 

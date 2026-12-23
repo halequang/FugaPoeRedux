@@ -11,7 +11,10 @@ namespace PoeRedux.Services;
 /// </summary>
 /// <param name="Patches">The patches that are on.</param>
 /// <param name="Says">What the app tells the player now.</param>
-public sealed partial record ProblemReport(PoeGame Game, string GamePath, IReadOnlyList<IPatch> Patches, int PatchedFiles, int LostFiles, string Says)
+/// <param name="GameError">The error of the game that the player typed, or null (NF-7).</param>
+/// <param name="Answer">What the app said about it, or null when it was not asked.</param>
+public sealed partial record ProblemReport(PoeGame Game, string GamePath, IReadOnlyList<IPatch> Patches, int PatchedFiles, int LostFiles, string Says,
+    string? GameError = null, string? Answer = null)
 {
     /// <summary>Longer logs are cut in the middle (RP-5): the start says what ran, the end how it ended.</summary>
     public const int MaxLogLines = 200;
@@ -25,6 +28,15 @@ public sealed partial record ProblemReport(PoeGame Game, string GamePath, IReadO
         text.AppendLine($"Game: {Game}, {Launcher(GamePath) ?? "launcher not known"}, {(GamePath.Length > 0 ? GamePath : "no game file chosen")}");
         text.AppendLine($"Patched files: {PatchedFiles}{(LostFiles > 0 ? $", and {LostFiles} without a backup" : "")}");
         text.AppendLine($"The app says: {Says}");
+        if (!string.IsNullOrWhiteSpace(GameError))
+        {
+            text.AppendLine().AppendLine("The game's error, as the player typed it:").AppendLine("```");
+            foreach (var line in Cut(GameError.Trim().ReplaceLineEndings("\n").Split('\n')))
+                text.AppendLine(line);
+            text.AppendLine("```");
+            if (Answer is not null)
+                text.AppendLine($"The app says about it: {Answer}");
+        }
         text.AppendLine();
         text.AppendLine(Patches.Count == 0 ? "Patches that are on: none" : "Patches that are on, with the options that differ from the defaults:");
         foreach (var patch in Patches)

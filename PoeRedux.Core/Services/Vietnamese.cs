@@ -258,6 +258,22 @@ internal static class Vietnamese
         ["Problem is there"] = "Vẫn còn lỗi",
         ["Problem is gone"] = "Hết lỗi",
         ["Not sure"] = "Không chắc",
+
+        // The game's own error
+        ["Did the game show an error? Type or paste its text here."] = "Game có hiện thông báo lỗi không? Hãy gõ hoặc dán nội dung lỗi vào đây.",
+        ["The text in the game's error window"] = "Nội dung trong cửa sổ báo lỗi của game",
+        ["The text of the game's error"] = "Nội dung lỗi của game",
+        ["Read the error"] = "Đọc lỗi",
+        ["There was no error"] = "Không có thông báo lỗi",
+        ["Search for the patch"] = "Tìm mục gây lỗi",
+        ["Finds the patch by trying, in a few rounds"] = "Tìm mục gây lỗi bằng cách thử qua vài vòng",
+        ["Leave {0} off"] = "Tắt {0}",
+        ["No file name found. Copy the whole text of the error, or search for the patch."] = "Không thấy tên tệp. Hãy chép toàn bộ nội dung lỗi, hoặc tìm mục gây lỗi.",
+        ["PoeRedux did not change this file. Another patched file can still be the cause: search for the patch."] = "PoeRedux không sửa tệp này. Một tệp khác đã vá vẫn có thể là nguyên nhân: hãy tìm mục gây lỗi.",
+        ["PoeRedux changed this file. Verify the game files, then apply again."] = "PoeRedux đã sửa tệp này. Hãy kiểm tra lại tệp game rồi áp dụng lại.",
+        ["{0} changed this file. Verify the game files, then apply again. If the error comes back, leave {1} off."] = "Mục {0} đã sửa tệp này. Hãy kiểm tra lại tệp game rồi áp dụng lại. Nếu vẫn lỗi, hãy tắt {1}.",
+        ["{0} and {1} changed this file. Verify the game files, then apply again. If the error comes back, search for the patch."] = "Các mục {0}, {1} đã sửa tệp này. Hãy kiểm tra lại tệp game rồi áp dụng lại. Nếu vẫn lỗi, hãy tìm mục gây lỗi.",
+
         ["Leave it off"] = "Tắt mục này",
         ["Keep it on"] = "Vẫn bật",
         ["Ends the search. Your choices stay."] = "Kết thúc việc tìm. Các lựa chọn của bạn vẫn được giữ.",
