@@ -1292,14 +1292,17 @@
       "name": "Only folders that this game has",
       "files": [
         "PoeRedux.Shell/ViewModels/SettingsViewModels.cs",
-        "PoeRedux.Shell/Views/FoldersView.axaml"
+        "PoeRedux.Shell/Views/FoldersView.axaml",
+        "PoeRedux.Shell/ViewModels/FolderSearch.cs",
+        "PoeRedux.Core/Services/GameFolders.cs",
+        "PoeRedux.Core/Patches/Infrastructure/ChoiceMemory.cs"
       ],
-      "status": "planned",
+      "status": "passing",
       "priority": "later",
       "source": "Analysis of a real PoE 2 install, 2026-12-23",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for LF-1 to LF-5. Then look at the list with a real file of each game.",
-      "evidence": null
+      "evidence": "2026-12-23, Windows 11: ListsThatFitTests and the full suite passed. Drawn with --render @fit from both real games, only reading: PoE 1 has all built-in folders, PoE 2 lacks 56 of 169 in Effects and 32 of 123 in Particles. A separate count gave the same."
     },
     {
       "id": "ground-dangers",

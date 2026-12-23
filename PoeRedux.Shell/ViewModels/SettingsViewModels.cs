@@ -342,11 +342,12 @@ public sealed partial class KeptFolderViewModel(string folder, FoldersViewModel 
     private void FollowInOther() => list.FollowInOther(folder);
 }
 
-/// <summary>The rows of one <see cref="FolderGroup"/>, under a heading that opens them.</summary>
-public sealed partial class FolderGroupViewModel(FolderGroup group) : ObservableObject
+/// <summary>The rows of one <see cref="FolderGroup"/>, or of the folders that this game does not have, under a heading that opens them.</summary>
+public sealed partial class FolderGroupViewModel(FolderGroup? group) : ObservableObject
 {
-    public FolderGroup Group { get; } = group;
-    public string Title { get; } = FolderNames.TitleOf(group);
+    /// <summary>Null for the folders that this game does not have.</summary>
+    public FolderGroup? Group { get; } = group;
+    public string Title { get; } = group is { } known ? FolderNames.TitleOf(known) : "Not in this game";
     public ObservableCollection<KeptFolderViewModel> Rows { get; } = [];
 
     /// <summary>How many of the rows are on the list. One that was just removed can still be shown.</summary>
@@ -364,9 +365,8 @@ public sealed partial class FolderGroupViewModel(FolderGroup group) : Observable
     private HashSet<string> _noted = [];
 
     /// <summary>Takes over the rows of this group in their order, changing only those that differ.</summary>
-    internal void Show(IEnumerable<KeptFolderViewModel> all)
+    internal void Show(IReadOnlyList<KeptFolderViewModel> rows)
     {
-        var rows = all.Where(r => r.Group == Group).ToList();
         for (var i = Rows.Count - 1; i >= 0; i--)
         {
             if (!rows.Contains(Rows[i]))
@@ -409,18 +409,47 @@ public sealed partial class FoldersViewModel : SettingsViewModel
     /// <summary>The rows of <see cref="Kept"/> by what they show (FN-1).</summary>
     public IReadOnlyList<FolderGroupViewModel> FolderGroups { get; } = [.. Enum.GetValues<FolderGroup>().Select(g => new FolderGroupViewModel(g))];
 
+    /// <summary>The built-in folders that match nothing in this game, apart from the others (LF-1).</summary>
+    public FolderGroupViewModel Missing { get; } = new(null);
+
+    public IReadOnlyList<FolderGroupViewModel> Sections => [.. FolderGroups, Missing];
+
+    // What the last read of the game says, or else the last Apply. A gone folder is not missing: it needs a decision.
+    private bool IsMissing(string folder, IReadOnlySet<string>? read) =>
+        !Patch.HidesOnly && Patch.IsDefaultChoice(folder) && !IsGone(folder) && (read?.Contains(folder) ?? Patch.Memory.IsAbsent(folder));
+
+    /// <summary>What to say about a list that was not compared with the game yet, or null.</summary>
+    public string? CheckNote => Patch.HidesOnly || _source?.Path is null || _source.MissingIn(Patch) is not null ? null
+        : _source.IsReading ? "Reading the folders of the game. This takes a few seconds…"
+        : _source.Error is { } error ? "Cannot read the folders of the game: " + error
+        : Missing.HasRows || !Patch.Kept.Any(Patch.IsDefaultChoice) || Patch.Kept.Any(Patch.Memory.WasFound) ? null
+        : "Some of these may not be in this game.";
+    public bool CanCheck => CheckNote is not null && !_source!.IsReading;
+
+    /// <summary>Reads which of the folders the game has. Only on a click: it takes seconds (FS-8).</summary>
+    [RelayCommand]
+    private void Check()
+    {
+        _source?.Retry();
+        _source?.For(Patch);
+        Refresh();
+    }
+
     // A short list is open from the start. In a long one only Other is, where the player's own folders are.
     private void OpenGroups()
     {
         const int shortList = 12;
         foreach (var group in FolderGroups)
             group.IsOpen = Kept.Count <= shortList || group.Group == FolderGroup.Other;
+        Missing.IsOpen = false;
     }
-    public int KeptCount => Patch.Listed.Count;
+
+    /// <summary>The folders on the list, without those that this game does not have (LF-3).</summary>
+    public int KeptCount => Patch.Listed.Count - Missing.Count;
     public string Root => Patch.Root + "/";
-    public override string Summary => !HasChoices ? $"{Patch.Kept.Count} kept"
+    public override string Summary => !HasChoices ? $"{KeptCount} kept"
         : Patch.HidesOnly ? Patch.Hidden.Count switch { 0 => "hides nothing", 1 => "hides 1 folder", var count => $"hides {count} folders" }
-        : Patch.Choice == KeptChoice.Custom ? $"Custom, {Patch.Kept.Count} kept"
+        : Patch.Choice == KeptChoice.Custom ? $"Custom, {KeptCount} kept"
         : Patch.Choice.ToString();
 
     /// <summary>Whether the patch offers Clean, Safe and Custom.</summary>
@@ -507,7 +536,11 @@ public sealed partial class FoldersViewModel : SettingsViewModel
         foreach (var panel in folders)
         {
             panel._source = source;
-            source.Read += (_, _) => panel.Search();
+            source.Read += (_, _) =>
+            {
+                panel.Search();
+                panel.Refresh();
+            };
         }
         foreach (var panel in folders)
         {
@@ -587,6 +620,7 @@ public sealed partial class FoldersViewModel : SettingsViewModel
             _source.Path = path;
             _source.Retry();
             Search();
+            Refresh();
         }
         return Task.CompletedTask;
     }
@@ -714,11 +748,16 @@ public sealed partial class FoldersViewModel : SettingsViewModel
             }
             Describe(Kept[i]);
         }
-        foreach (var group in FolderGroups)
-            group.Show(Kept);
+        var read = _source?.MissingIn(Patch);
+        var rows = Kept.ToLookup(r => IsMissing(r.Folder, read) ? (FolderGroup?)null : r.Group);
+        foreach (var group in Sections)
+            group.Show([.. rows[group.Group]]);
         foreach (var row in Found)
             row.KeptBy = Patch.ListedBy(row.Folder);
         OnPropertyChanged(nameof(KeptCount));
+        OnPropertyChanged(nameof(Summary));
+        OnPropertyChanged(nameof(CheckNote));
+        OnPropertyChanged(nameof(CanCheck));
         OnPropertyChanged(nameof(ListCount));
         OnPropertyChanged(nameof(GoneText));
         foreach (var name in (string[])[nameof(IsClean), nameof(IsSafe), nameof(IsCustom), nameof(IsOnly), nameof(CanCustom), nameof(ChoiceText), nameof(SafeNote),

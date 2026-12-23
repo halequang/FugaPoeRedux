@@ -9,6 +9,10 @@ namespace PoeRedux.Services;
 /// <param name="More">The names next to the folder that hold them.</param>
 public sealed record GameFolder(string Path, int Files, int MoreFiles, IReadOnlyList<string> More);
 
+/// <param name="Folders">Every folder with files of the patch, the shortest path first.</param>
+/// <param name="Missing">The entries of the built-in lists that match no file of the patch in this game (LF-1).</param>
+public sealed record PatchFolders(IReadOnlyList<GameFolder> Folders, IReadOnlySet<string> Missing);
+
 /// <summary>The folders to choose from in a <see cref="FolderSweepPatch"/>. The FS rules are in docs/product/requirements.md.</summary>
 public static class GameFolders
 {
@@ -19,7 +23,7 @@ public static class GameFolders
     /// The folders of each patch, by its id. Only the index is read, and it is opened for reading and shared, so the game
     /// may be running. The paths of the whole game are in memory meanwhile, so all patches are answered at once.
     /// </summary>
-    public static IReadOnlyDictionary<string, IReadOnlyList<GameFolder>> Read(string path, IReadOnlyList<FolderSweepPatch> patches) =>
+    public static IReadOnlyDictionary<string, PatchFolders> Read(string path, IReadOnlyList<FolderSweepPatch> patches) =>
         GameIndex.ReadOnly(path, index =>
         {
             index.ParsePaths();
@@ -30,7 +34,7 @@ public static class GameFolders
             return patches.ToDictionary(p => p.Id, p => FoldersOf(p, files), StringComparer.Ordinal);
         });
 
-    private static IReadOnlyList<GameFolder> FoldersOf(FolderSweepPatch patch, string[] sorted)
+    private static PatchFolders FoldersOf(FolderSweepPatch patch, string[] sorted)
     {
         var files = Array.FindAll(sorted, patch.CanChange);
         var folders = new HashSet<string>(StringComparer.Ordinal);
@@ -39,7 +43,9 @@ public static class GameFolders
             // Up to the folder of the patch, or to one that another file already brought.
             for (var end = file.LastIndexOf('/'); end > patch.Root.Length && folders.Add(file[..end]); end = file.LastIndexOf('/', end - 1)) { }
         }
-        return folders.Select(f => Count(f, files)).OrderBy(f => f.Path.Length).ThenBy(f => f.Path, StringComparer.Ordinal).ToArray();
+        return new PatchFolders(
+            folders.Select(f => Count(f, files)).OrderBy(f => f.Path.Length).ThenBy(f => f.Path, StringComparer.Ordinal).ToArray(),
+            patch.DefaultKept.Concat(patch.SafeKept).Where(k => StartingWith(k, files) is var (start, end) && start == end).ToHashSet(StringComparer.Ordinal));
     }
 
     private static GameFolder Count(string folder, string[] files)
