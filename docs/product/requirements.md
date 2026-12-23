@@ -13,7 +13,7 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 | 1 | **Test the branch on Windows** with copies of real installs, with the list of `play-check` | Only the tests have run there, on GitHub. Start with `wrong-game`: with a real file of each game, Apply must be available |
 | 2 | `trusted-download`, `game-check` | Before the next release. `start-check` is built and needs a try on a clean Windows, `small-screens` on a small one, and `safe-release` in a test repository |
 | 3 | `find-game`: built, needs a look on a PC with each launcher | The most reported problem: #10, #14, #32, #42 |
-| 4 | `keep-together`: built, needs the count for PoE 1 and a look in the game. `delirium-own-switch`: built, needs a look in the game. `effect-presets`: built, needs a look in the game. Then `corpse-boss-revive`. `gone-choices`: built, needs a real game update | Players die to what they cannot see: #71, #74. The first three change the same lists. `effect-presets` and `corpse-boss-revive` need the owner to play: the test for `corpse-boss-revive` is in its section |
+| 4 | `keep-together`: built, needs the count for PoE 1 and a look in the game. `delirium-own-switch`: built, needs a look in the game. `effect-presets`: built, needs a look in the game. `corpse-boss-revive`: built, needs the fight with Kulemak. `gone-choices`: built, needs a real game update | Players die to what they cannot see: #71, #74. The first three change the same lists. `effect-presets` and `corpse-boss-revive` need the owner to play: the test for `corpse-boss-revive` is in its section |
 | 5 | `right-advice` and `security-block`: built. Then `apply-preflight` | Errors that do not say what to do. They share their texts, and a rule with `one-bad-patch` |
 | 6 | `undo-reset`, then `save-choices` | In this order: once choices are saved at once, a wrong Reset is too |
 | 7 | `one-window`: built | Small, and `quick-apply` needs it |
@@ -731,7 +731,7 @@ No new features: these four were stories in the [roadmap](roadmap.md), too open 
 | `find-game` | Yes, with made-up launcher files | One look at a PC with each launcher |
 | `effect-presets` | Yes | The dangers in EP-6, and the frame rate |
 | `apply-preflight` | Yes, but for the open game | One try with the game running |
-| `corpse-boss-revive` | No | The test below, before anything is built |
+| `corpse-boss-revive` | Built, not seen in a game | The test below |
 
 ### `find-game`: fill in the game file
 
@@ -856,19 +856,23 @@ Choices made while building it:
 
 **What is known.** #74 reports that Kulemak is invisible in his second phase. The reporter suspects Corpses and did not test it.
 
-**What the code says.** Corpses stops drawing a monster a second after it dies, and also one that appears already dead. It is drawn again only when its "Revive" action starts. A boss that returns in another way would stay invisible. That fits the report, but it is a guess until the test below.
+**What the code says.** Corpses stops drawing a monster a second after it dies, and also one that appears already dead. It is drawn again only when its "Revive" action starts. A boss that returns in another way would stay invisible. That fits the report.
 
-**Test for the owner,** in PoE 2 at Kulemak. Apply before each fight, and note whether he is visible in every phase:
+**What the game files say,** read on 2026-12-23. Kulemak has no "Revive" action. He returns with "Emerge2" and "Emerge3", whose animations are `revive_01` and `epic_revive_01`, so Corpses never drew him again. The lightning golem boss of Incursion in PoE 1 returns with "Emerge", also without "Revive". Both games have an event for every return, `on_revive`, and PoE 1 draws some of its own monsters again in it. No monster hides itself there.
+
+**Built** on 2026-12-23, before the test, because the files showed the cause: `on_revive` draws the monster, and Corpses does so once more a second later, when the delay of a death just before the return has run out. The test now checks the fix.
+
+**Test for the owner,** in PoE 2 at Kulemak, with a version that has the fix. Apply before each fight, and note whether he is visible in every phase:
 
 | Fight | Patches on | If he is invisible |
 |---|---|---|
-| 1 | Only Corpses | Corpses is the cause: build the rules below |
+| 1 | Only Corpses | The fix is not enough: use CB-3 |
 | 2 | Only Effects and Particles | They are the cause: his folder is missing from the kept ones, and this moves to `effect-presets` |
 | 3 | None | The game itself does it: close this feature |
 
 Fights 2 and 3 are needed only if he is visible in fight 1. A recording of the moment he returns helps to find the action the game uses.
 
-**Rules,** if fight 1 shows the cause
+**Rules**
 - **CB-1** A monster that can fight is always drawn, however it came back.
 - **CB-2** Ordinary bodies still vanish a second after death, and bodies that were there from the start stay hidden.
 - **CB-3** If the game file has no sure sign of a monster's return, bosses are left out of the patch as a whole. A visible body is better than an invisible boss.
