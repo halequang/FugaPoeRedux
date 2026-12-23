@@ -520,7 +520,7 @@ internal static class RenderMode
                                 await Task.Delay(500);
                                 Save(window, Path.Combine(outDir, $"{game}-presets-{name}-{width}x{height}.png"));
                                 Console.WriteLine($"{name}: {string.Join(", ", vm.Groups.SelectMany(g => g.Items).Where(i => i.IsSelected).Select(i => i.Id))}; marked: "
-                                    + string.Join(", ", window.GetVisualDescendants().OfType<RadioButton>().Where(r => r.GroupName == "preset" && r.IsChecked == true).Select(r => r.Content)));
+                                    + string.Join(", ", window.GetVisualDescendants().OfType<RadioButton>().Where(r => r.GroupName == "preset" && r.IsChecked == true).Select(Avalonia.Automation.AutomationProperties.GetName)));
                             }
                             continue;
                         case "@wronggame":

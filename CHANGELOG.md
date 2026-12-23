@@ -30,6 +30,7 @@ One section per version, newest first. The release takes the text of its version
 - **Quieter status bar**: Beside Restore original there is only the button that helps now, such as "Switch to PoE 2" or "Problem in the game?". Check the backup, Delete the backup and Copy report are in the menu "…", and say why when they are off.
 - **Basic and Advanced**: Basic shows what most players need on four cards: zoom, map, mod colors and a clearer screen. Advanced has every patch, as before. Both show the same choices, and Basic names what else is on. If you used PoeRedux before, it opens in Advanced.
 - **Presets**: Balanced and Info Only above the patches turn on a ready set with one click, and leave zoom, colors and other options alone. Custom brings your own patches back, also after a restart, and Undo takes the click back.
+- **Presets at a glance**: Balanced and Info Only say what they show and what they hide. Custom counts your patches, and says when one of them may hide dangers.
 - **Undo reset**: After Reset, the button takes it back until you change something else. Reset is off when nothing differs from the defaults.
 - **Saved at once**: Choices are saved shortly after each change, not only on Apply or close, so a crash does not lose them. A failed save says so once.
 - **Errors**: The app says what helps: close the game, free some space, allow changes to the folder, or verify the game files. Before, it always said to close the game.

@@ -1774,15 +1774,16 @@
       "area": "ui",
       "name": "What a preset shows and hides",
       "files": [
-        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
+        "PoeRedux.Shell/ViewModels/PresetCard.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.Presets.cs",
         "PoeRedux.Shell/Views/MainWindow.axaml"
       ],
-      "status": "planned",
+      "status": "passing",
       "priority": "next",
       "source": "docs/product/redesign-additions.md",
       "spec": "docs/product/redesign-additions.md",
       "verify": "Tests for PB-1 to PB-5 in both languages. Drawn at 1000x540 in Vietnamese.",
-      "evidence": null
+      "evidence": "2026-12-23, macOS: 1054 tests, none failed (34 only run on Windows), and scripts/check.cs passed. QuickPresetsTests cover PB-1 to PB-4 in English, PB-1 also in Vietnamese. PB-5: no text names a number for speed. --render at 1000 by 540: @presets was looked at in both languages and @basic in Vietnamese. Every line can be read, also with 'May hide dangers', and Basic does not scroll. Not tried on Windows or with a screen reader."
     },
     {
       "id": "zoom-preview",
