@@ -36,6 +36,7 @@ One section per version, newest first. The release takes the text of its version
 - **One failed patch**: If a patch does not work with your game version, the others are still applied. The app names the one that failed and why, and takes its earlier changes out of the game.
 - **Parts that find nothing**: If only a part of a patch finds nothing, such as Fog in Environment, the result and the panel name it.
 - **All shown lines**: In Color Mods and Unique Items, one click turns everything the search shows on or off. Color Mods can also move it to a group. Undo takes the last such click back.
+- **Damaged settings**: If your settings cannot be read, the app says so and keeps the old file. A single value that is not valid goes back to its default, and a log names it.
 - **Files in use**: If another program holds the backup list, a new backup or the settings for a moment, PoeRedux tries again for a short time instead of stopping.
 - **Plain notes**: Each patch says what you will see and what you may miss. The game files it changes are under "Details".
 - **Gray buttons**: Apply, Restore original and Delete backup say why they are off, also to screen readers. Without a game file, the status bar asks for one instead of calling the game files untouched.

@@ -29,7 +29,7 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 | Apply | It runs to the end | It cannot be stopped, and the window cannot be closed | Read | `cancel-apply` |
 | Delete backup | The dialog warns about Restore only | The next Apply takes patched files for originals | Run | `lost-backup-guard` |
 | Open the app | A damaged backup list turns Restore off | The originals are still in the archive, but out of reach | Run | `backup-repair` |
-| Open the app | Damaged settings are replaced by defaults | The user is not told | Read | `settings-recovery` |
+| Open the app | Damaged settings are replaced by defaults | The user was not told. Built | Read | `settings-recovery` |
 
 ## Order
 
@@ -42,7 +42,7 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 | **Next** | `backup-repair` | No, but it looks that way | M |
 | **Next** | `applied-state` | No | M |
 | **Later** | `cancel-apply` | No | M |
-| **Later** | `settings-recovery` | Settings only; a copy is kept | S |
+| **Built** | `settings-recovery` | Settings only; a copy is kept | S |
 
 ---
 
@@ -171,6 +171,8 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 **Accepted when**
 - *Given* a damaged file, *when* the app opens, *then* SR-1 shows and the copy exists.
 - *Given* no file, as on a first start, *when* the app opens, *then* no notice shows.
+
+**Built.** Once means once per start: while the player changes nothing, the damaged file stays and the next start says it again. The notice goes with the player's first change, and a notice about replaced files then takes its place. A file that is empty, holds no object or has a name twice counts as damaged too. The log that names a value is `settings` in the Logs folder (`SavedValue`, `AppSettings.Ignored`). What the app notes for itself, such as the state of the last Apply, is left out without a line.
 
 ---
 
