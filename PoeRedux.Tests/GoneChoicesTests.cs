@@ -204,6 +204,25 @@ public class GoneChoicesTests
         Assert.Equal(["metadata/aaa"], panel.Kept.Select(k => k.Folder));
     }
 
+    [Fact]
+    public void A_reset_and_its_undo_keep_the_mark() // with undo-reset
+    {
+        using var game = new TestGame(Files(Boss + "/x.epk"));
+        var effects = new Effects();
+        effects.Kept.Add(Boss);
+        Apply(game, effects);
+        game.Install(Files());
+        Apply(game, effects);
+        var panel = new FoldersViewModel(effects);
+
+        panel.ResetCommand.Execute(null);
+        Assert.Null(panel.GoneText);
+        panel.ResetCommand.Execute(null);
+
+        Assert.Equal("1 kept folder is no longer in the game", panel.GoneText);
+        Assert.Equal(Boss, panel.Kept[0].Folder);
+    }
+
     private const string Descriptions = "data/statdescriptions/map_stat_descriptions.csd";
 
     private static Dictionary<string, byte[]> Lines(params string[] keys) => new()

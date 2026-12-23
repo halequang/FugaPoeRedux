@@ -1,6 +1,6 @@
 # Requirements
 
-Features that close gaps in how the app works today: six about backups and runs, six about [choosing, a new league and leaving](#part-2-choosing-patches-a-new-league-and-leaving), six about [patches that cannot do their job](#part-3-when-a-patch-cannot-do-its-job), six [around the game file](#part-4-around-the-game-file), and five about [getting the app and understanding it](#part-5-getting-the-app-and-understanding-it). A [last part](#part-6-the-roadmaps-next-features-in-detail) gives rules to four features of the roadmap. What players asked for is in [Part 7](#part-7-what-players-asked-for), and four gaps in the window and its options are in [Part 8](#part-8-seeing-it-reaching-it-and-doing-it-once). [Part 9](#part-9-after-an-update-and-when-something-goes-wrong) is about game updates and finding faults, and [Part 10](#part-10-originals-that-can-be-trusted) about two ways to lose originals without a word. [Part 11](#part-11-the-routine-after-each-update) is about the routine after each update. [Part 13](#part-13-a-kept-effect-that-is-still-hidden) is about kept effects that stay half hidden. What to build first, from all of them, is in [Build order](#build-order). The [roadmap](roadmap.md) starts from what users ask for; this starts from what the app does, checked on 2026-12-22 by running the real code on generated installs or by reading it. Nobody has reported these gaps in the upstream issues that were read, so how often they happen is unknown. [Part 12](#part-12-when-writing-the-game-stops-half-way) has two about a run that stops while the game is written, and [Part 14](#part-14-what-a-real-install-showed) has four from reading a real PoE 2 install. [Part 15](#part-15-knowing-before-it-matters) has five about finding a problem before it costs something.
+Features that close gaps in how the app works today: six about backups and runs, six about [choosing, a new league and leaving](#part-2-choosing-patches-a-new-league-and-leaving), six about [patches that cannot do their job](#part-3-when-a-patch-cannot-do-its-job), six [around the game file](#part-4-around-the-game-file), and five about [getting the app and understanding it](#part-5-getting-the-app-and-understanding-it). A [last part](#part-6-the-roadmaps-next-features-in-detail) gives rules to four features of the roadmap. What players asked for is in [Part 7](#part-7-what-players-asked-for), and four gaps in the window and its options are in [Part 8](#part-8-seeing-it-reaching-it-and-doing-it-once). [Part 9](#part-9-after-an-update-and-when-something-goes-wrong) is about game updates and finding faults, and [Part 10](#part-10-originals-that-can-be-trusted) about two ways to lose originals without a word. [Part 11](#part-11-the-routine-after-each-update) is about the routine after each update. [Part 13](#part-13-a-kept-effect-that-is-still-hidden) is about kept effects that stay half hidden. What to build first, from all of them, is in [Build order](#build-order). The [roadmap](roadmap.md) starts from what users ask for; this starts from what the app does, checked on 2026-12-22 by running the real code on generated installs or by reading it. Nobody has reported these gaps in the upstream issues that were read, so how often they happen is unknown. [Part 12](#part-12-when-writing-the-game-stops-half-way) has two about a run that stops while the game is written, and [Part 14](#part-14-what-a-real-install-showed) has four from reading a real PoE 2 install. [Part 15](#part-15-knowing-before-it-matters) has five about finding a problem before it costs something. [Part 16](#part-16-what-players-see-in-the-game) has three about what players see in the game. [Part 17](#part-17-what-players-look-for-and-proof-that-it-works) has two: what they look for, and one session to prove the patches. [Part 18](#part-18-more-speed-with-a-number) has two about the frame rate. [Part 19](#part-19-names-instead-of-paths-and-less-in-each-others-way) has three: names for kept folders, fewer merge conflicts, and less waiting.
 
 Rules are numbered so that tests can name them. "Install" means one game file: a `Content.ggpk` or an `_.index.bin`.
 
@@ -10,11 +10,11 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 
 | | What | Why now |
 |---|---|---|
-| 1 | **Test the branch on Windows** with copies of real installs | Only the tests have run there, on GitHub. Start with `wrong-game`: with a real file of each game, Apply must be available |
+| 1 | **Test the branch on Windows** with copies of real installs, with the list of `play-check` | Only the tests have run there, on GitHub. Start with `wrong-game`: with a real file of each game, Apply must be available |
 | 2 | `trusted-download`, `game-check` | Before the next release. `start-check` is built and needs a try on a clean Windows, `small-screens` on a small one, and `safe-release` in a test repository |
 | 3 | `find-game`: built, needs a look on a PC with each launcher | The most reported problem: #10, #14, #32, #42 |
-| 4 | `keep-together`: built, needs the count for PoE 1 and a look in the game. `delirium-own-switch`: built, needs a look in the game. Then `effect-presets`, `corpse-boss-revive`. `gone-choices`: built, needs a real game update | Players die to what they cannot see: #71, #74. The first three change the same lists. `effect-presets` and `corpse-boss-revive` need the owner to play: the test for `corpse-boss-revive` is in its section |
-| 5 | `right-advice` with `security-block`, then `apply-preflight` | Errors that do not say what to do. They share their texts, and a rule with `one-bad-patch` |
+| 4 | `keep-together`: built, needs the count for PoE 1 and a look in the game. `delirium-own-switch`: built, needs a look in the game. `ground-dangers`, then `effect-presets`, `corpse-boss-revive`. `gone-choices`: built, needs a real game update | Players die to what they cannot see: #71, #74. The first four change the same lists. `effect-presets` and `corpse-boss-revive` need the owner to play: the test for `corpse-boss-revive` is in its section |
+| 5 | `right-advice` and `security-block`: built. Then `apply-preflight` | Errors that do not say what to do. They share their texts, and a rule with `one-bad-patch` |
 | 6 | `undo-reset`, then `save-choices` | In this order: once choices are saved at once, a wrong Reset is too |
 | 7 | `one-window` | Small, and `quick-apply` needs it |
 
@@ -502,6 +502,11 @@ Restoring as PoE 2 first and PoE 1 second does return `a`, but nothing tells the
 
 **Accepted when** each cause in RA-2, made on purpose in a test, gives its own step, and none of them mentions closing the game.
 
+**Built** on 2026-12-23 (`ErrorAdvice`). Choices made while building it:
+- Which error each fault gives was found by breaking generated installs. A drive that is full was not made: its test uses the Windows error number.
+- A table that is there but cannot be read gets no advice. The likely cause is a new layout after a game update, and verifying the files would not help.
+- An error in the backup's folder gets no advice about the game's folder.
+
 **Relation.** `apply-preflight` finds some of these before a run. This covers the ones that still happen during it, and both should use the same texts. RA-1 is the same rule as OB-6 in `one-bad-patch`: whichever is built first does it.
 
 ### `one-window`: one PoeRedux at a time
@@ -754,6 +759,7 @@ Choices made while building it:
 | `metadata/monsters/monstermods` | Yes | Yes |
 | `metadata/particles/monster_effects` | No such files | Yes |
 
+  Safe also turns on "Show dangerous ground" of `ground-dangers`: on a real PoE 2 install, burning, shocking and ice ground were in none of these folders.
 - **EP-3** Changing the list by hand makes it Custom. If the list then equals Clean or Safe again, that name shows again.
 - **EP-4** The name of the choice is saved, not only the folders. Otherwise a later version that improves Safe would leave players on the old list and call it Custom.
 - **EP-5** Settings from an older version load unchanged, and get the name that fits their list. An older version that reads new settings still gets the right folders.
@@ -1636,6 +1642,11 @@ Four features from one real PoE 2 install, patched by an older version and read 
 
 **Check first.** Which error the app really gets when a security program blocks `oo2core.dll`. In the test, .NET reported "Access is denied" for a managed file; a native one may differ.
 
+**Built** on 2026-12-23. Access was denied with file permissions, on Windows 11; no real security program was tried. What was found:
+- For a native file, .NET reports only that the DLL was not found. The number of the Windows error is in its text, and the app looks for that.
+- "Try again" shows here too, for a player who allowed the file while the app was open.
+- If a security program removed `oo2core.dll`, Windows says that it is missing, as for a broken download. The app cannot tell these apart, and still says to download it again.
+
 **Relation.** `right-advice` and `apply-preflight` share their texts with this. `trusted-download` has the checksum that SB-4 needs, so build it first.
 
 ### `tell-patches`: say which patches are in the game
@@ -1802,6 +1813,308 @@ Five features about finding a problem before it costs something: before a releas
 
 ---
 
+## Part 16: what players see in the game
+
+Three features from the upstream issues, compared with one real PoE 2 install on 2026-12-23. "Measured" means counted in its files, without writing to it. PoE 1 was not measured, and nothing here was looked at in the game yet.
+
+| Moment | What happens today | How it was found | Feature |
+|---|---|---|---|
+| The player walks with Effects on and the built-in list | Burning, shocking, scorched, lightning and ice ground lose their effects. Of 27 folders with ground effects, only 4 are kept. The Safe list planned in `effect-presets` does not have the others either | Measured; #40 and #71 ask to see the ground | `ground-dangers` |
+| The launcher puts its own files back after each Apply | The app says "probably by a game update. Apply again." That never helps. It happened to players of the standalone client in December, and was fixed upstream on 2026-12-13 | Read; #63, #64, #65, #66 | `launcher-loop` |
+| The player looks for a strongbox or an encounter on the map | The game marks many of them, but the player cannot choose a clearer icon, as Monster Icons allows for monsters | Measured; #62 and #77 ask for a highlight | `louder-icons` |
+
+| | Feature | Can hide a danger | Size |
+|---|---|---|---|
+| **Now** | `ground-dangers` | Yes | S |
+| **Next** | `launcher-loop` | No | S |
+| **Later** | `louder-icons` | No | M |
+
+**Looked at, and not proposed.**
+- *Brighter areas.* 608 of the 1,068 area files have an `exposure` value, so it looks possible. Nobody has asked for it.
+- *Hiding parts of the screen.* The in-game `.ui` files are nearly all help pages and menus. The life and skill bars are in one file, and hiding that is no help.
+
+### `ground-dangers`: see the ground that hurts
+
+**As** a player with effects off, **I want** to see dangerous ground, **so that** I do not die to something the app hid.
+
+**Rules**
+- **GD-1** Effects and Particles have one option together, "Show dangerous ground". Changing it in one changes it in the other.
+- **GD-2** With it on, both patches keep these folders, under `metadata/effects/spells` and `metadata/particles`, where the game has them:
+
+| Group | Folders |
+|---|---|
+| `ground_effects` | `fire`, `lightning`, `ice`, `caustic`, `evil`, `tar`, `vaal_cloud`, `vaal_cold_snap`, `devouring_darkness`, `despair_geyser`, `malachai_sporeground`, `quicksand` |
+| `ground_effects_v2` | `desecrated`, `tar` |
+| `ground_effects_v3` | `burning`, `scorched`, `shocking`, `brittle`, `sapping`, `profane`, `caustic` |
+
+- **GD-3** Ground that helps the player or only blocks the view stays hidden: `holy`, `consecrated`, `haste` and the smoke folders.
+- **GD-4** The option is on for new players. For the others see question 11.
+- **GD-5** The folders of the option are not in the list of kept folders, so that nobody removes one by accident. A line above the list says that they are kept.
+- **GD-6** The Safe choice of `effect-presets` turns the option on. Clean leaves it as it is.
+
+**Accepted when**
+- *Given* Effects and Particles on and the option on, *when* applied, *then* every file in the folders of GD-2 holds its original.
+- *Given* the option off, *then* the result is the same as today, byte for byte.
+- *Given* a game patched by an older version, *when* the option is on and the player applies again, *then* these files get their originals back.
+
+**Check first.** The owner stands on burning and shocked ground in PoE 2 with only Effects on, and then with the option. If the ground can be seen without the option, the game draws it from other files and this is not needed. The same ground may come from the player's own skills, so also look whether it becomes too much.
+
+**Relation.** The names tell what the folders are for, not whether a monster or a player makes the ground. `hide-only` can take single ones out.
+
+### `launcher-loop`: say when applying again will not help
+
+**As** a player whose launcher undoes the patches, **I want** to know that, **so that** I do not apply again and again.
+
+**Rules**
+- **LL-1** Apply remembers a fingerprint of the game's own list of bundles: their names and sizes, without PoeRedux's.
+- **LL-2** If patched files were replaced and the fingerprint is different, the game was updated. The notice stays as it is, without "probably".
+- **LL-3** If it is the same, nothing was updated. The notice says: "Your launcher put its own files back, or they were verified."
+- **LL-4** If that happens again after the next Apply, the notice says: "Your launcher undoes the patches each time. Applying again will not help until there is a new PoeRedux." It has a button to the releases page.
+- **LL-5** The app does not read the game's log for this: it holds the chat of the player.
+- **LL-6** The fingerprint and the count go into the log and into a `problem-report`.
+
+**Accepted when**
+- *Given* a patched install whose index was put back to the one before, *when* the app opens, *then* LL-3 shows, and after another round LL-4.
+- *Given* an index with a new or changed bundle, *then* the notice says that the game was updated, and the count starts again.
+
+**Relation.** `undone-on-purpose` adds the buttons to the same notice. A player who verifies twice on purpose sees LL-4 too, so "Leave it" must be there first.
+
+### `louder-icons`: a clearer icon for what the game already marks
+
+**As** a player who misses things on a busy map, **I want** to choose the icon of strongboxes and encounters, **so that** I see them at once.
+
+**Rules**
+- **LI-1** Monster Icons gets a section "Already on the map", with one line for each kind that this game marks.
+- **LI-2** Each line starts as "Game's icon", which changes nothing, and can be set to any icon of the picker.
+- **LI-3** Only the name of the icon in the object changes. When it shows and when it goes away stays as the game made it.
+- **LI-4** Objects whose icon a script sets are not offered.
+- **LI-5** An icon that means a state, such as an active mirror, keeps its other states.
+
+**Accepted when**
+- *Given* an object with an icon and one that inherits it, *when* another icon is chosen, *then* both show it, and their other lines are unchanged.
+- *Given* "Game's icon", *then* no file changes.
+
+**Check first.** Change the icon of strongboxes on a copy of the game and look at the map before, during and after opening one.
+
+**Relation.** It takes over a part of `league-icons` for PoE 2, see the counts there in the [roadmap](roadmap.md#league-icons-encounters-on-the-minimap).
+
+---
+
+## Part 17: what players look for, and proof that it works
+
+Two features, from the files of one real PoE 2 install and from `feature_list.json`, both read on 2026-12-23. PoE 1 was not measured, and nothing here was looked at in the game yet.
+
+| Moment | What happens today | How it was found | Feature |
+|---|---|---|---|
+| A rare item drops, or a shrine is near | With the built-in lists, Effects and Particles empty the files named for rare drops, shrines, quest markers and checkpoints | Measured; #22 and #75 report a portal and a map effect that went missing | `things-to-find` |
+| Someone asks whether a patch works | None of the 18 patches has a recorded look in the game. Each has its own check, so a tester has to put a session together alone | Read | `play-check` |
+
+| | Feature | Can lose something for the player | Size |
+|---|---|---|---|
+| **Next** | `play-check` | No | S |
+| **Next** | `things-to-find` | Yes, a reward | S |
+
+**Recommendation.** Before this part, 62 features were planned and 36 built ones were `unverified`. Do `play-check` before more specs are written: several of them wait for the same look in the game.
+
+### `things-to-find`: see what you are looking for
+
+**As** a player with effects off, **I want** to see drops, shrines and markers, **so that** I do not walk past them.
+
+**Counted.** Files that the built-in lists do not keep:
+
+| What | Folder | Effects | Particles |
+|---|---|---|---|
+| Rare drops | `metadata/effects/misc/rareitem_drop` | 10 | 12 |
+| Shrines | `metadata/shrines` | 61 | 54 |
+| Quest markers | `metadata/effects/misc/quest_indicator` | 9 | 13 |
+| Checkpoints | `metadata/terrain/doodads/checkpoints` | 0 | 30 |
+| Strongboxes | `metadata/effects/environment/chests/strongboxes` | 27 | 12 |
+
+**Rules**
+- **TH-1** Effects and Particles have one option together, "Show things to find". Changing it in one changes it in the other.
+- **TH-2** With it on, both patches keep the folders above, where the game has them.
+- **TH-3** A folder joins the table only after someone saw in the game what it shows. A comment says who, when and in which game.
+- **TH-4** It is built like the option of `ground-dangers`, and stands next to it: its folders are not in the list of kept folders, and a line above the list says that they are kept.
+- **TH-5** It is on for new players and off for those who already use the patch. Missing a drop is not a danger, so EP-9 holds here.
+- **TH-6** The choices of `effect-presets` do not change it.
+
+**Accepted when**
+- *Given* Effects and Particles on and the option on, *when* applied, *then* every file in these folders holds its original.
+- *Given* the option off, *then* the result is the same as today, byte for byte.
+- *Given* settings from 1.2.4, *when* they load, *then* the option is off.
+
+**Check first.** With Effects and Particles on, walk to a shrine, a checkpoint and a strongbox, and drop a rare item. What can be seen anyway leaves the table. The names of the folders do not prove what they draw.
+
+**Limit.** The colors and beams of an item filter are not covered: nobody checked which files draw them. #22 does not say which game it is about, and no folder was found for its portal or for the map effect of #75.
+
+### `play-check`: one session that proves the patches
+
+**As** the owner, **I want** one list to walk through while playing, **so that** a patch is known to work and not only thought to.
+
+**Rules**
+- **PC-1** `docs/harness/play-check.md` has the `verify` texts of the 18 patches, in the order of a session: before the game starts, login and loading, town, one map, Atlas.
+- **PC-2** Each line says what to do, what must be seen, and what it looks like when it fails.
+- **PC-3** Patches that hide each other's result are in separate rounds. Black Screen has its own round, at the end.
+- **PC-4** The looks that planned features wait for are marked in the same list: `ground-dangers`, `things-to-find`, `delirium-own-switch`, `louder-icons` and `corpse-boss-revive`.
+- **PC-5** The session starts with a copy of the game or a backup that was checked, and ends with Restore original.
+- **PC-6** The result goes into `evidence`: date, game, its version, Steam or standalone, and what was seen. Only then is a patch `passing`. A look in one game does not count for the other.
+- **PC-7** `scripts/check.cs` fails when a patch of the catalog is not in the list.
+
+**Accepted when**
+- *Given* the list, *when* the owner walks through it for one game, *then* each of its patches ends as seen, failed or not looked at.
+- *Given* a new patch without a line in the list, *when* `./init.sh` runs, *then* it fails and names the patch.
+
+**Relation.** `game-check` finds out whether a patch still finds its files, without the game. Only `play-check` shows whether the player sees the result.
+
+---
+
+## Part 18: more speed, with a number
+
+Two features about the frame rate, from the upstream issues, the patched files and the game log of one PoE 2 install, read on 2026-12-23. PoE 1 was not measured.
+
+| Moment | What happens today | How it was found | Feature |
+|---|---|---|---|
+| A player with a weak PC chooses patches | The app and the README cannot say which patch makes the game faster, or by how much. Nobody has measured it | Read; #7, #27, #36 and #60 are about speed | `speed-check` |
+| A player wants the effects of monsters gone and their own skills visible | They would have to keep every folder of the players' skills by hand | Read; #5, #36, #60, and #44 for one monster | `monster-effects` |
+
+| | Feature | Can hide a danger | Size |
+|---|---|---|---|
+| **Next** | `speed-check` | No | S |
+| **Later** | `monster-effects` | Yes, by its purpose | S |
+
+**Looked at, and not proposed.**
+- *Faster loading (#7).* In the game log, 4,339 area changes took a median of 0.5 seconds from "Generating level" to the scene, and nine of ten took under 1.5. That is one PC, with patches in an unknown state, and may not be all of the wait. It gives no reason for a feature.
+- *Sharing settings (#23, #43).* `profiles` has it.
+
+### `speed-check`: measure what each patch gives
+
+**As** a player with a weak PC, **I want** to know which patches help, **so that** I do not hide things for nothing.
+
+**Rules**
+- **MS-1** `docs/harness/speed-check.md` says how to measure: one PC, the same game version and settings, no frame limit, and a frame time tool that runs outside the game.
+- **MS-2** Two scenes: standing still in a hideout or town, and a fight that can be repeated. Each is run three times for 60 seconds.
+- **MS-3** The rounds are: no patch, each of Effects, Particles, Shadows, Light, Environment and Screen Filters alone, and all of them together. "No patch" is measured again at the end. If it differs from the first by more than a patch gains, the numbers do not count.
+- **MS-4** The result is the average and the slowest 1% of frames, with the PC, the game, its version and the date.
+- **MS-5** The README names a gain only for a patch that was measured, and says on which PC. "No difference" is written down too.
+- **MS-6** The app shows no numbers: they differ too much between PCs.
+
+**Accepted when**
+- *Given* the page, *when* the owner follows it for one game, *then* each patch of MS-3 has a gain, "no difference" or "not measured".
+- *Given* a patch without a measurement, *then* neither the README nor its description promises speed.
+
+**Relation.** `play-check` looks whether a patch works, this one whether it pays. EP-8 of `effect-presets` waits for its number, and so does the claim in #60 that silence is faster.
+
+### `monster-effects`: hide only what monsters cast
+
+**As** a player in crowded maps, **I want** the effects of monsters gone and mine visible, **so that** the game runs better and I still see what I do.
+
+**Counted.** Of the 20,248 files patched in this install, 11,361 are effect files in folders of monsters, and 4,911 are in the other folders of `metadata/effects/spells`, most of them named after skills.
+
+**Rules**
+- **ME-1** `effect-presets` gets one more choice, "Monsters only", for Effects and Particles.
+- **ME-2** It changes only files under these folders, where the game has them: `metadata/effects/spells/monsters_effects`, `metadata/particles/monster_effects` and `metadata/monsters`.
+- **ME-3** The built-in kept folders stay kept in it, and so does everything that "Show dangerous ground" and "Show things to find" keep.
+- **ME-4** The panel says: "Hides attacks of monsters. You may not see what kills you." It is never chosen for the player.
+- **ME-5** The effects of the player and of the party cannot be told apart, and the panel does not suggest it.
+
+**Accepted when**
+- *Given* "Monsters only", *when* applied, *then* no file outside the folders of ME-2 changes, and files changed before hold their originals.
+- *Given* a kept folder inside them, *then* its files hold their originals.
+
+**Relation.** The opposite, hiding skills and showing monsters, is close to the Safe choice of `effect-presets`. Technically this is a list of `hide-only`, so build it after both.
+
+**Recommendation.** Wait for `speed-check`. If hiding effects of monsters gains little, this takes away warnings for nothing, and it should be dropped.
+
+---
+
+## Part 19: names instead of paths, and less in each other's way
+
+Three features from looking at the window with one real PoE 2 file, and from the history of this repository, both on 2026-12-23.
+
+| Moment | What happens today | How it was found | Feature |
+|---|---|---|---|
+| The player opens Effects or Particles | A list of 169 or 123 paths, such as `metadata/effects/environment/act5/entrance_portal`. It does not say what a player would see | Seen; #75 asks which folder keeps an effect | `folder-names` |
+| Two sessions finish a feature on the same day | Both change the same few files. Of the last 40 commits, 35 changed `feature_list.json` and 34 `requirements.md`. Merging two branches gave conflicts in three files, none of them in code | Measured | `one-file-each` |
+| The player chooses the game file, or has just applied | Mod lines, unique items and icons are each read again, about 2 seconds each. Until the icons are there, Monster Icons shows names such as `LootFilterMediumOrangeCircle` | Measured | `open-once` |
+
+| | Feature | Can lose data | Size |
+|---|---|---|---|
+| **Next** | `one-file-each` | No | S |
+| **Next** | `folder-names` | No | M |
+| **Later** | `open-once` | No | S |
+
+### `folder-names`: what a kept folder is
+
+**As** a player, **I want** kept folders by what they show, **so that** I can keep or hide one without knowing the files.
+
+**Rules**
+- **FN-1** The list has groups, in this order: Bosses, Monsters, Ground, Portals and waypoints, Leagues, Skills, Surroundings, Other. Each shows how many of its folders are kept, and opens with a click.
+- **FN-2** A row shows a plain name, with the path below it in small letters.
+- **FN-3** Names and groups are a table in the code. A folder that is not in it shows its path only, under Other. The app never makes up a name from a path.
+- **FN-4** A name is entered only by someone who saw the effect in the game, or when the folder name leaves no doubt. A comment says which of the two.
+- **FN-5** Search finds the name and the path.
+- **FN-6** Only the display changes. The saved settings hold the same paths, and Apply gives the same bytes.
+- **FN-7** `scripts/check.cs` fails when the table names a folder that is in no built-in list.
+
+**Accepted when**
+- *Given* the built-in lists of both games, *when* the panel opens, *then* every folder is in exactly one group.
+- *Given* a folder that the player added, *then* it is under Other with its path, and can be removed as today.
+
+**Relation.** `folder-search` finds folders of the game that are not kept yet, and can use the same names. `lists-that-fit` leaves out folders this game does not have. `ground-dangers` and `things-to-find` take their folders out of the list, so build them first.
+
+**Recommendation.** Start with the groups, which can be done from the paths. Names can follow a few at a time.
+
+### `one-file-each`: features that do not share a file
+
+**As** a developer with several sessions at work, **I want** each feature in its own file, **so that** merging does not mean solving the same conflict each time.
+
+**Rules**
+- **SF-1** Each entry of `feature_list.json` becomes `docs/features/<id>.json`, with the same fields but the id.
+- **SF-2** Each part of `requirements.md` becomes `docs/product/parts/NN-name.md`. Build order, rules for every feature and questions stay where they are, and link to them.
+- **SF-3** An unreleased change is one file in `docs/changes`, and `scripts/release.cs` puts them together. `CHANGELOG.md` changes only for a release.
+- **SF-4** The handoff says what is in progress and what comes next. What is built is in the feature files, not told again.
+- **SF-5** `scripts/check.cs` checks the same as today, and that every rule code belongs to one feature only.
+- **SF-6** `AGENTS.md`, the clean-state checklist and the rubric name the new places in the same commit.
+
+**Accepted when**
+- *Given* two branches that each finish a different planned feature, *when* both are merged, *then* there is no conflict outside the code.
+- *Given* the move, *then* no feature, rule or evidence is missing: a script compares the entries before and after.
+
+**When.** Only while no other branch is open, or each of them gets a conflict in every file that moved.
+
+**Known.** The code `SC` is used by two features today. One of them gets a new code with the move.
+
+### `open-once`: read the game file once
+
+**As** a player, **I want** the lists to be there when I open a panel, **so that** I do not wait three times.
+
+**Measured** on a `Content.ggpk` of 155 GB, on one PC, in milliseconds, three rounds:
+
+| Read | Time |
+|---|---|
+| Opening the file, without reading a list | 1,241 to 1,684 |
+| Mod lines | 1,817 to 2,492 |
+| Unique items | 1,295 to 1,741 |
+| Icon pictures | 1,632 to 1,871 |
+| All three at once | 5,049 |
+
+Most of each time is the opening, which is done anew for every list.
+
+**Rules**
+- **OO-1** Lists that are needed at the same time are read with one opening.
+- **OO-2** After that the file is closed. The app never keeps the game file open while nothing runs.
+- **OO-3** A list that fails does not stop the others, and says so as today.
+- **OO-4** Until the pictures are there, an icon button shows an empty frame and not a name. Names stay where a picture could not be read.
+- **OO-5** After an Apply, the old lists stay visible until the new ones are read.
+
+**Accepted when**
+- *Given* the same file and PC, *when* all three are read, *then* it takes less than 3 seconds.
+- *Given* an Apply, *when* it ends, *then* Color Mods shows its lines the whole time.
+
+**Limit.** This saves seconds, and nobody has complained. Build it when one of these panels is changed anyway.
+
+---
+
 ## For every feature here
 
 - Nothing is sent over the network.
@@ -1822,3 +2135,5 @@ Five features about finding a problem before it costs something: before a releas
 8. Who publishes the next release: this fork, or upstream after a pull request? `safe-release` and `trusted-download` depend on it.
 9. ~~Should Effects leave the Delirium fog alone, so that only the Delirium switch removes it?~~ Yes, the owner decided on 2026-12-23.
 10. May a developer read the backup list of a real install, without changing it, to check the matches of `recover-originals`?
+11. Should "Show dangerous ground" be on for players who already use Effects? Recommended: they see more after the update, but the ground they could not see can kill them. It would be an exception to EP-9.
+12. Who plays the session of `play-check`, and for which game first? Recommended: PoE 2, because the open questions of Parts 14, 16 and 17 are about it.

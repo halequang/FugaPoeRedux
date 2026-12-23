@@ -99,6 +99,20 @@ Rules and tests: [requirements.md](requirements.md#part-6-the-roadmaps-next-feat
 
 **Check first.** Whether this also covers the Vaal Temple encounters of #77. If the object can carry an icon, no separate highlight is needed.
 
+**Counted for PoE 2** on 2026-12-23, on one real install. The game already gives an icon to many of these objects, some through the object they extend:
+
+| Encounter | With an icon | Without, for example |
+|---|---|---|
+| Strongboxes | 24 of 29 | Some unique ones |
+| Delirium | 11 of 14 | Helper objects |
+| Vaal Temple | 17 of 28 | Pedestal crystals |
+| Expedition | 11 of 33 | Helper objects |
+| Abyss | 9 of 53 | The chests that appear |
+| Breach | 7 of 26 | Helper objects |
+| Ritual | 1 of 5 | Blood pool, blocker |
+
+So an object can carry an icon, which answers the question for #77. For PoE 2, first look in the game which encounter is really missing on the map: this may be a few chests, and `louder-icons` may be what players want. PoE 1 was not counted.
+
 ### `problem-report`: one click for a useful report
 
 **Story.** As a player with a problem I want to send what is needed without searching for log files.

@@ -313,12 +313,12 @@
       "area": "core",
       "name": "Checks before Apply",
       "files": ["PoeRedux.Core/Services/PatchRunner.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
-      "status": "planned",
+      "status": "unverified",
       "priority": "next",
       "source": "#69 #70",
       "spec": "docs/product/requirements.md",
       "verify": "A test for each row of AP-1, with no file changed. On Windows, Apply with the game running.",
-      "evidence": null
+      "evidence": "2026-12-23, Windows 11, SDK 10.0.405: PreflightTests (13) pass with ./init.sh. Each row of AP-1 made in a test (a file held open as the game holds it, for _.index.bin and Content.ggpk; a read-only game file; a missing bundle; too little room) gives its message, and the game files and backups are unchanged, with no test file left. AP-3 with one drive for both parts, AP-5, AP-6 and AP-8 too. Not done: Apply with the real game running, and a folder that Windows denies by its rights."
     },
     {
       "id": "league-icons",
@@ -617,12 +617,12 @@
       "files": [
         "PoeRedux.Shell/ViewModels/SettingsViewModels.cs"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "next",
       "source": "Gap analysis 2026-12-22, from the code",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for UR-1 to UR-3 for every patch with options, and the button in the window.",
-      "evidence": null
+      "evidence": "2026-12-23, Windows 11, SDK 10.0.405: UndoResetTests (10) pass, among 329 tests, with ./init.sh --render. UR-1 for every patch with options in both games, UR-2 with a change after the reset, UR-3 for every patch at its defaults. The render shows Reset dimmed at the defaults; the Undo reset state was not drawn and not clicked in a real window."
     },
     {
       "id": "known-outdated",
@@ -670,13 +670,13 @@
       "id": "right-advice",
       "area": "ui",
       "name": "Advice that fits the error",
-      "files": ["PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
-      "status": "planned",
+      "files": ["PoeRedux.Core/Services/ErrorAdvice.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
+      "status": "passing",
       "priority": "next",
       "source": "Gap analysis 2026-12-22, from the code",
       "spec": "docs/product/requirements.md",
       "verify": "A test for each cause in RA-2, and one unknown error.",
-      "evidence": null
+      "evidence": "2026-12-23, Windows 11 with the real Oodle: RightAdviceTests on a generated _.index.bin and Content.ggpk. Real faults for a file in use, a read-only file, and missing, cut and damaged files; a full drive by its error number only. ./init.sh passes."
     },
     {
       "id": "one-window",
@@ -695,12 +695,12 @@
       "area": "ui",
       "name": "Save choices as they are made",
       "files": ["PoeRedux.Core/Services/AppSettings.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
-      "status": "planned",
+      "status": "unverified",
       "priority": "next",
       "source": "Gap analysis 2026-12-22, from the code",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for SC-2, SC-3 and SC-5. On Windows: end the process 3 seconds after a change.",
-      "evidence": null
+      "evidence": "2026-12-23, Windows 11, SDK 10.0.405: SaveChoicesTests (7) pass, among 329 tests. SC-1 with the timer and by hand, SC-2, SC-3 with a folder that cannot be made, SC-5 with a file held open and an unreadable one. Not done: ending the real app in the Task Manager, because it would use the real %LOCALAPPDATA%\\PoeRedux."
     },
     {
       "id": "recent-installs",
@@ -751,12 +751,12 @@
         ".github/workflows/release.yml",
         "README.md"
       ],
-      "status": "in_progress",
+      "status": "unverified",
       "priority": "now",
       "source": "Gap analysis 2026-12-22, from the code",
       "spec": "docs/product/requirements.md",
       "verify": "The SHA-256 in a release matches its exe. One person installs it on Windows with only the README.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-23, Windows 11: the checksum step of release.yml, run in Git Bash on a test file, gave the hash Get-FileHash gives, and scripts/release.cs wrote the notes for v1.2.4. release.yml did not run on GitHub, and no one installed the app with only the README."
     },
     {
       "id": "plain-notes",
@@ -1160,15 +1160,16 @@
       "area": "ui",
       "name": "Say when a security program is in the way",
       "files": [
+        "PoeRedux.Core/Services/ErrorAdvice.cs",
         "PoeRedux.Core/Services/OodleCheck.cs",
         "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
       ],
-      "status": "planned",
+      "status": "passing",
       "priority": "next",
       "source": "Analysis of a real PoE 2 install, 2026-12-23",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for SB-1 to SB-7 with a loader and a stream that throw each error.",
-      "evidence": null
+      "evidence": "2026-12-23, Windows 11: SecurityBlockTests for SB-1 to SB-7, on a generated _.index.bin and Content.ggpk. Access was denied with file permissions, errors 225 and 226 were thrown by the test. No real security program was tried. ./init.sh passes."
     },
     {
       "id": "tell-patches",
@@ -1274,6 +1275,166 @@
       "source": "Analysis of a real PoE 2 install, 2026-12-23",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for LF-1 to LF-5. Then look at the list with a real file of each game.",
+      "evidence": null
+    },
+    {
+      "id": "ground-dangers",
+      "area": "core",
+      "name": "Show dangerous ground",
+      "files": [
+        "PoeRedux.Core/Patches/Effects.cs",
+        "PoeRedux.Core/Patches/Particles.cs",
+        "PoeRedux.Shell/ViewModels/SettingsViewModels.cs"
+      ],
+      "status": "planned",
+      "priority": "now",
+      "source": "#40, #71, and a count on a real PoE 2 install, 2026-12-23",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for GD-1 to GD-6. Then the owner stands on burning and shocked ground with only Effects on, with and without the option.",
+      "evidence": null
+    },
+    {
+      "id": "launcher-loop",
+      "area": "core",
+      "name": "Say when applying again will not help",
+      "files": [
+        "PoeRedux.Core/Services/GameIndex.cs",
+        "PoeRedux.Core/Services/BackupManager.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "#63, #64, #65, #66",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for LL-1 to LL-6 with an index that was put back and one that was updated, also in a Content.ggpk.",
+      "evidence": null
+    },
+    {
+      "id": "louder-icons",
+      "area": "core",
+      "name": "Clearer icons for what the game marks",
+      "files": [
+        "PoeRedux.Core/Patches/MonsterIcons.Objects.cs",
+        "PoeRedux.Core/Patches/MonsterIcons.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "#62, #77",
+      "spec": "docs/product/requirements.md",
+      "verify": "First strongboxes on a copy of the game. Then tests for LI-1 to LI-5.",
+      "evidence": null
+    },
+    {
+      "id": "play-check",
+      "area": "harness",
+      "name": "One session that proves the patches",
+      "files": [
+        "docs/harness/quality-document.md",
+        "scripts/check.cs"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "18 patches without a recorded look in the game, 2026-12-23",
+      "spec": "docs/product/requirements.md",
+      "verify": "The owner walks through the list for one game. scripts/check.cs fails for a patch that is not in it.",
+      "evidence": null
+    },
+    {
+      "id": "things-to-find",
+      "area": "core",
+      "name": "Show things to find",
+      "files": [
+        "PoeRedux.Core/Patches/Effects.cs",
+        "PoeRedux.Core/Patches/Particles.cs",
+        "PoeRedux.Shell/ViewModels/SettingsViewModels.cs"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "#22, #75, and a count on a real PoE 2 install, 2026-12-23",
+      "spec": "docs/product/requirements.md",
+      "verify": "First the look in the game under Check first. Then tests for TH-1 to TH-6.",
+      "evidence": null
+    },
+    {
+      "id": "speed-check",
+      "area": "harness",
+      "name": "Measure what each patch gives",
+      "files": [
+        "docs/harness/quality-document.md",
+        "README.md"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "#7, #27, #36, #60; nobody has measured it",
+      "spec": "docs/product/requirements.md",
+      "verify": "The owner follows the page for one game: every patch of MS-3 has a result, and the two rounds without patches agree.",
+      "evidence": null
+    },
+    {
+      "id": "monster-effects",
+      "area": "core",
+      "name": "Hide only what monsters cast",
+      "files": [
+        "PoeRedux.Core/Patches/Effects.cs",
+        "PoeRedux.Core/Patches/Particles.cs",
+        "PoeRedux.Shell/ViewModels/SettingsViewModels.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "#5, #36, #44, #60",
+      "spec": "docs/product/requirements.md",
+      "verify": "After speed-check shows a gain: tests for ME-1 to ME-5, then a crowded map in the game.",
+      "evidence": null
+    },
+    {
+      "id": "one-file-each",
+      "area": "harness",
+      "name": "Features that do not share a file",
+      "files": [
+        "feature_list.json",
+        "docs/product/requirements.md",
+        "scripts/check.cs",
+        "scripts/release.cs"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "35 of the last 40 commits changed the same file, 2026-12-23",
+      "spec": "docs/product/requirements.md",
+      "verify": "A script finds every feature, rule and evidence again after the move. Two test branches that each finish a feature merge without a conflict.",
+      "evidence": null
+    },
+    {
+      "id": "folder-names",
+      "area": "ui",
+      "name": "Kept folders by what they show",
+      "files": [
+        "PoeRedux.Shell/Views/FoldersView.axaml",
+        "PoeRedux.Shell/ViewModels/SettingsViewModels.cs",
+        "PoeRedux.Core/Patches/Effects.cs",
+        "PoeRedux.Core/Patches/Particles.cs"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "#75, and the window with a real PoE 2 file, 2026-12-23",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for FN-1 to FN-7. Then the panels of both games in --render.",
+      "evidence": null
+    },
+    {
+      "id": "open-once",
+      "area": "core",
+      "name": "Read the game file once",
+      "files": [
+        "PoeRedux.Core/Services/GameIndex.cs",
+        "PoeRedux.Shell/ViewModels/ColorModsViewModel.cs",
+        "PoeRedux.Shell/ViewModels/UniqueItemsViewModel.cs",
+        "PoeRedux.Shell/ViewModels/IconPickerViewModel.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "Measured on a real PoE 2 install, 2026-12-23",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for OO-1 to OO-5. Then the time for all three lists on the same PC and file.",
       "evidence": null
     }
   ]

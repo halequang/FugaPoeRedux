@@ -5,6 +5,7 @@ using PoeRedux.Patches;
 using PoeRedux.Patches.ModColors;
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Text.Json.Nodes;
 
 namespace PoeRedux.ViewModels;
 
@@ -18,24 +19,63 @@ public abstract partial class SettingsViewModel : ObservableObject
     public string Description => Patch.Description;
 
     public virtual string Summary => "";
-    public virtual bool CanReset => Patch is IPatchSettings;
+
+    // The options from before the last Reset, until another change makes them stale (UR-2). The panel lives
+    // only as long as its game is shown and the app is open, so a game switch or a close drops it too.
+    private JsonObject? _beforeReset;
+    private bool _resetting;
+
+    /// <summary>Whether the patch has options, and so a Reset button.</summary>
+    public bool HasSettings => Patch is IPatchSettings;
+
+    /// <summary>Whether the patch has options away from the defaults, or a Reset to take back (UR-1, UR-3).</summary>
+    public bool CanReset => Patch is IPatchSettings settings && (_beforeReset is not null || settings.SaveSettings() is not null);
+
+    /// <summary>The button says what a click does: there is no question before a Reset, because it can be undone (UR-4).</summary>
+    public string ResetText => _beforeReset is null ? "Reset" : "Undo reset";
 
     /// <summary>Raised when a setting changes, so the row summary and the saved settings follow.</summary>
     public event EventHandler? Changed;
 
     protected void NotifyChanged()
     {
+        // A panel's own Reload can set its fields again; only a change by the player ends the undo.
+        if (!_resetting)
+            _beforeReset = null;
         OnPropertyChanged(nameof(Summary));
+        OnPropertyChanged(nameof(CanReset));
+        OnPropertyChanged(nameof(ResetText));
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
     [RelayCommand]
     private void Reset()
     {
-        if (Patch is IPatchSettings settings)
-            settings.ResetSettings();
-        Reload();
-        NotifyChanged();
+        if (Patch is not IPatchSettings settings)
+            return;
+        var undo = _beforeReset;
+        _resetting = true;
+        try
+        {
+            if (undo is null)
+            {
+                _beforeReset = settings.SaveSettings();
+                settings.ResetSettings();
+            }
+            else
+            {
+                // LoadSettings leaves options that the saved object does not name, so start from the defaults.
+                _beforeReset = null;
+                settings.ResetSettings();
+                settings.LoadSettings(undo.DeepClone().AsObject());
+            }
+            Reload();
+            NotifyChanged();
+        }
+        finally
+        {
+            _resetting = false;
+        }
     }
 
     /// <summary>Whether Apply uses the patch. Its row sets this.</summary>

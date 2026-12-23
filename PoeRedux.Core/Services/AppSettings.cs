@@ -30,6 +30,15 @@ public sealed class AppSettings
 
     public GameSettings For(PoeGame game) => Games[game];
 
+    /// <summary>
+    /// The file was there but could not be read: its choices may only be out of reach for a moment, so the caller saves
+    /// only after the player changed something (SC-5), and <see cref="Save"/> first keeps a copy of the old file.
+    /// </summary>
+    public bool WasUnreadable { get; private set; }
+
+    // What the file holds now, so a save without a change writes nothing (SC-2).
+    private string? _written;
+
     /// <summary>Reads the settings file; a missing or unreadable file gives the defaults.</summary>
     public static AppSettings Load()
     {
@@ -55,12 +64,37 @@ public sealed class AppSettings
         catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException)
         {
             // Keep the unreadable file for a bug report and start from the defaults.
-            try { File.Copy(FilePath, FilePath + ".unreadable", true); } catch (IOException) { }
+            settings.WasUnreadable = true;
+            try { File.Copy(FilePath, UnreadableCopy, true); } catch (Exception copy) when (copy is IOException or UnauthorizedAccessException) { }
+            return settings;
         }
+        settings._written = settings.ToJsonText();
         return settings;
     }
 
-    public void Save()
+    private static string UnreadableCopy => FilePath + ".unreadable";
+
+    /// <summary>Writes the settings when they differ from the file, and says whether it wrote.</summary>
+    /// <exception cref="IOException">The file or its folder cannot be written.</exception>
+    /// <exception cref="UnauthorizedAccessException">The file or its folder cannot be written.</exception>
+    public bool Save()
+    {
+        var text = ToJsonText();
+        if (text == _written)
+            return false;
+        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+        // Never replace choices that were only out of reach before a copy of them exists; a failed copy stops the save.
+        if (WasUnreadable && File.Exists(FilePath) && !File.Exists(UnreadableCopy))
+            File.Copy(FilePath, UnreadableCopy);
+        var temp = FilePath + ".tmp";
+        File.WriteAllText(temp, text);
+        File.Move(temp, FilePath, true);
+        _written = text;
+        WasUnreadable = false;
+        return true;
+    }
+
+    private string ToJsonText()
     {
         var games = new JsonObject();
         foreach (var (game, settings) in Games)
@@ -73,10 +107,7 @@ public sealed class AppSettings
         };
         if (Window is { } window)
             root["window"] = window.ToJson();
-        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-        var temp = FilePath + ".tmp";
-        File.WriteAllText(temp, root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
-        File.Move(temp, FilePath, true);
+        return root.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
     }
 }
 

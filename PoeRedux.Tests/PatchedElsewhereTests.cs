@@ -262,7 +262,7 @@ public class PatchedElsewhereTests
         game.Apply(Append("2", A));
         game.Apply(Append("3", A));
 
-        var error = Assert.Throws<InvalidOperationException>(() => copy.Apply(Append("4", A)));
+        var error = Assert.Throws<OtherPathException>(() => copy.Apply(Append("4", A)));
 
         Assert.Contains(game.IndexPath, error.Message);
         Assert.Equal("a1", copy.ReadText(A));

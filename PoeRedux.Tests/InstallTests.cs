@@ -177,7 +177,7 @@ public class InstallTests
         two.CopyFrom(one);
         var before = two.Snapshot();
 
-        var error = Assert.Throws<InvalidOperationException>(() => two.Apply(Append("2", A)));
+        var error = Assert.Throws<OtherPathException>(() => two.Apply(Append("2", A)));
 
         Assert.Contains(one.IndexPath, error.Message);
         Assert.Equal(before, two.Snapshot());
