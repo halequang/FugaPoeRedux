@@ -63,6 +63,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `folder-names`: the lists of Effects, Particles and Microtransactions are in groups with plain names (`FolderNames`, `FolderGroupViewModel`). A new built-in folder needs a line in `FolderNames.cs`. The `--render` id `@groups` draws it. Merged into `main`.
 - App code, `plain-notes`: `PatchNotes.For` returns a `PatchNote(Plain, Details)`; a loss in a plain text needs a source in a comment above it (`PlainNotesTests`). The details open with the `ToggleButton.details` style in `Theme.axaml`.
 - App code, `lists-that-fit`: built-in folders that the game does not have are in the group "Not in this game" (`FoldersViewModel.Missing`, `PatchFolders.Missing`, `ChoiceMemory.IsAbsent`). The panel never reads the game unasked. The `--render` id `@fit` draws it and needs a real game file, which it only reads. Merged into `main`.
+- App code, `copy-to-other-game`: the menu beside Minimize copies choices to the other game (`ChoiceCopy`, `MainWindowViewModel.Copy.cs`). A new patch with options needs a place in `ChoiceCopy.WithOptions` or in the list of `CopyChoicesTests`. The `--render` id `@copy` draws it. On branch `feature/copy-to-other-game`, not merged.
 
 ## In progress
 
@@ -75,6 +76,7 @@ Nothing.
 
 ## Not checked
 
+- `copy-to-other-game` by hand: copy, switch to the other game, undo from the menu.
 - `corpse-boss-revive` in a game: Kulemak in PoE 2 with only Corpses on, and a boss that returns in PoE 1. Also that ordinary bodies still vanish.
 - `cancel-apply` on a real game: Cancel must answer within 2 seconds, also while the index is read. And close the window during an Apply: it asks, stops and closes.
 - `folder-names` by hand: open and close groups. Names for the folders that show only a path need someone who sees the effect in the game.
