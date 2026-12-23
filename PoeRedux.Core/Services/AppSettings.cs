@@ -1,3 +1,4 @@
+using PoeRedux.Helpers;
 using PoeRedux.Models;
 using PoeRedux.Patches;
 using System.Text.Json;
@@ -86,9 +87,7 @@ public sealed class AppSettings
         // Never replace choices that were only out of reach before a copy of them exists; a failed copy stops the save.
         if (WasUnreadable && File.Exists(FilePath) && !File.Exists(UnreadableCopy))
             File.Copy(FilePath, UnreadableCopy);
-        var temp = FilePath + ".tmp";
-        File.WriteAllText(temp, text);
-        File.Move(temp, FilePath, true);
+        BusyFile.Write(FilePath, text, BusyFile.ShortPatience);
         _written = text;
         WasUnreadable = false;
         return true;
