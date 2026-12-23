@@ -15,7 +15,7 @@ public class Particles(PoeGame game = PoeGame.PoE1) : FolderSweepPatch
     public override string Description => "No particle effects";
     public override string Root => "metadata";
     public override IReadOnlyList<string> Extensions { get; } = [".pet", ".trl"];
-    public override IReadOnlyList<string> Excluded { get; } = [Mtx.Folder];
+    public override IReadOnlyList<string> Excluded { get; } = [Mtx.Folder, .. Delirium.Files];
     public override string? PartnerId => "effects";
 
     private static readonly string[] Poe2Kept =
