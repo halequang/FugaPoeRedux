@@ -220,8 +220,10 @@ public static class PatchRunner
             var mark = MarkToWrite(index, store, patched, writes: toWrite.Count > 0);
             var objects = PrepareObjects(index, store, plan, changed, toWrite, mark, keepAll, stop);
             // Once the run knows what it writes, and before it writes (AP-3). Added objects are small and count with the game's.
-            preflight?.Room(toWrite.Sum(w => (long)w.Content!.Length) + plan.Objects.Values.Sum(o => (long)o.Content.Length),
-                toWrite.Sum(w => (long)(w.NewOriginal?.Length ?? 0)));
+            // The new index is written beside the old one.
+            var room = toWrite.Count > 0 || objects.Writes > 0 || mark is not null ? (index as PatchIndex)?.IndexRoom ?? default : default;
+            preflight?.Room(toWrite.Sum(w => (long)w.Content!.Length) + plan.Objects.Values.Sum(o => (long)o.Content.Length) + room.Game,
+                toWrite.Sum(w => (long)(w.NewOriginal?.Length ?? 0)) + room.Backup);
             using var session = store.BeginSession();
             for (var i = 0; i < toWrite.Count; i++)
             {
@@ -269,6 +271,8 @@ public static class PatchRunner
                 store.RecordApply(index, replacedBy);
                 store.Save();
             }
+
+            (index as PatchIndex)?.DeleteLeftovers();
 
             // Only now: after a crash before this, the next restore finds the damage again.
             if (damaged.Count > 0)

@@ -196,6 +196,11 @@ public partial class MainWindowViewModel
             var check = await Task.Run(() => GameIndex.Check(path, game));
             _backup = check.Backup;
             ShowBackup();
+            if (check.State == InstallState.Unfinished)
+            {
+                State = check.State;
+                return false;
+            }
             return !SearchSaw(check);
         }
         catch (Exception e)

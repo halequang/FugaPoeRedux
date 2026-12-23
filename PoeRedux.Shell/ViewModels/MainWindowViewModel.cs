@@ -138,15 +138,15 @@ public partial class MainWindowViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PathProblem), nameof(ApplyProblem), nameof(BackupText), nameof(StatusText), nameof(ShownStatus))]
-    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(RepairCommand), nameof(LeaveItCommand))]
     public partial string GamePath { get; set; } = "";
 
     [ObservableProperty]
     public partial PatchItemViewModel? Current { get; set; }
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand), nameof(BrowseCommand), nameof(RemoveFilesCommand), nameof(CopyChoicesCommand), nameof(UndoCopyCommand))]
-    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(CanChoose), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(HasDetails), nameof(CanReport), nameof(AsksAboutReplaced), nameof(OffersReleases), nameof(OffersCopyUndo))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand), nameof(BrowseCommand), nameof(RemoveFilesCommand), nameof(CopyChoicesCommand), nameof(UndoCopyCommand), nameof(RepairCommand))]
+    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(CanChoose), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(HasDetails), nameof(CanReport), nameof(AsksAboutReplaced), nameof(OffersReleases), nameof(OffersCopyUndo), nameof(OffersRepair))]
     public partial bool IsBusy { get; set; }
 
     public bool IsIdle => !IsBusy;
@@ -158,7 +158,7 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty, NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(CanReport), nameof(ShownStatus), nameof(HasDetails), nameof(AsksAboutReplaced), nameof(OffersReleases), nameof(OffersCopyUndo), nameof(DetailsText))] public partial Notice? Notice { get; set; }
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RestoreCommand), nameof(RepairCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand))]
     [NotifyPropertyChangedFor(nameof(BackupText), nameof(HasBackup), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(DetailsText), nameof(WrongGameText), nameof(SwitchText), nameof(ApplyProblem))]
     public partial int PatchedFiles { get; set; }
 
@@ -186,6 +186,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         _ when State == InstallState.PatchedElsewhere => PatchedElsewhereException.Text,
         _ when State == InstallState.MaybePatched => MaybePatchedException.Text,
+        _ when State == InstallState.Unfinished => UnfinishedRunException.Text,
         _ when MissingFiles > 0 => $"Part of the backup is missing: {Files(MissingFiles)} cannot be restored. Verify the game files in your launcher.",
         _ when LostFiles > 0 => $"{Files(PatchedFiles + LostFiles)} patched, {(HasBackup ? $"{LostFiles:N0} without a" : "no")} backup",
         _ when Search is { } search => $"Finding the patch: round {search.Round}",
@@ -292,7 +293,7 @@ public partial class MainWindowViewModel : ObservableObject
     /// <summary>Why no game file can be opened on this PC, or null when it can. Apply and Restore are off until then.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(CanReport), nameof(ShownStatus), nameof(HasDetails), nameof(DetailsText), nameof(PathProblem), nameof(ApplyProblem), nameof(NeedsRuntime), nameof(CanRetryOodle))]
-    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(RepairCommand), nameof(LeaveItCommand))]
     public partial OodleProblem? OodleProblem { get; set; }
 
     public bool NeedsRuntime => OodleProblem is { NeedsRuntime: true };
@@ -370,10 +371,10 @@ public partial class MainWindowViewModel : ObservableObject
     /// <summary>The tooltip of Restore original: what it does, or while it is off, why (WO-2).</summary>
     public string RestoreTip => CanRestore() ? "Puts the backed-up originals back into the game and deletes the backup"
         : IsBusy ? BusyText
-        : PathProblem ?? (State == InstallState.PatchedElsewhere ? PatchedElsewhereException.Text : NothingToRestoreText);
+        : PathProblem ?? StateProblem ?? NothingToRestoreText;
 
     /// <summary>The tooltip of Delete backup: what it does, or while it is off, why (WO-2).</summary>
-    public string DeleteTip => CanDeleteBackup() ? "Delete the backup" + (BackupBytes > 0 ? $" and free {SizeOf(BackupBytes)}" : "") : IsBusy ? BusyText : IsSearching ? SearchingText : NoBackupText;
+    public string DeleteTip => CanDeleteBackup() ? "Delete the backup" + (BackupBytes > 0 ? $" and free {SizeOf(BackupBytes)}" : "") : IsBusy ? BusyText : IsSearching ? SearchingText : State == InstallState.Unfinished ? UnfinishedRunException.Text : NoBackupText;
 
     // The tooltips depend on most of the window's state: they follow every change, which costs three string builds.
     protected override void OnPropertyChanged(System.ComponentModel.PropertyChangedEventArgs e)
@@ -390,12 +391,23 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>Why Apply is off.</summary>
-    public string? ApplyProblem => PathProblem ?? WrongGameText ?? (State == InstallState.PatchedElsewhere ? PatchedElsewhereException.Text : null);
+    public string? ApplyProblem => PathProblem ?? WrongGameText ?? StateProblem;
+
+    /// <summary>What neither Apply nor Restore can go on with.</summary>
+    private string? StateProblem => State switch
+    {
+        InstallState.PatchedElsewhere => PatchedElsewhereException.Text,
+        InstallState.Unfinished => UnfinishedRunException.Text,
+        _ => null,
+    };
+
+    /// <summary>Whether the last run stopped while it wrote, so that the status bar offers to repair the game (WI-4).</summary>
+    public bool OffersRepair => CanRepair();
 
     /// <summary>Whether the game is patched without a backup in this Windows account, once it was looked at.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(BackupText), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(DetailsText), nameof(ApplyProblem))]
-    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand))]
+    [NotifyPropertyChangedFor(nameof(BackupText), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(DetailsText), nameof(ApplyProblem), nameof(OffersRepair), nameof(OffersCopyUndo))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(RepairCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand))]
     public partial InstallState State { get; set; }
 
     private DateTime _lookedAt;
@@ -406,7 +418,7 @@ public partial class MainWindowViewModel : ObservableObject
     /// </summary>
     public void LookAgain()
     {
-        if (State == InstallState.PatchedElsewhere && !IsBusy && PathProblem is null && File.GetLastWriteTimeUtc(GamePath.Trim()) != _lookedAt)
+        if (State is InstallState.PatchedElsewhere or InstallState.Unfinished && !IsBusy && PathProblem is null && File.GetLastWriteTimeUtc(GamePath.Trim()) != _lookedAt)
             CheckReplaced();
     }
 
@@ -970,7 +982,7 @@ public partial class MainWindowViewModel : ObservableObject
         "The list of the backup was damaged and was made again from the saved originals. Files that a game update changed "
         + "since PoeRedux patched them may be put back to an older version. Verify the game files in your launcher afterwards if the game does not start.";
 
-    private bool CanRestore() => !IsBusy && HasBackup && PathProblem is null && State != InstallState.PatchedElsewhere;
+    private bool CanRestore() => !IsBusy && HasBackup && PathProblem is null && StateProblem is null;
 
     [RelayCommand(CanExecute = nameof(CanRestore))]
     private async Task RestoreAsync()
@@ -1030,6 +1042,32 @@ public partial class MainWindowViewModel : ObservableObject
         return finished;
     }
 
+    private bool CanRepair() => !IsBusy && State == InstallState.Unfinished;
+
+    public const string RepairedText = "The game is repaired, and the last run is finished";
+    public const string NotRepairedText = "The game could not be repaired. Verify the game files in your launcher.";
+
+    /// <summary>Finishes what the last run was writing when it stopped (WI-5).</summary>
+    [RelayCommand(CanExecute = nameof(CanRepair))]
+    private async Task RepairAsync()
+    {
+        var (path, game) = (GamePath.Trim(), Game);
+        using var log = RunLog.Start("repair", game.ToString());
+        log.Line("file: " + path);
+        await RunAsync(log, async _ =>
+        {
+            var (repaired, readable) = await Task.Run(() =>
+            {
+                new Preflight(path, game, restoring: true, log.Line).BeforeOpening();
+                return (UnfinishedRun.Repair(path), BackupStore.Find(game, path) is not { } backup || UnfinishedRun.CanReadAll(path, backup, log.Line));
+            });
+            log.Line($"result: repaired {repaired}, readable {readable}");
+            State = InstallState.Known;
+            return !readable ? new Notice(NoticeKind.Error, NotRepairedText)
+                : new Notice(NoticeKind.Success, repaired ? RepairedText : "The game was updated or verified, so there is nothing to repair");
+        });
+    }
+
     public static string LeaveItQuestion(int files) =>
         $"{Files(files)} {(files == 1 ? "is" : "are")} still patched. PoeRedux puts the originals back. Files that were replaced stay as they are now.";
 
@@ -1048,7 +1086,7 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     // The rounds of a search need the backup.
-    private bool CanDeleteBackup() => CanChoose && HasBackup;
+    private bool CanDeleteBackup() => CanChoose && HasBackup && State != InstallState.Unfinished;
 
     private bool CanCheckBackup() => !IsBusy && HasBackup;
 
@@ -1316,7 +1354,7 @@ public partial class MainWindowViewModel : ObservableObject
             log.Line("stopped");
             Notice = new Notice(NoticeKind.Success, StoppedText);
         }
-        catch (InvalidOperationException e) when (e is PreflightException or LostBackupException or OtherPathException or DamagedBackupException or DamagedGameException or WrongGameException or PatchedElsewhereException)
+        catch (InvalidOperationException e) when (e is PreflightException or LostBackupException or OtherPathException or DamagedBackupException or DamagedGameException or WrongGameException or PatchedElsewhereException or UnfinishedRunException)
         {
             log.Line("error: " + e.Message);
             if (e is PreflightException { InnerException: { } cause })
@@ -1342,8 +1380,21 @@ public partial class MainWindowViewModel : ObservableObject
             Stage = "";
             RefreshBackup();
             RefreshWaiting();
+            ShowUnfinished();
             EndRun();
         }
+    }
+
+    // A run can also stop with an error while it writes.
+    private void ShowUnfinished()
+    {
+        try
+        {
+            var path = GamePath.Trim();
+            if (Notice?.Kind == NoticeKind.Error && path.EndsWith(".ggpk", StringComparison.OrdinalIgnoreCase) && UnfinishedRun.IsPending(path))
+                (State, _lookedAt) = (InstallState.Unfinished, File.GetLastWriteTimeUtc(path));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // the next start looks again
     }
 
     /// <summary>The status bar line for an error: the next step, or for an unknown cause what failed. The log has the error itself.</summary>
