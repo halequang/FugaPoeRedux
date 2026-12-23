@@ -300,13 +300,13 @@
       "id": "corpse-boss-revive",
       "area": "core",
       "name": "Keep revived bosses visible",
-      "files": ["PoeRedux.Core/Patches/Corpse.cs"],
-      "status": "planned",
+      "files": ["PoeRedux.Core/Patches/Corpse.cs", "PoeRedux.Core/Patches/Black/NoCorpse.cs"],
+      "status": "unverified",
       "priority": "now",
       "source": "#74",
       "spec": "docs/product/requirements.md",
       "verify": "First the owner's test in the spec. Then CB-1 to CB-4 in both games.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-23, Windows 11: the monster files of both games were read, and Kulemak returns without the action Revive. CorpseTests passed for CB-1, CB-2 and CB-4. The edit was made in memory on the real monster.ot of both games. Not seen in a game: nobody has fought him with it yet."
     },
     {
       "id": "apply-preflight",

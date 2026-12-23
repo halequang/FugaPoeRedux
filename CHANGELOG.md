@@ -52,6 +52,7 @@ One section per version, newest first. The release takes the text of its version
 - **Patches undone on purpose**: If you verified the game files to get rid of the patches, click `Leave it` in the notice and the app stops asking. `Apply again` is beside it.
 - **Launcher undoes the patches**: The notice about replaced files now tells a game update from a launcher that puts its own files back. If that happens again after the next Apply, it says that applying again will not help.
 - **Remove PoeRedux**: The new menu beside Minimize restores every patched game and then deletes PoeRedux's own files. The README says how to do it by hand.
+- **Bosses that return**: With Corpses or Black Screen on, a boss that came back to life could stay invisible, such as Kulemak in PoE 2 (#74). Apply again to get the fix.
 
 ## 1.2.4
 

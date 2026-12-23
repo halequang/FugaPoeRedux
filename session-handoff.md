@@ -25,6 +25,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `undone-on-purpose`: the notice about replaced files has the buttons "Apply again" and "Leave it" (`AsksAboutReplaced`). "Leave it" is Restore, and asks first when files are still patched (`InstallCheck.StillPatched`). The render id is `@replaced`.
 - App code, `launcher-loop`: Apply keeps a hash of the names and sizes of the game's bundles in the backup list (`BundleList`, `BackupStore.RecordApply`), and the check at the start says who replaced the files (`InstallCheck.ReplacedBy`). The render ids are `@putback` and `@loop`.
 - App code, `leave-clean`: `Removal` restores every install and deletes the app's files; `RemoveFilesAsync` asks, and `Program.Main` deletes the lock file last. A new kind of file in the app's folder must be added to `Removal.DeleteFiles`. The render id is `@remove`.
+- Patches, `corpse-boss-revive`: Corpses and Black Screen draw a monster again in `on_revive`, not only in the action Revive, which Kulemak never starts.
 - App code, `checked-originals`: an original is compared with its hash before it is used (`BackupStore.ReadOriginal`), and a new archive is read back before the game changes (`BackupSession.Commit`). Apply stops on damage; Restore puts back the rest and lists the damaged files as lost.
 - App code, `patched-elsewhere`: Apply adds a small file to the game's index that names the backup (`InstallMark`), and Restore changes it to "restored". `BackupStore.CheckMark` refuses a game whose backup is not in this Windows account, and asks when an older version left no mark.
 - App code, `unknown-bytes`: bytes in PoE Redux's bundles that it did not write are damage, not a game update (`PatchRunner.Decide`). Apply stops; Restore puts the originals back and keeps the backup, and `BackupStore.IsDone` ends that.
@@ -74,6 +75,7 @@ Nothing.
 
 ## Not checked
 
+- `corpse-boss-revive` in a game: Kulemak in PoE 2 with only Corpses on, and a boss that returns in PoE 1. Also that ordinary bodies still vanish.
 - `cancel-apply` on a real game: Cancel must answer within 2 seconds, also while the index is read. And close the window during an Apply: it asks, stops and closes.
 - `folder-names` by hand: open and close groups. Names for the folders that show only a path need someone who sees the effect in the game.
 - `leave-clean` with a copy of a real install, and with the release exe.
