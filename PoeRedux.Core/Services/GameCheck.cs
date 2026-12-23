@@ -120,7 +120,7 @@ public sealed record GameCheckReport(PoeGame Game, IReadOnlyList<CheckedPatch> P
 /// </summary>
 public static class GameCheck
 {
-    private sealed record Check(string Id, IPatch Patch, bool Whole, string? Error = null);
+    private sealed record Check(string Id, IPatch Patch, bool Whole, string? Error, IReadOnlyList<string> Notes);
 
     private sealed class NoOriginalException : Exception;
 
@@ -143,7 +143,8 @@ public static class GameCheck
         for (var i = 0; i < patches.Count; i++)
         {
             var patch = patches[i];
-            checks.Add(new(patch.Id, patch, true, patch is UniqueItems uniques ? SelectAll(uniques, path) : null));
+            var notes = new List<string>();
+            checks.Add(new(patch.Id, patch, true, patch is UniqueItems uniques ? SelectAll(uniques, path, notes) : null, notes));
             if (patch is not SwitchPatch { Switches: var switches })
                 continue;
             foreach (var one in switches)
@@ -151,18 +152,21 @@ public static class GameCheck
                 var alone = (SwitchPatch)create()[i];
                 alone.Off.UnionWith(switches.Select(s => s.Id));
                 alone.Off.Remove(one.Id);
-                checks.Add(new($"{patch.Id}/{one.Id}", alone, false));
+                checks.Add(new($"{patch.Id}/{one.Id}", alone, false, null, []));
             }
         }
         return checks;
     }
 
     // Nothing is selected by default. With every unique selected, one that cannot be marked is found too.
-    private static string? SelectAll(UniqueItems patch, string path)
+    private static string? SelectAll(UniqueItems patch, string path, List<string> notes)
     {
         try
         {
-            patch.Selected.UnionWith(patch.ReadCatalog(path).Items.Select(i => i.Name));
+            var catalog = patch.ReadCatalog(path);
+            patch.Selected.UnionWith(catalog.Items.Select(i => i.Name));
+            if (catalog.WithoutModel.Count > 0)
+                notes.Add("left out, because their model is not in the game: " + string.Join(", ", catalog.WithoutModel));
             return patch.NothingChosen ? "The game has no unique that can be marked." : null;
         }
         catch (Exception e) when (e is not OutOfMemoryException)
@@ -253,7 +257,7 @@ public static class GameCheck
 
         return new GameCheckReport(game,
             checks.Select((c, i) => new CheckedPatch(c.Id, planned[i], changed[i], added[i], skipped[i], c.Patch.NothingChosen, errors[i],
-                c.Patch is MonsterIcons icons ? [.. icons.Notes] : [])).ToList(),
+                c.Patch is MonsterIcons icons ? [.. c.Notes, .. icons.Notes] : c.Notes)).ToList(),
             checks.Where(c => c.Whole).Select(c => c.Patch).OfType<FolderSweepPatch>().SelectMany(p => p.DefaultKept)
                 .Distinct(StringComparer.Ordinal).Where(f => !IsInGame(root, f)).Order(StringComparer.Ordinal).ToList(),
             new SortedDictionary<string, IReadOnlyList<string>>(overlaps.GroupBy(o => o.Pair, o => o.Path)

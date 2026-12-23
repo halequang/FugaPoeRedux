@@ -101,6 +101,19 @@ public class GameCheckTests
     }
 
     [Fact]
+    public void It_names_uniques_without_a_model()
+    {
+        var files = MissingUniquesTests.Files(magebloodModel: "Metadata/Items/Gone.ao");
+        files["data/stats.datc64"] = Text("table");
+        using var game = new TestGame(files);
+
+        var uniques = Of(GameCheck.Run(game.IndexPath), "unique-items");
+
+        Assert.False(uniques.Failed);
+        Assert.Equal(["left out, because their model is not in the game: Mageblood"], uniques.Notes);
+    }
+
+    [Fact]
     public void Nothing_on_the_disk_changes() // GK-1
     {
         using var game = new TestGame(Files());

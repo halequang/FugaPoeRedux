@@ -14,6 +14,7 @@ One section per version, newest first. The release takes the text of its version
 - **Patched elsewhere**: After a new Windows, or in a second Windows account, the app notices that the game is still patched. Apply is off until the game is restored or its files are verified.
 - **Missing runtime**: The app says when Windows lacks the Visual C++ runtime, and links to Microsoft's page.
 - **Clearer results**: The app names patches with nothing chosen, and unique items that the game does not have.
+- **Unique Items**: Four uniques made every Apply fail when they were selected. Hide of the Vendigo in PoE 1 now works. Gatecrasher, Silver Wolves Heirloom and Zalatl's Ire in PoE 2 are left out, because the game has no model for them.
 - **All on**: It no longer turns on Black Screen.
 - **Small screens**: The window fits on small laptops, and its size is remembered.
 - **Checksum**: Each release lists the SHA-256 of its exe, and the README says how to check it and what Windows may show.

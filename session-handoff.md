@@ -34,6 +34,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `save-choices`: choices are saved 1.5 s after the last change (`MainWindowViewModel.SaveSoon`), `AppSettings.Save` writes only a change, and an unreadable settings file is kept until the player changes something (`AppSettings.WasUnreadable`).
 - Release, `trusted-download`: the release lists the SHA-256 of its exe, and the README says how to check it.
 - Harness, `game-check`: `scripts/game-check.cs` runs every patch and switch on a real game file without writing (`GameCheck`). `BackupStore.Peek` finds the originals without changing the backup. Exit code 1 is a failure, 2 means that not everything could be checked. On branch `feature/game-check`, not merged or pushed.
+- App code, `missing-uniques`, MU-6 and MU-7: four uniques made Apply fail when selected. A unique whose model is not in the game is now left out (`UniqueCatalog.WithoutModel`), and a double slash in a model path is read as one. `game-check` passes on both games. On branch `fix/unique-models`, on top of `feature/game-check`, not merged or pushed.
 
 ## In progress
 
@@ -41,11 +42,11 @@ Nothing.
 
 ## Known faults
 
-- **Selecting one of these uniques makes the whole Apply fail** with "The game has no ….ao" (`UniqueItems.Collect`, found by `game-check` on 2026-12-23). PoE 1: Hide of the Vendigo, whose path in the table has a double slash; the file exists with a single one. PoE 2: Gatecrasher, Silver Wolves Heirloom and Zalatl's Ire, whose models are not in the game. `game-check` names only the first. Until this is fixed it exits with 1 on both games; every other patch and switch passed.
 - After a version without `patched-elsewhere` patched a restored game, another Windows account is not warned.
 
 ## Not checked
 
+- Hide of the Vendigo in PoE 1: drop it with Unique Items on. Its model must look right, and its name and icon must show.
 - `delirium-own-switch` in a game: with only Effects on, enter a Delirium mirror. The fog must be there. With Delirium on too, it must be gone.
 - `security-block` with a real security program. The tests deny access with file permissions.
 - `keep-together` in a game: keep a boss folder in Effects with the box on, then look at the boss. The count of particles in the built-in folders is done for PoE 2 and open for PoE 1.

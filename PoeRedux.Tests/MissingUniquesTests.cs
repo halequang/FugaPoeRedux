@@ -15,7 +15,7 @@ public sealed class MissingUniquesTests
     private const string Other = "metadata/a.ot", World = "metadata/miscellaneousobjects/worlditem.ot";
 
     // Headhunter and Mageblood each have their own look. Twin A and Twin B share one, and Old Art has only alternate art.
-    internal static Dictionary<string, byte[]> Files(bool withMageblood = true)
+    internal static Dictionary<string, byte[]> Files(bool withMageblood = true, string? magebloodModel = null)
     {
         string[] names = ["Headhunter", withMageblood ? "Mageblood" : "Renamed", "Twin A", "Twin B", "Old Art"];
         int[] looks = [0, 1, 2, 2, 0];
@@ -27,7 +27,7 @@ public sealed class MissingUniquesTests
             [model.ToLowerInvariant()] = Text("model"),
             ["data/words.datc64"] = Table(64, names.Select(n => new Row().String(4, n))),
             ["data/uniquestashlayout.datc64"] = Table(83, names.Select((n, i) => new Row().Key(0, i).Key(16, looks[i]).Flag(82, n == "Old Art"))),
-            ["data/itemvisualidentity.datc64"] = Table(620, Enumerable.Range(0, 3).Select(_ => new Row().String(16, model))),
+            ["data/itemvisualidentity.datc64"] = Table(620, Enumerable.Range(0, 3).Select(i => new Row().String(16, i == 1 && magebloodModel is not null ? magebloodModel : model))),
             ["data/minimapicons.datc64"] = Table(8, [new Row().String(0, "QuestObject")]),
             ["data/clientstrings.datc64"] = Table(52, [new Row().String(0, "Key").String(8, "Text")]),
             ["data/clientstrings2.datc64"] = Table(52, [new Row().String(0, "Key2").String(8, "Text")]),
@@ -158,6 +158,40 @@ public sealed class MissingUniquesTests
         await list.LoadAsync(game.IndexPath);
 
         Assert.Equal("1 selected unique is not available", list.MissingText);
+    }
+
+    [Fact]
+    public async Task A_unique_whose_model_is_not_in_the_game_does_not_stop_Apply() // MU-6
+    {
+        using var game = new TestGame(Files(magebloodModel: "Metadata/Items/Gone.ao"));
+        var uniques = Select("Headhunter", "Mageblood");
+        IPatch[] patches = [uniques, Append("1", Other)];
+
+        var notice = MainWindowViewModel.AppliedNotice(patches, game.Apply(patches));
+
+        Assert.Equal("a1", game.ReadText(Other));
+        Assert.Contains("// PoE Redux: unique items", Encoding.Unicode.GetString(game.Read(World)!));
+        Assert.EndsWith(". 1 selected unique is not available in this game version: Mageblood", notice.Text);
+
+        // The panel says the same, also while the game is patched.
+        var list = new UniqueItemsViewModel(uniques, new IconCatalog(PoeGame.PoE1));
+        await list.LoadAsync(game.IndexPath);
+        Assert.Equal(["Mageblood (not available in this game version)", "Headhunter"], list.Choices.Select(c => c.Name));
+    }
+
+    [Fact]
+    public void A_double_slash_in_the_path_of_a_model_is_read_as_one() // MU-7, as in Hide of the Vendigo
+    {
+        using var game = new TestGame(Files(magebloodModel: "Metadata/Items//Belt.ao"));
+        var uniques = Select("Mageblood");
+
+        game.Apply(uniques);
+
+        Assert.Empty(uniques.Missing);
+        Assert.Contains("SetAnimatedObjectType( 'Metadata/Items/Belt.ao' )", Encoding.Unicode.GetString(game.Read(World)!));
+        Assert.Equal("model", game.ReadText("metadata/poeredux/uniqueslots/slot1.ao"));
+        game.Restore();
+        Assert.DoesNotContain("PoE Redux", Encoding.Unicode.GetString(game.Read(World)!));
     }
 
     [Fact]
