@@ -11,7 +11,7 @@ public enum UniqueFilter
     Unselected,
 }
 
-public sealed partial class UniqueItemsViewModel : SettingsViewModel
+public sealed partial class UniqueItemsViewModel : BulkViewModel
 {
     private readonly UniqueItems _items;
     private readonly IconCatalog _icons;
@@ -23,6 +23,7 @@ public sealed partial class UniqueItemsViewModel : SettingsViewModel
         _items = items;
         _icons = icons;
         _icons.Changed += Reload;
+        CountShown();
     }
 
     public override string Summary => $"{_items.Selected.Count} selected";
@@ -40,9 +41,9 @@ public sealed partial class UniqueItemsViewModel : SettingsViewModel
     };
 
     public IReadOnlyList<UniqueFilter> Filters { get; } = Enum.GetValues<UniqueFilter>();
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(Choices))]
+    [ObservableProperty]
     public partial UniqueFilter Filter { get; set; }
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(Choices))]
+    [ObservableProperty]
     public partial string ItemSearch { get; set; } = "";
     [ObservableProperty] public partial string? CatalogNote { get; set; } = "Choose the game file to load items.";
 
@@ -57,10 +58,43 @@ public sealed partial class UniqueItemsViewModel : SettingsViewModel
         }
     }
 
+    partial void OnFilterChanged(UniqueFilter value) => ChoicesChanged();
+    partial void OnItemSearchChanged(string value) => ChoicesChanged();
+
+    private void ChoicesChanged()
+    {
+        OnPropertyChanged(nameof(Choices));
+        CountShown();
+    }
+
+    private void CountShown()
+    {
+        var shown = Choices.ToList();
+        CountShown(shown.Count, shown.Count(row => row.IsOn));
+    }
+
+    protected override Action SwitchShown(bool on)
+    {
+        var changed = Choices.Where(row => row.IsOn != on).Select(row => row.Id).ToList();
+        Switch(on);
+        return () => Switch(!on);
+
+        void Switch(bool to)
+        {
+            if (to) _items.Selected.UnionWith(changed);
+            else _items.Selected.ExceptWith(changed);
+            foreach (var row in _missing.Concat(_rows))
+                row.Refresh();
+            SelectionChanged();
+        }
+    }
+
     private void SelectionChanged()
     {
         if (Filter != UniqueFilter.All)
-            OnPropertyChanged(nameof(Choices));
+            ChoicesChanged();
+        else
+            CountShown();
         OnPropertyChanged(nameof(MissingText));
         NotifyChanged();
     }
@@ -71,7 +105,7 @@ public sealed partial class UniqueItemsViewModel : SettingsViewModel
         _missing = _catalog?.Missing(_items.Selected)
             .Select(name => Row(new UniqueChoice(name, [], false), " (not available in this game version)")).ToArray() ?? [];
         OnPropertyChanged(nameof(MissingText));
-        OnPropertyChanged(nameof(Choices));
+        ChoicesChanged();
     }
 
     private UniqueRow Row(UniqueChoice choice, string note) => new(choice, note, _items, _icons, SelectionChanged, NotifyChanged);
