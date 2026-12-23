@@ -76,12 +76,16 @@ public sealed class SaveChoicesTests : IAsyncDisposable
     public async Task The_timer_saves_without_a_close() // SC-1: an app ended 3 seconds later keeps the zoom
     {
         SaveStart();
+        var old = new DateTime(2000, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        File.SetLastWriteTimeUtc(File_, old);
         MainWindowViewModel.SaveDelay = TimeSpan.FromMilliseconds(100);
         var vm = Open();
 
         Camera(vm).Zoom = 2.1;
         var clock = System.Diagnostics.Stopwatch.StartNew();
-        while (vm.SavePending && clock.Elapsed < TimeSpan.FromSeconds(3))
+        // SavePending ends before the file is written, so wait for the file. Its time is read without opening it,
+        // which could stop the save from replacing it.
+        while (File.GetLastWriteTimeUtc(File_) == old && clock.Elapsed < TimeSpan.FromSeconds(3))
             await Task.Delay(20, TestContext.Current.CancellationToken);
 
         Assert.False(vm.SavePending);
