@@ -1101,6 +1101,39 @@
       "spec": "docs/product/requirements.md",
       "verify": "Tests for WI-1 to WI-8 that stop the write at many places, with an index and with a Content.ggpk.",
       "evidence": null
+    },
+    {
+      "id": "keep-together",
+      "area": "core",
+      "name": "Keep a folder once for both patches",
+      "files": [
+        "PoeRedux.Core/Patches/Effects.cs",
+        "PoeRedux.Core/Patches/Particles.cs",
+        "PoeRedux.Shell/ViewModels/SettingsViewModels.cs",
+        "PoeRedux.Shell/Views/FoldersView.axaml"
+      ],
+      "status": "planned",
+      "priority": "now",
+      "source": "Gap analysis 2026-12-23, run on a generated install",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for KT-1 to KT-7 with all four file types in one folder. Then count the particles in the built-in folders on a copy of each game.",
+      "evidence": null
+    },
+    {
+      "id": "keep-parts",
+      "area": "core",
+      "name": "Keep what a kept effect uses",
+      "files": [
+        "PoeRedux.Core/Patches/Effects.cs",
+        "PoeRedux.Core/Patches/Particles.cs",
+        "PoeRedux.Core/Patches/Infrastructure/PatchPlan.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "Gap analysis 2026-12-23, read in the code",
+      "spec": "docs/product/requirements.md",
+      "verify": "First the count on both real games. Then tests for KP-1 to KP-8, and the benchmark.",
+      "evidence": null
     }
   ]
 }
