@@ -633,12 +633,12 @@
         "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
         "PoeRedux.Core/Services/GitHubUpdateChecker.cs"
       ],
-      "status": "planned",
+      "status": "passing",
       "priority": "later",
       "source": "Gap analysis 2026-12-22, from the code",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for the texts of KO-1 to KO-3 without a network.",
-      "evidence": null
+      "evidence": "2026-12-23, Windows 11: KnownOutdatedTests passed for KO-1 to KO-4 with set answers and no network. The status bar with the button was drawn and looked at."
     },
     {
       "id": "one-unique-icon",

@@ -425,6 +425,8 @@ Six more gaps, found on 2026-12-22 by asking what the player sees when a game up
 
 **Depends on** `nothing-chosen`: a patch with nothing chosen must not send people to look for updates.
 
+**Built** on 2026-12-23. The link is a button, "Update", in the status bar. A newest release without a version number in its tag gives today's text: nobody knows if it is newer.
+
 **Open.** The check asks the upstream project. A version built from a fork would point to upstream's releases; see the roadmap's first decision.
 
 ### `one-unique-icon`: one icon for all chosen uniques

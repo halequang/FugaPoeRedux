@@ -335,6 +335,15 @@ internal static class RenderMode
                             vm.State = InstallState.Unfinished;
                             vm.Notice = MainWindowViewModel.ErrorNotice(new IOException("The device is not ready."), "");
                             break;
+                        case "@outdated":
+                        {
+                            var patches = vm.Groups.SelectMany(g => g.Items).Select(i => i.Patch).Where(p => p is not UniqueItems).ToList();
+                            vm.PatchedFiles = 50732;
+                            await vm.LookForUpdateAsync(() => Task.FromResult<GitHubUpdateChecker.UpdateInfo?>(new(true, "v9.9.9", "v1.2.5", "https://example.com")));
+                            vm.Notice = MainWindowViewModel.AppliedNotice(patches, new PatchResult(0, 50732, 0, 0, 0, [patches.Single(p => p.Id == "delirium")]),
+                                new(true, "v9.9.9", "v1.2.5", "https://example.com"));
+                            break;
+                        }
                         case "@unfinished":
                             vm.PatchedFiles = 50732;
                             vm.Notice = null;
