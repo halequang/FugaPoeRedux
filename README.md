@@ -86,3 +86,28 @@ The trash button next to Restore original deletes the backup after asking. Do no
 ## Support
 
 For bugs and suggestions, open an issue in the [GitHub repository](https://github.com/Gineticus/PoeRedux/issues).
+
+## Building from source
+
+You need Git and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). On Windows, run the scripts in Git Bash.
+
+```bash
+git clone https://github.com/Gineticus/PoeRedux.git
+cd PoeRedux
+./init.sh             # Debug build, tests and consistency checks
+./init.sh --publish   # also builds artifacts/publish/out/PoeRedux.exe
+```
+
+None of this opens your game files. The code can be built and tested on macOS and Linux too, but the app itself is for Windows.
+
+| Folder | Contents |
+|---|---|
+| `PoeRedux.Core` | The patches, the readers for the game's formats, and Apply, Restore and backups. |
+| `PoeRedux.Shell` | The window, made with Avalonia. |
+| `PoeRedux.Tests` | The tests. They run on a small generated game, not a real one. |
+
+Before you change the code, read [AGENTS.md](AGENTS.md): it has the safety rules and the steps for adding a patch. Changes in each version are in [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+PoeRedux is under the [MIT License](LICENSE).
