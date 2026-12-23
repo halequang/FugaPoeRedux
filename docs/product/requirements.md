@@ -1133,7 +1133,13 @@ Five more gaps, found on 2026-12-23, and rules for three features of the roadmap
 - *Given* a result with four kinds of warning, *when* the window has its smallest size, *then* the status bar shows no cut-off sentence, and Details has all four.
 - *Given* a result for PoE 1, *when* the player switches to PoE 2 and back, *then* it can still be read.
 
-**Relation.** `partial-result`, `gone-choices` and `one-bad-patch` all make the result longer. Build this before them, or with the first of them.
+**Relation.** `partial-result`, `gone-choices` and `one-bad-patch` all make the result longer. They were built before this.
+
+**Built** on 2026-12-23. Choices made while building it:
+- A result that fits in the two lines of the bar is shown whole, without Details. The window measures it.
+- A patch with nothing chosen and a part that found nothing count as things to look at, although they alone are no warning.
+- Details cuts no list: it names every failed patch, missing unique and lost folder. The text in the bar still does.
+- After a switch of game, a new notice such as "patched files were replaced" goes before the old result. Details then has both.
 
 ### `true-log`: a log that can be trusted
 

@@ -79,6 +79,24 @@ internal static class RenderMode
                             vm.Notice = null;
                             vm.State = InstallState.PatchedElsewhere;
                             break;
+                        case "@details":
+                            // A result with four things to look at, closed and open.
+                            var all = vm.Groups.SelectMany(g => g.Items).Select(i => i.Patch).ToList();
+                            var environment = all.OfType<EnvironmentLayers>().Single();
+                            environment.Parts.Begin([("fog", "Fog"), ("rain", "Rain")]);
+                            var ran = all.Where(p => p is not UniqueItems).Append(new UniqueItems(vm.Game)).ToList();
+                            vm.PatchedFiles = 50732;
+                            vm.Notice = MainWindowViewModel.AppliedNotice(ran, new PatchResult(0, 50732, 0, 0, 0, [all.Single(p => p.Id == "corpse")],
+                                Failed: [new FailedPatch(all.Single(p => p.Id == "monster-icons"), new InvalidDataException("Unsupported stats layout."))]));
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-details-closed-{width}x{height}.png"));
+                            var details = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "DetailsButton");
+                            details.Flyout!.ShowAt(details);
+                            await Task.Delay(700);
+                            Save(window, Path.Combine(outDir, $"{game}-details-{width}x{height}.png"));
+                            details.Flyout.Hide();
+                            environment.Parts.Clear();
+                            continue;
                         case "@runtime":
                             vm.OodleProblem = new OodleProblem("The Visual C++ runtime that PoeRedux needs is missing.", true, new DllNotFoundException());
                             break;
