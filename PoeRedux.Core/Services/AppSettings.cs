@@ -134,6 +134,28 @@ public sealed class GameSettings
     /// <summary>Content.ggpk or _.index.bin.</summary>
     public string Path { get; set; } = "";
 
+    /// <summary>How many game files are remembered (RI-1).</summary>
+    public const int MaxRecent = 5;
+
+    /// <summary>The game files that an Apply used, newest first.</summary>
+    public List<string> Recent { get; } = [];
+
+    /// <summary>
+    /// Puts <paramref name="path"/> first in <see cref="Recent"/>. Of too many, the oldest go, except those that
+    /// <paramref name="mustStay"/> names: a patched install has to stay easy to find (RI-4).
+    /// </summary>
+    public void Remember(string path, Func<string, bool> mustStay)
+    {
+        path = System.IO.Path.GetFullPath(path);
+        Recent.RemoveAll(p => BackupStore.SameFile(p, path));
+        Recent.Insert(0, path);
+        for (var i = Recent.Count - 1; i > 0 && Recent.Count > MaxRecent; i--)
+        {
+            if (!mustStay(Recent[i]))
+                Recent.RemoveAt(i);
+        }
+    }
+
     /// <summary>Ids of the ticked patches, or null when the user never changed the selection.</summary>
     public HashSet<string>? Selected { get; set; }
 
@@ -185,6 +207,8 @@ public sealed class GameSettings
     internal JsonObject ToJson()
     {
         var json = new JsonObject { ["path"] = Path };
+        if (Recent.Count > 0)
+            json["recent"] = new JsonArray([.. Recent.Select(p => (JsonNode?)p)]);
         if (Selected is not null)
             json["selected"] = new JsonArray(Selected.Order(StringComparer.Ordinal).Select(s => (JsonNode?)s).ToArray());
         if (PatchSettings.Count > 0)
@@ -211,6 +235,9 @@ public sealed class GameSettings
         var settings = new GameSettings();
         if (json["path"] is JsonValue p && p.TryGetValue<string>(out var path))
             settings.Path = path;
+        if (json["recent"] is JsonArray recent)
+            settings.Recent.AddRange(recent.OfType<JsonValue>().Select(v => v.TryGetValue<string>(out var s) ? s : null).OfType<string>()
+                .Where(System.IO.Path.IsPathFullyQualified).Where(s => !s.Contains('\0')).Distinct(StringComparer.OrdinalIgnoreCase));
         if (json["selected"] is JsonArray selected)
             settings.Selected = selected.OfType<JsonValue>().Select(v => v.TryGetValue<string>(out var s) ? s : null).OfType<string>().ToHashSet(StringComparer.Ordinal);
         Read(settings.PatchSettings, json["patches"]);

@@ -169,6 +169,16 @@ public partial class MainWindow : Window, IWindowServices
             ToggleMaximized();
     }
 
+    private void OnInstallsOpening(object? sender, EventArgs e) => _ = (DataContext as MainWindowViewModel)?.ListInstallsAsync();
+
+    // Not a command of the button: closing the list takes the button out of the window before a command would run.
+    private void OnInstallChosen(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button { DataContext: Services.KnownInstall install })
+            (DataContext as MainWindowViewModel)?.UseInstallCommand.Execute(install);
+        InstallsButton.Flyout?.Hide();
+    }
+
     private void OnMinimizeClick(object? sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
 
     private void OnMaximizeClick(object? sender, RoutedEventArgs e) => ToggleMaximized();

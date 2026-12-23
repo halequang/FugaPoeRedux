@@ -80,8 +80,8 @@ public sealed class SpokenTests(SpokenTests.Session session) : IClassFixture<Spo
             if (item.Settings is ColorModsViewModel mods)
                 mods.ShowLines([new ModLine("a", "Monsters are fast", "A"), new ModLine("b", "Monsters are slow", "B")]);
             AssertNamed(window, item.Name);
-            // What opens from the panel, each kind once.
-            foreach (var button in window.GetVisualDescendants().OfType<Button>().Where(b => b is { Flyout: Flyout, IsEffectivelyVisible: true }).DistinctBy(b => b.Classes.ToString()).ToList())
+            // What opens from the panel, each kind once. The list of installs has its own test: it is filled later.
+            foreach (var button in window.GetVisualDescendants().OfType<Button>().Where(b => b is { Flyout: Flyout, IsEffectivelyVisible: true, Name: not "InstallsButton" }).DistinctBy(b => b.Classes.ToString()).ToList())
             {
                 button.Flyout!.ShowAt(button);
                 Dispatcher.UIThread.RunJobs();
@@ -89,6 +89,26 @@ public sealed class SpokenTests(SpokenTests.Session session) : IClassFixture<Spo
                 button.Flyout.Hide();
             }
         }
+    });
+
+    [Fact]
+    public Task Each_install_in_the_list_has_a_name() => session.Run((window, vm) => // SP-1, SP-5
+    {
+        var button = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "InstallsButton");
+        button.Flyout!.ShowAt(button);
+        // The list is made on another thread and must not replace the one below.
+        Assert.True(SpinWait.SpinUntil(() =>
+        {
+            Dispatcher.UIThread.RunJobs();
+            return vm.InstallsNote.StartsWith("No install", StringComparison.Ordinal);
+        }, TimeSpan.FromSeconds(30)));
+        var (first, second) = (Path.Combine("games", "one"), Path.Combine("games", "two"));
+        vm.KnownInstalls = [.. new[] { first, second }.Select(f => new KnownInstall(Path.Combine(f, "Content.ggpk"), false, true, false, true, false))];
+        var content = (Control)((Flyout)button.Flyout).Content!;
+        AssertNamed(content, "installs");
+        var names = Controls(content).Select(NameOf).ToList();
+        Assert.All((string[])[first, second, $"Take {first} off this list", $"Take {second} off this list"], name => Assert.Single(names, name));
+        button.Flyout.Hide();
     });
 
     [Fact]
