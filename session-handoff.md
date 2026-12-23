@@ -40,6 +40,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `apply-preflight`: before Apply and Restore, `Preflight` checks that the game file is free and the folder can be written (`BeforeOpening`), then in `PatchRunner.Run` that the bundles exist and there is room. Its errors keep Windows' error for the log.
 - Harness, `play-check`: `docs/harness/play-check.md` is the list for one session in the game, in seven rounds. `scripts/check.cs` fails for a patch that is not in it.
 - App code, `one-bad-patch`: a patch that throws in `Collect` is taken out of the plan (`PatchPlan.Drop`) and reported in `PatchResult.Failed`; the others are applied. `ErrorAdvice.IsOfPatch` decides which errors stop the run instead.
+- App code, `patient-files`: PoeRedux's own files are tried again while another program holds them (`BusyFile`): 2 s for the backup list and a new archive, 0.3 s for the settings and for deleting. Two sessions built this at the same time; `BusyFile` was kept and `PatientFile` dropped. Merged into `main`.
 
 ## In progress
 
@@ -47,7 +48,7 @@ Nothing.
 
 ## Known faults
 
-- A file just written was sometimes in use on Windows: the backup list, and `settings.json.tmp`, each stopped a test once on 2026-12-23. `BusyFile` now tries again: 2 s in a run, 0.3 s for the settings and for deleting. The cause is still not known; a virus scanner is a guess. If a file of a run stays in use for longer, the run stops as before, and the error names it.
+- A file just written was sometimes in use on Windows: the backup list, and `settings.json.tmp`, each stopped a test once on 2026-12-23. `BusyFile` now tries again: 2 s in a run, 0.3 s for the settings and for deleting. The cause is still not known: leftover timers and checks of the tests were measured and ruled out, and a virus scanner is a guess. If a file of a run stays in use for longer, the run stops as before, and the error names it.
 - After a version without `patched-elsewhere` patched a restored game, another Windows account is not warned.
 
 ## Not checked

@@ -45,7 +45,7 @@ internal static class BusyFile
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
     }
 
-    private static void Try(Action step, TimeSpan patience)
+    internal static void Try(Action step, TimeSpan patience)
     {
         var clock = Stopwatch.StartNew();
         for (var wait = 10; ; wait = Math.Min(wait * 2, 200))
