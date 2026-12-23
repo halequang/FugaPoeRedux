@@ -10,6 +10,7 @@ using PoeRedux.Patches;
 using PoeRedux.Services;
 using System.Runtime.CompilerServices;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 
 var root = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(SourcePath())!, ".."));
 var failures = 0;
@@ -31,6 +32,7 @@ Check("settings file round trip", SettingsFile);
 Check("backup store keeps originals and discards uncommitted ones", Backups);
 Check("feature_list.json matches the catalog", FeatureList);
 Check("README, PatchNotes and column table cover every patch", Tables);
+Check("play-check.md has every patch once", PlayCheck);
 
 Console.WriteLine(failures == 0 ? "All checks passed." : $"{failures} check(s) failed.");
 return failures == 0 ? 0 : 1;
@@ -195,6 +197,29 @@ IEnumerable<string> FeatureList()
         foreach (var id in listed.Where(l => l.Value.Contains(game.ToString()) && !ids.Contains(l.Key)).Select(l => l.Key))
             yield return $"{id}: listed for {game}, not in the catalog";
     }
+}
+
+// Tables of patches start with "| Patch", and the looks that a planned feature waits for with "| For".
+IEnumerable<string> PlayCheck()
+{
+    const string file = "docs/harness/play-check.md";
+    var patches = catalogs.Values.SelectMany(p => p).Select(p => p.Id).ToHashSet();
+    var features = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "feature_list.json")))!["features"]!.AsArray()
+        .Select(f => (string)f!["id"]!).ToHashSet();
+    var seen = new List<string>();
+    var known = patches;
+    foreach (var line in File.ReadLines(Path.Combine(root, file)))
+    {
+        if (line.StartsWith("| Patch ", StringComparison.Ordinal)) known = patches;
+        if (line.StartsWith("| For ", StringComparison.Ordinal)) known = features;
+        if (Regex.Match(line, @"^\| `([^`]+)` \|") is not { Success: true } row)
+            continue;
+        var id = row.Groups[1].Value;
+        if (!known.Contains(id)) yield return $"{file}: there is no {(known == patches ? "patch" : "feature")} {id}";
+        if (known == patches) seen.Add(id);
+    }
+    foreach (var id in patches.Except(seen)) yield return $"{file} has no line for {id}";
+    foreach (var id in seen.GroupBy(i => i).Where(g => g.Count() > 1).Select(g => g.Key)) yield return $"{file} has {id} twice";
 }
 
 IEnumerable<string> Tables()

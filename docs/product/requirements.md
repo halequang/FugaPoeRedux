@@ -1909,7 +1909,7 @@ Two features, from the files of one real PoE 2 install and from `feature_list.js
 
 | | Feature | Can lose something for the player | Size |
 |---|---|---|---|
-| **Next** | `play-check` | No | S |
+| **Built** | `play-check` | No | S |
 | **Next** | `things-to-find` | Yes, a reward | S |
 
 **Recommendation.** Before this part, 62 features were planned and 36 built ones were `unverified`. Do `play-check` before more specs are written: several of them wait for the same look in the game.
@@ -1961,6 +1961,12 @@ Two features, from the files of one real PoE 2 install and from `feature_list.js
 **Accepted when**
 - *Given* the list, *when* the owner walks through it for one game, *then* each of its patches ends as seen, failed or not looked at.
 - *Given* a new patch without a line in the list, *when* `./init.sh` runs, *then* it fails and names the patch.
+
+**Built** on 2026-12-23: [play-check.md](../harness/play-check.md). Nobody has walked through it yet. Choices made while building it:
+- There are seven rounds. Environment and Screen Filters are apart, because Environment also turns off the filters of an area. Light is alone: without light, neither shadows nor dark edges can be judged.
+- Round 1 hides no effects, so it is also the picture that rounds 4 and 5 are compared with.
+- PC-5: the backup cannot be checked before `backup-check` is built. The session starts with a copy of the backup folder and with Restore original instead, which compares every original with its hash since `checked-originals`.
+- PC-7 also fails for a patch that is in the list twice and for an id that does not exist.
 
 **Relation.** `game-check` finds out whether a patch still finds its files, without the game. Only `play-check` shows whether the player sees the result.
 

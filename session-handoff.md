@@ -34,6 +34,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `save-choices`: choices are saved 1.5 s after the last change (`MainWindowViewModel.SaveSoon`), `AppSettings.Save` writes only a change, and an unreadable settings file is kept until the player changes something (`AppSettings.WasUnreadable`).
 - Release, `trusted-download`: the release lists the SHA-256 of its exe, and the README says how to check it.
 - App code, `apply-preflight`: before Apply and Restore, `Preflight` checks that the game file is free and the folder can be written (`BeforeOpening`), then in `PatchRunner.Run` that the bundles exist and there is room. Its errors keep Windows' error for the log.
+- Harness, `play-check`: `docs/harness/play-check.md` is the list for one session in the game, in seven rounds. `scripts/check.cs` fails for a patch that is not in it.
 - App code, `one-bad-patch`: a patch that throws in `Collect` is taken out of the plan (`PatchPlan.Drop`) and reported in `PatchResult.Failed`; the others are applied. `ErrorAdvice.IsOfPatch` decides which errors stop the run instead.
 
 ## In progress
@@ -64,7 +65,7 @@ Nothing.
 - `lost-backup-guard` on a real install: Delete backup, Apply, verify in the launcher, Apply.
 - `missing-uniques` on a real install, with a made-up name in the settings.
 - `reapply-notice` on a real install. The owner will test it.
-- All 18 patches, and Apply and Restore on a real install: they stay `unverified`.
+- All 18 patches, and Apply and Restore on a real install: they stay `unverified` until the owner walks through `docs/harness/play-check.md`, PoE 2 first.
 - On Windows with the real Oodle, all 187 tests passed at c1580fc. See the newest run of `check.yml`.
 - A real `Content.ggpk`. The tests use a small generated one, and cannot tell whether the game accepts a patched one.
 - The release exe was built but not started: that needs Windows.

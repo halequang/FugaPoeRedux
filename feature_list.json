@@ -1328,15 +1328,15 @@
       "area": "harness",
       "name": "One session that proves the patches",
       "files": [
-        "docs/harness/quality-document.md",
+        "docs/harness/play-check.md",
         "scripts/check.cs"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "next",
       "source": "18 patches without a recorded look in the game, 2026-12-23",
       "spec": "docs/product/requirements.md",
       "verify": "The owner walks through the list for one game. scripts/check.cs fails for a patch that is not in it.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-23, Windows: scripts/check.cs passes, and fails for a missing patch, one listed twice and an unknown id. Nobody has walked through the list in a game yet."
     },
     {
       "id": "things-to-find",
