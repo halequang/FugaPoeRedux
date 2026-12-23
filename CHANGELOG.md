@@ -20,6 +20,7 @@ One section per version, newest first. The release takes the text of its version
 - **Checksum**: Each release lists the SHA-256 of its exe, and the README says how to check it and what Windows may show.
 - **Kept folders**: A folder added in Effects is also kept in Particles, and the other way round, unless you clear the box. A folder that only one of them keeps says so.
 - **Clean, Safe, Custom**: Effects and Particles offer a ready choice above the list of folders. Safe also shows attacks and modifiers of monsters. Nothing changes until you choose it. Custom brings your own list back.
+- **Hide only**: Effects and Particles can also hide just the folders you choose, such as those of one skill, and leave everything else.
 - **Colors you can tell apart**: "Colors" in Color Mods has a second set of colors that also differ with color blindness. Custom brings your own colors back, and the panel names two colors that are too close.
 - **Find a folder**: Type a word such as "ritual" in Effects, Particles or Microtransactions to see the folders of your game, with how many files each keeps, and keep one with a click.
 - **Moved by an update**: Apply says when a folder you kept, or a mod line you colored, is no longer in the game. The panel shows them first, with a button to remove them.

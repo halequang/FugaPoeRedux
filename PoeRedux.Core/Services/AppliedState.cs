@@ -25,7 +25,7 @@ public sealed class AppliedState
         new(Path.GetFullPath(install), applied.ToDictionary(p => p.Id, Options, StringComparer.Ordinal));
 
     // The options as the settings file has them, so that going back to the applied value matches again.
-    private static string Options(IPatch patch) => (patch as IPatchSettings)?.SaveSettings()?.ToJsonString() ?? "";
+    private static string Options(IPatch patch) => (patch as IPatchSettings)?.SettingsInUse()?.ToJsonString() ?? "";
 
     /// <summary>
     /// Whether <paramref name="patch"/> as it is chosen now differs from what is in the game: switched on or off since, or

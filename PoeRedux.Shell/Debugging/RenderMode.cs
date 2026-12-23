@@ -205,6 +205,29 @@ internal static class RenderMode
                                 Save(window, Path.Combine(outDir, $"{game}-gone-{patchId}-{width}x{height}.png"));
                             }
                             continue;
+                        case "@hideonly":
+                            // Effects hides one folder, first with Particles on Clean and then on the same list. With a game file also a search.
+                            var pair = vm.Groups.SelectMany(g => g.Items).Where(i => i.Id is "effects" or "particles").ToList();
+                            pair.ForEach(i => i.IsSelected = true);
+                            vm.Current = pair.Find(i => i.Id == "effects");
+                            var only = (FoldersViewModel)vm.Current!.Settings;
+                            only.IsOnly = true;
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-hideonly-empty-{width}x{height}.png"));
+                            only.OnlyInOtherCommand.Execute(null);
+                            only.AddToBoth = false;
+                            only.Keep("metadata/effects/spells/shock_nova");
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-hideonly-{width}x{height}.png"));
+                            if (path.Length > 0)
+                            {
+                                only.NewFolder = "nova";
+                                await only.Reading;
+                                await Task.Delay(500);
+                                Save(window, Path.Combine(outDir, $"{game}-hideonly-search-{width}x{height}.png"));
+                                only.NewFolder = "";
+                            }
+                            continue;
                         case "@bulk":
                             // Actions for all shown rows, after one was used. They need a real game file, which is only read.
                             foreach (var patchId in new[] { "color-mods", "unique-items" })

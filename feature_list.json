@@ -831,12 +831,12 @@
         "PoeRedux.Core/Patches/Infrastructure/FolderSweepPatch.cs",
         "PoeRedux.Shell/ViewModels/SettingsViewModels.cs"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "next",
       "source": "#5 #21 #36 #44 #45",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for HO-2 to HO-5 on a generated install. HO-6 in the game.",
-      "evidence": null
+      "evidence": "2026-12-23, Windows 11: HideOnlyTests (12) and the full suite passed. Drawn with --render @hideonly, with a search in the real PoE 1 files, only reading. HO-6 is open: nobody looked in the game, so no ready-made entry is offered."
     },
     {
       "id": "zoom-limit",
