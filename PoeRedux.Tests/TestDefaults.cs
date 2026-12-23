@@ -15,5 +15,6 @@ internal static class TestDefaults
     {
         MainWindowViewModel.SaveDelay = TimeSpan.FromHours(1);
         AppSettings.FilePath = Path.Combine(Path.GetTempPath(), "poeredux-tests-defaults", "settings.json");
+        RunLog.LogDirectory = Path.Combine(Path.GetTempPath(), "poeredux-tests-defaults", "Logs");
     }
 }

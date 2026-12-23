@@ -231,6 +231,7 @@ internal static class Vietnamese
         ["The Visual C++ runtime is still missing. Install the X64 version."] = "Vẫn thiếu Visual C++ runtime. Hãy cài bản X64.",
         ["oo2core.dll, a part of PoeRedux, cannot be loaded. Download PoeRedux again."] = "Không tải được oo2core.dll, một phần của PoeRedux. Hãy tải lại PoeRedux.",
         ["Still blocked. {0}"] = "Vẫn bị chặn. {0}",
+        ["Your settings could not be read, so the defaults are used. The old file was kept."] = "Không đọc được cài đặt của bạn nên đang dùng mặc định. Tệp cũ đã được giữ lại.",
         ["PoeRedux closed because of an error last time. The log is in the Logs folder."] = "Lần trước PoeRedux đã đóng vì gặp lỗi. Nhật ký nằm trong thư mục Logs.",
         ["Apply again, or restore the originals."] = "Hãy áp dụng lại, hoặc khôi phục các tệp gốc.",
         ["PoeRedux is already open but does not answer. Wait a moment, then try again. If that does not help, sign out of Windows and in again."] =

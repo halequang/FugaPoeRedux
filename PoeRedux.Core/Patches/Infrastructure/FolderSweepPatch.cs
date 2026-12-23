@@ -245,29 +245,28 @@ public abstract class FolderSweepPatch : IPatch, IPatchSettings, IGameChoices
         return settings;
     }
 
-    public void LoadSettings(JsonObject settings)
+    public void LoadSettings(JsonObject settings, Action<string>? ignored = null)
     {
         ResetSettings();
-        LoadKept(settings);
+        LoadKept(settings, ignored);
         if (SafeKept.Count == 0)
             return; // only the patches with choices have this one
-        Hidden.UnionWith(Strings(settings["hide"]).Where(p => p.Length > Root.Length + 1 && p.StartsWith(Root + "/", StringComparison.Ordinal)));
-        HidesOnly = settings["hideOnly"] is JsonValue only && only.TryGetValue<bool>(out var hides) && hides;
+        Hidden.UnionWith(SavedValue.Strings(settings["hide"], "hide", ignored, p => p.Length > Root.Length + 1 && IsInRoot(p)));
+        HidesOnly = SavedValue.Read<bool>(settings["hideOnly"], "hideOnly", ignored, out var hides) && hides;
     }
 
-    private void LoadKept(JsonObject settings)
+    private bool IsInRoot(string path) => path.StartsWith(Root + "/", StringComparison.Ordinal);
+
+    private void LoadKept(JsonObject settings, Action<string>? ignored)
     {
-        if (SafeKept.Count > 0 && settings["choice"] is JsonValue choice && choice.TryGetValue<string>(out var name) && name == SafeName)
+        if (SafeKept.Count > 0 && SavedValue.Read<string>(settings["choice"], "choice", ignored, out _, name => name == SafeName))
         {
             Choice = KeptChoice.Safe;
             return;
         }
-        foreach (var path in Strings(settings["keep"]))
-        {
-            if (path.StartsWith(Root + "/", StringComparison.Ordinal))
-                Kept.Add(path);
-        }
-        foreach (var path in Strings(settings["dontKeep"]))
+        foreach (var path in SavedValue.Strings(settings["keep"], "keep", ignored, IsInRoot))
+            Kept.Add(path);
+        foreach (var path in SavedValue.Strings(settings["dontKeep"], "dontKeep", ignored))
             Kept.Remove(path);
     }
 
@@ -284,9 +283,4 @@ public abstract class FolderSweepPatch : IPatch, IPatchSettings, IGameChoices
         foreach (var path in DefaultKept)
             Kept.Add(path);
     }
-
-    private static IEnumerable<string> Strings(JsonNode? node) =>
-        node is JsonArray array
-            ? array.OfType<JsonValue>().Select(v => v.TryGetValue<string>(out var s) ? s : null).OfType<string>()
-            : [];
 }
