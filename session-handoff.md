@@ -29,6 +29,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `patched-elsewhere`: Apply adds a small file to the game's index that names the backup (`InstallMark`), and Restore changes it to "restored". `BackupStore.CheckMark` refuses a game whose backup is not in this Windows account, and asks when an older version left no mark.
 - App code, `unknown-bytes`: bytes in PoE Redux's bundles that it did not write are damage, not a game update (`PatchRunner.Decide`). Apply stops; Restore puts the originals back and keeps the backup, and `BackupStore.IsDone` ends that.
 - App code, `self-update`: `AppUpdater` downloads, checks and replaces the program; `GitHubUpdateChecker` names the project it trusts, and the links to releases and questions use it. Debug builds only open the page. The new program starts with `--updated` and waits until the old window has closed (`OneWindow.Open`, `takesOver`).
+- App code, `read-only-file-guard`: `Preflight` stops at a read-only game file or `PoeRedux_N` bundle (`ReadOnlyFilesException`), and `MainWindowViewModel.ReadOnly.cs` clears it and runs again. A new command that starts a run must set `_again`. The render id is `@readonly`.
 - App code, `quiet-status`: one place in the status bar for what helps now (`MainWindowViewModel.Offer`, `StatusOffer`), and Check, Delete and Copy report in the menu "…". A new kind of button there needs a value in `StatusOffer`. The render ids are `@menu` and `@wronggame`.
 - Planned: the rest of Part 21 of `requirements.md`, from `docs/design/ui-ux-design.md`.
 - App code, `keep-together`: Effects and Particles offer to keep a folder in both lists, and a row says when the other patch still hides half of it (`FoldersViewModel.Pair`, `FolderSweepPatch.PartnerId`). The `--render` id `@kept` draws it. Merged into `main`.
@@ -76,6 +77,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 
 ## Not checked
 
+- `read-only-file-guard` on Windows with a copy of a real install: the attribute on `_.index.bin`, then on a `PoeRedux_N.bundle.bin`.
 - `quiet-status` on Windows, and with a screen reader.
 - **`self-update` with a real release.** It needs two published releases of the fork: install the first by hand, then click Update. GitHub runs the test that replaces a running program on Windows, but not with the real exe.
 - `leave-clean` with a copy of a real install, and with the release exe.

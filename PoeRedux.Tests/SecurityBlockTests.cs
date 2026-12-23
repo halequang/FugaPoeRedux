@@ -24,19 +24,36 @@ public class SecurityBlockTests
     private static void Deny(string file, bool reading, Action whileDenied)
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "The permissions are those of Windows.");
+        var allow = Deny(file, reading);
+        try { whileDenied(); }
+        finally { allow(); }
+    }
+
+    // The same until the returned action is called. Other systems have no such rule for one user: there the file can only be written.
+    private static Action Deny(string file, bool reading)
+    {
         if (!OperatingSystem.IsWindows())
-            return; // for the analyzer
+        {
+            var mode = File.GetUnixFileMode(file);
+            File.SetUnixFileMode(file, UnixFileMode.UserWrite);
+            return () =>
+            {
+                if (!OperatingSystem.IsWindows()) // again, for the analyzer
+                    File.SetUnixFileMode(file, mode);
+            };
+        }
         var info = new FileInfo(file);
         var rule = new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, reading ? FileSystemRights.ReadAndExecute : FileSystemRights.WriteData, AccessControlType.Deny);
         var access = info.GetAccessControl();
         access.AddAccessRule(rule);
         info.SetAccessControl(access);
-        try { whileDenied(); }
-        finally
+        return () =>
         {
+            if (!OperatingSystem.IsWindows())
+                return; // for the analyzer
             access.RemoveAccessRule(rule);
             info.SetAccessControl(access);
-        }
+        };
     }
 
     [Theory]
@@ -148,9 +165,9 @@ public class SecurityBlockTests
         using var game = Game();
         var window = Open(game, () => null);
         await window.InstallCheck;
-        File.SetAttributes(game.IndexPath, FileAttributes.ReadOnly);
+        var allow = Deny(game.IndexPath, reading: false);
         try { await window.ApplyCommand.ExecuteAsync(null); }
-        finally { File.SetAttributes(game.IndexPath, FileAttributes.Normal); }
+        finally { allow(); }
 
         var log = File.ReadAllText(Directory.GetFiles(RunLog.LogDirectory, "* apply *").Single());
         Assert.Contains("error: 0x80070005", log);

@@ -311,6 +311,10 @@
                     ToolTip.Tip="{l:T &quot;Opens Microsoft's page. Install the X64 version.&quot;}" />
             <Button Content="{l:T 'Try again'}" Command="{Binding RetryOodleCommand}" IsVisible="{Binding CanRetryOodle}" />
           </StackPanel>
+          <!-- Game files are read-only: the text names them, and one click makes them writable. -->
+          <Button Classes="update" Content="{l:T 'Clear read-only and retry'}" Command="{Binding ClearReadOnlyCommand}"
+                  ToolTip.Tip="{l:T 'Removes the read-only attribute from the files named here, then runs again'}"
+                  IsVisible="{Binding Offer, Converter={x:Static vm:EqualsConverter.Instance}, ConverterParameter=ReadOnly}" />
           <!-- The game replaced patched files: patch them again, or accept that the patches are out. -->
           <StackPanel Orientation="Horizontal" Spacing="6"
                       IsVisible="{Binding Offer, Converter={x:Static vm:EqualsConverter.Instance}, ConverterParameter=Replaced}">

@@ -418,6 +418,10 @@ internal static class RenderMode
                             await Task.Delay(300);
                             PrintFocus($"after Escape, open {menu.Flyout!.IsOpen}");
                             continue;
+                        case "@readonly":
+                            // An Apply that stopped at read-only files, without a game (RO-2).
+                            vm.ShowReadOnly();
+                            break;
                         case "@wronggame":
                             vm.PatchedFiles = 0;
                             vm.FileGame = vm.Game == PoeGame.PoE1 ? PoeGame.PoE2 : PoeGame.PoE1;

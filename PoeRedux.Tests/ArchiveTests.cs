@@ -171,3 +171,9 @@ public sealed class RemovalTestsInGgpk : RemovalTests, IDisposable
     public RemovalTestsInGgpk() => AsArchive = true;
     public void Dispose() => AsArchive = false;
 }
+
+public sealed class ReadOnlyTestsInGgpk : ReadOnlyTests, IDisposable
+{
+    public ReadOnlyTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}

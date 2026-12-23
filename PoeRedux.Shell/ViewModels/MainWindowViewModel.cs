@@ -35,6 +35,8 @@ public enum StatusOffer
     Stop,
     /// <summary>A report, and for a missing or blocked Oodle also the way to solve it.</summary>
     Report,
+    /// <summary>Removes the read-only attribute from the game files and runs again.</summary>
+    ReadOnly,
     /// <summary>Apply again or leave it, after the game replaced patched files.</summary>
     Replaced,
     /// <summary>Switches to the game that the file is from.</summary>
@@ -281,6 +283,7 @@ public partial class MainWindowViewModel : ObservableObject
     /// </summary>
     public StatusOffer Offer => IsChecking ? StatusOffer.Stop
         : IsBusy ? StatusOffer.None
+        : OffersClearReadOnly ? StatusOffer.ReadOnly
         : CanReport ? StatusOffer.Report
         : AsksAboutReplaced ? StatusOffer.Replaced
         : SwitchText is not null ? StatusOffer.SwitchGame
@@ -796,7 +799,11 @@ public partial class MainWindowViewModel : ObservableObject
     private bool CanApply() => CanChoose && SelectedCount > 0 && ApplyProblem is null;
 
     [RelayCommand(CanExecute = nameof(CanApply))]
-    private Task ApplyAsync() => ApplyPatchesAsync(Items.Where(i => i.IsSelected).Select(i => i.Patch).ToList());
+    private Task ApplyAsync()
+    {
+        _again = () => CanApply() ? ApplyAsync() : Task.CompletedTask;
+        return ApplyPatchesAsync(Items.Where(i => i.IsSelected).Select(i => i.Patch).ToList());
+    }
 
     /// <summary>Applies <paramref name="patches"/> and says whether the run came to its end.</summary>
     /// <param name="round">For the log: the round of a search that this is.</param>
@@ -1025,6 +1032,7 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanRestore))]
     private async Task RestoreAsync()
     {
+        _again = () => CanRestore() ? RestoreAsync() : Task.CompletedTask;
         // The player wants the game without patches, so a search has nothing more to try (FB-8).
         if (await RestoreGameAsync() && IsSearching)
             EndSearch(null);
@@ -1431,7 +1439,10 @@ public partial class MainWindowViewModel : ObservableObject
                 FileGame = file;
             if (e is PatchedElsewhereException)
                 (State, _lookedAt) = (InstallState.PatchedElsewhere, File.GetLastWriteTimeUtc(GamePath.Trim()));
-            Notice = new Notice(NoticeKind.Error, e.Said);
+            var notice = new Notice(NoticeKind.Error, e.Said);
+            if (e is ReadOnlyFilesException { Files: var files } && _again is { } again)
+                _readOnly = new ReadOnlyStop(notice, GamePath.Trim(), files, again);
+            Notice = notice;
         }
         catch (Exception e)
         {

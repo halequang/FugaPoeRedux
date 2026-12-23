@@ -823,6 +823,7 @@ Choices made while building it:
 
 | Check | How | Message |
 |---|---|---|
+| No file is read-only | See `read-only-file-guard` | "_.index.bin is read-only. Clear that in its properties, then apply again." |
 | The game is closed | The game file can be opened for writing | "Close Path of Exile 2, then apply again." |
 | The folder can be written | A small file is made in the bundle folder and deleted | "Windows does not let PoeRedux change this folder. Check that it is not read-only." |
 | The bundles are there | Those that the patches read exist | "Verify the game files in your launcher, then apply again." |
@@ -842,6 +843,18 @@ Choices made while building it:
 - *Given* room for the game's part but not for the backup's on the same drive, *then* the run stops.
 
 **Relation.** The texts are those of `right-advice`, which covers what still fails during the run.
+
+### `read-only-file-guard`: name a read-only game file, and offer to change it
+
+**As** a player whose game file has the Windows Read-only attribute, **I want** PoeRedux to say which file it is and to clear it, **so that** Apply does not fail with "access denied".
+
+**Rules**
+- **RO-1** Before Apply and Restore open the game file, the attribute is checked on it and on PoeRedux's own `Folders/PoeRedux_N.bundle.bin`, which a run replaces. The game's bundles are only read, so theirs does not matter.
+- **RO-2** If one is read-only, the run stops before it touches the game or the backup, names the file, and offers "Clear read-only and retry". That removes the attribute from the files it named, and nothing else, and then runs the same Apply, Restore or round of a search again.
+
+**Accepted when** *given* a read-only `_.index.bin` or `Content.ggpk`, *when* the player applies, *then* the message names it, no file of the game or the backup has changed, and one click finishes the Apply.
+
+**Relation.** The first check of `apply-preflight`. Remove PoeRedux names the file too, without the button.
 
 ### `corpse-boss-revive`: keep revived bosses visible
 

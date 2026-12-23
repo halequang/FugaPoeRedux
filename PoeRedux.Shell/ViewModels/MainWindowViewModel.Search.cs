@@ -162,6 +162,7 @@ public partial class MainWindowViewModel
 
     private async Task WriteRoundAsync(PatchSearch s)
     {
+        _again = SearchApplyAsync; // it looks again whether this round is still the one to write
         var note = $"{s.Step}, round {s.Round}, suspected: {string.Join(", ", s.Suspects)}";
         var settings = _settings.For(Game);
         if (s.Testing.Count == 0)
