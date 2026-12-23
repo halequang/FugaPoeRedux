@@ -16,7 +16,7 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 | 4 | `keep-together`: built, needs the count for PoE 1 and a look in the game. `delirium-own-switch`: built, needs a look in the game. `ground-dangers`, then `effect-presets`, `corpse-boss-revive`, `gone-choices` | Players die to what they cannot see: #71, #74. The first four change the same lists. `effect-presets` and `corpse-boss-revive` need the owner to play: the test for `corpse-boss-revive` is in its section |
 | 5 | `right-advice` and `security-block`: built. Then `apply-preflight` | Errors that do not say what to do. They share their texts, and a rule with `one-bad-patch` |
 | 6 | `undo-reset`, then `save-choices` | In this order: once choices are saved at once, a wrong Reset is too |
-| 7 | `one-window` | Small, and `quick-apply` needs it |
+| 7 | `one-window`: built | Small, and `quick-apply` needs it |
 
 ## Today's process and where it breaks
 
@@ -440,7 +440,7 @@ Six more gaps, found on 2026-12-22 by asking what happens when the player picks 
 |---|---|---|---|
 | **Built** | `wrong-game` | Not any more | M |
 | **Next** | `right-advice` | No | S |
-| **Next** | `one-window` | Choices only, as far as known | S |
+| **Built** | `one-window` | Choices only, as far as known | S |
 | **Next** | `save-choices` | Choices only | S |
 | **Later** | `recent-installs` | No | M |
 | **Later** | `backup-size` | No | S |
@@ -524,6 +524,12 @@ Restoring as PoE 2 first and PoE 1 second does return `a`, but nothing tells the
 - *Given* a run in progress, *when* the exe is started again, *then* the run goes on undisturbed.
 
 **Relation.** `quick-apply` needs the same lock for its rule that it never runs beside the window.
+
+**Built** on 2026-12-23 (`OneWindow`). Choices made while building it:
+- The lock is the open file `running.lock` in the user's PoeRedux folder. If that folder cannot be written, the app opens without a lock.
+- A second start tries the lock again until the 3 seconds are over, so starting the app while it closes opens a new window.
+- If one copy runs as administrator and the other does not, the first is not asked: the second says that it does not answer.
+- Version 1.2.4 and older do not know the lock, so one of them can still run beside a newer copy.
 
 ### `save-choices`: choices are kept as they are made
 

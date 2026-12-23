@@ -32,6 +32,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - Everything before that is committed and pushed on branch `feature/backup-per-install`.
 - App code, `undo-reset`: after Reset the button says "Undo reset" until another change (`SettingsViewModel.ResetText`, `CanReset`). Reset is off at the defaults.
 - App code, `save-choices`: choices are saved 1.5 s after the last change (`MainWindowViewModel.SaveSoon`), `AppSettings.Save` writes only a change, and an unreadable settings file is kept until the player changes something (`AppSettings.WasUnreadable`).
+- App code, `one-window`: a second start shows the open window and ends (`OneWindow`, `MainWindow.BringToFront`). The Debug option `--data <folder>` opens the app without the user's own settings (`Debugging/DataFolder.cs`). On branch `feature/one-window`.
 - Release, `trusted-download`: the release lists the SHA-256 of its exe, and the README says how to check it.
 
 ## In progress
@@ -44,6 +45,7 @@ Nothing.
 
 ## Not checked
 
+- `one-window` with the release exe: start it twice, also during an Apply on a copy of a game. The run must go on.
 - `delirium-own-switch` in a game: with only Effects on, enter a Delirium mirror. The fog must be there. With Delirium on too, it must be gone.
 - `security-block` with a real security program. The tests deny access with file permissions.
 - `keep-together` in a game: keep a boss folder in Effects with the box on, then look at the boss. The count of particles in the built-in folders is done for PoE 2 and open for PoE 1.
