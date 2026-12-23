@@ -150,6 +150,7 @@ public sealed partial class MonsterIcons
                 continue;
             }
             objects = true;
+            Parts.Found(item.Id);
             var ends = item.Ends ?? [];
             var endsElsewhere = item.EndFiles is not null;
             if (item.BaseLooks is not null)

@@ -221,7 +221,7 @@ public sealed class MissingUniquesTests
     }
 
     /// <summary>The cells of one table row; the rest is zero.</summary>
-    private sealed class Row
+    internal sealed class Row
     {
         public List<(int Column, string Text)> Strings { get; } = [];
         public List<(int Column, byte[] Bytes)> Cells { get; } = [];
@@ -231,7 +231,7 @@ public sealed class MissingUniquesTests
     }
 
     // The .datc64 format, as Data/Dat64.cs describes it.
-    private static byte[] Table(int width, IEnumerable<Row> rows)
+    internal static byte[] Table(int width, IEnumerable<Row> rows)
     {
         var list = rows.ToList();
         var fixedPart = new byte[4 + list.Count * width];

@@ -603,12 +603,19 @@ public partial class MainWindowViewModel : ObservableObject
             }
             State = InstallState.Known;
             ChoiceMemory.Remember(patches, result);
+            PartReport.Show(patches, result);
             SaveSettings();
             foreach (var item in Items)
+            {
                 item.Settings.ShowGone();
+                item.Settings.ShowParts();
+            }
             log.Line($"result: checked {result.FilesChecked}, written {result.FilesWritten}, restored {result.FilesRestored}, backed up {result.FilesBackedUp}, replaced by game {result.FilesReplacedByGame}");
             foreach (var note in patches.OfType<MonsterIcons>().SelectMany(p => p.Notes))
                 log.Line("monster-icons: " + note);
+
+            foreach (var (patch, parts) in MissingParts(patches, result))
+                log.Line($"{patch.Id}: found nothing: {string.Join(", ", parts)}");
 
             if (patches.Where(p => p.NothingChosen).ToList() is { Count: > 0 } empty)
                 log.Line("nothing chosen: " + string.Join(", ", empty.Select(p => p.Id)));
@@ -685,6 +692,13 @@ public partial class MainWindowViewModel : ObservableObject
         }
         if (patches.OfType<IGameChoices>().Any(p => p.Memory.JustGone.Any(p.IsDefaultChoice)))
             text += ". A newer PoeRedux may know the new place";
+        // The rest of the patch works, so this alone is no warning.
+        foreach (var (patch, parts) in MissingParts(patches, result))
+        {
+            const int named = 6;
+            text += $". {patch.Name}: " + (parts.Count > named ? $"{string.Join(", ", parts.Take(named))} and {parts.Count - named} more"
+                : parts.Count == 1 ? parts[0] : $"{string.Join(", ", parts.SkipLast(1))} and {parts[^1]}") + " found nothing";
+        }
         if (empty.Count > 0)
         {
             // Turning off the last option is a way to take a patch out, so this is a warning only when nothing happened.
@@ -702,6 +716,14 @@ public partial class MainWindowViewModel : ObservableObject
             return string.Join(", ", names.Take(named)) + (names.Count > named ? $" and {names.Count - named} more" : "");
         }
     }
+
+    // The parts that found nothing, of patches that did something. A patch that found nothing at all is reported as a whole.
+    private static IEnumerable<(IPatch Patch, IReadOnlyList<string> Parts)> MissingParts(IReadOnlyList<IPatch> patches, PatchResult result) =>
+        from patch in patches
+        where !result.PatchesThatFoundNothing.Contains(patch) && result.Failed?.Any(f => f.Patch == patch) != true
+        let missing = (patch as IPatchParts)?.Parts.Missing ?? []
+        where missing.Count > 0
+        select (patch, missing);
 
     private static BackupStore OpenBackup(RunLog log, PoeGame game, string path, LibBundle3.Index index)
     {
@@ -793,6 +815,12 @@ public partial class MainWindowViewModel : ObservableObject
     {
         IsBusy = true;
         Notice = null;
+        // What the last Apply found is no longer true, whatever comes of this run.
+        foreach (var item in Items)
+        {
+            (item.Patch as IPatchParts)?.Parts.Clear();
+            item.Settings.ShowParts();
+        }
         Stage = "Reading index…";
         ProgressIsIndeterminate = true;
         Progress = 0;

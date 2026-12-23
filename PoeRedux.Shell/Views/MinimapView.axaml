@@ -34,6 +34,8 @@
             </Canvas>
           </Viewbox>
         </Border>
+        <TextBlock Classes="small" Text="{Binding RevealNote}" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap"
+                   IsVisible="{Binding RevealNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <Grid ColumnDefinitions="*,*">
           <TextBlock Classes="muted" Text="explored" />
           <TextBlock Grid.Column="1" Classes="muted" Text="unexplored" HorizontalAlignment="Right" />
@@ -42,7 +44,11 @@
 
       <Border Classes="row">
         <Grid ColumnDefinitions="*,Auto,Auto">
-          <TextBlock Text="Boundary and tint" VerticalAlignment="Center" />
+          <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+            <TextBlock Text="Boundary and tint" />
+            <TextBlock Classes="small" Text="{Binding BoundaryNote}" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap"
+                       IsVisible="{Binding BoundaryNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          </StackPanel>
           <views:ColorField Grid.Column="1" Color="{Binding BoundaryColor}" Margin="0,0,6,0" VerticalAlignment="Center"
                             AutomationProperties.Name="Boundary and unexplored tint color" />
           <views:Stepper Grid.Column="2" Value="{Binding BoundaryOpacityPercent}" Minimum="0" Maximum="100" Step="5"
@@ -51,7 +57,11 @@
       </Border>
       <Border Classes="row">
         <Grid ColumnDefinitions="*,Auto,Auto">
-          <TextBlock Text="Floor" VerticalAlignment="Center" />
+          <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+            <TextBlock Text="Floor" />
+            <TextBlock Classes="small" Text="{Binding FloorNote}" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap"
+                       IsVisible="{Binding FloorNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          </StackPanel>
           <views:ColorField Grid.Column="1" Color="{Binding WalkableColor}" Margin="0,0,6,0" VerticalAlignment="Center"
                             AutomationProperties.Name="Floor color" />
           <views:Stepper Grid.Column="2" Value="{Binding WalkableOpacityPercent}" Minimum="0" Maximum="100" Step="5"
@@ -60,7 +70,11 @@
       </Border>
       <Border Classes="row" BorderThickness="0">
         <Grid ColumnDefinitions="*,Auto,Auto">
-          <TextBlock Text="Edges" VerticalAlignment="Center" />
+          <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+            <TextBlock Text="Edges" />
+            <TextBlock Classes="small" Text="{Binding EdgesNote}" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap"
+                       IsVisible="{Binding EdgesNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          </StackPanel>
           <views:ColorField Grid.Column="1" Color="{Binding EdgeColor}" Margin="0,0,6,0" VerticalAlignment="Center"
                             AutomationProperties.Name="Edge color" />
           <views:Stepper Grid.Column="2" Value="{Binding EdgeOpacityPercent}" Minimum="0" Maximum="100" Step="5"

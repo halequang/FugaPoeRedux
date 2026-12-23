@@ -23,8 +23,10 @@ public class PostProcess : SwitchPatch
 
     public override void Collect(DirectoryNode root, PatchPlan plan)
     {
+        BeginParts();
         if (!OnSwitches.Any() || GameTree.FindFile(root, "shaders/postprocessuber.hlsl") is not { } shader)
             return;
         plan.Add(shader, bytes => Encoding.ASCII.GetBytes(ApplySwitches(Encoding.ASCII.GetString(bytes))));
+        LookForParts(plan, shader, Encoding.ASCII.GetString);
     }
 }

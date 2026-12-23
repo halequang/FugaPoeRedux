@@ -102,6 +102,7 @@ public sealed class NothingChosenTests
         using var game = new TestGame(Files());
         var before = game.Read(Env);
         var patch = new EnvironmentLayers();
+        patch.Off.UnionWith(patch.Switches.Select(s => s.Id).Where(id => id != "rain_intensity")); // the file has only rain
         Assert.Equal("Applied 1 patch, 1 file changed", Apply(game, patch).Text);
         Assert.NotEqual(before, game.Read(Env));
 

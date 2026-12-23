@@ -91,6 +91,9 @@ public abstract partial class SettingsViewModel : ObservableObject
     /// <summary>Called after an Apply, which may have found that some choices are no longer in the game.</summary>
     public virtual void ShowGone() { }
 
+    /// <summary>Called when <see cref="PartReport.NoteOf"/> may say something else: after an Apply, and when the next run starts.</summary>
+    public virtual void ShowParts() { }
+
     /// <summary>Loads game data when the panel opens or the game file changes.</summary>
     public virtual Task LoadAsync(string? path) => Task.CompletedTask;
 
@@ -182,6 +185,19 @@ public sealed partial class MinimapViewModel : SettingsViewModel
     [ObservableProperty, NotifyPropertyChangedFor(nameof(EdgeBrush))]
     public partial double EdgeOpacityPercent { get; set; }
 
+    public string? RevealNote => _minimap.Parts.NoteOf(Minimap.RevealPart) is { } note ? "Whole minimap: " + char.ToLowerInvariant(note[0]) + note[1..] : null;
+    public string? BoundaryNote => _minimap.Parts.NoteOf(Minimap.BoundaryPart);
+    public string? FloorNote => _minimap.Parts.NoteOf(Minimap.FloorPart);
+    public string? EdgesNote => _minimap.Parts.NoteOf(Minimap.EdgesPart);
+
+    public override void ShowParts()
+    {
+        OnPropertyChanged(nameof(RevealNote));
+        OnPropertyChanged(nameof(BoundaryNote));
+        OnPropertyChanged(nameof(FloorNote));
+        OnPropertyChanged(nameof(EdgesNote));
+    }
+
     public IBrush WalkableBrush => new SolidColorBrush(WalkableColor, WalkableOpacityPercent / 100);
     public IBrush EdgeBrush => EdgeShade(EdgeColor, EdgeOpacityPercent / 100);
 
@@ -248,9 +264,13 @@ public sealed partial class SwitchItemViewModel(PatchSwitch patchSwitch, SwitchP
             if (value) patch.Off.Remove(patchSwitch.Id);
             else patch.Off.Add(patchSwitch.Id);
             OnPropertyChanged();
+            OnPropertyChanged(nameof(Note));
             changed();
         }
     }
+
+    /// <summary>What the last Apply could not do for this switch. Nothing while it is off.</summary>
+    public string? Note => IsOn ? patch.Parts.NoteOf(Id) : null;
 
     /// <summary>The icon this switch shows, for Monster Icons; null for switches without one.</summary>
     public IconPickerViewModel? Icon { get; init; }
@@ -258,6 +278,7 @@ public sealed partial class SwitchItemViewModel(PatchSwitch patchSwitch, SwitchP
     public void Refresh()
     {
         OnPropertyChanged(nameof(IsOn));
+        OnPropertyChanged(nameof(Note));
         Icon?.Refresh();
     }
 }
@@ -275,6 +296,8 @@ public sealed class SwitchesViewModel : SettingsViewModel
     public string Header => Patch.SwitchHeader.ToUpperInvariant();
     public IReadOnlyList<SwitchItemViewModel> Switches { get; }
     public override string Summary => $"{Patch.OnSwitches.Count()} of {Patch.Switches.Count}";
+
+    public override void ShowParts() => Reload();
 
     public override void Reload()
     {
