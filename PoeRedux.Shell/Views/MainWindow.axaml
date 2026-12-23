@@ -80,7 +80,7 @@
 
     <!-- Header: game, game file and the window's buttons. Its empty part moves the window. -->
     <Border Grid.Row="0" Background="Transparent" PointerPressed="OnTitleBarPressed" DoubleTapped="OnTitleBarDoubleTapped">
-      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" Margin="16,0">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto" Margin="16,0">
         <Border Grid.Column="0" Margin="0,0,10,0" Padding="3" CornerRadius="8" VerticalAlignment="Center"
                 Background="{StaticResource DeepBrush}" IsEnabled="{Binding IsIdle}">
           <StackPanel Orientation="Horizontal" Spacing="2">
@@ -113,8 +113,19 @@
           </StackPanel>
         </Button>
 
-        <!-- Each language is named in itself, so that a player finds it whatever the window shows now. It also works during a run. -->
+        <!-- How much the window shows. Also during a run: it changes nothing but that. -->
         <Border Grid.Column="4" Margin="10,0,0,0" Padding="3" CornerRadius="8" VerticalAlignment="Center"
+                Background="{StaticResource DeepBrush}">
+          <StackPanel Orientation="Horizontal" Spacing="2">
+            <RadioButton Classes="segment" GroupName="mode" Content="{l:T 'Basic'}" IsChecked="{Binding IsBasic}"
+                         ToolTip.Tip="{l:T 'What most players need'}" />
+            <RadioButton Classes="segment" GroupName="mode" Content="{l:T 'Advanced'}" IsChecked="{Binding IsAdvanced}"
+                         ToolTip.Tip="{l:T 'Every patch and all of its options'}" />
+          </StackPanel>
+        </Border>
+
+        <!-- Each language is named in itself, so that a player finds it whatever the window shows now. It also works during a run. -->
+        <Border Grid.Column="5" Margin="10,0,0,0" Padding="3" CornerRadius="8" VerticalAlignment="Center"
                 Background="{StaticResource DeepBrush}">
           <StackPanel Orientation="Horizontal" Spacing="2">
             <RadioButton Classes="segment" GroupName="language" Content="EN" IsChecked="{Binding IsEnglish}"
@@ -124,7 +135,7 @@
           </StackPanel>
         </Border>
 
-        <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="2" Margin="10,0,0,0" VerticalAlignment="Center">
+        <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="2" Margin="10,0,0,0" VerticalAlignment="Center">
           <Button x:Name="MoreButton" Classes="caption" ToolTip.Tip="{l:T 'More'}" AutomationProperties.Name="{l:T 'More'}">
             <Path Data="M1,5.5 H2.2 M5,5.5 H6.2 M9,5.5 H10.2" />
             <Button.Flyout>
@@ -202,7 +213,9 @@
                        ToolTip.Tip="{Binding CustomTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding CustomTip}" />
         </StackPanel>
       </Border>
-      <ScrollViewer Grid.Row="1" Grid.Column="0" Margin="0,0,8,0" IsEnabled="{Binding IsIdle}">
+      <views:BasicView Grid.Row="1" Grid.ColumnSpan="2" IsVisible="{Binding IsBasic}" />
+
+      <ScrollViewer Grid.Row="1" Grid.Column="0" Margin="0,0,8,0" IsEnabled="{Binding IsIdle}" IsVisible="{Binding IsAdvanced}">
         <!-- Off while a search runs, but it can still be scrolled. -->
         <ItemsControl ItemsSource="{Binding Groups}" IsEnabled="{Binding !IsSearching}">
           <ItemsControl.ItemsPanel>
@@ -249,7 +262,7 @@
         </ItemsControl>
       </ScrollViewer>
 
-      <Border Grid.RowSpan="2" Grid.Column="1" Classes="panel" Padding="16,12,16,16" IsEnabled="{Binding CanChoose}">
+      <Border Grid.RowSpan="2" Grid.Column="1" Classes="panel" Padding="16,12,16,16" IsEnabled="{Binding CanChoose}" IsVisible="{Binding IsAdvanced}">
         <Grid RowDefinitions="Auto,Auto,*">
           <Grid ColumnDefinitions="*,Auto,Auto" MinHeight="30">
             <TextBlock Classes="title" Text="{Binding Current.Name, FallbackValue=''}" VerticalAlignment="Center"
@@ -265,6 +278,8 @@
           </Grid>
           <StackPanel Grid.Row="1" Margin="0,4,0,12" Spacing="4">
             <TextBlock Classes="muted" Text="{Binding Current.Notes, FallbackValue=''}" TextWrapping="Wrap" LineHeight="17" />
+            <TextBlock Classes="small" Text="{l:T 'May hide dangers'}" Foreground="{StaticResource WarningBrush}"
+                       IsVisible="{Binding Current.MayHideDangers, FallbackValue=False}" />
             <!-- The files, for experienced players and bug reports; closed for everyone else (PN-2). -->
             <ToggleButton Name="DetailsToggle" Classes="details" Content="{l:T 'Details'}" IsChecked="False"
                           AutomationProperties.Name="{l:T 'Show the game files this patch changes'}" />

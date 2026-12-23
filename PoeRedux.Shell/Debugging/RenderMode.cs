@@ -38,6 +38,7 @@ internal static class RenderMode
         var settings = new System.Text.Json.Nodes.JsonObject
         {
             ["game"] = game,
+            ["uiMode"] = ids.Any(i => i.StartsWith("@basic", StringComparison.Ordinal)) ? "basic" : "advanced",
             ["language"] = System.Environment.GetEnvironmentVariable("POEREDUX_RENDER_LANGUAGE"),
             ["games"] = new System.Text.Json.Nodes.JsonObject
             {
@@ -66,6 +67,21 @@ internal static class RenderMode
                     // "@" ids set a window state instead of choosing a patch.
                     switch (id)
                     {
+                        case "@basic":
+                            // Basic from its top and from its end, for what a small window scrolls away.
+                            await Task.Delay(300);
+                            Save(window, Path.Combine(outDir, $"{game}-basic-{width}x{height}.png"));
+                            var cards = window.GetVisualDescendants().OfType<BasicView>().Single();
+                            var scroll = cards.GetVisualDescendants().OfType<ScrollViewer>().First();
+                            Console.WriteLine($"{width}x{height}: Basic is {scroll.Extent.Height:0} high, {scroll.Viewport.Height:0} show");
+                            scroll.ScrollToEnd();
+                            await Task.Delay(300);
+                            Save(window, Path.Combine(outDir, $"{game}-basic-end-{width}x{height}.png"));
+                            scroll.ScrollToHome();
+                            continue;
+                        case "@basic-level":
+                            vm.IsShowAll = true;
+                            break;
                         case "@success":
                             vm.PatchedFiles = 50732;
                             vm.Notice = new Notice(NoticeKind.Success, T($"{T($"Applied {T($"{vm.SelectedCount} patches")}")}, {T($"{50732:N0} files")} changed"));

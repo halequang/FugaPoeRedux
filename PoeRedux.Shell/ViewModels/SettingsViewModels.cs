@@ -98,6 +98,9 @@ public abstract partial class SettingsViewModel : ObservableObject
     /// <summary>Reads every value back from the patch after it changed outside this view model.</summary>
     public abstract void Reload();
 
+    /// <summary>A choice that needs the player's answer in this panel, for Basic to name it (BM-6), or null.</summary>
+    internal virtual Phrase? Attention => null;
+
     /// <summary>Called after an Apply, which may have found that some choices are no longer in the game.</summary>
     public virtual void ShowGone() { }
 
@@ -146,9 +149,12 @@ public sealed partial class CameraViewModel : SettingsViewModel
     [ObservableProperty]
     public partial double Zoom { get; set; }
 
+    /// <summary>The zooms that one click sets, here and in Basic.</summary>
+    public static readonly IReadOnlyList<double> QuickZooms = [1.2, 1.5, 1.8, 2.1, 2.4];
+
     /// <summary>Quick picks under the stepper.</summary>
     public IReadOnlyList<ZoomPresetViewModel> Presets =>
-        [.. new[] { 1.2, 1.5, 1.8, 2.1, 2.4 }.Select((v, i) => new ZoomPresetViewModel(i, v, Math.Abs(v - Zoom) < 0.001, () => Zoom = v))];
+        [.. QuickZooms.Select((v, i) => new ZoomPresetViewModel(i, v, Math.Abs(v - Zoom) < 0.001, () => Zoom = v))];
 
     partial void OnZoomChanged(double value)
     {
@@ -414,13 +420,17 @@ public sealed partial class FoldersViewModel : SettingsViewModel
     };
 
     /// <summary>With Safe here and Clean in the other patch, half of what monsters cast is still hidden.</summary>
-    public string? SafeNote => Patch.Choice == KeptChoice.Safe && OtherIsClean ? T($"{_other!.Name} is on Clean and still hides part of them.") : null;
+    public string? SafeNote => Safe;
+
+    private Phrase? Safe => Patch.Choice == KeptChoice.Safe && OtherIsClean ? T($"{_other!.Name} is on Clean and still hides part of them.") : null;
     public string SafeAction => T($"Use Safe in {_other?.Name} too");
 
     private bool OtherIsClean => _other is { IsOn: true, Patch.Choice: KeptChoice.Clean };
 
     /// <summary>The game draws one effect from the files of both patches, so one alone hides half of it.</summary>
-    public string? OnlyNote => !Patch.HidesOnly || _other is null ? null
+    public string? OnlyNote => Only;
+
+    private Phrase? Only => !Patch.HidesOnly || _other is null ? null
         : !_other.IsOn ? T($"{_other.Name} is off, so its part of these effects stays.")
         : !_other.Patch.HidesOnly ? T($"{_other.Name} still hides everything except its own list.")
         : null;
@@ -615,7 +625,9 @@ public sealed partial class FoldersViewModel : SettingsViewModel
     }
 
     /// <summary>How many kept folders the game no longer has, or null when none.</summary>
-    public string? GoneText => Patch.HidesOnly ? GoneFolders.Count() switch
+    public string? GoneText => Gone;
+
+    private Phrase? Gone => Patch.HidesOnly ? GoneFolders.Count() switch
     {
         0 => null,
         1 => T("1 hidden folder is no longer in the game"),
@@ -626,6 +638,8 @@ public sealed partial class FoldersViewModel : SettingsViewModel
         1 => T("1 kept folder is no longer in the game"),
         var count => T($"{count} kept folders are no longer in the game"),
     };
+
+    internal override Phrase? Attention => Gone ?? Safe ?? Only;
 
     private IEnumerable<string> GoneFolders => Patch.Listed.Where(Patch.Memory.IsGone);
 

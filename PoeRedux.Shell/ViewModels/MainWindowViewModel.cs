@@ -325,6 +325,7 @@ public partial class MainWindowViewModel : ObservableObject
             item.Waits = waits ?? false;
         }
         OnPropertyChanged(nameof(ApplyHighlighted));
+        RefreshBasic();
     }
 
     public string ApplyText => SelectedCount switch
@@ -535,6 +536,7 @@ public partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(IsPoe1));
         OnPropertyChanged(nameof(IsPoe2));
         OnSelectionChanged();
+        RefreshBasic(rows: true);
         TellSettingsLoss();
         RefreshBackup();
         _switchingGame = false;
@@ -669,11 +671,14 @@ public partial class MainWindowViewModel : ObservableObject
         }
     }
 
+    partial void OnIsBusyChanged(bool value) => RefreshBasic(); // a run may have found choices that are gone
+
     private void ShowBackup()
     {
         PatchedFiles = _backup?.PatchedCount ?? 0;
         LostFiles = _backup?.LostCount ?? 0;
         MissingFiles = _backup?.MissingCount ?? 0;
+        OnPropertyChanged(nameof(HasUsableBackup));
     }
 
     /// <summary>

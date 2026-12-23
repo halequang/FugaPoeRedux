@@ -32,6 +32,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `read-only-file-guard`: `Preflight` stops at a read-only game file or `PoeRedux_N` bundle (`ReadOnlyFilesException`), and `MainWindowViewModel.ReadOnly.cs` clears it and runs again. A new command that starts a run must set `_again`. The render id is `@readonly`.
 - App code, `quiet-status`: one place in the status bar for what helps now (`MainWindowViewModel.Offer`, `StatusOffer`), and Check, Delete and Copy report in the menu "…". A new kind of button there needs a value in `StatusOffer`. The render ids are `@menu` and `@wronggame`.
 - App code, `quick-presets`: Balanced, Info Only and Custom above the patches (`MainWindowViewModel.Presets.cs`). `GameSettings.Own` keeps the patches for Custom. The render id is `@presets`. It closed `starter-set`.
+- App code, `basic-mode`: Basic and Advanced (`MainWindowViewModel.Basic.cs`, `BasicView.axaml`, `ZoomSketch.cs`; `AppSettings.Mode`, saved as `uiMode`). A panel names what needs the player with `SettingsViewModel.Attention`. The render ids are `@basic` and `@basic-level`. `first-setup` changes the header and the main grid too, so expect a small conflict.
 - Planned: the rest of Part 21 of `requirements.md`, from `docs/design/ui-ux-design.md`.
 - App code, `keep-together`: Effects and Particles offer to keep a folder in both lists, and a row says when the other patch still hides half of it (`FoldersViewModel.Pair`, `FolderSweepPatch.PartnerId`). The `--render` id `@kept` draws it. Merged into `main`.
 - App code, `right-advice`: the status bar gives the next step that fits an error (`ErrorAdvice`, `MainWindowViewModel.ErrorNotice`). `apply-preflight` should use the same texts. Merged into `main`.
@@ -83,6 +84,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 
 - `read-only-file-guard` on Windows with a copy of a real install: the attribute on `_.index.bin`, then on a `PoeRedux_N.bundle.bin`.
 - `quick-presets`: the owner applies Balanced and looks at it in the game.
+- `basic-mode` on Windows: the slider with the mouse and the arrow keys, and the cards with a screen reader.
 - `quiet-status` on Windows, and with a screen reader.
 - **`self-update` with a real release.** It needs two published releases of the fork: install the first by hand, then click Update. GitHub runs the test that replaces a running program on Windows, but not with the real exe.
 - `leave-clean` with a copy of a real install, and with the release exe.

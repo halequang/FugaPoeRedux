@@ -35,7 +35,11 @@ public sealed partial class UniqueItemsViewModel : BulkViewModel
     private UniqueRow[] _rows = [];
 
     /// <summary>Says how many selected items the game does not have, or null when it has them all.</summary>
-    public string? MissingText => _missing.Count(row => row.IsOn) switch
+    public string? MissingText => Missing;
+
+    internal override Phrase? Attention => Missing;
+
+    private Phrase? Missing => _missing.Count(row => row.IsOn) switch
     {
         0 => null,
         1 => T("1 selected unique is not available"),
