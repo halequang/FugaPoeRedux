@@ -23,8 +23,10 @@ public class WrongGameTests
         return files;
     }
 
-    private static PatchResult Apply(TestGame game, PoeGame chosen, params IPatch[] patches) => GameIndex.Use(game.IndexPath, true,
-        index => PatchRunner.Run(index, patches, BackupStore.Open(chosen, game.IndexPath, index)));
+    private static PatchResult Apply(TestGame game, PoeGame chosen, params IPatch[] patches) => Apply(game, chosen, false, patches);
+
+    private static PatchResult Apply(TestGame game, PoeGame chosen, bool notPatched, params IPatch[] patches) => GameIndex.Use(game.IndexPath, true,
+        index => PatchRunner.Run(index, patches, BackupStore.Open(chosen, game.IndexPath, index), notPatched: notPatched));
 
     private static PatchResult Restore(TestGame game, PoeGame chosen) => GameIndex.Use(game.IndexPath, false,
         index => PatchRunner.Restore(index, BackupStore.Open(chosen, game.IndexPath, index)));
@@ -32,7 +34,8 @@ public class WrongGameTests
     // What an older version did: it saw no table to tell the game by, and wrote no install into the list.
     private static void PatchAsBefore(TestGame game, PoeGame chosen, params IPatch[] patches)
     {
-        Apply(game, chosen, patches);
+        Apply(game, chosen, notPatched: true, patches); // it did not ask
+        game.RemoveMark();
         var path = Path.Combine(BackupStore.BackupDirectory, (chosen == PoeGame.PoE2 ? "poe2" : "poe1") + ".backup.json");
         var list = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
         list.Remove("install");
@@ -87,8 +90,9 @@ public class WrongGameTests
     {
         void Patch(PoeGame game, IPatch patch)
         {
-            if (named) Apply(install, game, patch);
+            if (named) Apply(install, game, notPatched: true, patch);
             else PatchAsBefore(install, game, patch);
+            install.RemoveMark();
         }
         Patch(PoeGame.PoE1, Append("1", poe1File));
         var hidden = Directory.GetFiles(BackupStore.BackupDirectory, "poe1.*").ToDictionary(f => f, File.ReadAllBytes);

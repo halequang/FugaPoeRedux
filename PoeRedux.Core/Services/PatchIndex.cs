@@ -149,6 +149,17 @@ internal sealed class PatchIndex : LibBundle3.Index
     internal static bool IsPatchedFile(FileRecord record) =>
         IsReduxFile(record) || record.BundleRecord.Path.StartsWith(OldPrefix, StringComparison.Ordinal);
 
+    /// <summary>Whether the game loads any file from a bundle that PoE Redux writes to.</summary>
+    internal static bool UsesOurBundles(LibBundle3.Index index)
+    {
+        foreach (var bundle in index.Bundles.Span)
+        {
+            if (bundle.Files.Count > 0 && IsPatchedFile(bundle.Files.First()))
+                return true;
+        }
+        return false;
+    }
+
     internal void RemoveObject(FileRecord record)
     {
         if (!IsReduxFile(record) || !_Files.Remove(record.PathHash) || !BundleFiles(record.BundleRecord).Remove(record))

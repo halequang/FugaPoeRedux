@@ -102,6 +102,14 @@ public sealed class BackupStore
     /// <summary>The game file this backup belongs to, or null for a backup from a version that did not record it.</summary>
     public string? Install { get; private set; }
 
+    /// <summary>
+    /// The number that the game's <see cref="InstallMark"/> names this backup by, or null when it never wrote one. It is
+    /// random, so that two accounts never use the same.
+    /// </summary>
+    internal string? Id { get; private set; }
+
+    internal string EnsureId() => Id ??= Guid.NewGuid().ToString("N");
+
     /// <summary>Archive paths, oldest first.</summary>
     public List<string> Archives { get; }
 
@@ -172,9 +180,7 @@ public sealed class BackupStore
             if (held.Count > 0 && held.TrueForAll(s => s.LostCount > 0))
                 throw new LostBackupException("This game holds patched files that have no backup. Verify the game files in your launcher, then apply again.");
             if (held.Count > 0)
-                throw new InvalidOperationException(
-                    $"This game was patched as {held.Find(s => !IsUnclaimed(s))?.Install ?? held[0].Install}, and its originals are kept there. "
-                    + "Choose that file, or verify the game files in your launcher first.");
+                throw new InvalidOperationException(PatchedAs(held.Find(s => !IsUnclaimed(s))?.Install ?? held[0].Install));
         }
 
         var folder = BackupDirectory;
@@ -203,6 +209,48 @@ public sealed class BackupStore
         }
         return false;
     }
+
+    /// <summary>
+    /// Whether the game that <paramref name="index"/> belongs to is patched by a backup that this account does not have.
+    /// An install patched under the other game, or under another path, is known here, and reported where that is checked.
+    /// </summary>
+    internal InstallState StateOf(LibBundle3.Index index)
+    {
+        if (InstallMark.Read(index) is { } mark)
+        {
+            if (mark.Backup is null || mark.Backup == Id)
+                return InstallState.Known;
+            // An older version dropped the number from the list.
+            if (Id is null && WroteTo(index))
+                return InstallState.Known;
+            return AllIds().Contains(mark.Backup) ? InstallState.Known : InstallState.PatchedElsewhere;
+        }
+        // An install that this account patched before there were marks gets one with the next apply.
+        return _entries.Count == 0 && PatchIndex.UsesOurBundles(index) ? InstallState.MaybePatched : InstallState.Known;
+    }
+
+    private static IEnumerable<string?> AllIds() => Enum.GetValues<PoeGame>().SelectMany(g => ReadAll(g, out _)).Select(s => s.Id);
+
+    /// <summary>Refuses work on an install whose originals this account does not have.</summary>
+    /// <param name="confirmed">The user said that the game was restored, so <see cref="InstallState.MaybePatched"/> is fine.</param>
+    /// <exception cref="PatchedElsewhereException">The game is patched by a backup of another account.</exception>
+    /// <exception cref="MaybePatchedException">That cannot be told, and the user was not asked yet.</exception>
+    internal void CheckMark(LibBundle3.Index index, bool confirmed)
+    {
+        switch (StateOf(index))
+        {
+            case InstallState.PatchedElsewhere:
+                throw new PatchedElsewhereException();
+            case InstallState.MaybePatched when !confirmed:
+                throw new MaybePatchedException();
+        }
+        // A copy of an install of this account, from before that was patched again.
+        if (InstallMark.Read(index)?.Backup is { } id && id != Id && ReadAll(Game, out _).Find(s => s.Id == id) is { Install: { } install })
+            throw new InvalidOperationException(PatchedAs(install));
+    }
+
+    private static string PatchedAs(string? install) =>
+        $"This game was patched as {install}, and its originals are kept there. Choose that file, or verify the game files in your launcher first.";
 
     /// <summary>
     /// Refuses work on an install that is patched under the other game. Patching over that takes patched files for
@@ -284,6 +332,7 @@ public sealed class BackupStore
             var manifest = JsonSerializer.Deserialize(File.ReadAllText(manifestPath), BackupJson.Default.Manifest)
                 ?? throw new InvalidDataException("The backup list is empty: " + manifestPath);
             var names = archives.Select(Path.GetFileName).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            manifest.Files.Remove(InstallMark.Path);
             foreach (var (path, entry) in manifest.Files)
             {
                 // An entry whose archive is gone cannot be restored, but a patched file must not pass for an original.
@@ -295,7 +344,7 @@ public sealed class BackupStore
                 }
                 entries[path] = entry;
             }
-            return new BackupStore(game, folder, manifest.Install, entries, archives);
+            return new BackupStore(game, folder, manifest.Install, entries, archives) { Id = manifest.Id };
         }
 
         // Archives from before the backup list existed: every path is an original of unknown age. The oldest
@@ -490,8 +539,12 @@ public sealed class BackupStore
         {
             Version = ManifestVersion,
             Install = Install,
+            Id = Id,
             Files = new SortedDictionary<string, BackupEntry>(_entries, StringComparer.Ordinal),
         };
+        // Only for version 1.2.4, which then removes the mark when it restores. This version finds it by itself.
+        if (Id is not null)
+            manifest.Files[InstallMark.Path] = new BackupEntry { Archive = "", Created = true, Written = [Hash(new InstallMark(Id).Bytes)] };
         var path = ManifestPath(_folder, _prefix);
         var temp = path + ".tmp";
         File.WriteAllText(temp, JsonSerializer.Serialize(manifest, BackupJson.Default.Manifest));
@@ -586,6 +639,7 @@ internal sealed class BackupManifest
 {
     public int Version { get; set; }
     public string? Install { get; set; }
+    public string? Id { get; set; }
     public SortedDictionary<string, BackupEntry> Files { get; set; } = new(StringComparer.Ordinal);
 }
 

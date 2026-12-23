@@ -1029,17 +1029,19 @@
       "area": "core",
       "name": "Notice patches without their backup",
       "files": [
+        "PoeRedux.Core/Services/InstallMark.cs",
         "PoeRedux.Core/Services/BackupManager.cs",
         "PoeRedux.Core/Services/PatchIndex.cs",
         "PoeRedux.Core/Services/PatchRunner.cs",
-        "PoeRedux.Core/Services/GameIndex.cs"
+        "PoeRedux.Core/Services/GameIndex.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "now",
       "source": "Gap analysis 2026-12-23, run on generated installs",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for PE-1 to PE-7 with a second backup folder, and a crash test for PE-7. Then two Windows accounts and a copy of a real install.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-23, macOS: PatchedElsewhereTests passed for PE-1 to PE-7 with an index and with a generated Content.ggpk, including crashes and the window. The code of 1.2.4 restored an install with a mark and removed the mark. Not tried on a real install, with two real Windows accounts, or in the game."
     },
     {
       "id": "why-off",

@@ -26,6 +26,7 @@ public partial class MainWindow : Window, IWindowServices
         };
         Closing += OnClosing;
         Opened += (_, _) => MatchTitleBar();
+        Activated += (_, _) => ViewModel?.LookAgain();
         PropertyChanged += (_, e) =>
         {
             if (e.Property == WindowStateProperty)

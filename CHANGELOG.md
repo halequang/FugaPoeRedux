@@ -10,6 +10,7 @@ One section per version, newest first. The release takes the text of its version
 - **Wrong game**: Apply is off when the chosen file is from the other game, and one click switches to the right one.
 - **Delete backup**: Files that are still patched are never taken for originals. Apply stops until the game files are verified.
 - **Damaged backup**: Originals are checked before they are used. Restore puts back the good ones and says which files are still patched.
+- **Patched elsewhere**: After a new Windows, or in a second Windows account, the app notices that the game is still patched. Apply is off until the game is restored or its files are verified.
 - **Missing runtime**: The app says when Windows lacks the Visual C++ runtime, and links to Microsoft's page.
 - **Clearer results**: The app names patches with nothing chosen, and unique items that the game does not have.
 - **All on**: It no longer turns on Black Screen.

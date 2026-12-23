@@ -45,7 +45,7 @@ public sealed class PatchPlan
         }
     }
 
-    private const string ObjectPrefix = "metadata/poeredux/";
+    internal const string ObjectPrefix = "metadata/poeredux/";
     internal const string UniqueSlotPrefix = "Metadata/PoeRedux/UniqueSlots/Slot";
     private static readonly string SlotPrefix = UniqueSlotPrefix.ToLowerInvariant();
 
@@ -54,7 +54,7 @@ public sealed class PatchPlan
     internal void AddResource(string name, byte[] content)
     {
         var path = name.ToLowerInvariant();
-        if (!IsObjectPath(path) || content.Length == 0)
+        if (!IsObjectPath(path) || path == Services.InstallMark.Path || content.Length == 0)
             throw new InvalidDataException("Invalid Redux object: " + name);
         if (Objects.TryGetValue(path, out var existing))
         {

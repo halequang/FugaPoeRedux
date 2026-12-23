@@ -11,7 +11,7 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 | | What | Why now |
 |---|---|---|
 | 1 | **Test the branch on Windows** with copies of real installs | Only the tests have run there, on GitHub. Start with `wrong-game`: with a real file of each game, Apply must be available |
-| 2 | `patched-elsewhere`, then `trusted-download` | Before the next release. Without `patched-elsewhere`, Restore can report success while the originals are lost. `start-check` is built and needs a try on a clean Windows, `small-screens` on a small one, and `safe-release` in a test repository |
+| 2 | `trusted-download` | Before the next release. `start-check` is built and needs a try on a clean Windows, `small-screens` on a small one, and `safe-release` in a test repository |
 | 3 | `find-game`: built, needs a look on a PC with each launcher | The most reported problem: #10, #14, #32, #42 |
 | 4 | `effect-presets`, `corpse-boss-revive`, `gone-choices` | Players die to what they cannot see: #71, #74. The first two need the owner to play: the test for `corpse-boss-revive` is in its section |
 | 5 | `right-advice`, then `apply-preflight` | Errors that do not say what to do. They share their texts, and a rule with `one-bad-patch` |
@@ -1224,12 +1224,12 @@ Two gaps, found on 2026-12-23 by running Apply and Restore on generated installs
 | Moment | What happens today | How it was found | Feature |
 |---|---|---|---|
 | Restore, after a byte in the backup archive changed, as on a failing disk | The wrong bytes are written into the game, "Restored 3 files" is shown, and the backup is deleted. The hash of the original is in the backup list, but is not compared. Built | Run | `checked-originals` |
-| Apply, after Windows was installed again with the game on another drive, or from a second Windows account | The app shows no backup and takes patched files for originals: `a1` becomes `a11`. Restore then returns `a1` and reports success | Run, with another backup folder | `patched-elsewhere` |
+| Apply, after Windows was installed again with the game on another drive, or from a second Windows account | The app shows no backup and takes patched files for originals: `a1` becomes `a11`. Restore then returns `a1` and reports success. Built | Run, with another backup folder | `patched-elsewhere` |
 
 | | Feature | Size |
 |---|---|---|
 | **Built** | `checked-originals` | S |
-| **Now** | `patched-elsewhere` | M |
+| **Built** | `patched-elsewhere` | M |
 
 **Checked, and no new gap.** When one of several archives is deleted, `lost-backup-guard` keeps its files listed.
 
@@ -1283,6 +1283,17 @@ Two gaps, found on 2026-12-23 by running Apply and Restore on generated installs
 - All of these with `_.index.bin` and with `Content.ggpk`.
 
 **Check first.** Whether the game accepts such an extra file. Unique Items already adds objects in the same place, but `PatchPlan.IsObjectPath` has to allow the name.
+
+**Built** on 2026-12-23, and tested on generated installs only. Choices made while building it:
+- The mark is `metadata/poeredux/install.ot` (`InstallMark`). The backup list names it as an added file, so that version 1.2.4 removes it when it restores. That was tried with the code of 1.2.4.
+- Restore is off as well when PE-3 holds. An old backup of this account could fit by chance: patches that empty a file write the same bytes whatever the game version.
+- If the game changes while PE-3 holds, the window looks again when it comes to the front, so no restart is needed.
+- PE-6 also asks for bundles from before 1.2.3, whose names other tools use too. Their users may be asked once.
+- An install that this account patched before gets its mark with the next Apply. Until then, another account is asked as in PE-6.
+- An unpatched game gets no mark when an Apply changes nothing.
+- The status bar shows two lines, because PE-4 was cut off.
+
+**Limit.** A version without this feature does not know the mark. If it patches a restored game, the mark still says "restored", and another account is not warned.
 
 **Relation.** This also closes the fault that `lost-backup-guard` leaves open: a backup folder that was deleted by hand.
 

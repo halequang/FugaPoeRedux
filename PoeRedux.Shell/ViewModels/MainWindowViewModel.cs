@@ -138,6 +138,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     public string BackupText => PatchedFiles switch
     {
+        _ when State == InstallState.PatchedElsewhere => PatchedElsewhereException.Text,
+        _ when State == InstallState.MaybePatched => MaybePatchedException.Text,
         _ when LostFiles > 0 => $"{Files(PatchedFiles + LostFiles)} patched, {(HasBackup ? $"{LostFiles:N0} without a" : "no")} backup",
         0 => "Game files untouched",
         1 => "1 file patched, backed up",
@@ -151,7 +153,7 @@ public partial class MainWindowViewModel : ObservableObject
     public string StatusKind => IsBusy ? "busy"
         : OodleProblem is not null ? "error"
         : Notice is { } n ? n.Kind switch { NoticeKind.Warning => "warning", NoticeKind.Error => "error", _ => "success" }
-        : LostFiles > 0 ? "warning" : HasBackup ? "success" : "idle";
+        : LostFiles > 0 || State != InstallState.Known ? "warning" : HasBackup ? "success" : "idle";
 
     public int SelectedCount => Items.Count(i => i.IsSelected);
 
@@ -222,7 +224,25 @@ public partial class MainWindowViewModel : ObservableObject
     public string? SwitchText => WrongGameText is null || HasBackup ? null : "Switch to " + WrongGameException.ShortName(FileGame!.Value);
 
     /// <summary>Why Apply is off.</summary>
-    public string? ApplyProblem => PathProblem ?? WrongGameText;
+    public string? ApplyProblem => PathProblem ?? WrongGameText ?? (State == InstallState.PatchedElsewhere ? PatchedElsewhereException.Text : null);
+
+    /// <summary>Whether the game is patched without a backup in this Windows account, once it was looked at.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(BackupText), nameof(StatusText), nameof(StatusKind), nameof(ApplyProblem))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand))]
+    public partial InstallState State { get; set; }
+
+    private DateTime _lookedAt;
+
+    /// <summary>
+    /// Looks at the game file again if it changed and Apply is off because the game is patched elsewhere: the user may
+    /// have restored or verified it while the app was open.
+    /// </summary>
+    public void LookAgain()
+    {
+        if (State == InstallState.PatchedElsewhere && !IsBusy && PathProblem is null && File.GetLastWriteTimeUtc(GamePath.Trim()) != _lookedAt)
+            CheckReplaced();
+    }
 
     [RelayCommand]
     private void SwitchToFileGame()
@@ -378,6 +398,7 @@ public partial class MainWindowViewModel : ObservableObject
         if (Notice is not null && (Notice == _replacedNotice || Notice == _foundNotice))
             Notice = null;
         FileGame = null;
+        State = InstallState.Known;
         if (PathProblem is null)
             _replacedCheck = CheckReplacedAsync(_replacedCheck, GamePath.Trim(), Game, _backup);
     }
@@ -391,7 +412,8 @@ public partial class MainWindowViewModel : ObservableObject
             return;
         try
         {
-            var (found, count, fileGame) = await Task.Run(() => GameIndex.Check(path, game));
+            var changed = File.GetLastWriteTimeUtc(path);
+            var (found, count, fileGame, state) = await Task.Run(() => GameIndex.Check(path, game));
             if (!Current())
                 return;
             if (backup is not null || found.Entries.Count > 0)
@@ -400,13 +422,17 @@ public partial class MainWindowViewModel : ObservableObject
                 ShowBackup();
             }
             FileGame = fileGame;
+            (_lookedAt, State) = (changed, state);
             if (WrongGameText is null)
                 _ownPath = path;
             else if (_ownPath == path)
                 _ownPath = "";
             if (WrongGameText is { } wrong && CanReplaceNotice())
                 Notice = _replacedNotice = new Notice(NoticeKind.Warning, wrong);
-            if (count > 0 && CanReplaceNotice())
+            // The status bar says it below any notice.
+            if (state != InstallState.Known && Notice is not null && Notice == _foundNotice)
+                Notice = null;
+            if (count > 0 && state == InstallState.Known && CanReplaceNotice())
                 Notice = _replacedNotice = new Notice(NoticeKind.Warning,
                     $"{(count == 1 ? "1 patched file was" : $"{count:N0} patched files were")} replaced, probably by a game update. Apply again.");
         }
@@ -478,7 +504,25 @@ public partial class MainWindowViewModel : ObservableObject
 
         await RunAsync(log, async progress =>
         {
-            var result = await Task.Run(() => GameIndex.Use(path, parsePaths: true, index => PatchRunner.Run(index, patches, OpenBackup(log, game, path, index), progress)));
+            Task<PatchResult> Run(bool notPatched) => Task.Run(() => GameIndex.Use(path, parsePaths: true,
+                index => PatchRunner.Run(index, patches, OpenBackup(log, game, path, index), progress, notPatched)));
+            PatchResult result;
+            try
+            {
+                result = await Run(notPatched: false);
+            }
+            catch (MaybePatchedException e)
+            {
+                log.Line("asked: " + e.Message);
+                if (Window is null || !await Window.ConfirmAsync("Is this game still patched?", MaybePatchedQuestion, "Not patched, apply", "Cancel"))
+                {
+                    log.Line("canceled");
+                    return new Notice(NoticeKind.Warning, "Nothing was changed. Verify the game files in your launcher, then apply again.");
+                }
+                log.Line("confirmed");
+                result = await Run(notPatched: true);
+            }
+            State = InstallState.Known;
             log.Line($"result: checked {result.FilesChecked}, written {result.FilesWritten}, restored {result.FilesRestored}, backed up {result.FilesBackedUp}, replaced by game {result.FilesReplacedByGame}");
             foreach (var note in patches.OfType<MonsterIcons>().SelectMany(p => p.Notes))
                 log.Line("monster-icons: " + note);
@@ -492,6 +536,10 @@ public partial class MainWindowViewModel : ObservableObject
             return AppliedNotice(patches, result);
         });
     }
+
+    public const string MaybePatchedQuestion = MaybePatchedException.Text
+        + " PoeRedux wrote to it before, and this Windows account has no backup. Go on only if you clicked Restore original after the last Apply: "
+        + "patches that are still in it could not be undone any more.";
 
     /// <summary>The status bar line after an Apply: what was done, then what needs the user's attention.</summary>
     public static Notice AppliedNotice(IReadOnlyList<IPatch> patches, PatchResult result)
@@ -543,7 +591,7 @@ public partial class MainWindowViewModel : ObservableObject
         return backup;
     }
 
-    private bool CanRestore() => !IsBusy && HasBackup && PathProblem is null;
+    private bool CanRestore() => !IsBusy && HasBackup && PathProblem is null && State != InstallState.PatchedElsewhere;
 
     [RelayCommand(CanExecute = nameof(CanRestore))]
     private async Task RestoreAsync()
@@ -619,11 +667,13 @@ public partial class MainWindowViewModel : ObservableObject
             await _replacedCheck; // it has the game file open
             Notice = await work(progress);
         }
-        catch (InvalidOperationException e) when (e is LostBackupException or DamagedBackupException or WrongGameException)
+        catch (InvalidOperationException e) when (e is LostBackupException or DamagedBackupException or WrongGameException or PatchedElsewhereException)
         {
             log.Line("error: " + e.Message);
             if (e is WrongGameException { FileGame: { } file })
                 FileGame = file;
+            if (e is PatchedElsewhereException)
+                (State, _lookedAt) = (InstallState.PatchedElsewhere, File.GetLastWriteTimeUtc(GamePath.Trim()));
             Notice = new Notice(NoticeKind.Error, e.Message);
         }
         catch (Exception e)

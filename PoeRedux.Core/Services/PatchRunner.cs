@@ -102,10 +102,13 @@ public static class PatchRunner
     }
 
     /// <param name="store">The backup of the install that <paramref name="index"/> belongs to.</param>
+    /// <param name="notPatched">The user said that the game is not patched, where the app cannot tell.</param>
     /// <exception cref="WrongGameException">The file is from the other game, or patched as that. Nothing was written.</exception>
     /// <exception cref="LostBackupException">A patched file has no original to start from. Nothing was written.</exception>
+    /// <exception cref="PatchedElsewhereException">The originals are in another Windows account. Nothing was written.</exception>
+    /// <exception cref="MaybePatchedException">With patches: only the user can know if the game is patched. Nothing was written.</exception>
     /// <exception cref="DamagedBackupException">With patches: an original in the backup is damaged. Nothing was written.</exception>
-    public static PatchResult Run(LibBundle3.Index index, IReadOnlyList<IPatch> patches, BackupStore store, IProgress<PatchProgress>? progress = null)
+    public static PatchResult Run(LibBundle3.Index index, IReadOnlyList<IPatch> patches, BackupStore store, IProgress<PatchProgress>? progress = null, bool notPatched = false)
     {
         progress?.Report(new(PatchStage.Preparing, 0, 0));
 
@@ -114,6 +117,8 @@ public static class PatchRunner
             if (patches.Count > 0 && GameIndex.GameOf(index) is { } game && game != store.Game)
                 throw new WrongGameException(WrongGameException.TextFor(store.Game, game), game);
             store.CheckOtherGame(index, restoring: patches.Count == 0);
+            // Restoring without a backup writes nothing, so there is nothing to ask.
+            store.CheckMark(index, confirmed: notPatched || patches.Count == 0);
 
             var lost = ForgetCleanLost(index, store);
             if (lost > 0 && patches.Count > 0)
@@ -163,7 +168,12 @@ public static class PatchRunner
                 throw new DamagedBackupException(damaged.Count);
 
             var toWrite = work.Where(w => w.Outcome is Outcome.Write or Outcome.Restore).ToList();
-            var objects = PrepareObjects(index, store, plan, changed, toWrite, keepAll: store.LostCount + damaged.Count > 0);
+            var keepAll = store.LostCount + damaged.Count > 0;
+            // Restoring puts back all that can be. Otherwise a file that stays as it is may be patched too.
+            var patched = keepAll || plan.Objects.Count > 0 || (patches.Count > 0 && work.Exists(w => w.Outcome == Outcome.Write
+                || (w.Outcome == Outcome.Unchanged && !w.HoldsOriginal && store.Find(w.Path) is { IsPatched: true })));
+            var mark = MarkToWrite(index, store, patched, writes: toWrite.Count > 0);
+            var objects = PrepareObjects(index, store, plan, changed, toWrite, mark, keepAll);
             using var session = store.BeginSession();
             for (var i = 0; i < toWrite.Count; i++)
             {
@@ -180,14 +190,14 @@ public static class PatchRunner
             // 1. The new originals are on disk before any game file changes.
             // 2. The backup list knows the new hashes before the index is saved. Each entry keeps the hash of
             //    the write before too, so after a failed save the file is still recognised as PoE Redux's.
-            // 3. The index is saved, then the older hashes are dropped.
+            // 3. The index is saved, and the mark with it, then the older hashes are dropped.
             if (session.Commit())
                 store.AddArchive(session.ArchivePath);
             foreach (var item in work)
                 Record(store, item, session.ArchiveName);
             store.Save();
 
-            if (toWrite.Count > 0 || objects.Writes > 0)
+            if (toWrite.Count > 0 || objects.Writes > 0 || mark is not null)
             {
                 progress?.Report(new(PatchStage.Saving, 0, 0));
                 index.Save();
@@ -244,8 +254,20 @@ public static class PatchRunner
         return store.LostCount;
     }
 
+    // The mark the game needs after this run, or null when it has it, or has none and needs none.
+    private static InstallMark? MarkToWrite(LibBundle3.Index index, BackupStore store, bool patched, bool writes)
+    {
+        if (index is not PatchIndex)
+            return null;
+        var current = InstallMark.Read(index);
+        if (!patched && !writes && current is null)
+            return null;
+        var wanted = new InstallMark(patched ? store.EnsureId() : null);
+        return wanted == current ? null : wanted;
+    }
+
     private static (int Checked, int Writes, List<string> Removed) PrepareObjects(
-        LibBundle3.Index index, BackupStore store, PatchPlan plan, bool[] changed, List<Work> writes, bool keepAll)
+        LibBundle3.Index index, BackupStore store, PatchPlan plan, bool[] changed, List<Work> writes, InstallMark? mark, bool keepAll)
     {
         var paths = plan.Objects.Keys.Union(store.Entries.Where(p => p.Value.Created).Select(p => p.Key)).ToArray();
         if (index is not PatchIndex target)
@@ -304,13 +326,21 @@ public static class PatchRunner
                 new BackupEntry { Archive = "", Created = true }, hash!);
         }
 
+        var writeCount = added.Count + removed.Count;
+        if (mark is not null)
+        {
+            if (index.TryGetFile(InstallMark.Path, out var old))
+                detach.Add(old);
+            added.Add((InstallMark.Path, mark.Bytes));
+        }
+
         foreach (var record in detach)
             target.RemoveObject(record);
         if (writes.Count != 0 || detach.Count != 0 || added.Count != 0)
             target.PrepareWrites(writes.Select(w => w.Record).Concat(detach));
         foreach (var obj in added)
             target.WriteObject(obj.Path, obj.Content);
-        return (paths.Length, added.Count + removed.Count, removed);
+        return (paths.Length, writeCount, removed);
     }
 
     // Updates the backup list for one file after the writes.

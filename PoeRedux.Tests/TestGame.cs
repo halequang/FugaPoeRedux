@@ -4,6 +4,7 @@ using PoeRedux.Models;
 using PoeRedux.Patches;
 using PoeRedux.Services;
 using System.Text;
+using System.Text.Json.Nodes;
 
 // BackupStore.BackupDirectory is static, so tests that use it cannot run side by side.
 [assembly: Xunit.v3.Parallelization(Mode = Xunit.Sdk.ParallelMode.None)]
@@ -153,6 +154,28 @@ internal sealed class TestGame : IDisposable
         ? TestArchive.Files(ArchivePath).ToDictionary(f => f.Key["Bundles2/".Length..], f => BackupStore.Hash(f.Value))
         : Directory.GetFiles(BundleFolder, "*", SearchOption.AllDirectories)
             .ToDictionary(f => Path.GetRelativePath(BundleFolder, f), f => BackupStore.Hash(File.ReadAllBytes(f)));
+
+    /// <summary>Leaves the game and the backups as a version without <see cref="InstallMark"/> does.</summary>
+    public void RemoveMark()
+    {
+        GameIndex.Use(IndexPath, false, index =>
+        {
+            if (index is PatchIndex own && index.TryGetFile(InstallMark.Path, out var record))
+            {
+                own.PrepareWrites([record]);
+                own.RemoveObject(record);
+                index.Save();
+            }
+            return true;
+        });
+        foreach (var path in Directory.Exists(BackupStore.BackupDirectory) ? Directory.GetFiles(BackupStore.BackupDirectory, "*.backup.json", SearchOption.AllDirectories) : [])
+        {
+            var list = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+            list.Remove("id");
+            list["files"]!.AsObject().Remove(InstallMark.Path);
+            File.WriteAllText(path, list.ToJsonString());
+        }
+    }
 
     public void Dispose() => _folder.Delete(true);
 

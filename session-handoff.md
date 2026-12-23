@@ -11,7 +11,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `backup-per-install`: each install has its own backup (`BackupStore.Find`, `Open`; `GameIndex.Check`). `PatchRunner.Run` and `Restore` now take the store. How it differs from the plan is in `requirements.md`.
 - App code, performance, from another session: `ReadRanges` in `PatchRunner`, used by `PatchIndex`, and the folder walk in `FolderSweepPatch` and `GameTree`. No test covers the folder walk.
 - App code, one fix in `PatchRunner`. Files that hold their known original, after a crash or a Verify integrity, are no longer reported as "re-patched after a game update", backed up twice or counted as patched.
-- Added: the agent harness (guides, feature list, `init.sh`, `scripts/`, `docs/harness/`, an LF rule in `.gitattributes`) and `PoeRedux.Tests` with 225 tests, 83 of them the same tests on a generated `Content.ggpk`. `global.json` only selects the test runner that xunit 4 needs.
+- Added: the agent harness (guides, feature list, `init.sh`, `scripts/`, `docs/harness/`, an LF rule in `.gitattributes`) and `PoeRedux.Tests` with 261 tests, 101 of them the same tests on a generated `Content.ggpk`. `global.json` only selects the test runner that xunit 4 needs.
 - App code, `all-on-safe`: "All on" no longer turns on Black Screen (`IPatch.Experimental`).
 - App code, `lost-backup-guard`: after Delete backup the list stays, with entries marked `BackupEntry.Lost`, and Apply stops with `LostBackupException` until the game files are verified.
 - App code, `missing-uniques`: Unique Items leaves out selected items that the game does not have (`UniqueItems.Missing`). The Apply result is made in `MainWindowViewModel.AppliedNotice`.
@@ -23,6 +23,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `small-screens`: the window opens no larger than the free part of the screen, can be 540 high, and its size is saved once the user changes it (`WindowSize`, `MainWindow.FitToScreen`).
 - App code, the first rule of `true-log`: the first line of a log has the version of the app and of Windows (`RunLog.Start`). The rest of `true-log` is planned.
 - App code, `checked-originals`: an original is compared with its hash before it is used (`BackupStore.ReadOriginal`), and a new archive is read back before the game changes (`BackupSession.Commit`). Apply stops on damage; Restore puts back the rest and lists the damaged files as lost.
+- App code, `patched-elsewhere`: Apply adds a small file to the game's index that names the backup (`InstallMark`), and Restore changes it to "restored". `BackupStore.CheckMark` refuses a game whose backup is not in this Windows account, and asks when an older version left no mark.
 - Everything is committed and pushed on branch `feature/backup-per-install`.
 
 ## In progress
@@ -31,10 +32,11 @@ Nothing.
 
 ## Known faults
 
-- A patched game without its backup is not noticed, and the next Apply takes patched files for originals. This happens after a new Windows with the game on another drive, for a second Windows user, and when the backup folder is deleted by hand. `patched-elsewhere` is planned for it.
+- After a version without `patched-elsewhere` patched a restored game, another Windows account is not warned.
 
 ## Not checked
 
+- **`patched-elsewhere`: whether both games start with the extra file `metadata/poeredux/install.ot` in the index.** Every Apply adds it now. Also with two Windows accounts on a copy of a game.
 - `checked-originals` on a real install: change a byte in a copy of the backup, then Restore on a copy of the game.
 - `small-screens` on Windows at 1366x768 and 125%: the title bar and Apply must both be visible. Also the saved size, also after maximizing.
 - The first line of a log written by the release exe: it must say v1.2.4.

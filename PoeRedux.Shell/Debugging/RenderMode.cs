@@ -74,6 +74,10 @@ internal static class RenderMode
                             vm.PatchedFiles = 0;
                             vm.Notice = new Notice(NoticeKind.Error, "Error: The process cannot access the file because it is being used by another process. Close the game and retry.");
                             break;
+                        case "@elsewhere":
+                            vm.Notice = null;
+                            vm.State = InstallState.PatchedElsewhere;
+                            break;
                         case "@runtime":
                             vm.OodleProblem = new OodleProblem("The Visual C++ runtime that PoeRedux needs is missing.", true, new DllNotFoundException());
                             break;

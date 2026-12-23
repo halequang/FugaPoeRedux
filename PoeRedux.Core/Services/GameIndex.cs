@@ -6,7 +6,8 @@ namespace PoeRedux.Services;
 
 /// <param name="Replaced">Patched files the game replaced.</param>
 /// <param name="FileGame">The game the file is from, or null when that is not clear.</param>
-public sealed record InstallCheck(BackupStore Backup, int Replaced, PoeGame? FileGame);
+/// <param name="State">Whether the game is patched without a backup here.</param>
+public sealed record InstallCheck(BackupStore Backup, int Replaced, PoeGame? FileGame, InstallState State);
 
 public static class GameIndex
 {
@@ -99,7 +100,7 @@ public static class GameIndex
             else
                 backup.Delete();
         }
-        return new InstallCheck(backup, CountReplaced(index, backup), GameOf(index));
+        return new InstallCheck(backup, CountReplaced(index, backup), GameOf(index), backup.StateOf(index));
     });
 
     /// <summary>

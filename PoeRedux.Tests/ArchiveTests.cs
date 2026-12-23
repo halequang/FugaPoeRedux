@@ -44,6 +44,12 @@ public sealed class WrongGameTestsInGgpk : WrongGameTests, IDisposable
     public void Dispose() => AsArchive = false;
 }
 
+public sealed class PatchedElsewhereTestsInGgpk : PatchedElsewhereTests, IDisposable
+{
+    public PatchedElsewhereTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}
+
 /// <summary>What only an archive can get wrong.</summary>
 public sealed class ArchiveTests : IDisposable
 {
