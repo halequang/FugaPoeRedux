@@ -177,6 +177,22 @@ internal sealed class TestGame : IDisposable
         }
     }
 
+    /// <summary>
+    /// Makes the index one that opens but is half new and half old: from byte <paramref name="from"/> of its content on, it is as in
+    /// <paramref name="old"/>, an earlier index file. Mixing the files would not do: the real Oodle refuses the result.
+    /// </summary>
+    public void MixIndex(byte[] old, int from)
+    {
+        static byte[] Content(byte[] file)
+        {
+            using var bundle = new Bundle(new MemoryStream(file), false, null);
+            return bundle.ReadWithoutCache(0, bundle.UncompressedSize).ToArray();
+        }
+        var (before, now) = (Content(old), Content(File.ReadAllBytes(IndexPath)));
+        Array.Copy(before, from, now, from, Math.Min(before.Length, now.Length) - from);
+        NewBundle.Write(IndexPath, now);
+    }
+
     public void Dispose() => _folder.Delete(true);
 
     private static string[] Files(string folder) =>

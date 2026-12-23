@@ -1417,7 +1417,7 @@ Two features about one moment: the PC loses power, or Windows stops, while the g
 | `_.index.bin` is saved | The new index is written over the old one, in the same file. In `Content.ggpk` its record stays in the same place too | Run | `whole-index` |
 | The game's drive is full while the bundles are written | Apply stops with an error, and the game still has its old files. Restore, and Apply with space again, both work | Run, with a small drive | None needed |
 
-**How likely is it?** Not known. The moment is short, and the tests use a stand-in for Oodle. With the real one, a half-written index may more often fail to open, which is the safer case. The first row costs the player the backup, so it is worth closing anyway.
+**How likely is it?** Not known, but less likely than it looked. The first row was found with a stand-in for Oodle. On Windows, with the real one, an index file cut in the same place did not open, which is the safer case: the run stops and the backup stays. One cut between two compressed blocks may still open.
 
 | | Feature | Size |
 |---|---|---|

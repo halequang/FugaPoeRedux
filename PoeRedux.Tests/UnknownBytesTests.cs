@@ -139,8 +139,9 @@ public class UnknownBytesTests
 
         Assert.Equal((1, 1), (result.FilesRestored, result.FilesReplacedByGame));
         Assert.Equal(("other", "b", "c"), Texts(game));
-        Assert.Equal("a"u8, game.Backup!.ReadOriginal(A));
-        game.Backup.CloseArchives();
+        var kept = game.Backup!;
+        Assert.Equal("a"u8, kept.ReadOriginal(A));
+        kept.CloseArchives(); // Windows does not delete an open file
     }
 
     [Fact]
@@ -169,9 +170,7 @@ public class UnknownBytesTests
         game.Apply(Append("1", some));
         var old = File.ReadAllBytes(game.IndexPath);
         game.Apply(Append("22", some));
-        var half = File.ReadAllBytes(game.IndexPath);
-        Array.Copy(old, 4000, half, 4000, Math.Min(old.Length, half.Length) - 4000);
-        File.WriteAllBytes(game.IndexPath, half);
+        game.MixIndex(old, from: 4000);
 
         Assert.Throws<DamagedGameException>(() => game.Apply(Append("3", some)));
         var result = game.Restore();
@@ -180,6 +179,32 @@ public class UnknownBytesTests
         Assert.Equal((1500, 0), (result.FilesRestored, result.FilesReplacedByGame));
         Assert.NotEmpty(Archives);
         Assert.All(files, f => Assert.Equal(f.Value, game.Read(f.Key)));
+    }
+
+    [Theory]
+    [InlineData(0.02)]
+    [InlineData(0.5)]
+    [InlineData(0.98)]
+    public void An_index_file_that_was_cut_off_does_not_cost_the_backup(double written)
+    {
+        if (AsArchive)
+            return;
+        using var game = new TestGame(Files());
+        game.Apply(Append("1", A, B));
+        var half = File.ReadAllBytes(game.IndexPath);
+        game.Apply(Append("22", A, B));
+        var after = File.ReadAllBytes(game.IndexPath);
+        Array.Copy(after, half, (int)(Math.Min(after.Length, half.Length) * written));
+        File.WriteAllBytes(game.IndexPath, half);
+
+        // The real Oodle does not open such a file, and the stand-in may.
+        PatchResult? result = null;
+        var error = Record.Exception(() => result = game.Restore());
+
+        if (error is not null || result!.UnknownFiles!.Count > 0)
+            Assert.NotEmpty(Archives);
+        else
+            Assert.Equal(("a", "b", "c"), Texts(game));
     }
 
     [Fact]
