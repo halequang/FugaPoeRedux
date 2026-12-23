@@ -2396,6 +2396,14 @@ Seven features that turn the [design](../design/ui-ux-design.md) of 2026-12-23 i
 - *Given* settings from 1.2.4 with a file, *when* the app starts, *then* there is no setup.
 - *Given* the other game's file in step 2, *then* one click switches to that game and keeps the file.
 
+**Built** on 2026-12-23, tested with made-up launcher files only. Where it says more than the rules:
+
+- WZ-1: settings that could not be read do not tell whether the game had a file. The setup stays closed then, and the search of `find-game` fills the file in as before, because a choice in the setup would replace those settings (SC-5 of `save-choices`).
+- WZ-2: this takes the place of FG-4 and FG-5 for a game that never had a file. Both stay as they were for a file that is gone.
+- WZ-4: the file is opened for reading to see which game it is from. "Switch to PoE 2" closes the setup with that file, and the first game keeps its own.
+- SW-2: a game that the player only looks around in does not open the setup again until the next start.
+- HD-4: the launcher shows only after a search found the file since the start. The app does not search when the saved file works (FG-1).
+
 ### `gold-style`: the look of FunGaming VN
 
 **As** the owner, **I want** the app to look like our site, **so that** players know who made this version.

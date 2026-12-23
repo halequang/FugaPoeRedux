@@ -33,7 +33,8 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `quiet-status`: one place in the status bar for what helps now (`MainWindowViewModel.Offer`, `StatusOffer`), and Check, Delete and Copy report in the menu "…". A new kind of button there needs a value in `StatusOffer`. The render ids are `@menu` and `@wronggame`.
 - App code, `quick-presets`: Balanced, Info Only and Custom above the patches (`MainWindowViewModel.Presets.cs`). `GameSettings.Own` keeps the patches for Custom. The render id is `@presets`. It closed `starter-set`.
 - App code, `preset-summary`: each preset says what it shows and hides (`PresetCard`, made from the patch ids). A new patch needs its word in `PresetCard.Word`. The row of presets is now over the whole width.
-- App code, `basic-mode`: Basic and Advanced (`MainWindowViewModel.Basic.cs`, `BasicView.axaml`, `ZoomSketch.cs`; `AppSettings.Mode`, saved as `uiMode`). A panel names what needs the player with `SettingsViewModel.Attention`. The render ids are `@basic` and `@basic-level`. `first-setup` changes the header and the main grid too, so expect a small conflict.
+- App code, `basic-mode`: Basic and Advanced (`MainWindowViewModel.Basic.cs`, `BasicView.axaml`, `ZoomSketch.cs`; `AppSettings.Mode`, saved as `uiMode`). A panel names what needs the player with `SettingsViewModel.Attention`. The render ids are `@basic` and `@basic-level`.
+- App code, `first-setup`: a game that never had a file gets the setup, the game and then its file (`MainWindowViewModel.Setup.cs`, `SetupView`). `SetupPath` is only a candidate until Continue sets `GamePath`. The header shows the path with "Change" in place of the box and Browse. The render id is `@setup`, with an empty path; the other ids close the setup first.
 - Planned: the rest of Part 21 of `requirements.md`, from `docs/design/ui-ux-design.md`.
 - App code, `keep-together`: Effects and Particles offer to keep a folder in both lists, and a row says when the other patch still hides half of it (`FoldersViewModel.Pair`, `FolderSweepPatch.PartnerId`). The `--render` id `@kept` draws it. Merged into `main`.
 - App code, `right-advice`: the status bar gives the next step that fits an error (`ErrorAdvice`, `MainWindowViewModel.ErrorNotice`). `apply-preflight` should use the same texts. Merged into `main`.
@@ -143,4 +144,4 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 
 ## Good to know
 
-- The update check asks for releases of `Gineticus/PoeRedux`, not of this fork.
+- The update check asks for releases of `runninghorseq/FugaPoeRedux` (`GitHubUpdateChecker.Owner`). The project moved there from `halequang` (seen on 2026-12-23). GitHub redirects the old address, but `FileOf` accepts only links with the name of the owner, so a move needs a new constant.

@@ -49,6 +49,17 @@ public partial class MainWindow : Window, IWindowServices
         };
     }
 
+    // Escape is Back in the setup (SW-4). An open menu or list takes the key first.
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e is { Handled: false, Key: Key.Escape } && ViewModel is { } vm && vm.LeaveSetupCommand.CanExecute(null))
+        {
+            vm.LeaveSetupCommand.Execute(null);
+            e.Handled = true;
+        }
+    }
+
     // Measures the whole text against the room without the Details button, so that the button cannot change the answer.
     private void FitStatus()
     {
