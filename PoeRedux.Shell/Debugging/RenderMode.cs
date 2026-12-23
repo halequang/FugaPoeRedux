@@ -365,7 +365,7 @@ internal static class RenderMode
                             break;
                         case "@confirm":
                             vm.IsBusy = false;
-                            var dialog = new ConfirmDialog("Delete the backup?", MainWindowViewModel.DeleteBackupWarning(50732), "Delete backup", "Keep backup");
+                            var dialog = new ConfirmDialog("Delete the backup?", MainWindowViewModel.DeleteBackupWarning(50732, 1_288_490_189, @"C:\Backups"), "Delete backup", "Keep backup");
                             dialog.Show(window);
                             await Task.Delay(700);
                             Save(dialog, Path.Combine(outDir, $"{game}-confirm.png"));

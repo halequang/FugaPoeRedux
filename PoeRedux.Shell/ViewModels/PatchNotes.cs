@@ -42,7 +42,8 @@ public static class PatchNotes
         // Dangers that cannot be seen: #71 (circles, projectiles, runes, volatiles). A missing portal and map effect: #22, #75.
         "particles" => new("Hides sparks, smoke and trails of skills and monsters. Some monster attacks are easier to miss, and a portal or a map effect may be gone. Safe keeps more of the attacks.",
             "Removes particles and trails (.pet, .trl). Shop effects have a separate patch."),
-        // Attacks that cannot be seen: #71. Skills that stay visible all the same: #2, #8.
+        // Attacks that cannot be seen: #71. Skills that stay visible all the same: #8, after this patch existed;
+        // #2 names the same skills from before it, when only particles could be removed.
         "effects" => new("Hides most effects of skills, buffs and monsters; their sounds stay. Some monster attacks are easier to miss, and some skills stay visible all the same. Safe keeps more of the attacks.",
             "Removes skill, buff and monster visuals (.epk, .ao). Delirium fog has its own patch."),
         "mtx" => new("Hides the effects of items and skills bought in the shop. Portals, waypoints and the map device look as usual.",
