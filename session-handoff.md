@@ -11,7 +11,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `backup-per-install`: each install has its own backup (`BackupStore.Find`, `Open`; `GameIndex.Check`). `PatchRunner.Run` and `Restore` now take the store. How it differs from the plan is in `requirements.md`.
 - App code, performance, from another session: `ReadRanges` in `PatchRunner`, used by `PatchIndex`, and the folder walk in `FolderSweepPatch` and `GameTree`. No test covers the folder walk.
 - App code, one fix in `PatchRunner`. Files that hold their known original, after a crash or a Verify integrity, are no longer reported as "re-patched after a game update", backed up twice or counted as patched.
-- Added: the agent harness (guides, feature list, `init.sh`, `scripts/`, `docs/harness/`, an LF rule in `.gitattributes`) and `PoeRedux.Tests` with 289 tests, 115 of them the same tests on a generated `Content.ggpk`. `global.json` only selects the test runner that xunit 4 needs.
+- Added: the agent harness (guides, feature list, `init.sh`, `scripts/`, `docs/harness/`, an LF rule in `.gitattributes`) and `PoeRedux.Tests` with 309 tests, 115 of them the same tests on a generated `Content.ggpk`. `global.json` only selects the test runner that xunit 4 needs.
 - App code, `all-on-safe`: "All on" no longer turns on Black Screen (`IPatch.Experimental`).
 - App code, `lost-backup-guard`: after Delete backup the list stays, with entries marked `BackupEntry.Lost`, and Apply stops with `LostBackupException` until the game files are verified.
 - App code, `missing-uniques`: Unique Items leaves out selected items that the game does not have (`UniqueItems.Missing`). The Apply result is made in `MainWindowViewModel.AppliedNotice`.
@@ -25,6 +25,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `checked-originals`: an original is compared with its hash before it is used (`BackupStore.ReadOriginal`), and a new archive is read back before the game changes (`BackupSession.Commit`). Apply stops on damage; Restore puts back the rest and lists the damaged files as lost.
 - App code, `patched-elsewhere`: Apply adds a small file to the game's index that names the backup (`InstallMark`), and Restore changes it to "restored". `BackupStore.CheckMark` refuses a game whose backup is not in this Windows account, and asks when an older version left no mark.
 - App code, `unknown-bytes`: bytes in PoE Redux's bundles that it did not write are damage, not a game update (`PatchRunner.Decide`). Apply stops; Restore puts the originals back and keeps the backup, and `BackupStore.IsDone` ends that.
+- App code, `self-update`: `AppUpdater` downloads, checks and replaces the program; `GitHubUpdateChecker` names the project it trusts. Debug builds only open the page.
 - Everything is committed and pushed on branch `feature/backup-per-install`.
 
 ## In progress
@@ -37,6 +38,7 @@ Nothing.
 
 ## Not checked
 
+- **`self-update` with a real release.** It needs two published releases of the fork: install the first by hand, then click Update. GitHub runs the test that replaces a running program on Windows, but not with the real exe.
 - `unknown-bytes` with a real index. In the tests the real Oodle did not open a half-written index file, so the test builds one that opens.
 - **`patched-elsewhere`: whether both games start with the extra file `metadata/poeredux/install.ot` in the index.** Every Apply adds it now. Also with two Windows accounts on a copy of a game.
 - `checked-originals` on a real install: change a byte in a copy of the backup, then Restore on a copy of the game.

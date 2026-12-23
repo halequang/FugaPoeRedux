@@ -14,6 +14,10 @@ public interface IWindowServices
     Task<string?> PickGameFileAsync(string? startFolder);
     Task<bool> ConfirmAsync(string title, string message, string confirm, string cancel);
     void Open(string pathOrUrl);
+
+    /// <summary>Saves the choices and the window size now, for the program that is about to start.</summary>
+    void SaveState() { }
+    void Close() { }
 }
 
 public enum NoticeKind
@@ -44,12 +48,14 @@ public partial class MainWindowViewModel : ObservableObject
 
     private readonly Func<OodleProblem?> _checkOodle;
 
-    public MainWindowViewModel() : this(checkForUpdate: true, GameFinder.Current) { }
+    public MainWindowViewModel() : this(checkForUpdate: true, GameFinder.Current, updater: AppUpdater.Current) { }
 
     /// <param name="finder">Looks for the game file when there is none, or null to never look.</param>
     /// <param name="checkOodle">Replaces <see cref="OodleCheck.Run()"/> in tests.</param>
-    public MainWindowViewModel(bool checkForUpdate, GameFinder? finder = null, Func<OodleProblem?>? checkOodle = null)
+    /// <param name="updater">Installs new versions, or null to only open their page.</param>
+    public MainWindowViewModel(bool checkForUpdate, GameFinder? finder = null, Func<OodleProblem?>? checkOodle = null, AppUpdater? updater = null)
     {
+        _updater = updater;
         _finder = finder;
         // Before anything opens a game file.
         _checkOodle = checkOodle ?? OodleCheck.Run;
@@ -109,7 +115,7 @@ public partial class MainWindowViewModel : ObservableObject
     public partial PatchItemViewModel? Current { get; set; }
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(DeleteBackupCommand), nameof(BrowseCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(DeleteBackupCommand), nameof(BrowseCommand), nameof(UpdateCommand))]
     [NotifyPropertyChangedFor(nameof(IsIdle), nameof(StatusText), nameof(StatusKind))]
     public partial bool IsBusy { get; set; }
 
@@ -132,7 +138,11 @@ public partial class MainWindowViewModel : ObservableObject
     public partial int LostFiles { get; set; }
 
     [ObservableProperty] public partial string? UpdateText { get; set; }
-    private string? _updateUrl;
+    private GitHubUpdateChecker.UpdateInfo? _update;
+    private readonly AppUpdater? _updater;
+
+    /// <summary>Closing is safe although <see cref="IsBusy"/>: only a download is lost.</summary>
+    public bool IsDownloading { get; private set; }
 
     public bool HasBackup => PatchedFiles > 0;
 
@@ -657,11 +667,78 @@ public partial class MainWindowViewModel : ObservableObject
         Notice = new Notice(NoticeKind.Success, "Backup deleted. Verify the game files before you apply again");
     }
 
-    [RelayCommand]
-    private void OpenUpdate()
+    /// <summary>Shows the button for a new version.</summary>
+    public void OfferUpdate(GitHubUpdateChecker.UpdateInfo update)
     {
-        if (_updateUrl is not null)
-            Window?.Open(_updateUrl);
+        _update = update;
+        UpdateText = "Update " + VersionOf(update);
+    }
+
+    private static string VersionOf(GitHubUpdateChecker.UpdateInfo update) => update.LatestVersion?.TrimStart('v', 'V') ?? "";
+
+    private bool CanUpdate() => !IsBusy;
+
+    /// <summary>Downloads the new version, puts it in the place of this one and starts it. Where that is not possible, opens its page.</summary>
+    [RelayCommand(CanExecute = nameof(CanUpdate))]
+    private async Task UpdateAsync()
+    {
+        if (_update is not { } update || Window is not { } window)
+            return;
+        if (_updater is null || update.File is not { } file)
+        {
+            OpenUpdatePage();
+            return;
+        }
+        var version = VersionOf(update);
+        var megabytes = Math.Max(1, file.Size / 1_000_000);
+        if (!await window.ConfirmAsync($"Update to {version}?",
+            $"PoeRedux downloads {megabytes} MB from GitHub, closes and starts again. Your choices and backups stay, and the game is not touched.",
+            "Update", "Not now") || IsBusy)
+            return;
+
+        using var log = RunLog.Start("update", version);
+        log.Line("file: " + file.Url);
+        IsBusy = IsDownloading = true;
+        Notice = null;
+        Stage = $"Downloading {version}…";
+        ProgressIsIndeterminate = false;
+        ProgressMax = file.Size;
+        Progress = 0;
+        try
+        {
+            await _updater.DownloadAsync(file, new Progress<long>(done => Progress = done));
+            log.Line("downloaded, hash " + file.Sha256);
+            IsDownloading = false;
+            window.SaveState();
+            _updater.ReplaceAndStart();
+            log.Line("started the new version");
+            IsBusy = false;
+            window.Close();
+        }
+        catch (Exception e)
+        {
+            log.Line("error: " + e);
+            var reason = e switch
+            {
+                InvalidDataException => "The download was damaged",
+                UnauthorizedAccessException => "Windows does not let PoeRedux change its own folder",
+                HttpRequestException or TimeoutException => "The download did not finish",
+                _ => "The new version could not be put in place",
+            };
+            Notice = new Notice(NoticeKind.Error, $"{reason}. This version still works. Try again, or get {version} from the page that opened");
+            OpenUpdatePage();
+        }
+        finally
+        {
+            IsBusy = IsDownloading = false;
+            Stage = "";
+        }
+    }
+
+    private void OpenUpdatePage()
+    {
+        if (_update?.DownloadUrl is { } url)
+            Window?.Open(url);
     }
 
     private async Task RunAsync(RunLog log, Func<IProgress<PatchProgress>, Task<Notice>> work)
@@ -723,12 +800,11 @@ public partial class MainWindowViewModel : ObservableObject
     {
         try
         {
-            var update = await GitHubUpdateChecker.CheckForUpdatesAsync("Gineticus", "PoeRedux");
+            if (_updater is not null && await _updater.CleanUpAsync() && Notice is null && !IsBusy)
+                Notice = new Notice(NoticeKind.Success, "PoeRedux was updated to " + GitHubUpdateChecker.GetCurrentVersion().TrimStart('v'));
+            var update = await GitHubUpdateChecker.CheckForUpdatesAsync(GitHubUpdateChecker.Owner, GitHubUpdateChecker.Repository);
             if (update?.IsUpdateAvailable == true)
-            {
-                _updateUrl = update.DownloadUrl;
-                UpdateText = $"Update {update.LatestVersion?.TrimStart('v', 'V')}";
-            }
+                OfferUpdate(update);
         }
         catch (Exception)
         {

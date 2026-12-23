@@ -81,6 +81,14 @@ internal static class RenderMode
                         case "@runtime":
                             vm.OodleProblem = new OodleProblem("The Visual C++ runtime that PoeRedux needs is missing.", true, new DllNotFoundException());
                             break;
+                        case "@update":
+                            vm.Notice = null;
+                            vm.OfferUpdate(new GitHubUpdateChecker.UpdateInfo(true, "v1.2.5", "v1.2.4", null));
+                            vm.IsBusy = true;
+                            vm.Stage = "Downloading 1.2.5…";
+                            vm.ProgressMax = 23;
+                            vm.Progress = 9;
+                            break;
                         case "@busy":
                             vm.Notice = null;
                             vm.IsBusy = true;

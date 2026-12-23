@@ -1135,6 +1135,22 @@
       "spec": "docs/product/requirements.md",
       "verify": "First the count on both real games. Then tests for KP-1 to KP-8, and the benchmark.",
       "evidence": null
+    },
+    {
+      "id": "self-update",
+      "area": "release",
+      "name": "One click to the new version",
+      "files": [
+        "PoeRedux.Core/Services/AppUpdater.cs",
+        "PoeRedux.Core/Services/GitHubUpdateChecker.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
+        "PoeRedux.Shell/Views/MainWindow.axaml"
+      ],
+      "status": "unverified",
+      "priority": "now",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for SU-1 to SU-7. Then two published releases: install the first on Windows by hand and update it with the button.",
+      "evidence": "Partial. 2026-12-23, macOS: SelfUpdateTests passed with a made-up server and program, and the window was drawn during a download. The test that replaces a running program runs only on Windows. Not tried with a real release."
     }
   ]
 }

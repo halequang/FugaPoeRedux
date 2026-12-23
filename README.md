@@ -29,9 +29,11 @@ Click a patch to see its settings in the panel on the right; the switch turns it
 
 ## Installation
 
-1. Go to the [Releases page](https://github.com/Gineticus/PoeRedux/releases).
+1. Go to the [Releases page](https://github.com/halequang/FugaPoeRedux/releases).
 2. Download the latest `PoeRedux-vX.Y.Z-win-x64.exe`.
 3. Run it. It needs no installation and no separate .NET runtime.
+
+When there is a new version, an **Update** button shows at the top. PoeRedux asks first, then downloads the new version from the same page, checks it, and starts again. Your choices and backups stay. If its folder cannot be changed, PoeRedux opens the page instead.
 
 ## Using it
 

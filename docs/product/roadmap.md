@@ -174,6 +174,6 @@ The app collects nothing, and this roadmap does not change that. Use what is pub
 
 ## Decisions for the owner
 
-1. **Which project is this for?** The issues, releases and update check belong to upstream. If features should reach its users, agree on them there first and send pull requests; its author invites that in #76.
+1. **Which project is this for?** Answered in part on 2026-12-23: the app updates itself from the fork, `halequang/FugaPoeRedux`. The issues still belong to upstream. If features should reach its users, agree on them there first and send pull requests; its author invites that in #76.
 2. **Account risk.** The owner said on 2026-12-22 that the game's terms allow changing its files. The terms were not read for this roadmap, and the README does not mention the subject yet.
 3. **Who tests in the game?** Answered on 2026-12-22: the owner does. `corpse-boss-revive`, `effect-presets` and `league-icons` depend on it.

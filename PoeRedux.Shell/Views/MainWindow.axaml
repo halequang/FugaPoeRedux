@@ -105,10 +105,10 @@
                 Content="{Binding SwitchText}" Command="{Binding SwitchToFileGameCommand}"
                 ToolTip.Tip="{Binding WrongGameText}" />
 
-        <!-- A new version: a quiet accent button beside Browse that opens the download. -->
+        <!-- A new version: a quiet accent button beside Browse that installs it. -->
         <Button Grid.Column="4" Classes="update" Margin="6,0,0,0" VerticalAlignment="Center"
                 IsVisible="{Binding UpdateText, Converter={x:Static ObjectConverters.IsNotNull}}"
-                Command="{Binding OpenUpdateCommand}" ToolTip.Tip="Download the new version">
+                Command="{Binding UpdateCommand}" ToolTip.Tip="Install the new version">
           <StackPanel Orientation="Horizontal" Spacing="7">
             <Path Classes="icon" Data="{StaticResource IconArrowUp}" />
             <TextBlock Text="{Binding UpdateText}" VerticalAlignment="Center" />

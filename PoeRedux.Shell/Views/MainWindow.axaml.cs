@@ -129,11 +129,18 @@ public partial class MainWindow : Window, IWindowServices
         if (ViewModel is not { } vm)
             return;
         // Closing now would stop the game index save half way.
-        if (vm.IsBusy)
+        if (vm.IsBusy && !vm.IsDownloading)
         {
             e.Cancel = true;
             return;
         }
+        SaveState();
+    }
+
+    public void SaveState()
+    {
+        if (ViewModel is not { } vm)
+            return;
         vm.WindowSize = SizeToSave(vm.WindowSize);
         vm.SaveSettings();
     }

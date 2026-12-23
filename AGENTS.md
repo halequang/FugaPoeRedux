@@ -28,7 +28,7 @@ On Windows the tests use the real `oo2core.dll`. There is no Oodle for macOS and
 ## Map
 
 - `PoeRedux.Core/Patches`: one class per patch. `Infrastructure/` has `IPatch`, `PatchPlan`, `PatchCatalog` and the base classes `SwitchPatch` and `FolderSweepPatch`.
-- `PoeRedux.Core/Services`: `PatchRunner` (apply and restore), `PatchIndex` and `PatchArchive` (writing bundles and GGPK), `BackupManager`, `GameIndex` (opening), `GameFinder` (installs of Steam, Epic and standalone), `AppSettings`, `RunLog`.
+- `PoeRedux.Core/Services`: `PatchRunner` (apply and restore), `PatchIndex` and `PatchArchive` (writing bundles and GGPK), `BackupManager`, `GameIndex` (opening), `GameFinder` (installs of Steam, Epic and standalone), `AppSettings`, `RunLog`, `AppUpdater`.
 - `PoeRedux.Core/Data`: readers for the game's table, stat description and icon formats.
 - `PoeRedux.Tests`: xunit tests. They run one at a time, because `BackupStore.BackupDirectory` is static.
 - `PoeRedux.Shell`: views, view models, and `Debugging/RenderMode.cs`, whose `@` ids draw special window states.
@@ -63,6 +63,7 @@ Patches:
 Build:
 
 - Release is fully trimmed. JSON goes through a source-generated context or `JsonNode`, never reflection. Debug does not show trimming faults.
+- `AppUpdater` installs only the asset that `release.yml` makes, with the hash GitHub gives. Keep its name `PoeRedux-<tag>-win-x64.exe` in both places.
 - Keep `CETCompat` false and `AssemblyName` `PoeRedux`; the project file says why.
 
 ## Adding a patch

@@ -1,6 +1,6 @@
 # Requirements
 
-Features that close gaps in how the app works today: six about backups and runs, six about [choosing, a new league and leaving](#part-2-choosing-patches-a-new-league-and-leaving), six about [patches that cannot do their job](#part-3-when-a-patch-cannot-do-its-job), six [around the game file](#part-4-around-the-game-file), and five about [getting the app and understanding it](#part-5-getting-the-app-and-understanding-it). A [last part](#part-6-the-roadmaps-next-features-in-detail) gives rules to four features of the roadmap. What players asked for is in [Part 7](#part-7-what-players-asked-for), and four gaps in the window and its options are in [Part 8](#part-8-seeing-it-reaching-it-and-doing-it-once). [Part 9](#part-9-after-an-update-and-when-something-goes-wrong) is about game updates and finding faults, and [Part 10](#part-10-originals-that-can-be-trusted) about two ways to lose originals without a word. [Part 11](#part-11-the-routine-after-each-update) is about the routine after each update. [Part 13](#part-13-a-kept-effect-that-is-still-hidden) is about kept effects that stay half hidden. What to build first, from all of them, is in [Build order](#build-order). The [roadmap](roadmap.md) starts from what users ask for; this starts from what the app does, checked on 2026-12-22 by running the real code on generated installs or by reading it. Nobody has reported these gaps in the upstream issues that were read, so how often they happen is unknown. [Part 12](#part-12-when-writing-the-game-stops-half-way) has two about a run that stops while the game is written.
+Features that close gaps in how the app works today: six about backups and runs, six about [choosing, a new league and leaving](#part-2-choosing-patches-a-new-league-and-leaving), six about [patches that cannot do their job](#part-3-when-a-patch-cannot-do-its-job), six [around the game file](#part-4-around-the-game-file), and five about [getting the app and understanding it](#part-5-getting-the-app-and-understanding-it). A [last part](#part-6-the-roadmaps-next-features-in-detail) gives rules to four features of the roadmap. What players asked for is in [Part 7](#part-7-what-players-asked-for), and four gaps in the window and its options are in [Part 8](#part-8-seeing-it-reaching-it-and-doing-it-once). [Part 9](#part-9-after-an-update-and-when-something-goes-wrong) is about game updates and finding faults, and [Part 10](#part-10-originals-that-can-be-trusted) about two ways to lose originals without a word. [Part 11](#part-11-the-routine-after-each-update) is about the routine after each update. [Part 13](#part-13-a-kept-effect-that-is-still-hidden) is about kept effects that stay half hidden. What to build first, from all of them, is in [Build order](#build-order). The [roadmap](roadmap.md) starts from what users ask for; this starts from what the app does, checked on 2026-12-22 by running the real code on generated installs or by reading it. Nobody has reported these gaps in the upstream issues that were read, so how often they happen is unknown. [Part 12](#part-12-when-writing-the-game-stops-half-way) has two about a run that stops while the game is written. [Part 14](#part-14-the-app-updates-itself) lets the app update itself.
 
 Rules are numbered so that tests can name them. "Install" means one game file: a `Content.ggpk` or an `_.index.bin`.
 
@@ -623,7 +623,7 @@ Five more gaps, found on 2026-12-22 by following a release from the tag to a pla
 
 **Check first.** What Windows 10 and 11 really show for the current exe. It was not seen, only expected.
 
-**Open.** Signing would remove the cause, but a certificate costs money each year and belongs to a person or company. That is for the owner, and TD-1 to TD-5 help without it. TD-5 also needs the roadmap's first decision: the app points to upstream's releases, not to this fork's.
+**Open.** Signing would remove the cause, but a certificate costs money each year and belongs to a person or company. That is for the owner, and TD-1 to TD-5 help without it. TD-5 is decided: the README and the app point to the fork's releases.
 
 ### `plain-notes`: say what the player gets and gives up
 
@@ -1137,7 +1137,7 @@ Five more gaps, found on 2026-12-23, and rules for three features of the roadmap
 **As** a player, **I want** to see what changed before I download, **so that** I know if it fixes the patch I am waiting for.
 
 **Rules**
-- **UN-1** A click on "Update 1.2.5" shows the text of the release in the app, with "Open the download page" below it. Nothing is downloaded by the app.
+- **UN-1** A click on "Update 1.2.5" shows the text of the release in the app, in the question that `self-update` asks before it downloads.
 - **UN-2** The text comes with the answer of the check that is made at the start. No further request is made.
 - **UN-3** It is shown as plain text. Links and pictures in it are not loaded.
 - **UN-4** Below it stands: "Your choices and backups stay. You do not have to restore first." It is shown only while a test proves that for the version before.
@@ -1146,7 +1146,7 @@ Five more gaps, found on 2026-12-23, and rules for three features of the roadmap
 
 **Accepted when** the text of the newest release can be read in the app without a browser, and a release without a text behaves as today.
 
-**Open.** The check asks upstream's releases. See the roadmap's first decision.
+**Relation.** Since `self-update`, the check asks the fork's releases.
 
 ### `problem-report`: one click for a useful report
 
@@ -1541,11 +1541,38 @@ Microtransactions does not have this gap: one patch and one list cover all four 
 
 **Risk.** It reads more files in each Apply. Measure it with `scripts/benchmark.cs`.
 
+## Part 14: the app updates itself
+
+### `self-update`: one click to the new version
+
+**As** a player, **I want** the app to bring itself up to date, **so that** I do not have to find, download and replace a file after each release.
+
+**Rules**
+- **SU-1** At the start the app asks GitHub for the newest release of `halequang/FugaPoeRedux`. If it is newer, the "Update" button shows. Drafts and pre-releases do not count.
+- **SU-2** The app installs only the file that `release.yml` makes: with that name, from that project, and with a SHA-256 from GitHub. For anything else, the button opens the page of the release, as before.
+- **SU-3** The download goes next to the program and is compared with the hash. A wrong one is deleted, and the program is not touched.
+- **SU-4** Nothing is downloaded or changed before the player says yes. The question names the size, and says that choices and backups stay.
+- **SU-5** The new program takes the name of the old one, so that shortcuts work. The old one is kept until the new one has started. If the new one cannot be put in place or started, the old one is put back.
+- **SU-6** It is not possible during an Apply or Restore. The choices and the window size are saved before the new program starts. Closing the window during a download is allowed and changes nothing.
+- **SU-7** After a failure the app says why, still works, and opens the page of the release.
+
+**Accepted when** *given* version 1.2.5 on Windows and a published 1.2.6, *when* the player clicks Update and says yes, *then* 1.2.6 runs with the same choices, and the old file is gone.
+
+**Decided** by the owner on 2026-12-23: updates come from the fork and not from upstream, whose releases do not have its changes.
+
+**Built** on 2026-12-23, and not yet tried with a real release. Know this:
+- The first version with this feature must be downloaded by hand. The upstream app does not lead to the fork.
+- The hash finds a damaged download. It does not protect against someone who can publish releases of the fork: they decide what every player's app installs. Protect that GitHub account with two-factor login.
+- If a new version starts but then crashes, the player has to download the version before by hand.
+- Between two renames the program has no file under its own name. A power cut in that moment leaves only `PoeRedux.exe.old`.
+
+**Relation.** `update-notes` can put the text of the release into the question of SU-4. `trusted-download` is about the first download.
+
 ---
 
 ## For every feature here
 
-- Nothing is sent over the network.
+- Nothing is sent over the network. The only exception is `self-update`, which asks GitHub for releases and downloads them.
 - Everything works for `_.index.bin` and `Content.ggpk`, or the app says that it does not.
 - A failure at any moment leaves the originals recoverable. Each new step in Apply or Restore gets a crash test.
 - Settings and backups from 1.2.4 keep working.
