@@ -15,6 +15,9 @@ public enum KeptChoice
 
     /// <summary>Any other list.</summary>
     Custom,
+
+    /// <summary>The other way round: hides what is in <see cref="FolderSweepPatch.Hidden"/> and nothing else.</summary>
+    Only,
 }
 
 /// <summary>
@@ -44,21 +47,39 @@ public abstract class FolderSweepPatch : IPatch, IPatchSettings, IGameChoices
     /// <summary>What <see cref="KeptChoice.Safe"/> keeps on top of <see cref="DefaultKept"/>, or empty for a patch without this choice.</summary>
     public virtual IReadOnlyList<string> SafeKept => [];
 
-    /// <summary>The choice that <see cref="Kept"/> is, by its folders alone. Choosing Custom changes nothing.</summary>
+    /// <summary>The choice in use. Choosing Custom changes nothing: it needs a list.</summary>
     public KeptChoice Choice
     {
-        get => Kept.SetEquals(DefaultKept) ? KeptChoice.Clean
-            : SafeKept.Count > 0 && Kept.SetEquals(DefaultKept.Concat(SafeKept)) ? KeptChoice.Safe
-            : KeptChoice.Custom;
+        get => HidesOnly ? KeptChoice.Only : KeptAs;
         set
         {
             if (value == KeptChoice.Custom)
                 return;
-            ResetSettings();
+            HidesOnly = value == KeptChoice.Only;
+            if (HidesOnly)
+                return; // the kept folders wait for the way back (HO-2)
+            ResetKept();
             if (value == KeptChoice.Safe)
                 Kept.UnionWith(SafeKept);
         }
     }
+
+    /// <summary>Clean, Safe or Custom: what <see cref="Kept"/> is by its folders alone, also while it is not in use.</summary>
+    public KeptChoice KeptAs =>
+        Kept.SetEquals(DefaultKept) ? KeptChoice.Clean
+        : SafeKept.Count > 0 && Kept.SetEquals(DefaultKept.Concat(SafeKept)) ? KeptChoice.Safe
+        : KeptChoice.Custom;
+
+    /// <summary>Whether the patch hides only <see cref="Hidden"/>, and not everything except <see cref="Kept"/>.</summary>
+    public bool HidesOnly { get; set; }
+
+    /// <summary>The folders to hide with <see cref="HidesOnly"/>, matched by the start of the path as the kept ones are (HO-3).</summary>
+    public SortedSet<string> Hidden { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>The list in use.</summary>
+    public SortedSet<string> Listed => HidesOnly ? Hidden : Kept;
+
+    public bool NothingChosen => HidesOnly && Hidden.Count == 0;
 
     /// <summary>
     /// Id of the patch that changes the other files of the same effects, or null. Effects and Particles have a list each,
@@ -80,13 +101,20 @@ public abstract class FolderSweepPatch : IPatch, IPatchSettings, IGameChoices
         Search = null;
         if (GameTree.FindDirectory(root, Root) is not { } dir)
             return;
-        Search = new ChoiceSearch(Kept);
+        if (NothingChosen)
+            return;
+        Search = new ChoiceSearch(Listed);
+        if (HidesOnly)
+        {
+            SweepOnly(dir, Root, plan);
+            return;
+        }
         Sweep(dir, Root, [.. Kept, .. Excluded], plan);
     }
 
     public ChoiceSearch? Search { get; private set; }
     public ChoiceMemory Memory { get; } = new();
-    public bool IsDefaultChoice(string choice) => DefaultKept.Contains(choice) || SafeKept.Contains(choice);
+    public bool IsDefaultChoice(string choice) => !HidesOnly && (DefaultKept.Contains(choice) || SafeKept.Contains(choice));
 
     // Every file type that a patch of this kind changes.
     private static readonly string[] EffectTypes = [".pet", ".trl", ".epk", ".ao"];
@@ -106,13 +134,36 @@ public abstract class FolderSweepPatch : IPatch, IPatchSettings, IGameChoices
         && path.StartsWith(Root + "/", StringComparison.Ordinal)
         && !Excluded.Any(s => path.StartsWith(s, StringComparison.Ordinal));
 
-    /// <summary>The kept entry that covers <paramref name="folder"/>, the folder itself first, or null when none does.</summary>
-    public string? KeptBy(string folder) =>
-        Kept.Contains(folder) ? folder : Kept.FirstOrDefault(s => (folder + "/").StartsWith(s, StringComparison.Ordinal));
+    /// <summary>The entry of the list in use that covers <paramref name="folder"/>, the folder itself first, or null when none does.</summary>
+    public string? ListedBy(string folder) =>
+        Listed.Contains(folder) ? folder : Listed.FirstOrDefault(s => (folder + "/").StartsWith(s, StringComparison.Ordinal));
 
     /// <summary>Whether this patch leaves <paramref name="folder"/> alone, by the same match on the start of a path as the walk.</summary>
     public bool LeavesAlone(string folder) =>
-        Kept.Concat(Excluded).Any(s => (folder + "/").StartsWith(s, StringComparison.Ordinal));
+        (ListedBy(folder) is not null) != HidesOnly || Excluded.Any(s => (folder + "/").StartsWith(s, StringComparison.Ordinal));
+
+    // Walks to the hidden folders alone, and changes them whole except for what is excluded.
+    private void SweepOnly(DirectoryNode dir, string path, PatchPlan plan)
+    {
+        foreach (var node in dir.Children)
+        {
+            var nodePath = path + "/" + node.Name;
+            if (Hidden.Any(h => nodePath.StartsWith(h, StringComparison.Ordinal)))
+            {
+                if (Excluded.Any(s => nodePath.StartsWith(s, StringComparison.Ordinal)))
+                    continue;
+                LookFor([.. Search!.Chosen], node, nodePath);
+                if (node is DirectoryNode whole)
+                    Sweep(whole, nodePath, Below(nodePath + "/", [.. Excluded]), plan);
+                else if (node is FileNode file && GameTree.HasExtension(file, Extensions))
+                    plan.Add(file, TransformFor(file));
+            }
+            else if (node is DirectoryNode child && Hidden.Any(h => h.StartsWith(nodePath + "/", StringComparison.Ordinal)))
+            {
+                SweepOnly(child, nodePath, plan);
+            }
+        }
+    }
 
     // Walks a folder; a kept or excluded folder is skipped whole, without looking at its files. skip holds the kept and
     // excluded prefixes that can still match below this folder: most folders have none, and there are over 100 in all.
@@ -129,7 +180,8 @@ public abstract class FolderSweepPatch : IPatch, IPatchSettings, IGameChoices
                 nodePath = path + "/" + node.Name;
                 if (Array.Exists(skip, s => nodePath.StartsWith(s, StringComparison.Ordinal)))
                 {
-                    LookFor([.. Search!.Chosen], node, nodePath);
+                    if (!HidesOnly)
+                        LookFor([.. Search!.Chosen], node, nodePath);
                     continue;
                 }
             }
@@ -140,7 +192,7 @@ public abstract class FolderSweepPatch : IPatch, IPatchSettings, IGameChoices
         }
     }
 
-    // Finds the kept entries that match a file in a skipped folder. Stops as soon as each entry that can match has one.
+    // Finds the listed entries that match a file in a folder. Stops as soon as each entry that can match has one.
     private void LookFor(string[] kept, ITreeNode node, string path)
     {
         var inside = path + "/";
@@ -167,6 +219,18 @@ public abstract class FolderSweepPatch : IPatch, IPatchSettings, IGameChoices
 
     public JsonObject? SaveSettings()
     {
+        var settings = SaveKept() ?? [];
+        if (HidesOnly) settings["hideOnly"] = true;
+        if (Hidden.Count > 0) settings["hide"] = new JsonArray([.. Hidden.Select(h => (JsonNode?)h)]);
+        return settings.Count > 0 ? settings : null;
+    }
+
+    /// <summary>Without the list that waits, which changes nothing in the game.</summary>
+    public JsonObject? SettingsInUse() => !HidesOnly ? SaveKept()
+        : new JsonObject { ["hideOnly"] = true, ["hide"] = new JsonArray([.. Hidden.Select(h => (JsonNode?)h)]) };
+
+    private JsonObject? SaveKept()
+    {
         var defaults = DefaultKept.ToHashSet(StringComparer.Ordinal);
         var added = Kept.Where(k => !defaults.Contains(k)).Select(k => (JsonNode?)k).ToArray();
         var removed = DefaultKept.Where(k => !Kept.Contains(k)).Select(k => (JsonNode?)k).ToArray();
@@ -175,7 +239,7 @@ public abstract class FolderSweepPatch : IPatch, IPatchSettings, IGameChoices
         var settings = new JsonObject();
         // The name, so that a later version with a longer Safe list uses that one. The folders stay for versions
         // that do not know the name.
-        if (Choice == KeptChoice.Safe) settings["choice"] = SafeName;
+        if (KeptAs == KeptChoice.Safe) settings["choice"] = SafeName;
         if (added.Length > 0) settings["keep"] = new JsonArray(added);
         if (removed.Length > 0) settings["dontKeep"] = new JsonArray(removed);
         return settings;
@@ -184,6 +248,15 @@ public abstract class FolderSweepPatch : IPatch, IPatchSettings, IGameChoices
     public void LoadSettings(JsonObject settings)
     {
         ResetSettings();
+        LoadKept(settings);
+        if (SafeKept.Count == 0)
+            return; // only the patches with choices have this one
+        Hidden.UnionWith(Strings(settings["hide"]).Where(p => p.Length > Root.Length + 1 && p.StartsWith(Root + "/", StringComparison.Ordinal)));
+        HidesOnly = settings["hideOnly"] is JsonValue only && only.TryGetValue<bool>(out var hides) && hides;
+    }
+
+    private void LoadKept(JsonObject settings)
+    {
         if (SafeKept.Count > 0 && settings["choice"] is JsonValue choice && choice.TryGetValue<string>(out var name) && name == SafeName)
         {
             Choice = KeptChoice.Safe;
@@ -199,6 +272,13 @@ public abstract class FolderSweepPatch : IPatch, IPatchSettings, IGameChoices
     }
 
     public void ResetSettings()
+    {
+        HidesOnly = false;
+        Hidden.Clear();
+        ResetKept();
+    }
+
+    private void ResetKept()
     {
         Kept.Clear();
         foreach (var path in DefaultKept)

@@ -49,6 +49,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `applied-state`: `AppliedState` (in `GameSettings.Applied`, saved as "applied") remembers per install what the last Apply wrote; `PatchItemViewModel.Waits` and `MainWindowViewModel.ApplyHighlighted` show what waits. Restore clears it; files left patched clear it to null (no claim).
 - App code, `folder-search`: the box of Effects, Particles and Microtransactions finds folders of the game (`GameFolders`, `FolderSource`, `FoldersViewModel.Search`). `RunAsync` waits for its read. The `--render` id `@search` draws it, and with a real game file prints how long the read took.
 - App code, `bulk-select`: Color Mods and Unique Items switch all shown rows at once, with an undo (`BulkViewModel`, `BulkBar`). The `--render` id `@bulk` draws it and needs a real game file, which it only reads. Merged into `main`.
+- App code, `hide-only`: Effects and Particles have a fourth choice that hides only a list of folders (`FolderSweepPatch.HidesOnly`, `Hidden`, `Listed`). `IPatchSettings.SettingsInUse` leaves out the list that waits, for `applied-state`. The `--render` id `@hideonly` draws it. On branch `feature/hide-only`, not merged.
 
 ## In progress
 
@@ -61,6 +62,7 @@ Nothing.
 
 ## Not checked
 
+- `hide-only` in a game: hide one skill in Effects and Particles, such as `metadata/effects/spells/shock_nova`, and look that it is gone and nothing else is. Only then can it become a ready-made entry (HO-6).
 - `bulk-select` in the real window: click "Move to…" and choose a group. The menu must close.
 - `undone-on-purpose` on a copy of a real install: apply, verify in the launcher, start PoeRedux, "Leave it". The notice must be gone at the next start.
 - `folder-search` with PoE 1, and by hand in the window.

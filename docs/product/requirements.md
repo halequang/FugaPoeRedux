@@ -875,7 +875,7 @@ Five features from the upstream issues. All 77 issues and pull requests were rea
 | | Feature | Size |
 |---|---|---|
 | **Built** | `start-check` | S |
-| **Next** | `hide-only` | M |
+| **Built** | `hide-only` | M |
 | **Next** | `zoom-limit` | S |
 | **Next** | `player-questions` | S |
 | **Later** | `player-marker` | not known |
@@ -920,6 +920,12 @@ Five features from the upstream issues. All 77 issues and pull requests were rea
 **Relation.** Build it after `effect-presets`, whose choices are in the same place: "Hide only these" becomes one more choice there and not a second switch. Without `folder-search` only people who know the folders can use it.
 
 **Limit.** #2 and #8 say that some skills stay visible even with everything hidden. This does not change that.
+
+**Built** 2026-12-23, without the ready-made entries of HO-6: those wait for a look in the game. Choices made while building it:
+- It is a fourth choice, "Hide only", beside Clean, Safe and Custom. The kept folders are saved while it is in use, and the hidden ones while it is not. The list that waits does not make a patch "not applied yet".
+- The other patch is never switched by itself. While the two are in different ways, "Also in Particles" is gone, because a folder to hide would land among those Particles keeps. A line says what the other patch still does, with a button that hides the same folders there.
+- An older version that reads these settings ignores the hidden folders and hides everything except the kept ones.
+- When a hidden folder is no longer in the game, Apply says that its effects may show again.
 
 ### `zoom-limit`: say where the picture breaks
 
