@@ -1247,6 +1247,12 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private void OpenReleases() => Window?.Open(ReleasesPage);
 
+    /// <summary>The answers to common questions (PQ-1).</summary>
+    public const string QuestionsPage = $"https://github.com/{ProjectOwner}/{ProjectName}#questions";
+
+    [RelayCommand]
+    private void OpenQuestions() => Window?.Open(QuestionsPage);
+
     [RelayCommand]
     private void OpenUpdate()
     {

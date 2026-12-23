@@ -78,6 +78,20 @@ The backup is in your Windows account, and the game is not. Click **Restore orig
 
 The trash button next to Restore original deletes the backup after asking. Do not delete it while patches are applied: without it, Restore original cannot undo them, and Apply stops until the game files are verified, so that patches do not stack. On Steam, *Properties > Installed Files > Verify integrity of game files* replaces changed files with Steam's copies. In the standalone client, `PackCheck.exe` does the same.
 
+## Questions
+
+**Do I have to click Restore original before a game update?** No. The update replaces the files it changes, and PoeRedux patches the new ones when you apply again.
+
+**What do I do after an update?** Open PoeRedux: the status bar says if the update replaced patched files. Close the game and apply again.
+
+**Will it work in a new league?** Nobody can know before the update is out. Apply again after it: patches that still fit are applied, and PoeRedux names those that fail or find nothing.
+
+**PoeRedux says "Nothing found" for a patch. What now?** The other patches are applied, and this one changes nothing. Usually a game update moved its files: get the newest version from the [Releases page](https://github.com/Gineticus/PoeRedux/releases), or open an issue if you have it.
+
+**The game does not start, crashes or looks wrong. What now?** Close it, verify its files in your launcher (see [Backups](#backups) for how) and apply again. If the problem is still there, click **Problem in the game?** at the bottom of the window: PoeRedux finds the patch that causes it, or shows that no patch does. That link is there while the game is patched.
+
+**Can I be banned for using it?** PoeRedux changes files of the game, and whether that is allowed is decided by the game's terms. Nobody here can promise you anything about it.
+
 ## Removing PoeRedux
 
 Deleting `PoeRedux.exe` alone leaves the game patched and the backups on the disk. Do this instead:

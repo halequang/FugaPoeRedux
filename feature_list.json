@@ -858,14 +858,15 @@
       "area": "release",
       "name": "Answers to common questions",
       "files": [
-        "README.md"
+        "README.md",
+        "PoeRedux.Shell/Views/MainWindow.axaml"
       ],
-      "status": "planned",
+      "status": "passing",
       "priority": "next",
       "source": "#30 #49 #72",
       "spec": "docs/product/requirements.md",
       "verify": "Each answer compared with what the app does, and the link in the window.",
-      "evidence": null
+      "evidence": "2026-12-23, Windows 11, ./init.sh --all: each answer was compared with the code and its tests (ReplacedFilesTests, LauncherLoopTests, OneBadPatchTests, FindBadPatchTests), PlayerQuestionsTests checks the link and the length of the answers, and the menu was looked at with --render @remove. The section is not on the page of the releases until this is merged there."
     },
     {
       "id": "player-marker",

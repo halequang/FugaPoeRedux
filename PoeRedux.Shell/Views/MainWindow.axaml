@@ -122,6 +122,7 @@
             <Path Data="M1,5.5 H2.2 M5,5.5 H6.2 M9,5.5 H10.2" />
             <Button.Flyout>
               <MenuFlyout Placement="BottomEdgeAlignedRight">
+                <MenuItem Header="Questions and answers" Command="{Binding OpenQuestionsCommand}" />
                 <MenuItem Header="Remove PoeRedux's files…" Command="{Binding RemoveFilesCommand}" />
               </MenuFlyout>
             </Button.Flyout>

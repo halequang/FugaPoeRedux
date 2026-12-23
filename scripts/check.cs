@@ -227,6 +227,8 @@ IEnumerable<string> PlayCheck()
 IEnumerable<string> Tables()
 {
     var readme = File.ReadAllText(Path.Combine(root, "README.md"));
+    // The menu of the app links to this heading.
+    if (!Regex.IsMatch(readme, @"^## Questions\r?$", RegexOptions.Multiline)) yield return "README.md has no section Questions";
     var notes = File.ReadAllText(Path.Combine(root, "PoeRedux.Shell/ViewModels/PatchNotes.cs"));
     var columns = File.ReadAllText(Path.Combine(root, "PoeRedux.Shell/ViewModels/PatchItemViewModel.cs"));
     foreach (var patch in catalogs.Values.SelectMany(p => p).DistinctBy(p => p.Id))
