@@ -551,18 +551,6 @@
       "evidence": null
     },
     {
-      "id": "starter-set",
-      "area": "ui",
-      "name": "Starter set",
-      "files": ["PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
-      "status": "planned",
-      "priority": "later",
-      "source": "Gap analysis 2026-12-22, from the code",
-      "spec": "docs/product/requirements.md",
-      "verify": "The cases of SS-1 to SS-4, and one person who never used the app reaches a first Apply.",
-      "evidence": null
-    },
-    {
       "id": "missing-uniques",
       "area": "core",
       "name": "Removed uniques do not block Apply",
@@ -1523,16 +1511,16 @@
       "area": "ui",
       "name": "A good start with one click",
       "files": [
-        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.Presets.cs",
         "PoeRedux.Shell/Views/MainWindow.axaml",
         "PoeRedux.Core/Services/AppSettings.cs"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "next",
       "source": "docs/design/ui-ux-design.md",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for PR-1 to PR-7 and QP-1 to QP-6 for both games. The owner confirms Balanced in the game.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-23, macOS: QuickPresetsTests cover PR-1 to PR-7 and QP-1 to QP-6 except the rows of applied-state, which AppliedStateTests cover. --render @presets was looked at in English and Vietnamese at 1000 by 540. Open: the owner confirms Balanced in the game."
     },
     {
       "id": "basic-mode",
@@ -1599,17 +1587,19 @@
       "area": "ui",
       "name": "What the game's error means",
       "files": [
-        "PoeRedux.Shell/ViewModels/MainWindowViewModel.Search.cs",
+        "PoeRedux.Core/Services/GameError.cs",
+        "PoeRedux.Core/Services/BackupManager.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.GameError.cs",
         "PoeRedux.Shell/Views/SearchBar.axaml",
         "PoeRedux.Core/Services/PatchRunner.cs",
         "PoeRedux.Core/Services/ProblemReport.cs"
       ],
-      "status": "planned",
+      "status": "passing",
       "priority": "next",
       "source": "docs/design/ui-ux-design.md, and #28, #59 and #68",
       "spec": "docs/product/logs-and-crashes.md",
       "verify": "Tests for NF-1 to NF-8 with the four error texts of the spec, and for a file that two patches changed.",
-      "evidence": null
+      "evidence": "2026-12-23, macOS: NamedFileTests cover NF-1 to NF-8 on a generated _.index.bin and Content.ggpk, with the four error texts of the spec and a file that several patches changed. All tests, scripts/check.cs and the release build pass. The panel was looked at with --render @gameerror at 1000x540. Not tried with a real error of the game."
     },
     {
       "id": "recent-logs",

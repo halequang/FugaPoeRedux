@@ -24,7 +24,7 @@ public class PlayerQuestionsTests
         var opened = new Opened();
         var window = new MainWindowViewModel(checkForUpdate: false, checkOodle: () => null) { Window = opened };
         window.OpenQuestionsCommand.Execute(null);
-        Assert.Equal(["https://github.com/halequang/FugaPoeRedux#questions"], opened.Pages);
+        Assert.Equal(["https://github.com/runninghorseq/FugaPoeRedux#questions"], opened.Pages);
     }
 
     [Fact]

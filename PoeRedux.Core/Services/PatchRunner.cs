@@ -260,6 +260,9 @@ public static class PatchRunner
             {
                 store.RecordApply(index, replacedBy);
                 store.Save();
+                store.SavePatches(work.Where(w => w.Planned is { ChangedBy.Count: > 0 })
+                    .Select(w => (w.Path, w.Planned!.ChangedBy.Select(p => patches[p].Id)))
+                    .Concat(plan.Objects.Select(o => (o.Key, o.Value.Owners.Order().Select(p => patches[p].Id)))));
             }
 
             // Only now: after a crash before this, the next restore finds the damage again.

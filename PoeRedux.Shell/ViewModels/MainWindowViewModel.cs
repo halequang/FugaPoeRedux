@@ -39,6 +39,8 @@ public enum StatusOffer
     Replaced,
     /// <summary>Switches to the game that the file is from.</summary>
     SwitchGame,
+    /// <summary>Takes back the preset that was just chosen.</summary>
+    Undo,
     /// <summary>The search for the patch that breaks the game.</summary>
     Search,
 }
@@ -268,7 +270,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     /// <summary>What the player can add to an issue, in English for those who read it (LG-6). Nothing is sent (RP-4).</summary>
     public string MakeReport() => new ProblemReport(Game, GamePath.Trim(), [.. Items.Where(i => i.IsSelected).Select(i => i.Patch)],
-        PatchedFiles, LostFiles, OodleProblem is { } problem ? $"{Everything.English}{Environment.NewLine}{problem.Error}" : Everything.English).ToString();
+        PatchedFiles, LostFiles, OodleProblem is { } problem ? $"{Everything.English}{Environment.NewLine}{problem.Error}" : Everything.English,
+        ErrorText, _error is null ? null : ErrorAnswer(_error).English).ToString();
 
     // The fork takes no issues, so a report goes to the original project.
     [RelayCommand(CanExecute = nameof(IsIdle))]
@@ -289,6 +292,7 @@ public partial class MainWindowViewModel : ObservableObject
         : CanReport ? StatusOffer.Report
         : AsksAboutReplaced ? StatusOffer.Replaced
         : SwitchText is not null ? StatusOffer.SwitchGame
+        : CanUndoPreset ? StatusOffer.Undo
         : CanSearch ? StatusOffer.Search
         : StatusOffer.None;
 
@@ -429,7 +433,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     // They depend on most of the window's state.
     private static readonly string[] FollowEveryChange =
-        [nameof(ApplyTip), nameof(RestoreTip), nameof(DeleteTip), nameof(CheckTip), nameof(ReportTip), nameof(RemoveTip), nameof(Offer)];
+        [nameof(ApplyTip), nameof(RestoreTip), nameof(DeleteTip), nameof(CheckTip), nameof(ReportTip), nameof(RemoveTip), nameof(Offer),
+            nameof(OffersSearch), nameof(OffersHelp)];
 
     protected override void OnPropertyChanged(System.ComponentModel.PropertyChangedEventArgs e)
     {
@@ -625,6 +630,9 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if (e.PropertyName == nameof(PatchItemViewModel.IsSelected))
         {
+            // Undo of a preset would take back this change by hand too.
+            if (CanUndoPreset && !_usingPreset)
+                Notice = _beforePreset.Notice;
             OnSelectionChanged();
             SaveSoon();
         }
@@ -636,7 +644,9 @@ public partial class MainWindowViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(SelectedCount));
         OnPropertyChanged(nameof(ApplyText));
+        RefreshPresets();
         RefreshWaiting();
+        OnPropertyChanged(nameof(LeaveErrorText));
         ApplyCommand.NotifyCanExecuteChanged();
     }
 
@@ -724,7 +734,7 @@ public partial class MainWindowViewModel : ObservableObject
         }
 
         // What is wrong with a file matters more than that it was found, or than a result from before a switch of game.
-        bool CanReplaceNotice() => Notice is null || Notice == _foundNotice || Notice == _returnedNotice;
+        bool CanReplaceNotice() => Notice is null || Notice == _foundNotice || Notice == _returnedNotice || Notice == _presetNotice;
     }
 
     internal void ShowReplaced(int count, int stillPatched, ReplacedBy by)
@@ -1450,6 +1460,7 @@ public partial class MainWindowViewModel : ObservableObject
     private async Task RunAsync(RunLog log, Func<IProgress<PatchProgress>, Task<Notice>> work)
     {
         IsBusy = true;
+        AsksForError = false; // its answer is about the files from before this run
         var game = Game;
         _results.Remove(game);
         Notice = _returnedNotice = null;

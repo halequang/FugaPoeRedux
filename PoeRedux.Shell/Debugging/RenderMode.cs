@@ -356,6 +356,29 @@ internal static class RenderMode
                             vm.ShowSearch(null);
                             vm.PatchedFiles = 0;
                             continue;
+                        case "@gameerror":
+                            // The game's error, before and after it was read. Without a game nothing is patched, so the answer is given.
+                            foreach (var row in vm.Groups.SelectMany(g => g.Items))
+                                row.IsSelected = true;
+                            vm.PatchedFiles = 50732;
+                            vm.AsksForError = true;
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-gameerror-ask-{width}x{height}.png"));
+                            vm.ErrorText = "\"Metadata/Effects/Environment/League_Affliction/fogAttachment.ao\": Error: Wrong version number";
+                            foreach (var (name, ids) in new (string, string[])[] { ("one", ["delirium"]), ("two", ["effects", "particles"]) })
+                            {
+                                vm.ShowError(new GameError("metadata/effects/environment/league_affliction/fogattachment.ao", true, ids));
+                                await Task.Delay(500);
+                                Save(window, Path.Combine(outDir, $"{game}-gameerror-{name}-{width}x{height}.png"));
+                            }
+                            vm.IsVietnamese = true;
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-gameerror-vi-{width}x{height}.png"));
+                            vm.IsEnglish = true;
+                            vm.CloseErrorCommand.Execute(null);
+                            vm.ErrorText = "";
+                            vm.PatchedFiles = 0;
+                            continue;
                         case "@installs":
                             vm.Installs =
                             [
@@ -420,6 +443,18 @@ internal static class RenderMode
                             Press(Avalonia.Input.Key.Escape);
                             await Task.Delay(300);
                             PrintFocus($"after Escape, open {menu.Flyout!.IsOpen}");
+                            continue;
+                        case "@presets":
+                            // Each preset after own patches, then Undo. The window does what a click does.
+                            foreach (var (name, use) in new (string, Action)[] { ("own", () => { }), ("balanced", () => vm.IsBalanced = true), ("info", () => vm.IsInfoOnly = true),
+                                ("undone", () => vm.UndoPresetCommand.Execute(null)), ("custom", () => vm.IsCustom = true) })
+                            {
+                                use();
+                                await Task.Delay(500);
+                                Save(window, Path.Combine(outDir, $"{game}-presets-{name}-{width}x{height}.png"));
+                                Console.WriteLine($"{name}: {string.Join(", ", vm.Groups.SelectMany(g => g.Items).Where(i => i.IsSelected).Select(i => i.Id))}; marked: "
+                                    + string.Join(", ", window.GetVisualDescendants().OfType<RadioButton>().Where(r => r.GroupName == "preset" && r.IsChecked == true).Select(r => r.Content)));
+                            }
                             continue;
                         case "@wronggame":
                             vm.PatchedFiles = 0;

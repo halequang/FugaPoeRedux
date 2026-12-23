@@ -187,6 +187,6 @@ public class QuietStatusTests
         var buttons = Commands("Button");
         Assert.DoesNotContain("DeleteBackupCommand", buttons);
         Assert.All(["StopCheckCommand", "OpenRuntimePageCommand", "RetryOodleCommand", "LeaveItCommand", "OpenReleasesCommand", "SwitchToFileGameCommand",
-            "StartSearchCommand", "RestoreCommand"], c => Assert.Single(buttons, b => b == c));
+            "AskForErrorCommand", "RestoreCommand"], c => Assert.Single(buttons, b => b == c));
     }
 }

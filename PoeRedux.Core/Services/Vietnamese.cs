@@ -72,6 +72,18 @@ internal static class Vietnamese
         ["There is no backup for this game file."] = "Không có bản sao lưu cho tệp game này.",
         ["Stop the search first. Your choices are kept."] = "Hãy dừng việc tìm trước. Các lựa chọn của bạn vẫn được giữ.",
 
+        // The ready sets of patches
+        ["Balanced"] = "Cân bằng",
+        ["Info Only"] = "Chỉ thông tin",
+        ["Recommended."] = "Nên dùng.",
+        ["Turns on {0}, and turns off the rest. Zoom, colors and other options stay."] = "Bật {0} và tắt các mục còn lại. Độ thu phóng, màu và các tùy chọn khác được giữ nguyên.",
+        ["Your own choice of patches"] = "Các mục do bạn tự chọn",
+        ["Turn on patches yourself first."] = "Trước tiên hãy tự bật vài mục.",
+        ["{0} turned on. Click Apply to put it into the game."] = "Đã bật {0}. Bấm Áp dụng để đưa vào game.",
+        ["{0} turned on. Now choose the game file."] = "Đã bật {0}. Giờ hãy chọn tệp game.",
+        ["{0} turned on."] = "Đã bật {0}.",
+        ["Brings back the patches from before"] = "Trở lại các mục đã bật trước đó",
+
         // The game file
         ["Choose the game file"] = "Chọn tệp game",
         ["Content.ggpk or Bundles2\\_.index.bin"] = "Content.ggpk hoặc Bundles2\\_.index.bin",
@@ -261,6 +273,22 @@ internal static class Vietnamese
         ["Problem is there"] = "Vẫn còn lỗi",
         ["Problem is gone"] = "Hết lỗi",
         ["Not sure"] = "Không chắc",
+
+        // The game's own error
+        ["Did the game show an error? Type or paste its text here."] = "Game có hiện thông báo lỗi không? Hãy gõ hoặc dán nội dung lỗi vào đây.",
+        ["The text in the game's error window"] = "Nội dung trong cửa sổ báo lỗi của game",
+        ["The text of the game's error"] = "Nội dung lỗi của game",
+        ["Read the error"] = "Đọc lỗi",
+        ["There was no error"] = "Không có thông báo lỗi",
+        ["Search for the patch"] = "Tìm mục gây lỗi",
+        ["Finds the patch by trying, in a few rounds"] = "Tìm mục gây lỗi bằng cách thử qua vài vòng",
+        ["Leave {0} off"] = "Tắt {0}",
+        ["No file name found. Copy the whole text of the error, or search for the patch."] = "Không thấy tên tệp. Hãy chép toàn bộ nội dung lỗi, hoặc tìm mục gây lỗi.",
+        ["PoeRedux did not change this file. Another patched file can still be the cause: search for the patch."] = "PoeRedux không sửa tệp này. Một tệp khác đã vá vẫn có thể là nguyên nhân: hãy tìm mục gây lỗi.",
+        ["PoeRedux changed this file. Verify the game files, then apply again."] = "PoeRedux đã sửa tệp này. Hãy kiểm tra lại tệp game rồi áp dụng lại.",
+        ["{0} changed this file. Verify the game files, then apply again. If the error comes back, leave {1} off."] = "Mục {0} đã sửa tệp này. Hãy kiểm tra lại tệp game rồi áp dụng lại. Nếu vẫn lỗi, hãy tắt {1}.",
+        ["{0} and {1} changed this file. Verify the game files, then apply again. If the error comes back, search for the patch."] = "Các mục {0}, {1} đã sửa tệp này. Hãy kiểm tra lại tệp game rồi áp dụng lại. Nếu vẫn lỗi, hãy tìm mục gây lỗi.",
+
         ["Leave it off"] = "Tắt mục này",
         ["Keep it on"] = "Vẫn bật",
         ["Ends the search. Your choices stay."] = "Kết thúc việc tìm. Các lựa chọn của bạn vẫn được giữ.",
