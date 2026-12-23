@@ -37,9 +37,16 @@ public sealed class BackupEntry
     [JsonIgnore]
     public bool Legacy => !Created && Original is null;
 
+    /// <summary>
+    /// Made from an archive because the list was damaged: the original is known, what the game holds is not yet. The first
+    /// run that has the game's index finds that out (<see cref="BackupStore.ResolveRebuilt"/>). Kept in the list until then.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Rebuilt { get; set; }
+
     /// <summary>Whether the game file holds bytes PoE Redux wrote, as far as this entry knows.</summary>
     [JsonIgnore]
-    public bool IsPatched => Legacy || Written.Count > 0;
+    public bool IsPatched => Legacy || Rebuilt || Written.Count > 0;
 
     /// <summary>
     /// The original is gone, because the backup was deleted while the file was patched. The entry only remembers that
@@ -112,6 +119,12 @@ public sealed class BackupStore
 
     public PoeGame Game { get; }
 
+    /// <summary>How the list of this backup was read: as saved, from the copy before the last save, or rebuilt from the archives.</summary>
+    public BackupRepair Repair { get; private init; }
+
+    // Whether the list on the disk is one this app could read, so that a save may keep it as the previous one (BR-1).
+    private bool _listIsGood;
+
     /// <summary>The game file this backup belongs to, or null for a backup from a version that did not record it.</summary>
     public string? Install { get; private set; }
 
@@ -143,6 +156,8 @@ public sealed class BackupStore
 
     private static string ManifestPath(string folder, string prefix) => Path.Combine(folder, prefix + ".backup.json");
 
+    private static string PreviousPath(string folder, string prefix) => ManifestPath(folder, prefix) + ".previous";
+
     public static string Hash(ReadOnlySpan<byte> bytes) => Convert.ToHexString(SHA256.HashData(bytes));
 
     /// <summary>The backup of the install whose game file is <paramref name="install"/>, or null when it has none.</summary>
@@ -151,7 +166,9 @@ public sealed class BackupStore
     // An unreadable backup may be the one that is wanted: without a match, say so rather than report no backup.
     private static BackupStore? Find(List<BackupStore> stores, string install, Exception? error)
     {
-        var found = stores.Find(s => s.Install is not null && SameFile(s.Install, install));
+        var found = stores.Find(s => s.Install is not null && SameFile(s.Install, install))
+            // A list rebuilt from the archives may not know its game file. With one such backup, it is the one (BR-2).
+            ?? (stores.FindAll(s => s.Install is null && s.Repair == BackupRepair.Rebuilt) is [var rebuilt] ? rebuilt : null);
         if (found is null && error is not null)
             ExceptionDispatchInfo.Throw(error);
         return found;
@@ -186,6 +203,7 @@ public sealed class BackupStore
             var held = stores.FindAll(s => s.WroteTo(index));
             if (held is [var only] && IsUnclaimed(only))
             {
+                only.ResolveRebuilt(index);
                 only.Install = install;
                 only.Save();
                 return only;
@@ -227,7 +245,7 @@ public sealed class BackupStore
         {
             if (!entry.IsPatched || !index.TryGetFile(path, out var record) || !PatchIndex.IsPatchedFile(record))
                 continue;
-            if (entry.Legacy || entry.Wrote(Hash(record.Read().Span)))
+            if (entry.Legacy || entry.Rebuilt || entry.Wrote(Hash(record.Read().Span)))
                 return true;
             if (++checks == MaxChecks)
                 break;
@@ -352,10 +370,9 @@ public sealed class BackupStore
         var entries = new Dictionary<string, BackupEntry>(StringComparer.Ordinal);
 
         var manifestPath = ManifestPath(folder, prefix);
-        if (File.Exists(manifestPath))
+        var (manifest, repair, salvagedInstall) = ReadList(folder, prefix, readOnly);
+        if (manifest is not null)
         {
-            var manifest = JsonSerializer.Deserialize(File.ReadAllText(manifestPath), BackupJson.Default.Manifest)
-                ?? throw new InvalidDataException("The backup list is empty: " + manifestPath);
             var names = archives.Select(Path.GetFileName).ToHashSet(StringComparer.OrdinalIgnoreCase);
             manifest.Files.Remove(InstallMark.Path);
             foreach (var (path, entry) in manifest.Files)
@@ -369,11 +386,27 @@ public sealed class BackupStore
                 }
                 entries[path] = entry;
             }
-            return new BackupStore(game, folder, manifest.Install, entries, archives) { Id = manifest.Id };
+            // The previous list does not know the originals of the last run; their archives do. Without hashes they
+            // count as patched, as in a rebuilt list.
+            // An archive that cannot be opened stays, so that Restore counts its files as damaged.
+            if (repair == BackupRepair.Previous)
+                RebuildFromArchives(entries, archives);
+            return new BackupStore(game, folder, manifest.Install, entries, archives)
+                { Id = manifest.Id, Repair = repair, _listIsGood = repair == BackupRepair.None };
         }
 
-        // Archives from before the backup list existed: every path is an original of unknown age. The oldest
-        // archive that has a path holds its original.
+        if (repair == BackupRepair.Rebuilt)
+            RebuildFromArchives(entries, archives);
+        else
+            AddFromArchives(entries, archives, readOnly);
+        // Without any list, these are archives of a version from before there was one. Otherwise the list was damaged.
+        return new BackupStore(game, folder, salvagedInstall, entries, archives) { Repair = repair };
+    }
+
+    // Archives without a list that names their files: every path is an original of unknown age. The oldest archive that
+    // has a path holds its original. Archives that cannot be opened are set aside, or only left out when readOnly.
+    private static void AddFromArchives(Dictionary<string, BackupEntry> entries, List<string> archives, bool readOnly)
+    {
         foreach (var archive in archives.ToList())
         {
             try
@@ -392,7 +425,118 @@ public sealed class BackupStore
                 archives.Remove(archive);
             }
         }
-        return new BackupStore(game, folder, null, entries, archives);
+    }
+
+    /// <summary>
+    /// Entries from the archives for a damaged list (BR-1, BR-2). The newest archive that has a path holds its original: a
+    /// path is backed up again only when the game replaced the file. An entry of the previous list that names an older
+    /// archive is out of date, so it is made again too. Each entry gets the hash of its original, so that the run can tell
+    /// a patched file from an original or one the game replaced. An archive that cannot be opened stays, so that Restore
+    /// counts its files as damaged.
+    /// </summary>
+    private static void RebuildFromArchives(Dictionary<string, BackupEntry> entries, List<string> archives)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var archive in Enumerable.Reverse(archives))
+        {
+            var name = Path.GetFileName(archive);
+            try
+            {
+                using var zip = ZipFile.OpenRead(archive);
+                foreach (var e in zip.Entries)
+                {
+                    if (e.FullName.EndsWith('/') || !seen.Add(e.FullName))
+                        continue;
+                    if (entries.TryGetValue(e.FullName, out var listed) && (listed.Created || listed.Archive == name))
+                        continue;
+                    entries[e.FullName] = new BackupEntry { Archive = name, Original = Hash(Read(zip, e.FullName)), Rebuilt = true };
+                }
+            }
+            catch (Exception e) when (IsDamage(e)) { }
+        }
+    }
+
+    /// <summary>
+    /// Finds out what the game holds for each entry made from an archive: its original, bytes PoE Redux wrote, which are in
+    /// its own bundles, or a file the game replaced, which is forgotten. Then the run decides as with a whole list.
+    /// </summary>
+    internal void ResolveRebuilt(LibBundle3.Index index)
+    {
+        foreach (var (path, entry) in _entries.Where(e => e.Value.Rebuilt).ToList())
+        {
+            entry.Rebuilt = false;
+            if (!index.TryGetFile(path, out var record))
+            {
+                Forget(path);
+                continue;
+            }
+            var hash = Hash(record.Read().Span);
+            if (hash == entry.Original)
+                entry.Written.Clear();
+            else if (PatchIndex.IsPatchedFile(record))
+                entry.Written = [hash];
+            else
+                Forget(path);
+        }
+    }
+
+    /// <summary>
+    /// The backup list, or the one before it when the list cannot be read (BR-1). A damaged list is set aside as .damaged
+    /// and never overwritten (BR-4). Null with <see cref="BackupRepair.Rebuilt"/> when neither can be read (BR-2), with the
+    /// game file when the damaged text still names it; null with <see cref="BackupRepair.None"/> when there is no list.
+    /// </summary>
+    private static (BackupManifest? List, BackupRepair Repair, string? Install) ReadList(string folder, string prefix, bool readOnly)
+    {
+        var current = ManifestPath(folder, prefix);
+        var previous = PreviousPath(folder, prefix);
+        string damaged;
+        if (File.Exists(current))
+        {
+            damaged = File.ReadAllText(current);
+            if (Parse(damaged) is { } manifest)
+                return (manifest, BackupRepair.None, null);
+            if (!readOnly)
+                KeepDamaged(current);
+        }
+        else if (File.Exists(previous))
+        {
+            // The list was set aside as damaged by an earlier read, or deleted by hand.
+            damaged = Directory.GetFiles(folder, prefix + ".backup.json.damaged*").OrderBy(File.GetLastWriteTimeUtc).LastOrDefault() is { } file
+                ? File.ReadAllText(file) : "";
+        }
+        else
+        {
+            return (null, BackupRepair.None, null); // no list: nothing, or archives of a version from before lists
+        }
+
+        if (File.Exists(previous) && Parse(File.ReadAllText(previous)) is { } older)
+            return (older, BackupRepair.Previous, null);
+        return (null, BackupRepair.Rebuilt, SalvageInstall(damaged));
+    }
+
+    private static BackupManifest? Parse(string text)
+    {
+        try { return JsonSerializer.Deserialize(text, BackupJson.Default.Manifest); }
+        catch (JsonException) { return null; }
+    }
+
+    // Never over an earlier one: each damaged list may be needed for a bug report.
+    private static void KeepDamaged(string list)
+    {
+        var target = list + ".damaged";
+        for (var n = 2; File.Exists(target); n++)
+            target = $"{list}.damaged{n}";
+        BusyFile.Move(list, target, overwrite: false, BusyFile.ShortPatience);
+    }
+
+    // The game file of a damaged list, if its text still holds it whole.
+    private static string? SalvageInstall(string text)
+    {
+        var match = System.Text.RegularExpressions.Regex.Match(text, "\"install\"\\s*:\\s*(\"(?:[^\"\\\\]|\\\\.)*\")");
+        if (!match.Success)
+            return null;
+        try { return JsonSerializer.Deserialize<string>(match.Groups[1].Value, BackupJson.Default.String); }
+        catch (JsonException) { return null; }
     }
 
     private static void SetAside(string archive)
@@ -570,7 +714,15 @@ public sealed class BackupStore
         // Only for version 1.2.4, which then removes the mark when it restores. This version finds it by itself.
         if (Id is not null)
             manifest.Files[InstallMark.Path] = new BackupEntry { Archive = "", Created = true, Written = [Hash(new InstallMark(Id).Bytes)] };
-        BusyFile.Write(ManifestPath(_folder, _prefix), JsonSerializer.Serialize(manifest, BackupJson.Default.Manifest), BusyFile.RunPatience);
+        var list = ManifestPath(_folder, _prefix);
+        // The list before this save stays as the previous one, but only a list that could be read (BR-1).
+        if (_listIsGood && File.Exists(list))
+        {
+            try { File.Copy(list, PreviousPath(_folder, _prefix), overwrite: true); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* the save matters more */ }
+        }
+        BusyFile.Write(list, JsonSerializer.Serialize(manifest, BackupJson.Default.Manifest), BusyFile.RunPatience);
+        _listIsGood = true;
 
         CloseArchives();
         var used = _entries.Values.Select(e => e.Archive).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -646,6 +798,8 @@ public sealed class BackupStore
             var name = Path.GetFileName(path);
             if (GetArchiveNumber(name, _prefix) > 0
                 || (!keepList && name.Equals(_prefix + ".backup.json", StringComparison.OrdinalIgnoreCase))
+                // It names originals that are gone now, also when the list stays.
+                || name.Equals(_prefix + ".backup.json.previous", StringComparison.OrdinalIgnoreCase)
                 || (_damaged.Count == 0 && name.EndsWith(".zip.broken", StringComparison.OrdinalIgnoreCase))
                 || name.EndsWith(".zip.tmp", StringComparison.OrdinalIgnoreCase)
                 || name.EndsWith(".backup.json.tmp", StringComparison.OrdinalIgnoreCase))
@@ -660,6 +814,17 @@ public sealed class BackupStore
     }
 }
 
+/// <summary>How a backup list was read.</summary>
+public enum BackupRepair
+{
+    /// <summary>As it was saved.</summary>
+    None,
+    /// <summary>The list was damaged, so the one from before the last save was used.</summary>
+    Previous,
+    /// <summary>No list could be read, so it was made from the archives. It cannot tell a game update from a patch.</summary>
+    Rebuilt,
+}
+
 internal sealed class BackupManifest
 {
     public int Version { get; set; }
@@ -671,6 +836,7 @@ internal sealed class BackupManifest
 [JsonSourceGenerationOptions(WriteIndented = true, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(BackupManifest), TypeInfoPropertyName = "Manifest")]
+[JsonSerializable(typeof(string))]
 internal sealed partial class BackupJson : JsonSerializerContext;
 
 /// <summary>

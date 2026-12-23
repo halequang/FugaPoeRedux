@@ -138,6 +138,8 @@ public static class PatchRunner
         {
             if (patches.Count > 0 && GameIndex.GameOf(index) is { } game && game != store.Game)
                 throw new WrongGameException(WrongGameException.TextFor(store.Game, game), game);
+            // A list made from the archives learns here what the game holds, before anything is decided.
+            store.ResolveRebuilt(index);
             store.CheckOtherGame(index, restoring: patches.Count == 0);
             // Restoring without a backup writes nothing, so there is nothing to ask.
             store.CheckMark(index, confirmed: notPatched || patches.Count == 0);
