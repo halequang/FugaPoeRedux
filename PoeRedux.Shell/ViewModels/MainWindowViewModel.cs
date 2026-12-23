@@ -15,6 +15,9 @@ public interface IWindowServices
     Task<bool> ConfirmAsync(string title, string message, string confirm, string cancel);
     void Open(string pathOrUrl);
 
+    /// <summary>Closes the window, and the app with it.</summary>
+    void Close() { }
+
     /// <summary>Shows the text of a report, to read and to copy.</summary>
     /// <param name="issuePage">The page for a new issue.</param>
     Task ShowReportAsync(string report, string issuePage) => Task.CompletedTask;
@@ -139,7 +142,7 @@ public partial class MainWindowViewModel : ObservableObject
     public partial PatchItemViewModel? Current { get; set; }
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand), nameof(BrowseCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand), nameof(BrowseCommand), nameof(RemoveFilesCommand))]
     [NotifyPropertyChangedFor(nameof(IsIdle), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(HasDetails), nameof(CanReport), nameof(AsksAboutReplaced), nameof(OffersReleases))]
     public partial bool IsBusy { get; set; }
 
@@ -661,6 +664,8 @@ public partial class MainWindowViewModel : ObservableObject
     /// <summary>Takes the choices from the window and writes them when they changed (SC-2).</summary>
     public void SaveSettings()
     {
+        if (IsRemoved)
+            return; // it would bring the folder back
         _savePending = false;
         _saveTimer.Change(Timeout.Infinite, Timeout.Infinite);
         var saved = _settings.For(Game);
@@ -1099,6 +1104,96 @@ public partial class MainWindowViewModel : ObservableObject
         const int named = 10;
         if (files.Count > 0)
             log.Line($"{what}: {string.Join(", ", files.Take(named))}{(files.Count > named ? ", ..." : "")}");
+    }
+
+    /// <summary>PoeRedux's files were deleted, and the app is about to close.</summary>
+    public bool IsRemoved { get; private set; }
+
+    /// <summary>What is restored before anything is deleted (LC-2).</summary>
+    public static string RemoveQuestion(IReadOnlyList<PatchedInstall> installs) =>
+        "PoeRedux first puts the originals back into:\n\n"
+        + string.Join("\n", installs.Select(i => $"\u2022 {i.Name}: {Files(i.Files)}"))
+        + "\n\nClose the game first. Then PoeRedux asks before it deletes its own files."
+        + (installs.Any(i => i.Rebuilt) ? "\n\n" + RebuiltWarning : "");
+
+    /// <summary>What is deleted, and what is not (LC-4, LC-5).</summary>
+    public static string DeleteFilesQuestion(string folder, string? exe) =>
+        $"This deletes your choices, settings and logs in {folder} and closes PoeRedux. No game needs them any more.\n\n"
+        + $"PoeRedux does not delete itself. To finish, delete {exe ?? "PoeRedux.exe"}.";
+
+    /// <summary>Restores every patched install, then deletes PoeRedux's own files and closes the app.</summary>
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private async Task RemoveFilesAsync()
+    {
+        if (Window is null)
+            return;
+        SaveSettings(); // the chosen game file tells where a moved game is
+        await _replacedCheck; // it may save a backup list
+        IReadOnlyList<PatchedInstall> installs;
+        try { installs = await Task.Run(() => Removal.Installs(_settings)); }
+        catch (Exception e)
+        {
+            Notice = new Notice(NoticeKind.Error, "Nothing was deleted: a backup cannot be read. " + e.Message);
+            return;
+        }
+        if (installs.Count > 0)
+        {
+            if (!await Window.ConfirmAsync("Remove PoeRedux's files?", RemoveQuestion(installs), "Restore the originals", "Cancel"))
+                return;
+            var failed = new List<(string, string)>();
+            using (var log = RunLog.Start("remove", "all"))
+                await RunAsync(log, progress => RestoreAllAsync(log, installs, failed, progress));
+            if (failed.Count > 0 || Notice is not { Kind: NoticeKind.Success })
+                return;
+        }
+        if (!await Window.ConfirmAsync("Delete PoeRedux's files?", DeleteFilesQuestion(Removal.Folder, System.Environment.ProcessPath), "Delete them", "Keep them"))
+            return;
+        try
+        {
+            IsRemoved = true;
+            var left = await Task.Run(Removal.DeleteFiles);
+            if (left.Count == 0)
+            {
+                Window.Close();
+                return;
+            }
+            IsRemoved = false;
+            Notice = new Notice(NoticeKind.Warning, $"{Files(left.Count)} could not be deleted, such as {left[0]}. Close other programs and try again");
+        }
+        catch (Exception e)
+        {
+            IsRemoved = false;
+            Notice = new Notice(NoticeKind.Error, "PoeRedux's files could not be deleted: " + e.Message);
+        }
+    }
+
+    // One after the other. An install that fails keeps its backup and does not stop the others (LC-3).
+    private async Task<Notice> RestoreAllAsync(RunLog log, IReadOnlyList<PatchedInstall> installs, List<(string, string)> failed, IProgress<PatchProgress> progress)
+    {
+        foreach (var install in installs)
+        {
+            log.Line($"install: {install.Game} {install.Path}, {install.Files} files");
+            try
+            {
+                var result = await Task.Run(() => Removal.Restore(install, progress, log.Line));
+                log.Line($"result: restored {result.FilesRestored}, replaced by game {result.FilesReplacedByGame}");
+                // Restore clears what was remembered (AS-5).
+                if (_settings.For(install.Game).Applied is { } applied && string.Equals(applied.Install, install.Path, StringComparison.OrdinalIgnoreCase))
+                    _settings.For(install.Game).Applied = AppliedState.Of(applied.Install, []);
+            }
+            catch (Exception e)
+            {
+                log.Line($"error: 0x{e.HResult:X8} {e}");
+                var why = e is InvalidOperationException ? e.Message : ErrorNotice(e, install.Path ?? "").Text;
+                var text = $"{install.Name}: {why.TrimEnd('.')}";
+                failed.Add((text, text));
+            }
+        }
+        SaveSettings();
+        var restored = installs.Count - failed.Count;
+        var done = $"Restored {(restored == 1 ? "1 game" : $"{restored} games")}";
+        return failed.Count == 0 ? new Notice(NoticeKind.Success, done + ". PoeRedux's files are still there")
+            : Notice.Of(NoticeKind.Warning, done, done + ". Nothing else was deleted", failed);
     }
 
     [RelayCommand]

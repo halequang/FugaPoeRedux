@@ -191,7 +191,7 @@ public sealed class BackupStore
     /// <summary>Patched files whose originals are gone.</summary>
     public int LostCount => _entries.Values.Count(e => e.Lost);
 
-    private static string Prefix(PoeGame game) => game == PoeGame.PoE2 ? "poe2" : "poe1";
+    internal static string Prefix(PoeGame game) => game == PoeGame.PoE2 ? "poe2" : "poe1";
 
     private static string ManifestPath(string folder, string prefix) => Path.Combine(folder, prefix + ".backup.json");
 
@@ -373,10 +373,23 @@ public sealed class BackupStore
     }
 
     // Windows paths: neither case nor the direction of a slash matters.
-    private static bool SameFile(string a, string b)
+    internal static bool SameFile(string a, string b)
     {
         static string Key(string path) => Path.GetFullPath(path).Replace('\\', '/');
         return Key(a).Equals(Key(b), StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>The folders that can hold a backup of <paramref name="game"/>.</summary>
+    internal static IEnumerable<string> Folders(PoeGame game) => !Directory.Exists(BackupDirectory) ? []
+        : Directory.GetDirectories(BackupDirectory, Prefix(game) + "-*").Order(StringComparer.Ordinal).Prepend(BackupDirectory);
+
+    /// <summary>Every backup of <paramref name="game"/>, without repairing any. A backup that cannot be read is an error.</summary>
+    internal static IReadOnlyList<BackupStore> All(PoeGame game)
+    {
+        var stores = ReadAll(game, out var error, readOnly: true);
+        if (error is not null)
+            ExceptionDispatchInfo.Throw(error);
+        return stores;
     }
 
     /// <summary>Every backup of <paramref name="game"/> that holds something. <paramref name="error"/> is the first read error.</summary>
@@ -386,7 +399,7 @@ public sealed class BackupStore
         var stores = new List<BackupStore>();
         if (!Directory.Exists(BackupDirectory))
             return stores;
-        foreach (var folder in Directory.GetDirectories(BackupDirectory, Prefix(game) + "-*").Order(StringComparer.Ordinal).Prepend(BackupDirectory))
+        foreach (var folder in Folders(game))
         {
             try
             {

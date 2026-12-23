@@ -34,6 +34,8 @@ internal static class Program
         }
         using (Window = window)
             BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+        if (App.WasRemoved)
+            Services.Removal.Finish(OneWindow.LockPath);
     }
 
     /// <summary>What answers a second start. Null in the previewer and in render mode.</summary>
