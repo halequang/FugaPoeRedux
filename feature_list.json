@@ -1350,6 +1350,37 @@
       "spec": "docs/product/requirements.md",
       "verify": "First the look in the game under Check first. Then tests for TH-1 to TH-6.",
       "evidence": null
+    },
+    {
+      "id": "speed-check",
+      "area": "harness",
+      "name": "Measure what each patch gives",
+      "files": [
+        "docs/harness/quality-document.md",
+        "README.md"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "#7, #27, #36, #60; nobody has measured it",
+      "spec": "docs/product/requirements.md",
+      "verify": "The owner follows the page for one game: every patch of MS-3 has a result, and the two rounds without patches agree.",
+      "evidence": null
+    },
+    {
+      "id": "monster-effects",
+      "area": "core",
+      "name": "Hide only what monsters cast",
+      "files": [
+        "PoeRedux.Core/Patches/Effects.cs",
+        "PoeRedux.Core/Patches/Particles.cs",
+        "PoeRedux.Shell/ViewModels/SettingsViewModels.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "#5, #36, #44, #60",
+      "spec": "docs/product/requirements.md",
+      "verify": "After speed-check shows a gain: tests for ME-1 to ME-5, then a crowded map in the game.",
+      "evidence": null
     }
   ]
 }
