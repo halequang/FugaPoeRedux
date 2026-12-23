@@ -1017,7 +1017,7 @@ Four more gaps, checked on 2026-12-23. "Run" means that the real code or window 
 |---|---|---|
 | **Built** | `small-screens` | S |
 | **Next** | `patch-pictures` | M |
-| **Later** | `copy-to-other-game` | M |
+| **Built** | `copy-to-other-game` | M |
 | **Later** | `spoken-status` | S |
 
 **Checked, and no gap.** Changed lists of kept folders do get new default folders after an update: only the differences from the defaults are saved.
@@ -1078,6 +1078,14 @@ Four more gaps, checked on 2026-12-23. "Run" means that the real code or window 
 **Why CG-3.** Loading accepts everything: a unique item that was saved for PoE 1 was also accepted for PoE 2. The app has to choose what fits.
 
 **Relation.** `profiles` would cover part of this. If it is built first, build this on top of it. CG-4 can use `undo-reset`.
+
+**Built** 2026-12-23. Choices made while building it:
+- The action is in the menu beside Minimize. "Undo copy" is in the status bar right after it, and in the menu until PoeRedux closes, because a player switches games to see the result.
+- Options at their defaults are copied too: they replace what the other game had.
+- A patch that only the other game has, such as Atlas Fog, stays on or off as it was there.
+- Undo brings back only what the copy replaced. Other choices made since then stay.
+- While `find-bad-patch` runs in either game, nothing is copied: it goes by the patches that were on.
+- A test fails when a patch with options is neither copied nor left out on purpose.
 
 ### `spoken-status`: names and results for screen readers
 

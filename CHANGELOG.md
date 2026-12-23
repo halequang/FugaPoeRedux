@@ -25,6 +25,7 @@ One section per version, newest first. The release takes the text of its version
 - **Find a folder**: Type a word such as "ritual" in Effects, Particles or Microtransactions to see the folders of your game, with how many files each keeps, and keep one with a click.
 - **Folders by what they show**: The kept folders of Effects, Particles and Microtransactions are in groups such as Bosses, Ground and Leagues, many with a plain name above the path. Search finds the names too.
 - **Only what your game has**: Built-in folders that your game does not have move to the end of the list, under "Not in this game". This happens after an Apply or a search, or with a click on Check.
+- **Copy to the other game**: The menu beside Minimize copies which patches are on, and the options of Camera, Minimap, Environment, Light and Screen Filters, to the other game. One click brings the old choices back.
 - **Moved by an update**: Apply says when a folder you kept, or a mod line you colored, is no longer in the game. The panel shows them first, with a button to remove them.
 - **One window**: Starting PoeRedux again brings the open window to the front, so two copies no longer overwrite each other's choices.
 - **Undo reset**: After Reset, the button takes it back until you change something else. Reset is off when nothing differs from the defaults.

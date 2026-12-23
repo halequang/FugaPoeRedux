@@ -371,6 +371,24 @@ internal static class RenderMode
                             Save(dialog, Path.Combine(outDir, $"{game}-confirm.png"));
                             dialog.Close();
                             continue;
+                        case "@copy":
+                            // The menu, the question before a copy to the other game, and the status bar and menu after it.
+                            vm.IsBusy = false;
+                            var ask = new ConfirmDialog("Copy your choices?", MainWindowViewModel.CopyQuestion(vm.Game, 7), "Copy", "Cancel");
+                            ask.Show(window);
+                            await Task.Delay(700);
+                            Save(ask, Path.Combine(outDir, $"{game}-copy-question.png"));
+                            ask.Close();
+                            var services = vm.Window;
+                            vm.Window = new Yes();
+                            await vm.CopyChoicesCommand.ExecuteAsync(null);
+                            var menu = window.FindControl<Button>("MoreButton")!;
+                            menu.Flyout!.ShowAt(menu);
+                            await Task.Delay(700);
+                            Save(window, Path.Combine(outDir, $"{game}-copy-{width}x{height}.png"));
+                            menu.Flyout.Hide();
+                            vm.Window = services;
+                            continue;
                         case "@remove":
                             // The menu beside Minimize, then both questions before PoeRedux's files go.
                             vm.IsBusy = false;
@@ -467,6 +485,14 @@ internal static class RenderMode
         }
         hide();
         await Task.Delay(300);
+    }
+
+    /// <summary>Answers every question with yes, without showing it.</summary>
+    private sealed class Yes : IWindowServices
+    {
+        public Task<string?> PickGameFileAsync(string? startFolder) => Task.FromResult<string?>(null);
+        public Task<bool> ConfirmAsync(string title, string message, string confirm, string cancel) => Task.FromResult(true);
+        public void Open(string pathOrUrl) { }
     }
 
     private static void Save(Window window, string file)

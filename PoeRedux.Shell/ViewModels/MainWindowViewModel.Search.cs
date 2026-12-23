@@ -82,6 +82,8 @@ public partial class MainWindowViewModel
         RestoreCommand.NotifyCanExecuteChanged();
         DeleteBackupCommand.NotifyCanExecuteChanged();
         BrowseCommand.NotifyCanExecuteChanged();
+        CopyChoicesCommand.NotifyCanExecuteChanged();
+        UndoCopyCommand.NotifyCanExecuteChanged();
     }
 
     // A search of other choices, as an older version may have left them, or of another install is of no use.
