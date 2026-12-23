@@ -201,17 +201,46 @@
 
     <!-- Patch tiles in three category columns on the left, the chosen patch's settings on the right. -->
     <Grid Grid.Row="2" ColumnDefinitions="*,360" RowDefinitions="Auto,*" Margin="16,0,16,16">
-      <!-- Ready sets of patches. Custom brings the player's own back. Off while a search runs, as every choice is. -->
-      <Border Margin="0,0,0,8" Padding="3" CornerRadius="8" HorizontalAlignment="Left" Background="{StaticResource DeepBrush}"
-              IsEnabled="{Binding CanChoose}">
-        <StackPanel Orientation="Horizontal" Spacing="2">
-          <RadioButton Classes="segment" GroupName="preset" Content="{l:T 'Balanced'}" IsChecked="{Binding IsBalanced}"
-                       ToolTip.Tip="{Binding BalancedTip}" AutomationProperties.HelpText="{Binding BalancedTip}" />
-          <RadioButton Classes="segment" GroupName="preset" Content="{l:T 'Info Only'}" IsChecked="{Binding IsInfoOnly}"
-                       ToolTip.Tip="{Binding InfoOnlyTip}" AutomationProperties.HelpText="{Binding InfoOnlyTip}" />
-          <RadioButton Classes="segment" GroupName="preset" Content="{l:T 'Custom'}" IsChecked="{Binding IsCustom}" IsEnabled="{Binding CanUseCustom}"
-                       ToolTip.Tip="{Binding CustomTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding CustomTip}" />
-        </StackPanel>
+      <!-- Ready sets of patches, each with what it shows and hides. Custom brings the player's own back. Off while a search runs, as every choice is. -->
+      <Border Grid.ColumnSpan="2" Margin="0,0,0,6" Padding="2" CornerRadius="8" Background="{StaticResource DeepBrush}" IsEnabled="{Binding CanChoose}">
+        <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="2">
+          <RadioButton Grid.Column="0" Classes="segment preset" GroupName="preset" IsChecked="{Binding IsBalanced}"
+                       ToolTip.Tip="{Binding BalancedTip}"
+                       AutomationProperties.Name="{l:T 'Balanced'}" AutomationProperties.HelpText="{Binding BalancedCard.Text}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+              <TextBlock Text="{l:T 'Balanced'}" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Classes="muted" Text="{Binding BalancedCard.First}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Classes="muted" Classes.warning="{Binding BalancedCard.MayHideDangers}" Text="{Binding BalancedCard.Second}" TextTrimming="CharacterEllipsis"
+                           IsVisible="{Binding BalancedCard.Second, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              </StackPanel>
+            </Grid>
+          </RadioButton>
+          <RadioButton Grid.Column="1" Classes="segment preset" GroupName="preset" IsChecked="{Binding IsInfoOnly}"
+                       ToolTip.Tip="{Binding InfoOnlyTip}"
+                       AutomationProperties.Name="{l:T 'Info Only'}" AutomationProperties.HelpText="{Binding InfoOnlyCard.Text}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+              <TextBlock Text="{l:T 'Info Only'}" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Classes="muted" Text="{Binding InfoOnlyCard.First}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Classes="muted" Classes.warning="{Binding InfoOnlyCard.MayHideDangers}" Text="{Binding InfoOnlyCard.Second}" TextTrimming="CharacterEllipsis"
+                           IsVisible="{Binding InfoOnlyCard.Second, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              </StackPanel>
+            </Grid>
+          </RadioButton>
+          <RadioButton Grid.Column="2" Classes="segment preset" GroupName="preset" IsChecked="{Binding IsCustom}" IsEnabled="{Binding CanUseCustom}"
+                       ToolTip.Tip="{Binding CustomTip}" ToolTip.ShowOnDisabled="True"
+                       AutomationProperties.Name="{l:T 'Custom'}" AutomationProperties.HelpText="{Binding CustomCard.Text}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+              <TextBlock Text="{l:T 'Custom'}" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Classes="muted" Text="{Binding CustomCard.First}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Classes="muted" Classes.warning="{Binding CustomCard.MayHideDangers}" Text="{Binding CustomCard.Second}" TextTrimming="CharacterEllipsis"
+                           IsVisible="{Binding CustomCard.Second, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              </StackPanel>
+            </Grid>
+          </RadioButton>
+        </Grid>
       </Border>
       <views:BasicView Grid.Row="1" Grid.ColumnSpan="2" IsVisible="{Binding IsBasic}" />
 
@@ -262,7 +291,7 @@
         </ItemsControl>
       </ScrollViewer>
 
-      <Border Grid.RowSpan="2" Grid.Column="1" Classes="panel" Padding="16,12,16,16" IsEnabled="{Binding CanChoose}" IsVisible="{Binding IsAdvanced}">
+      <Border Grid.Row="1" Grid.Column="1" Classes="panel" Padding="16,12,16,16" IsEnabled="{Binding CanChoose}" IsVisible="{Binding IsAdvanced}">
         <Grid RowDefinitions="Auto,Auto,*">
           <Grid ColumnDefinitions="*,Auto,Auto" MinHeight="30">
             <TextBlock Classes="title" Text="{Binding Current.Name, FallbackValue=''}" VerticalAlignment="Center"
