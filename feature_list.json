@@ -1066,13 +1066,14 @@
       "name": "Verifying the files is a way out",
       "files": [
         "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
-        "PoeRedux.Shell/Views/MainWindow.axaml"
+        "PoeRedux.Shell/Views/MainWindow.axaml",
+        "PoeRedux.Core/Services/GameIndex.cs"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "next",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for UP-2 to UP-6, with all and with half of the files replaced.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-23, Windows 11: UndoneOnPurposeTests passed for UP-1 to UP-7 with an index and with a generated Content.ggpk, with all and with half of the files replaced. The buttons were looked at in a drawn window of 1000x540. Not tried on a real install."
     },
     {
       "id": "unknown-bytes",

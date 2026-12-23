@@ -22,6 +22,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - Release, `safe-release`: `check.yml` runs `./init.sh` on Windows for every pushed branch. A tag makes a draft with the text from `CHANGELOG.md`, after `scripts/release.cs` compared it with `Version`.
 - App code, `small-screens`: the window opens no larger than the free part of the screen, can be 540 high, and its size is saved once the user changes it (`WindowSize`, `MainWindow.FitToScreen`).
 - App code, `true-log`: a log names the version of the app and of Windows, each stage when it starts (`RunLog.Stages`, flushed to the drive) and the files each patch planned (`PatchResult.Planned`). An error that ends the app gets its own log (`RunLog.Crash`, from `Program`), and the next start says so once. `--data <folder> --crash` tries it in a Debug build. On branch `feature/true-log`.
+- App code, `undone-on-purpose`: the notice about replaced files has the buttons "Apply again" and "Leave it" (`AsksAboutReplaced`). "Leave it" is Restore, and asks first when files are still patched (`InstallCheck.StillPatched`). The render id is `@replaced`. On branch `feature/undone-on-purpose`.
 - App code, `checked-originals`: an original is compared with its hash before it is used (`BackupStore.ReadOriginal`), and a new archive is read back before the game changes (`BackupSession.Commit`). Apply stops on damage; Restore puts back the rest and lists the damaged files as lost.
 - App code, `patched-elsewhere`: Apply adds a small file to the game's index that names the backup (`InstallMark`), and Restore changes it to "restored". `BackupStore.CheckMark` refuses a game whose backup is not in this Windows account, and asks when an older version left no mark.
 - App code, `unknown-bytes`: bytes in PoE Redux's bundles that it did not write are damage, not a game update (`PatchRunner.Decide`). Apply stops; Restore puts the originals back and keeps the backup, and `BackupStore.IsDone` ends that.
@@ -56,6 +57,7 @@ Nothing.
 
 ## Not checked
 
+- `undone-on-purpose` on a copy of a real install: apply, verify in the launcher, start PoeRedux, "Leave it". The notice must be gone at the next start.
 - `effect-presets` in a game: with Safe in Effects and Particles, volatiles, stormcaller runes, elemental circles and chaos projectiles must be visible. Also whether it is still clearly faster than no patch.
 - `partial-result` after an Apply on a real install. `game-check` ran it on both games without writing. How much longer an Apply takes was not measured.
 - `gone-choices` with a real update: apply, let the game update, apply again. Also whether Apply takes noticeably longer: it now looks into the kept folders and at the keys of all stat descriptions.

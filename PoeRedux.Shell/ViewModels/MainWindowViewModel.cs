@@ -32,6 +32,9 @@ public partial class MainWindowViewModel : ObservableObject
     private bool _switchingGame;
     private BackupStore? _backup;
     private Notice? _replacedNotice;
+
+    // From the last check: files that the game replaced, and patched ones that it still loads.
+    private int _replaced, _stillPatched;
     private Task _replacedCheck = Task.CompletedTask;
 
     private readonly GameFinder? _finder;
@@ -129,15 +132,15 @@ public partial class MainWindowViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PathProblem), nameof(ApplyProblem))]
-    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand))]
     public partial string GamePath { get; set; } = "";
 
     [ObservableProperty]
     public partial PatchItemViewModel? Current { get; set; }
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(DeleteBackupCommand), nameof(BrowseCommand))]
-    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(StatusText), nameof(StatusKind))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(BrowseCommand))]
+    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(StatusText), nameof(StatusKind), nameof(AsksAboutReplaced))]
     public partial bool IsBusy { get; set; }
 
     public bool IsIdle => !IsBusy;
@@ -146,10 +149,10 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty] public partial double Progress { get; set; }
     [ObservableProperty] public partial double ProgressMax { get; set; } = 1;
     [ObservableProperty] public partial bool ProgressIsIndeterminate { get; set; }
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind))] public partial Notice? Notice { get; set; }
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(AsksAboutReplaced))] public partial Notice? Notice { get; set; }
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(RestoreCommand), nameof(DeleteBackupCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand))]
     [NotifyPropertyChangedFor(nameof(BackupText), nameof(HasBackup), nameof(StatusText), nameof(StatusKind), nameof(WrongGameText), nameof(SwitchText), nameof(ApplyProblem))]
     public partial int PatchedFiles { get; set; }
 
@@ -182,6 +185,9 @@ public partial class MainWindowViewModel : ObservableObject
         : Notice is { } n ? n.Kind switch { NoticeKind.Warning => "warning", NoticeKind.Error => "error", _ => "success" }
         : LostFiles > 0 || State != InstallState.Known ? "warning" : HasBackup ? "success" : "idle";
 
+    /// <summary>Whether the notice about replaced files shows, with its buttons Apply again and Leave it (UP-1).</summary>
+    public bool AsksAboutReplaced => !IsBusy && _replaced > 0 && Notice is not null && ReferenceEquals(Notice, _replacedNotice);
+
     public int SelectedCount => Items.Count(i => i.IsSelected);
 
     public string ApplyText => SelectedCount switch
@@ -194,7 +200,7 @@ public partial class MainWindowViewModel : ObservableObject
     /// <summary>Why no game file can be opened on this PC, or null when it can. Apply and Restore are off until then.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(PathProblem), nameof(ApplyProblem), nameof(NeedsRuntime), nameof(CanRetryOodle))]
-    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand))]
     public partial OodleProblem? OodleProblem { get; set; }
 
     public bool NeedsRuntime => OodleProblem is { NeedsRuntime: true };
@@ -262,7 +268,7 @@ public partial class MainWindowViewModel : ObservableObject
     /// <summary>Whether the game is patched without a backup in this Windows account, once it was looked at.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(BackupText), nameof(StatusText), nameof(StatusKind), nameof(ApplyProblem))]
-    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand))]
     public partial InstallState State { get; set; }
 
     private DateTime _lookedAt;
@@ -444,6 +450,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if (Notice is not null && (Notice == _replacedNotice || Notice == _foundNotice))
             Notice = null;
+        _replaced = _stillPatched = 0;
         FileGame = null;
         State = InstallState.Known;
         if (PathProblem is null)
@@ -460,7 +467,8 @@ public partial class MainWindowViewModel : ObservableObject
         try
         {
             var changed = File.GetLastWriteTimeUtc(path);
-            var (found, count, fileGame, state) = await Task.Run(() => GameIndex.Check(path, game));
+            var check = await Task.Run(() => GameIndex.Check(path, game));
+            var (found, count, fileGame, state) = check;
             if (!Current())
                 return;
             if (backup is not null || found.Entries.Count > 0)
@@ -480,8 +488,7 @@ public partial class MainWindowViewModel : ObservableObject
             if (state != InstallState.Known && Notice is not null && Notice == _foundNotice)
                 Notice = null;
             if (count > 0 && state == InstallState.Known && CanReplaceNotice())
-                Notice = _replacedNotice = new Notice(NoticeKind.Warning,
-                    $"{(count == 1 ? "1 patched file was" : $"{count:N0} patched files were")} replaced, probably by a game update. Apply again.");
+                ShowReplaced(count, check.StillPatched);
         }
         catch (Exception)
         {
@@ -490,6 +497,13 @@ public partial class MainWindowViewModel : ObservableObject
 
         // What is wrong with a file matters more than that it was found.
         bool CanReplaceNotice() => Notice is null || Notice == _foundNotice;
+    }
+
+    internal void ShowReplaced(int count, int stillPatched)
+    {
+        (_replaced, _stillPatched) = (count, stillPatched);
+        Notice = _replacedNotice = new Notice(NoticeKind.Warning,
+            $"{(count == 1 ? "1 patched file was" : $"{count:N0} patched files were")} replaced, probably by a game update. Apply again.");
     }
 
     private void ChoiceChanged(object? sender, EventArgs e) => SaveSoon();
@@ -796,8 +810,28 @@ public partial class MainWindowViewModel : ObservableObject
             var lost = BackupStore.Find(game, path)?.LostCount ?? 0;
             if (lost > 0)
                 return new Notice(NoticeKind.Warning, $"{text}. {Files(lost)} still patched {(result.FilesDamaged > 0 ? "because the backup is damaged" : "without a backup")}: verify the game files in your launcher");
+            // "Skipped" and "0 files" would sound as if something was left to do (UP-4). Verified files count as neither.
+            if (result.FilesReplacedByGame > 0 || result.FilesRestored == 0)
+                text = "The patches are out of the game" + (result.FilesRestored > 0 ? $". Restored {Files(result.FilesRestored)}" : "");
             return new Notice(NoticeKind.Success, text);
         });
+    }
+
+    public static string LeaveItQuestion(int files) =>
+        $"{Files(files)} {(files == 1 ? "is" : "are")} still patched. PoeRedux puts the originals back. Files that were replaced stay as they are now.";
+
+    /// <summary>
+    /// The user wants the game without the patches, as after verifying its files to be rid of them. Restore does that: what the
+    /// game replaced stays, and the backup goes, so that nothing asks again (UP-2).
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanRestore))]
+    private async Task LeaveItAsync()
+    {
+        // Restore asks by itself when the list was rebuilt.
+        if (_stillPatched > 0 && _backup?.Repair != BackupRepair.Rebuilt
+            && (Window is null || !await Window.ConfirmAsync("Take the patches out?", LeaveItQuestion(_stillPatched), "Restore them", "Cancel")))
+            return;
+        await RestoreAsync();
     }
 
     private bool CanDeleteBackup() => !IsBusy && HasBackup;
