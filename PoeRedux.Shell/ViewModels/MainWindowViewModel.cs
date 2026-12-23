@@ -758,7 +758,7 @@ public partial class MainWindowViewModel : ObservableObject
             {
                 preflight.BeforeOpening();
                 return GameIndex.Use(path, parsePaths: true,
-                    index => PatchRunner.Run(index, patches, OpenBackup(log, game, path, index), progress, notPatched, preflight));
+                    index => PatchRunner.Run(index, patches, OpenBackup(log, game, path, index), progress, notPatched, preflight, Stopping));
             });
             PatchResult result;
             try
@@ -813,7 +813,7 @@ public partial class MainWindowViewModel : ObservableObject
             SaveSettings();
             finished = true;
             return AppliedNotice(patches, result);
-        });
+        }, stoppable: true);
         return finished;
     }
 
@@ -984,7 +984,7 @@ public partial class MainWindowViewModel : ObservableObject
             var result = await Task.Run(() =>
             {
                 preflight.BeforeOpening();
-                return GameIndex.Use(path, parsePaths: false, index => PatchRunner.Restore(index, OpenBackup(log, game, path, index), progress, preflight));
+                return GameIndex.Use(path, parsePaths: false, index => PatchRunner.Restore(index, OpenBackup(log, game, path, index), progress, preflight, Stopping));
             });
             log.Line($"result: restored {result.FilesRestored}, replaced by game {result.FilesReplacedByGame}, damaged in the backup {result.FilesDamaged}");
             LogUnknown(log, result.UnknownFiles ?? []);
@@ -1007,7 +1007,7 @@ public partial class MainWindowViewModel : ObservableObject
             if (result.FilesReplacedByGame > 0 || result.FilesRestored == 0)
                 text = "The patches are out of the game" + (result.FilesRestored > 0 ? $". Restored {Files(result.FilesRestored)}" : "");
             return new Notice(NoticeKind.Success, text);
-        });
+        }, stoppable: true);
         return finished;
     }
 
@@ -1260,8 +1260,10 @@ public partial class MainWindowViewModel : ObservableObject
             Window?.Open(_updateUrl);
     }
 
-    private async Task RunAsync(RunLog log, Func<IProgress<PatchProgress>, Task<Notice>> work)
+    /// <param name="stoppable">Whether <paramref name="work"/> uses <see cref="Stopping"/>.</param>
+    private async Task RunAsync(RunLog log, Func<IProgress<PatchProgress>, Task<Notice>> work, bool stoppable = false)
     {
+        BeginRun(stoppable);
         IsBusy = true;
         var game = Game;
         _results.Remove(game);
@@ -1282,6 +1284,11 @@ public partial class MainWindowViewModel : ObservableObject
             await Task.WhenAll(Items.Select(i => i.Settings.Reading)); // and so does this
             log.Stage("opening the game file");
             Notice = await work(progress);
+        }
+        catch (OperationCanceledException) when (Stopping.IsCancellationRequested)
+        {
+            log.Line("stopped");
+            Notice = new Notice(NoticeKind.Success, StoppedText);
         }
         catch (InvalidOperationException e) when (e is PreflightException or LostBackupException or OtherPathException or DamagedBackupException or DamagedGameException or WrongGameException or PatchedElsewhereException)
         {
@@ -1309,6 +1316,7 @@ public partial class MainWindowViewModel : ObservableObject
             Stage = "";
             RefreshBackup();
             RefreshWaiting();
+            EndRun();
         }
     }
 
@@ -1318,6 +1326,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     private void ShowProgress(PatchProgress p)
     {
+        if (!GoesOn(p.Stage))
+            return;
         ProgressIsIndeterminate = p.Total == 0;
         ProgressMax = Math.Max(p.Total, 1);
         Progress = p.Done;

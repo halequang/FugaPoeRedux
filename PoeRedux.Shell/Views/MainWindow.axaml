@@ -318,7 +318,10 @@
             <TextBlock Text="Restore original" />
           </StackPanel>
         </Button>
-        <Button Grid.Column="5" Classes.primary="{Binding ApplyHighlighted}" Margin="6,0,0,0" VerticalAlignment="Center"
+        <Button Grid.Column="5" Margin="6,0,0,0" MinWidth="108" VerticalAlignment="Center" HorizontalContentAlignment="Center" Content="Cancel"
+                Command="{Binding CancelRunCommand}" IsEnabled="{Binding CanCancel}" IsVisible="{Binding OffersCancel}"
+                ToolTip.Tip="{Binding CancelTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding CancelTip}" />
+        <Button Grid.Column="5" IsVisible="{Binding !OffersCancel}" Classes.primary="{Binding ApplyHighlighted}" Margin="6,0,0,0" VerticalAlignment="Center"
                 Content="{Binding ApplyText}" Command="{Binding ApplyCommand}"
                 HotKey="Ctrl+Enter" ToolTip.Tip="{Binding ApplyTip}" ToolTip.ShowOnDisabled="True"
                 AutomationProperties.HelpText="{Binding ApplyTip}" />

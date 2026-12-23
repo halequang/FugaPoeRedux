@@ -157,6 +157,13 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 
 **Check first.** CA-2 is tested for `_.index.bin` only. `Content.ggpk` writes into the game's one file as it goes, so its behavior must be tested before Cancel is offered there.
 
+**Built** on 2026-12-23. What was checked first: a stopped run leaves every file in a generated `Content.ggpk` as it was too, and stopping again and again does not make it grow. Choices made while building it:
+- The run can be stopped until the archive with the new originals has its final name. From there it goes on to its end, and the result says what was applied.
+- Cancel does nothing for the first 0.6 seconds, because the second click of a double click on Apply would land on it.
+- Restore can be stopped too. "Remove PoeRedux's files" cannot: it restores several installs one after the other, and "no game file was changed" would not be true.
+- A stopped round of `find-bad-patch` is offered again.
+- On a generated game with 40,000 files, a run stopped in less than 0.3 seconds in every stage. Opening a real index and reading its paths cannot be interrupted, and how long that takes was not measured.
+
 ### `settings-recovery`: say when settings were lost
 
 **As** a player whose settings file was damaged, **I want** to be told, **so that** I do not apply defaults by mistake.

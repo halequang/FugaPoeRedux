@@ -950,8 +950,10 @@ public sealed class BackupSession : IDisposable
     /// <summary>Finishes the archive, reads every original back, and gives it its final name.</summary>
     /// <returns>Whether an archive was written.</returns>
     /// <exception cref="InvalidDataException">The archive does not hold what was put into it. It is deleted.</exception>
-    public bool Commit()
+    /// <exception cref="OperationCanceledException">It was stopped before the archive had its final name. It is deleted.</exception>
+    public bool Commit(CancellationToken stop = default)
     {
+        stop.ThrowIfCancellationRequested();
         if (_finished)
             return false;
         if (_zip is null)
@@ -964,14 +966,14 @@ public sealed class BackupSession : IDisposable
         _zip = null;
         _stream = null;
         Written?.Invoke(_tempPath);
-        ReadBack(); // Dispose deletes the file if this fails
+        ReadBack(stop); // Dispose deletes the file if this fails
         _finished = true;
         BusyFile.Move(_tempPath, ArchivePath, overwrite: false, BusyFile.RunPatience);
         return true;
     }
 
     // On several threads: with all patches on there are tens of thousands of originals. Each has its own reader.
-    private void ReadBack()
+    private void ReadBack(CancellationToken stop)
     {
         var good = 0;
         try
@@ -981,12 +983,15 @@ public sealed class BackupSession : IDisposable
                 using var zip = ZipFile.OpenRead(_tempPath);
                 foreach (var (path, hash) in chunk)
                 {
+                    stop.ThrowIfCancellationRequested();
                     if (BackupStore.Hash(BackupStore.Read(zip, path)) == hash)
                         Interlocked.Increment(ref good);
                 }
             });
         }
         catch (AggregateException e) when (e.InnerExceptions.All(BackupStore.IsDamage)) { /* counted as not good */ }
+        catch (AggregateException) when (stop.IsCancellationRequested) { }
+        stop.ThrowIfCancellationRequested();
         if (good != _added.Count)
             throw new InvalidDataException("The new backup could not be read back, so no game file was changed. Check the drive that holds it.");
     }

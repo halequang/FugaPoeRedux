@@ -46,6 +46,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `full-result`: `Notice` holds the paragraph, a short text and the details (`Notice.Of`). `MainWindow.FitStatus` measures if the paragraph fits. New results should give their warnings as things to `Notice.Of`, not in one string.
 - App code, `backup-check`: `BackupStore.MissingCount` tells at the start that archives are not there, and `BackupCheck.Run` compares every original. `BackupEntry.Missing` counts as lost, but the list keeps the name of the archive.
 - App code, `find-bad-patch`: `PatchSearch` decides what to try next and is saved in `GameSettings.Search`; `MainWindowViewModel.Search.cs` runs the rounds as ordinary Apply and Restore, and `SearchBar` asks. The `--render` id `@find` draws it.
+- App code, `cancel-apply`: `PatchRunner.Run` and `Restore` take a token that works until `BackupSession.Commit` has renamed the archive; `MainWindowViewModel.Cancel.cs` has the button and `StopRunAsync`, which closing the window uses. The `--render` id `@busy` draws it.
 - `player-questions`: README section "Questions", opened from the menu … (`QuestionsPage`). The link goes to the repository of the releases, which has the section only after this is merged there.
 - App code, `patient-files`: PoeRedux's own files are tried again while another program holds them (`BusyFile`): 2 s for the backup list and a new archive, 0.3 s for the settings and for deleting. Two sessions built this at the same time; `BusyFile` was kept and `PatientFile` dropped. Merged into `main`.
 - App code, `backup-repair`: a damaged `poeN.backup.json` is kept as `.damaged`; the store uses `.previous` (written by each save) or rebuilds entries from the archives with the hashes of their originals (`BackupEntry.Rebuilt`), which `BackupStore.ResolveRebuilt` checks against the game at the start of each run. The window asks before a Restore from a rebuilt list.
@@ -71,6 +72,7 @@ Nothing.
 
 ## Not checked
 
+- `cancel-apply` on a real game: Cancel must answer within 2 seconds, also while the index is read. And close the window during an Apply: it asks, stops and closes.
 - `leave-clean` with a copy of a real install, and with the release exe.
 - `find-bad-patch` in a real game: play one search to the end, with any patch as the "bad" one.
 - `hide-only` in a game: hide one skill in Effects and Particles, such as `metadata/effects/spells/shock_nova`, and look that it is gone and nothing else is. Only then can it become a ready-made entry (HO-6).

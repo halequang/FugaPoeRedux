@@ -44,7 +44,7 @@ internal sealed class PatchIndex : LibBundle3.Index
 
     // FileRecord.Write appends after the last live offset. Rebuild touched bundles instead,
     // keeping their old files on disk until the new index has been flushed.
-    public void PrepareWrites(IEnumerable<FileRecord> changes)
+    public void PrepareWrites(IEnumerable<FileRecord> changes, CancellationToken stop = default)
     {
         var replacing = changes.ToHashSet();
         var writable = CustomBundles(this);
@@ -65,7 +65,11 @@ internal sealed class PatchIndex : LibBundle3.Index
                 continue;
             using var source = bundleFactory.GetBundle(old);
             // One read per file would decompress a whole chunk for each of them.
-            PatchRunner.ReadRanges(source, keep, (i, content) => keep[i].Write(content));
+            PatchRunner.ReadRanges(source, keep, (i, content) =>
+            {
+                stop.ThrowIfCancellationRequested();
+                keep[i].Write(content);
+            });
         }
     }
 

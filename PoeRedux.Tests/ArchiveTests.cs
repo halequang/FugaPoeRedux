@@ -92,6 +92,12 @@ public sealed class FindBadPatchTestsInGgpk : FindBadPatchTests, IDisposable
     public void Dispose() => AsArchive = false;
 }
 
+public sealed class CancelTestsInGgpk : CancelTests, IDisposable
+{
+    public CancelTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}
+
 /// <summary>What only an archive can get wrong.</summary>
 public sealed class ArchiveTests : IDisposable
 {

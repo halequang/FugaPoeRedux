@@ -49,7 +49,7 @@ PoeRedux is not signed, so Windows does not know who made it:
 
 1. Choose **PoE 1** or **PoE 2** at the top. PoeRedux looks for the game in Steam, Epic and the standalone client, and lists the installs if there are several. If it finds none, choose the game file with **Browse**: `Content.ggpk` in the standalone client's folder, or `Bundles2\_.index.bin` in a Steam or Epic install. If the file is from the other game, PoeRedux says so and offers to switch.
 2. Turn on the patches you want. **All on** above a column turns on, or off, the whole column. It never turns on Black Screen, which is experimental.
-3. Close the game and click **Apply**.
+3. Close the game and click **Apply**. While it works, **Cancel** stands in its place: it stops and leaves the game as it was before.
 
 Apply always starts from the original files: a patch you turn off gets its files back on the next Apply, and changing a setting does not stack on the earlier result. A game update replaces patched files, so apply again after each update. When PoeRedux opens and finds that patched files were replaced, the status bar says so.
 
