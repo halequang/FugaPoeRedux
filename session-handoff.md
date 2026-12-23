@@ -33,6 +33,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `undo-reset`: after Reset the button says "Undo reset" until another change (`SettingsViewModel.ResetText`, `CanReset`). Reset is off at the defaults.
 - App code, `save-choices`: choices are saved 1.5 s after the last change (`MainWindowViewModel.SaveSoon`), `AppSettings.Save` writes only a change, and an unreadable settings file is kept until the player changes something (`AppSettings.WasUnreadable`).
 - Release, `trusted-download`: the release lists the SHA-256 of its exe, and the README says how to check it.
+- App code, `apply-preflight`: before Apply and Restore, `Preflight` checks that the game file is free and the folder can be written (`BeforeOpening`), then in `PatchRunner.Run` that the bundles exist and there is room. Its errors keep Windows' error for the log.
 
 ## In progress
 
@@ -68,6 +69,7 @@ Nothing.
 - `save-choices` with the real app: end it in the Task Manager 3 seconds after a change. Use a copy of `%LOCALAPPDATA%\PoeRedux`, never the real one.
 - `undo-reset`: the Undo reset state was not drawn by `--render` or clicked in a real window.
 - `trusted-download`: `release.yml` with a tag in a test repository, and what SmartScreen really shows.
+- `apply-preflight` with the real game running, for `_.index.bin` and `Content.ggpk`: does the game hold its file so that the first check fires?
 
 ## Next
 

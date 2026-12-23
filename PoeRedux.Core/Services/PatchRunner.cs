@@ -97,9 +97,10 @@ public static class PatchRunner
     /// the backup, unless the game turns out to be damaged. Files whose originals are lost or damaged stay patched, and the backup goes on listing them. Files are found by
     /// path hash, so <paramref name="index"/> needs no parsed paths.
     /// </summary>
-    public static PatchResult Restore(LibBundle3.Index index, BackupStore store, IProgress<PatchProgress>? progress = null)
+    /// <param name="preflight">Checks what is in the way before anything is written, or null to skip them.</param>
+    public static PatchResult Restore(LibBundle3.Index index, BackupStore store, IProgress<PatchProgress>? progress = null, Preflight? preflight = null)
     {
-        var result = Run(index, [], store, progress);
+        var result = Run(index, [], store, progress, preflight: preflight);
         if (result.UnknownFiles is { Count: > 0 })
             return result; // something is wrong with the game, so the originals may be needed again
         if (store.LostCount > 0)
@@ -117,7 +118,10 @@ public static class PatchRunner
     /// <exception cref="MaybePatchedException">With patches: only the user can know if the game is patched. Nothing was written.</exception>
     /// <exception cref="DamagedGameException">With patches: PoE Redux's bundles hold bytes it did not write. Nothing was written.</exception>
     /// <exception cref="DamagedBackupException">With patches: an original in the backup is damaged. Nothing was written.</exception>
-    public static PatchResult Run(LibBundle3.Index index, IReadOnlyList<IPatch> patches, BackupStore store, IProgress<PatchProgress>? progress = null, bool notPatched = false)
+    /// <exception cref="PreflightException">A bundle is missing, or a drive has too little room. Nothing was written.</exception>
+    /// <param name="preflight">Checks what is in the way before anything is written, or null to skip them.</param>
+    public static PatchResult Run(LibBundle3.Index index, IReadOnlyList<IPatch> patches, BackupStore store, IProgress<PatchProgress>? progress = null,
+        bool notPatched = false, Preflight? preflight = null)
     {
         progress?.Report(new(PatchStage.Preparing, 0, 0));
 
@@ -170,6 +174,7 @@ public static class PatchRunner
                     work.Add(new Work(path, record, null));
             }
 
+            preflight?.BundlesExist(work.Select(w => w.Record.BundleRecord.Path));
             ReadAndDecide(work, store, changed, progress);
 
             var unknown = work.Where(w => w.Unknown).Select(w => w.Path).Order(StringComparer.Ordinal).ToList();
@@ -186,6 +191,9 @@ public static class PatchRunner
                 || (w.Outcome == Outcome.Unchanged && !w.HoldsOriginal && store.Find(w.Path) is { IsPatched: true })));
             var mark = MarkToWrite(index, store, patched, writes: toWrite.Count > 0);
             var objects = PrepareObjects(index, store, plan, changed, toWrite, mark, keepAll);
+            // Once the run knows what it writes, and before it writes (AP-3). Added objects are small and count with the game's.
+            preflight?.Room(toWrite.Sum(w => (long)w.Content!.Length) + plan.Objects.Values.Sum(o => (long)o.Content.Length),
+                toWrite.Sum(w => (long)(w.NewOriginal?.Length ?? 0)));
             using var session = store.BeginSession();
             for (var i = 0; i < toWrite.Count; i++)
             {
