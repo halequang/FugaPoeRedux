@@ -14,7 +14,7 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 | 2 | `trusted-download`, `game-check` | Before the next release. `start-check` is built and needs a try on a clean Windows, `small-screens` on a small one, and `safe-release` in a test repository |
 | 3 | `find-game`: built, needs a look on a PC with each launcher | The most reported problem: #10, #14, #32, #42 |
 | 4 | `keep-together`: built, needs the count for PoE 1 and a look in the game. `delirium-own-switch`, then `effect-presets`, `corpse-boss-revive`, `gone-choices` | Players die to what they cannot see: #71, #74. The first three change the same lists. `effect-presets` and `corpse-boss-revive` need the owner to play: the test for `corpse-boss-revive` is in its section |
-| 5 | `right-advice` with `security-block`, then `apply-preflight` | Errors that do not say what to do. They share their texts, and a rule with `one-bad-patch` |
+| 5 | `right-advice`: built. `security-block`, then `apply-preflight` | Errors that do not say what to do. They share their texts, and a rule with `one-bad-patch` |
 | 6 | `undo-reset`, then `save-choices` | In this order: once choices are saved at once, a wrong Reset is too |
 | 7 | `one-window` | Small, and `quick-apply` needs it |
 
@@ -501,6 +501,11 @@ Restoring as PoE 2 first and PoE 1 second does return `a`, but nothing tells the
 - **RA-4** The exception text goes to the log. The status bar shows it only for RA-3.
 
 **Accepted when** each cause in RA-2, made on purpose in a test, gives its own step, and none of them mentions closing the game.
+
+**Built** on 2026-12-23 (`ErrorAdvice`). Choices made while building it:
+- Which error each fault gives was found by breaking generated installs. A drive that is full was not made: its test uses the Windows error number.
+- A table that is there but cannot be read gets no advice. The likely cause is a new layout after a game update, and verifying the files would not help.
+- An error in the backup's folder gets no advice about the game's folder.
 
 **Relation.** `apply-preflight` finds some of these before a run. This covers the ones that still happen during it, and both should use the same texts. RA-1 is the same rule as OB-6 in `one-bad-patch`: whichever is built first does it.
 

@@ -26,6 +26,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `patched-elsewhere`: Apply adds a small file to the game's index that names the backup (`InstallMark`), and Restore changes it to "restored". `BackupStore.CheckMark` refuses a game whose backup is not in this Windows account, and asks when an older version left no mark.
 - App code, `unknown-bytes`: bytes in PoE Redux's bundles that it did not write are damage, not a game update (`PatchRunner.Decide`). Apply stops; Restore puts the originals back and keeps the backup, and `BackupStore.IsDone` ends that.
 - App code, `keep-together`: Effects and Particles offer to keep a folder in both lists, and a row says when the other patch still hides half of it (`FoldersViewModel.Pair`, `FolderSweepPatch.PartnerId`). The `--render` id `@kept` draws it. Merged into the local `main`, not pushed.
+- App code, `right-advice`: the status bar gives the next step that fits an error (`ErrorAdvice`, `MainWindowViewModel.ErrorNotice`). `security-block` and `apply-preflight` should use the same texts. Merged into the local `main`, not pushed.
 - Everything before that is committed and pushed on branch `feature/backup-per-install`.
 
 ## In progress

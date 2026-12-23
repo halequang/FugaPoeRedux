@@ -682,7 +682,7 @@ public partial class MainWindowViewModel : ObservableObject
             await _replacedCheck; // it has the game file open
             Notice = await work(progress);
         }
-        catch (InvalidOperationException e) when (e is LostBackupException or DamagedBackupException or DamagedGameException or WrongGameException or PatchedElsewhereException)
+        catch (InvalidOperationException e) when (e is LostBackupException or OtherPathException or DamagedBackupException or DamagedGameException or WrongGameException or PatchedElsewhereException)
         {
             log.Line("error: " + e.Message);
             if (e is DamagedGameException damaged)
@@ -696,7 +696,7 @@ public partial class MainWindowViewModel : ObservableObject
         catch (Exception e)
         {
             log.Line("error: " + e);
-            Notice = new Notice(NoticeKind.Error, $"Error: {e.Message} Close the game and retry.");
+            Notice = ErrorNotice(e, GamePath.Trim());
         }
         finally
         {
@@ -705,6 +705,10 @@ public partial class MainWindowViewModel : ObservableObject
             RefreshBackup();
         }
     }
+
+    /// <summary>The status bar line for an error: the next step, or for an unknown cause what failed. The log has the error itself.</summary>
+    public static Notice ErrorNotice(Exception error, string gamePath) => new(NoticeKind.Error,
+        ErrorAdvice.For(error, gamePath) ?? $"Error: {error.Message.TrimEnd().TrimEnd('.')}. The log has the details.");
 
     private void ShowProgress(PatchProgress p)
     {

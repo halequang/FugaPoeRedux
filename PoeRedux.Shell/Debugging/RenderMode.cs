@@ -72,7 +72,7 @@ internal static class RenderMode
                             break;
                         case "@error":
                             vm.PatchedFiles = 0;
-                            vm.Notice = new Notice(NoticeKind.Error, "Error: The process cannot access the file because it is being used by another process. Close the game and retry.");
+                            vm.Notice = new Notice(NoticeKind.Error, ErrorAdvice.NoRight);
                             break;
                         case "@elsewhere":
                             vm.Notice = null;
