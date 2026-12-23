@@ -16,7 +16,7 @@
       "files": ["PoeRedux.Core/Patches/Camera.cs"],
       "status": "unverified",
       "verify": "Enter an area: the starting zoom matches the setting and no scripted camera move plays.",
-      "evidence": "Partial. 2026-12-23, Windows: at zoom 2.4 the view is farther away, and the camera does not move by itself. The owner looked in the standalone PoE 2, with other patches on too, applied by a version after 1.2.4. PoE 1 was not looked at. No other zoom was tried. Later that day the owner looked again in round 1 of play-check.md in PoE 2, with the build of 2de4f30, and reported all eight patches of the round as right."
+      "evidence": "Partial. 2026-12-23, Windows: at zoom 2.4 the view is farther away, and the camera does not move by itself. The owner looked in the standalone PoE 2, with other patches on too, applied by a version after 1.2.4. PoE 1 was not looked at. No other zoom was tried. Later that day the owner looked again in PoE 2 and reported all eight patches of round 1 of play-check.md as right. The game file was last changed at 09:45 that day, so an earlier version had patched it, with other patches on too, and not the build of 2de4f30 as first noted here."
     },
     {
       "id": "minimap",
@@ -26,7 +26,7 @@
       "files": ["PoeRedux.Core/Patches/Minimap.cs"],
       "status": "unverified",
       "verify": "Enter a new area: the whole layout shows at once, with the chosen boundary, floor and edge colors.",
-      "evidence": "Partial. 2026-12-23, Windows: the whole layout shows at once in a new area. The owner looked in the standalone PoE 2, with other patches on too, applied by a version after 1.2.4. PoE 1 was not looked at. The colors were not checked. Later that day the owner looked again in round 1 of play-check.md in PoE 2, with the build of 2de4f30, and reported all eight patches of the round as right."
+      "evidence": "Partial. 2026-12-23, Windows: the whole layout shows at once in a new area. The owner looked in the standalone PoE 2, with other patches on too, applied by a version after 1.2.4. PoE 1 was not looked at. The colors were not checked. Later that day the owner looked again in PoE 2 and reported all eight patches of round 1 of play-check.md as right. The game file was last changed at 09:45 that day, so an earlier version had patched it, with other patches on too, and not the build of 2de4f30 as first noted here."
     },
     {
       "id": "color-mods",
@@ -36,7 +36,7 @@
       "files": ["PoeRedux.Core/Patches/ColorMods.cs", "PoeRedux.Core/Patches/ModColors/ModLineCatalog.cs", "PoeRedux.Core/Patches/ModColors/ModColorDefaults.cs"],
       "status": "unverified",
       "verify": "Hover a map or waystone with an enabled mod: the line has its group's color. The panel lists lines read from the installed game.",
-      "evidence": "Partial. 2026-12-23, Windows: the owner looked in round 1 of play-check.md in PoE 2, with the build of 2de4f30, and reported all eight patches of the round as right. PoE 1 was not looked at."
+      "evidence": "Partial. 2026-12-23, Windows: the owner looked in PoE 2 and reported all eight patches of round 1 of play-check.md as right. The game file was last changed at 09:45 that day, so an earlier version had patched it, with other patches on too, and not the build of 2de4f30 as first noted here. PoE 1 was not looked at."
     },
     {
       "id": "monster-icons",
@@ -46,7 +46,7 @@
       "files": ["PoeRedux.Core/Patches/MonsterIcons.cs", "PoeRedux.Core/Patches/MonsterIcons.Objects.cs"],
       "status": "unverified",
       "verify": "Monsters of each enabled rarity, bosses and chosen objects show their icon, and it goes away when they die or open.",
-      "evidence": "Partial. 2026-12-23, Windows: the owner looked in round 1 of play-check.md in PoE 2, with the build of 2de4f30, and reported all eight patches of the round as right. PoE 1 was not looked at."
+      "evidence": "Partial. 2026-12-23, Windows: the owner looked in PoE 2 and reported all eight patches of round 1 of play-check.md as right. The game file was last changed at 09:45 that day, so an earlier version had patched it, with other patches on too, and not the build of 2de4f30 as first noted here. PoE 1 was not looked at."
     },
     {
       "id": "unique-items",
@@ -56,7 +56,7 @@
       "files": ["PoeRedux.Core/Patches/UniqueItems.cs"],
       "status": "unverified",
       "verify": "Drop a selected unique: its name and icon show on the minimap until pickup.",
-      "evidence": "Partial. 2026-12-23, Windows: the owner looked in round 1 of play-check.md in PoE 2, with the build of 2de4f30, and reported all eight patches of the round as right. PoE 1 was not looked at."
+      "evidence": "Partial. 2026-12-23, Windows: the owner looked in PoE 2 and reported all eight patches of round 1 of play-check.md as right. The game file was last changed at 09:45 that day, so an earlier version had patched it, with other patches on too, and not the build of 2de4f30 as first noted here. PoE 1 was not looked at."
     },
     {
       "id": "atlas-fog",
@@ -64,9 +64,9 @@
       "name": "Atlas Fog",
       "games": ["PoE2"],
       "files": ["PoeRedux.Core/Patches/AtlasFog.cs"],
-      "status": "passing",
+      "status": "unverified",
       "verify": "Open the Atlas: no fog hides it.",
-      "evidence": "2026-12-23, Windows: the owner looked in round 1 of play-check.md in PoE 2, with the build of 2de4f30, and reported all eight patches of the round as right. The patch is only for PoE 2."
+      "evidence": "Partial. 2026-12-23, Windows: the owner looked in PoE 2 and reported all eight patches of round 1 of play-check.md as right. The game file was last changed at 09:45 that day, so an earlier version had patched it, with other patches on too, and not the build of 2de4f30 as first noted here. The patch is only for PoE 2."
     },
     {
       "id": "monster-hp",
@@ -76,7 +76,7 @@
       "files": ["PoeRedux.Core/Patches/MonsterHP.cs"],
       "status": "unverified",
       "verify": "Every monster has a life bar before it is hit.",
-      "evidence": "Partial. 2026-12-23, Windows: monsters have a life bar before they are hit. The owner looked in the standalone PoE 2, with other patches on too, applied by a version after 1.2.4. PoE 1 was not looked at. Later that day the owner looked again in round 1 of play-check.md in PoE 2, with the build of 2de4f30, and reported all eight patches of the round as right."
+      "evidence": "Partial. 2026-12-23, Windows: monsters have a life bar before they are hit. The owner looked in the standalone PoE 2, with other patches on too, applied by a version after 1.2.4. PoE 1 was not looked at. Later that day the owner looked again in PoE 2 and reported all eight patches of round 1 of play-check.md as right. The game file was last changed at 09:45 that day, so an earlier version had patched it, with other patches on too, and not the build of 2de4f30 as first noted here."
     },
     {
       "id": "environment",
@@ -86,7 +86,7 @@
       "files": ["PoeRedux.Core/Patches/EnvironmentLayers.cs"],
       "status": "unverified",
       "verify": "Visit a foggy and a rainy area: each layer switched on in the panel is gone, each one switched off stays.",
-      "evidence": "Partial. 2026-12-23, Windows: the owner looked in round 2 of play-check.md in PoE 2, with the build of 2de4f30, and reported all three patches of the round as right. PoE 1 was not looked at."
+      "evidence": "Partial. 2026-12-23, Windows: the owner looked in PoE 2 and reported all three patches of round 2 of play-check.md as right. The game file was last changed at 09:45 that day, so an earlier version had patched it, with other patches on too, and not the build of 2de4f30 as first noted here. PoE 1 was not looked at."
     },
     {
       "id": "light",
@@ -106,7 +106,7 @@
       "files": ["PoeRedux.Core/Patches/Shadow.cs"],
       "status": "unverified",
       "verify": "Nothing casts a shadow.",
-      "evidence": "Partial. 2026-12-23, Windows: the owner looked in round 2 of play-check.md in PoE 2, with the build of 2de4f30, and reported all three patches of the round as right. PoE 1 was not looked at."
+      "evidence": "Partial. 2026-12-23, Windows: the owner looked in PoE 2 and reported all three patches of round 2 of play-check.md as right. The game file was last changed at 09:45 that day, so an earlier version had patched it, with other patches on too, and not the build of 2de4f30 as first noted here. PoE 1 was not looked at."
     },
     {
       "id": "post-process",
@@ -136,7 +136,7 @@
       "files": ["PoeRedux.Core/Patches/Corpse.cs"],
       "status": "unverified",
       "verify": "Bodies vanish about a second after death, and a revived monster is visible again.",
-      "evidence": "Partial. 2026-12-23, Windows: the owner looked in round 2 of play-check.md in PoE 2, with the build of 2de4f30, and reported all three patches of the round as right. PoE 1 was not looked at."
+      "evidence": "Partial. 2026-12-23, Windows: the owner looked in PoE 2 and reported all three patches of round 2 of play-check.md as right. The game file was last changed at 09:45 that day, so an earlier version had patched it, with other patches on too, and not the build of 2de4f30 as first noted here. PoE 1 was not looked at."
     },
     {
       "id": "particles",
@@ -176,7 +176,7 @@
       "files": ["PoeRedux.Core/Patches/LoadingScreen.cs"],
       "status": "unverified",
       "verify": "Change area: no picture, tip or area name.",
-      "evidence": "Partial. 2026-12-23, Windows: the owner looked in round 1 of play-check.md in PoE 2, with the build of 2de4f30, and reported all eight patches of the round as right. PoE 1 was not looked at."
+      "evidence": "Partial. 2026-12-23, Windows: the owner looked in PoE 2 and reported all eight patches of round 1 of play-check.md as right. The game file was last changed at 09:45 that day, so an earlier version had patched it, with other patches on too, and not the build of 2de4f30 as first noted here. PoE 1 was not looked at."
     },
     {
       "id": "black-screen",

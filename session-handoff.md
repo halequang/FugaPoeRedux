@@ -103,7 +103,7 @@ Nothing.
 - `lost-backup-guard` on a real install: Delete backup, Apply, verify in the launcher, Apply.
 - `missing-uniques` on a real install, with a made-up name in the settings.
 - `reapply-notice` on a real install. The owner will test it.
-- All 18 patches, and Apply and Restore on a real install: they stay `unverified` until the owner walks through `docs/harness/play-check.md`, PoE 2 first. Seen in PoE 2 on 2026-12-23, outside the rounds: Camera, Minimap, Monster Life Bars and Screen Filters. Rounds 1 and 2 followed that day, with all eleven patches right. Next: rounds 3 to 7, and the Restore at the end.
+- All 18 patches, and Apply and Restore on a real install: they stay `unverified` until the owner walks through `docs/harness/play-check.md`, PoE 2 first. Seen in PoE 2 on 2026-12-23, outside the rounds: Camera, Minimap, Monster Life Bars and Screen Filters. The owner also reported the eleven patches of rounds 1 and 2 as right that day, but on a game that an earlier version had patched at 09:45, with other patches on too. No later build has patched a real game yet. Next: start with round 1, and check that the date of the game file changes with the Apply.
 - On Windows with the real Oodle, all 187 tests passed at c1580fc. See the newest run of `check.yml`.
 - A real `Content.ggpk`. The tests use a small generated one, and cannot tell whether the game accepts a patched one. PoE 2 does (2026-12-23); PoE 1 is open.
 - The release exe was built but not started: that needs Windows.
