@@ -1319,6 +1319,37 @@
       "spec": "docs/product/requirements.md",
       "verify": "First strongboxes on a copy of the game. Then tests for LI-1 to LI-5.",
       "evidence": null
+    },
+    {
+      "id": "play-check",
+      "area": "harness",
+      "name": "One session that proves the patches",
+      "files": [
+        "docs/harness/quality-document.md",
+        "scripts/check.cs"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "18 patches without a recorded look in the game, 2026-12-23",
+      "spec": "docs/product/requirements.md",
+      "verify": "The owner walks through the list for one game. scripts/check.cs fails for a patch that is not in it.",
+      "evidence": null
+    },
+    {
+      "id": "things-to-find",
+      "area": "core",
+      "name": "Show things to find",
+      "files": [
+        "PoeRedux.Core/Patches/Effects.cs",
+        "PoeRedux.Core/Patches/Particles.cs",
+        "PoeRedux.Shell/ViewModels/SettingsViewModels.cs"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "#22, #75, and a count on a real PoE 2 install, 2026-12-23",
+      "spec": "docs/product/requirements.md",
+      "verify": "First the look in the game under Check first. Then tests for TH-1 to TH-6.",
+      "evidence": null
     }
   ]
 }

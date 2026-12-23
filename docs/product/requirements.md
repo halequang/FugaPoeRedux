@@ -1,6 +1,6 @@
 # Requirements
 
-Features that close gaps in how the app works today: six about backups and runs, six about [choosing, a new league and leaving](#part-2-choosing-patches-a-new-league-and-leaving), six about [patches that cannot do their job](#part-3-when-a-patch-cannot-do-its-job), six [around the game file](#part-4-around-the-game-file), and five about [getting the app and understanding it](#part-5-getting-the-app-and-understanding-it). A [last part](#part-6-the-roadmaps-next-features-in-detail) gives rules to four features of the roadmap. What players asked for is in [Part 7](#part-7-what-players-asked-for), and four gaps in the window and its options are in [Part 8](#part-8-seeing-it-reaching-it-and-doing-it-once). [Part 9](#part-9-after-an-update-and-when-something-goes-wrong) is about game updates and finding faults, and [Part 10](#part-10-originals-that-can-be-trusted) about two ways to lose originals without a word. [Part 11](#part-11-the-routine-after-each-update) is about the routine after each update. [Part 13](#part-13-a-kept-effect-that-is-still-hidden) is about kept effects that stay half hidden. What to build first, from all of them, is in [Build order](#build-order). The [roadmap](roadmap.md) starts from what users ask for; this starts from what the app does, checked on 2026-12-22 by running the real code on generated installs or by reading it. Nobody has reported these gaps in the upstream issues that were read, so how often they happen is unknown. [Part 12](#part-12-when-writing-the-game-stops-half-way) has two about a run that stops while the game is written, and [Part 14](#part-14-what-a-real-install-showed) has four from reading a real PoE 2 install. [Part 15](#part-15-knowing-before-it-matters) has five about finding a problem before it costs something. [Part 16](#part-16-what-players-see-in-the-game) has three about what players see in the game.
+Features that close gaps in how the app works today: six about backups and runs, six about [choosing, a new league and leaving](#part-2-choosing-patches-a-new-league-and-leaving), six about [patches that cannot do their job](#part-3-when-a-patch-cannot-do-its-job), six [around the game file](#part-4-around-the-game-file), and five about [getting the app and understanding it](#part-5-getting-the-app-and-understanding-it). A [last part](#part-6-the-roadmaps-next-features-in-detail) gives rules to four features of the roadmap. What players asked for is in [Part 7](#part-7-what-players-asked-for), and four gaps in the window and its options are in [Part 8](#part-8-seeing-it-reaching-it-and-doing-it-once). [Part 9](#part-9-after-an-update-and-when-something-goes-wrong) is about game updates and finding faults, and [Part 10](#part-10-originals-that-can-be-trusted) about two ways to lose originals without a word. [Part 11](#part-11-the-routine-after-each-update) is about the routine after each update. [Part 13](#part-13-a-kept-effect-that-is-still-hidden) is about kept effects that stay half hidden. What to build first, from all of them, is in [Build order](#build-order). The [roadmap](roadmap.md) starts from what users ask for; this starts from what the app does, checked on 2026-12-22 by running the real code on generated installs or by reading it. Nobody has reported these gaps in the upstream issues that were read, so how often they happen is unknown. [Part 12](#part-12-when-writing-the-game-stops-half-way) has two about a run that stops while the game is written, and [Part 14](#part-14-what-a-real-install-showed) has four from reading a real PoE 2 install. [Part 15](#part-15-knowing-before-it-matters) has five about finding a problem before it costs something. [Part 16](#part-16-what-players-see-in-the-game) has three about what players see in the game. [Part 17](#part-17-what-players-look-for-and-proof-that-it-works) has two: what they look for, and one session to prove the patches.
 
 Rules are numbered so that tests can name them. "Install" means one game file: a `Content.ggpk` or an `_.index.bin`.
 
@@ -10,7 +10,7 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 
 | | What | Why now |
 |---|---|---|
-| 1 | **Test the branch on Windows** with copies of real installs | Only the tests have run there, on GitHub. Start with `wrong-game`: with a real file of each game, Apply must be available |
+| 1 | **Test the branch on Windows** with copies of real installs, with the list of `play-check` | Only the tests have run there, on GitHub. Start with `wrong-game`: with a real file of each game, Apply must be available |
 | 2 | `trusted-download`, `game-check` | Before the next release. `start-check` is built and needs a try on a clean Windows, `small-screens` on a small one, and `safe-release` in a test repository |
 | 3 | `find-game`: built, needs a look on a PC with each launcher | The most reported problem: #10, #14, #32, #42 |
 | 4 | `keep-together`, `ground-dangers` and `delirium-own-switch`, then `effect-presets`, `corpse-boss-revive`, `gone-choices` | Players die to what they cannot see: #71, #74. The first four change the same lists. `effect-presets` and `corpse-boss-revive` need the owner to play: the test for `corpse-boss-revive` is in its section |
@@ -1875,6 +1875,74 @@ Three features from the upstream issues, compared with one real PoE 2 install on
 
 ---
 
+## Part 17: what players look for, and proof that it works
+
+Two features, from the files of one real PoE 2 install and from `feature_list.json`, both read on 2026-12-23. PoE 1 was not measured, and nothing here was looked at in the game yet.
+
+| Moment | What happens today | How it was found | Feature |
+|---|---|---|---|
+| A rare item drops, or a shrine is near | With the built-in lists, Effects and Particles empty the files named for rare drops, shrines, quest markers and checkpoints | Measured; #22 and #75 report a portal and a map effect that went missing | `things-to-find` |
+| Someone asks whether a patch works | None of the 18 patches has a recorded look in the game. Each has its own check, so a tester has to put a session together alone | Read | `play-check` |
+
+| | Feature | Can lose something for the player | Size |
+|---|---|---|---|
+| **Next** | `play-check` | No | S |
+| **Next** | `things-to-find` | Yes, a reward | S |
+
+**Recommendation.** Before this part, 62 features were planned and 36 built ones were `unverified`. Do `play-check` before more specs are written: several of them wait for the same look in the game.
+
+### `things-to-find`: see what you are looking for
+
+**As** a player with effects off, **I want** to see drops, shrines and markers, **so that** I do not walk past them.
+
+**Counted.** Files that the built-in lists do not keep:
+
+| What | Folder | Effects | Particles |
+|---|---|---|---|
+| Rare drops | `metadata/effects/misc/rareitem_drop` | 10 | 12 |
+| Shrines | `metadata/shrines` | 61 | 54 |
+| Quest markers | `metadata/effects/misc/quest_indicator` | 9 | 13 |
+| Checkpoints | `metadata/terrain/doodads/checkpoints` | 0 | 30 |
+| Strongboxes | `metadata/effects/environment/chests/strongboxes` | 27 | 12 |
+
+**Rules**
+- **TH-1** Effects and Particles have one option together, "Show things to find". Changing it in one changes it in the other.
+- **TH-2** With it on, both patches keep the folders above, where the game has them.
+- **TH-3** A folder joins the table only after someone saw in the game what it shows. A comment says who, when and in which game.
+- **TH-4** It is built like the option of `ground-dangers`, and stands next to it: its folders are not in the list of kept folders, and a line above the list says that they are kept.
+- **TH-5** It is on for new players and off for those who already use the patch. Missing a drop is not a danger, so EP-9 holds here.
+- **TH-6** The choices of `effect-presets` do not change it.
+
+**Accepted when**
+- *Given* Effects and Particles on and the option on, *when* applied, *then* every file in these folders holds its original.
+- *Given* the option off, *then* the result is the same as today, byte for byte.
+- *Given* settings from 1.2.4, *when* they load, *then* the option is off.
+
+**Check first.** With Effects and Particles on, walk to a shrine, a checkpoint and a strongbox, and drop a rare item. What can be seen anyway leaves the table. The names of the folders do not prove what they draw.
+
+**Limit.** The colors and beams of an item filter are not covered: nobody checked which files draw them. #22 does not say which game it is about, and no folder was found for its portal or for the map effect of #75.
+
+### `play-check`: one session that proves the patches
+
+**As** the owner, **I want** one list to walk through while playing, **so that** a patch is known to work and not only thought to.
+
+**Rules**
+- **PC-1** `docs/harness/play-check.md` has the `verify` texts of the 18 patches, in the order of a session: before the game starts, login and loading, town, one map, Atlas.
+- **PC-2** Each line says what to do, what must be seen, and what it looks like when it fails.
+- **PC-3** Patches that hide each other's result are in separate rounds. Black Screen has its own round, at the end.
+- **PC-4** The looks that planned features wait for are marked in the same list: `ground-dangers`, `things-to-find`, `delirium-own-switch`, `louder-icons` and `corpse-boss-revive`.
+- **PC-5** The session starts with a copy of the game or a backup that was checked, and ends with Restore original.
+- **PC-6** The result goes into `evidence`: date, game, its version, Steam or standalone, and what was seen. Only then is a patch `passing`. A look in one game does not count for the other.
+- **PC-7** `scripts/check.cs` fails when a patch of the catalog is not in the list.
+
+**Accepted when**
+- *Given* the list, *when* the owner walks through it for one game, *then* each of its patches ends as seen, failed or not looked at.
+- *Given* a new patch without a line in the list, *when* `./init.sh` runs, *then* it fails and names the patch.
+
+**Relation.** `game-check` finds out whether a patch still finds its files, without the game. Only `play-check` shows whether the player sees the result.
+
+---
+
 ## For every feature here
 
 - Nothing is sent over the network.
@@ -1896,3 +1964,4 @@ Three features from the upstream issues, compared with one real PoE 2 install on
 9. Should Effects leave the Delirium fog alone, so that only the Delirium switch removes it? `delirium-own-switch` needs a look in the game.
 10. May a developer read the backup list of a real install, without changing it, to check the matches of `recover-originals`?
 11. Should "Show dangerous ground" be on for players who already use Effects? Recommended: they see more after the update, but the ground they could not see can kill them. It would be an exception to EP-9.
+12. Who plays the session of `play-check`, and for which game first? Recommended: PoE 2, because the open questions of Parts 14, 16 and 17 are about it.
