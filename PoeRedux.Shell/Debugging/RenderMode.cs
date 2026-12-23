@@ -82,6 +82,19 @@ internal static class RenderMode
                         case "@runtime":
                             vm.OodleProblem = new OodleProblem("The Visual C++ runtime that PoeRedux needs is missing.", true, new DllNotFoundException());
                             break;
+                        case "@safe":
+                            // The Effects panel on Safe while Particles is still on Clean, then with both on Safe.
+                            var sweeps = vm.Groups.SelectMany(g => g.Items).Where(i => i.Id is "effects" or "particles").ToList();
+                            sweeps.ForEach(i => i.IsSelected = true);
+                            vm.Current = sweeps.Find(i => i.Id == "effects");
+                            var effects = (FoldersViewModel)vm.Current!.Settings;
+                            effects.IsSafe = true;
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-safe-{width}x{height}.png"));
+                            effects.SafeInOtherCommand.Execute(null);
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-safe-both-{width}x{height}.png"));
+                            continue;
                         case "@kept":
                             // The notes of the Effects panel: a folder that only Effects keeps, one just removed, and a typed folder of Particles.
                             var panels = vm.Groups.SelectMany(g => g.Items).Where(i => i.Id is "effects" or "particles").ToList();

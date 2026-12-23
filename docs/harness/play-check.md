@@ -87,6 +87,7 @@ On: Effects, Particles.
 |---|---|---|
 | `ground-dangers` | Burning and shocked ground again | Can you see it? |
 | `things-to-find` | A shrine, a strongbox, a checkpoint, a quest marker and a rare item that drops | Which are as easy to find as in round 1 |
+| `effect-presets` | Set both patches to Safe, apply, and fight rare monsters with volatiles, stormcaller runes or elemental circles | Can you see each of them? Does the game still run clearly better than in round 1? |
 
 ## Round 6: Light
 
@@ -140,6 +141,7 @@ Icons of the game (louder-icons):
 Dangerous ground, round 4 and round 5 (ground-dangers):
 Delirium fog in round 4 (delirium-own-switch):
 Things to find in round 5 (things-to-find):
+Dangers with Safe in round 5 (effect-presets):
 Kulemak (corpse-boss-revive):
 Restore at the end:
 ```
