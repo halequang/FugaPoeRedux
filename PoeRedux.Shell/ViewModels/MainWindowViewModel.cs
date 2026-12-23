@@ -578,8 +578,13 @@ public partial class MainWindowViewModel : ObservableObject
 
         await RunAsync(log, async progress =>
         {
-            Task<PatchResult> Run(bool notPatched) => Task.Run(() => GameIndex.Use(path, parsePaths: true,
-                index => PatchRunner.Run(index, patches, OpenBackup(log, game, path, index), progress, notPatched)));
+            var preflight = new Preflight(path, game, restoring: false, log.Line);
+            Task<PatchResult> Run(bool notPatched) => Task.Run(() =>
+            {
+                preflight.BeforeOpening();
+                return GameIndex.Use(path, parsePaths: true,
+                    index => PatchRunner.Run(index, patches, OpenBackup(log, game, path, index), progress, notPatched, preflight));
+            });
             PatchResult result;
             try
             {
@@ -683,7 +688,12 @@ public partial class MainWindowViewModel : ObservableObject
         log.Line("file: " + path);
         await RunAsync(log, async progress =>
         {
-            var result = await Task.Run(() => GameIndex.Use(path, parsePaths: false, index => PatchRunner.Restore(index, OpenBackup(log, game, path, index), progress)));
+            var preflight = new Preflight(path, game, restoring: true, log.Line);
+            var result = await Task.Run(() =>
+            {
+                preflight.BeforeOpening();
+                return GameIndex.Use(path, parsePaths: false, index => PatchRunner.Restore(index, OpenBackup(log, game, path, index), progress, preflight));
+            });
             log.Line($"result: restored {result.FilesRestored}, replaced by game {result.FilesReplacedByGame}, damaged in the backup {result.FilesDamaged}");
             LogUnknown(log, result.UnknownFiles ?? []);
             var text = $"Restored {Files(result.FilesRestored)}";
@@ -751,9 +761,11 @@ public partial class MainWindowViewModel : ObservableObject
             await _replacedCheck; // it has the game file open
             Notice = await work(progress);
         }
-        catch (InvalidOperationException e) when (e is LostBackupException or OtherPathException or DamagedBackupException or DamagedGameException or WrongGameException or PatchedElsewhereException)
+        catch (InvalidOperationException e) when (e is PreflightException or LostBackupException or OtherPathException or DamagedBackupException or DamagedGameException or WrongGameException or PatchedElsewhereException)
         {
             log.Line("error: " + e.Message);
+            if (e is PreflightException { InnerException: { } cause })
+                log.Line($"error: 0x{cause.HResult:X8} {cause}");
             if (e is DamagedGameException damaged)
                 LogUnknown(log, damaged.Files);
             if (e is WrongGameException { FileGame: { } file })

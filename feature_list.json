@@ -313,12 +313,12 @@
       "area": "core",
       "name": "Checks before Apply",
       "files": ["PoeRedux.Core/Services/PatchRunner.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
-      "status": "planned",
+      "status": "unverified",
       "priority": "next",
       "source": "#69 #70",
       "spec": "docs/product/requirements.md",
       "verify": "A test for each row of AP-1, with no file changed. On Windows, Apply with the game running.",
-      "evidence": null
+      "evidence": "2026-12-23, Windows 11, SDK 10.0.405: PreflightTests (13) pass with ./init.sh. Each row of AP-1 made in a test (a file held open as the game holds it, for _.index.bin and Content.ggpk; a read-only game file; a missing bundle; too little room) gives its message, and the game files and backups are unchanged, with no test file left. AP-3 with one drive for both parts, AP-5, AP-6 and AP-8 too. Not done: Apply with the real game running, and a folder that Windows denies by its rights."
     },
     {
       "id": "league-icons",
@@ -1386,6 +1386,57 @@
       "source": "#5, #36, #44, #60",
       "spec": "docs/product/requirements.md",
       "verify": "After speed-check shows a gain: tests for ME-1 to ME-5, then a crowded map in the game.",
+      "evidence": null
+    },
+    {
+      "id": "one-file-each",
+      "area": "harness",
+      "name": "Features that do not share a file",
+      "files": [
+        "feature_list.json",
+        "docs/product/requirements.md",
+        "scripts/check.cs",
+        "scripts/release.cs"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "35 of the last 40 commits changed the same file, 2026-12-23",
+      "spec": "docs/product/requirements.md",
+      "verify": "A script finds every feature, rule and evidence again after the move. Two test branches that each finish a feature merge without a conflict.",
+      "evidence": null
+    },
+    {
+      "id": "folder-names",
+      "area": "ui",
+      "name": "Kept folders by what they show",
+      "files": [
+        "PoeRedux.Shell/Views/FoldersView.axaml",
+        "PoeRedux.Shell/ViewModels/SettingsViewModels.cs",
+        "PoeRedux.Core/Patches/Effects.cs",
+        "PoeRedux.Core/Patches/Particles.cs"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "#75, and the window with a real PoE 2 file, 2026-12-23",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for FN-1 to FN-7. Then the panels of both games in --render.",
+      "evidence": null
+    },
+    {
+      "id": "open-once",
+      "area": "core",
+      "name": "Read the game file once",
+      "files": [
+        "PoeRedux.Core/Services/GameIndex.cs",
+        "PoeRedux.Shell/ViewModels/ColorModsViewModel.cs",
+        "PoeRedux.Shell/ViewModels/UniqueItemsViewModel.cs",
+        "PoeRedux.Shell/ViewModels/IconPickerViewModel.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "Measured on a real PoE 2 install, 2026-12-23",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for OO-1 to OO-5. Then the time for all three lists on the same PC and file.",
       "evidence": null
     }
   ]

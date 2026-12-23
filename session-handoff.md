@@ -33,8 +33,9 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `undo-reset`: after Reset the button says "Undo reset" until another change (`SettingsViewModel.ResetText`, `CanReset`). Reset is off at the defaults.
 - App code, `save-choices`: choices are saved 1.5 s after the last change (`MainWindowViewModel.SaveSoon`), `AppSettings.Save` writes only a change, and an unreadable settings file is kept until the player changes something (`AppSettings.WasUnreadable`).
 - Release, `trusted-download`: the release lists the SHA-256 of its exe, and the README says how to check it.
-- Harness, `game-check`: `scripts/game-check.cs` runs every patch and switch on a real game file without writing (`GameCheck`). `BackupStore.Peek` finds the originals without changing the backup. Exit code 1 is a failure, 2 means that not everything could be checked. On branch `feature/game-check`, not merged or pushed.
-- App code, `missing-uniques`, MU-6 and MU-7: four uniques made Apply fail when selected. A unique whose model is not in the game is now left out (`UniqueCatalog.WithoutModel`), and a double slash in a model path is read as one. `game-check` passes on both games. On branch `fix/unique-models`, on top of `feature/game-check`, not merged or pushed.
+- Harness, `game-check`: `scripts/game-check.cs` runs every patch and switch on a real game file without writing (`GameCheck`). `BackupStore.Peek` finds the originals without changing the backup. Exit code 1 is a failure, 2 means that not everything could be checked. Merged into `main`.
+- App code, `missing-uniques`, MU-6 and MU-7: four uniques made Apply fail when selected. A unique whose model is not in the game is now left out (`UniqueCatalog.WithoutModel`), and a double slash in a model path is read as one. `game-check` passes on both games. Merged into `main`.
+- App code, `apply-preflight`: before Apply and Restore, `Preflight` checks that the game file is free and the folder can be written (`BeforeOpening`), then in `PatchRunner.Run` that the bundles exist and there is room. Its errors keep Windows' error for the log.
 
 ## In progress
 
@@ -42,6 +43,7 @@ Nothing.
 
 ## Known faults
 
+- Two tests failed once each on Windows in nine full runs on 2026-12-23, because a file just written was in use: `An_archive_in_use_is_not_taken_for_damaged` (`BackupStore.Save`, the rename of the list) and `Nothing_opens_the_game_until_it_works` (`settings.json.tmp`). The cause is not known; a virus scanner is a guess. A player could meet it too: neither place tries again.
 - After a version without `patched-elsewhere` patched a restored game, another Windows account is not warned.
 
 ## Not checked
@@ -71,6 +73,7 @@ Nothing.
 - `save-choices` with the real app: end it in the Task Manager 3 seconds after a change. Use a copy of `%LOCALAPPDATA%\PoeRedux`, never the real one.
 - `undo-reset`: the Undo reset state was not drawn by `--render` or clicked in a real window.
 - `trusted-download`: `release.yml` with a tag in a test repository, and what SmartScreen really shows.
+- `apply-preflight` with the real game running, for `_.index.bin` and `Content.ggpk`: does the game hold its file so that the first check fires?
 
 ## Next
 
