@@ -199,6 +199,22 @@ internal static class RenderMode
                                 Save(window, Path.Combine(outDir, $"{game}-groups-{listId}-{width}x{height}.png"));
                             }
                             continue;
+                        case "@fit":
+                            // Effects before and after the game was asked which folders it has. Needs a real game file, which is only read.
+                            vm.Current = vm.Groups.SelectMany(g => g.Items).Single(i => i.Id == "effects");
+                            vm.Current.IsSelected = true;
+                            var fit = (FoldersViewModel)vm.Current.Settings;
+                            fit.FolderGroups[^1].IsOpen = false;
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-fit-before-{width}x{height}.png"));
+                            fit.CheckCommand.Execute(null);
+                            await fit.Reading;
+                            fit.Missing.IsOpen = true;
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-fit-{width}x{height}.png"));
+                            foreach (var panel in vm.Groups.SelectMany(g => g.Items).Select(i => i.Settings).OfType<FoldersViewModel>())
+                                Console.WriteLine($"{game} {panel.Name}: {panel.KeptCount} shown, {panel.Missing.Count} not in this game");
+                            continue;
                         case "@gone":
                             // Choices that an update removed, in the panels of Effects and Color Mods.
                             foreach (var (patchId, gone) in new[] { ("effects", "metadata/effects/environment/act8"), ("color-mods", "") })
