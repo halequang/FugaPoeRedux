@@ -38,6 +38,7 @@ One section per version, newest first. The release takes the text of its version
 - **Report a problem**: After an error, and in Details, "Copy report" shows a text for a bug report: versions, patches, options and the newest log, without your Windows user name. You read it first, and nothing is sent.
 - **Logs**: The first line names the version of PoeRedux that ran, and the Windows version. It always said 1.0.0.0 before.
 - **Crashes**: If PoeRedux closes because of an error, it saves the error in the Logs folder and says so at the next start. Logs of Apply and Restore now show each step and how many files each patch wanted to change.
+- **Patches undone on purpose**: If you verified the game files to get rid of the patches, click `Leave it` in the notice and the app stops asking. `Apply again` is beside it.
 
 ## 1.2.4
 

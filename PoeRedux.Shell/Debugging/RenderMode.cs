@@ -198,6 +198,11 @@ internal static class RenderMode
                         case "@blocked":
                             vm.OodleProblem = new OodleProblem(ErrorAdvice.MayBeBlocked("oo2core.dll"), false, new DllNotFoundException(), Denied: true);
                             break;
+                        case "@replaced":
+                            // An update replaced most of the patched files.
+                            vm.PatchedFiles = 50732;
+                            vm.ShowReplaced(48210, 2522);
+                            break;
                         case "@busy":
                             vm.Notice = null;
                             vm.IsBusy = true;
