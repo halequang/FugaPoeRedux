@@ -284,6 +284,9 @@
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0" VerticalAlignment="Center">
           <Button Classes="text link" Content="Copy report" ToolTip.Tip="Shows a text for a bug report first" Click="OnReportClick"
                   IsVisible="{Binding CanReport}" />
+          <!-- Beside the report: a run that failed while it wrote offers both. -->
+          <Button Classes="update" Content="Repair the game" Command="{Binding RepairCommand}" IsVisible="{Binding OffersRepair}"
+                  ToolTip.Tip="Finishes what the last run was writing" />
           <Button Classes="update" Content="Get it from Microsoft" Command="{Binding OpenRuntimePageCommand}" IsVisible="{Binding NeedsRuntime}"
                   ToolTip.Tip="Opens Microsoft's page. Install the X64 version." />
           <Button Content="Try again" Command="{Binding RetryOodleCommand}" IsVisible="{Binding CanRetryOodle}" />

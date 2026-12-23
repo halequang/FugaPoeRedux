@@ -7,8 +7,15 @@ using System.Runtime.Intrinsics;
 
 namespace PoeRedux.Services;
 
-internal sealed class PatchArchive(string path) : GGPK(path)
+internal sealed class PatchArchive(string path) : GGPK(new HeldStream(path))
 {
+    /// <summary>Puts all changes since the last call into the file, in a way that <see cref="UnfinishedRun"/> can finish.</summary>
+    public void Commit()
+    {
+        RenewHashes();
+        ((HeldStream)baseStream).Commit();
+    }
+
     public Stream OpenIndex(out IBundleFactory factory)
     {
         if (Root["Bundles2"] is not DirectoryRecord bundles)

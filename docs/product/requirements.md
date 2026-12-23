@@ -1563,10 +1563,10 @@ A file with bytes that PoeRedux did not write counts as replaced by the game tod
 **Rules**
 - **WI-1** For `_.index.bin`, the new index is written to a new file next to it and flushed to the drive. Then it takes the place of the old one in one step.
 - **WI-2** The new bundles are flushed to the drive before that step. The old ones are deleted only after it.
-- **WI-3** `Content.ggpk` is too big to copy. Before its index is written, the old index is saved in the backup folder with the install's path and a hash, and flushed. It is deleted when the run has finished.
-- **WI-4** If the app finds such a saved index at the start, the last run did not finish. Apply and Restore are off, and the notice has one button: "The last run did not finish. Repair the game."
-- **WI-5** Repair writes the saved index back, then checks that every file in the backup list can be read. If that fails, the text says to verify the game files. The backup stays in both cases.
-- **WI-6** Repair does nothing if the game was updated or verified since. The app then deletes the saved index and says nothing.
+- **WI-3** `Content.ggpk` is too big to copy. New bundles go only where the game has nothing yet: free records and past the end. Every other change waits. Before the first of them is written, a journal of all is saved in the backup folder with the install's path and a hash, and flushed. It is deleted when the run has finished.
+- **WI-4** If the app finds a whole journal at the start, the last run did not finish. Apply and Restore are off, and the notice has one button: "The last run did not finish. Repair the game."
+- **WI-5** Repair writes what the journal holds, so the last run is finished, then checks that every file in the backup list can be read. If that fails, the text says to verify the game files. The backup stays in both cases.
+- **WI-6** Repair does nothing if the game was updated or verified since. The app then deletes the journal and says nothing. It knows by the sectors: each must hold its old bytes or its new ones.
 - **WI-7** A file left over from an unfinished run is deleted by the next run that finishes.
 - **WI-8** If the new index cannot take the old one's place, because another program holds it, nothing has changed and the run says so.
 
@@ -1576,9 +1576,11 @@ A file with bytes that PoeRedux did not write counts as replaced by the game tod
 
 **Tried.** With the old index and its bundles put back, Restore gave all 3,000 files their originals. That was `_.index.bin` only.
 
-**Check first.**
-- LibBundle3 writes the index into the file it has open. WI-1 needs it to write somewhere else, and the file must be closed before the swap.
-- In `Content.ggpk` the folder records and free space change too, not only the index. Stop a run at many places in a test and see if the saved index is enough. If not, WI-3 to WI-6 need another plan, and WI-1 and WI-2 can ship alone.
+**Checked** on 2026-12-23, in the source of LibGGPK3 2.7.5.
+- The index can be written to another file: LibBundle3 writes all of it anew and flushes once at the end. The swap happens in that flush.
+- In `Content.ggpk` the old index alone is not enough. A run also moves the record of the index, and changes folder records, the list of free records and the header. So WI-3 to WI-6 use a journal, not a saved index.
+
+**Built** on 2026-12-23. Tests stop the commit before each write, and mix old and new sectors at random. On a generated game with 84,000 files it took no longer than before.
 
 **Relation.** `unknown-bytes` is still needed: it also covers damage that has another cause. `apply-preflight` stops a run on a full drive before it starts, and must count the room for the second index.
 
