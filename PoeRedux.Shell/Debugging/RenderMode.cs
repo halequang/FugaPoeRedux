@@ -100,6 +100,9 @@ internal static class RenderMode
                             await Task.Delay(500);
                             Save(window, Path.Combine(outDir, $"{game}-kept-wrong-list-{width}x{height}.png"));
                             continue;
+                        case "@blocked":
+                            vm.OodleProblem = new OodleProblem(ErrorAdvice.MayBeBlocked("oo2core.dll"), false, new DllNotFoundException(), Denied: true);
+                            break;
                         case "@busy":
                             vm.Notice = null;
                             vm.IsBusy = true;

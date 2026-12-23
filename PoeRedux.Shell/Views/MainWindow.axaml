@@ -207,9 +207,11 @@
           <Grid ColumnDefinitions="*,Auto,Auto" MinHeight="30">
             <TextBlock Classes="title" Text="{Binding Current.Name, FallbackValue=''}" VerticalAlignment="Center"
                        TextTrimming="CharacterEllipsis" />
-            <Button Grid.Column="1" Classes="text link" Content="Reset" VerticalAlignment="Center" Margin="0,0,6,0"
+            <Button Grid.Column="1" Classes="text link" Content="{Binding Current.Settings.ResetText, FallbackValue=Reset}"
+                    VerticalAlignment="Center" Margin="0,0,6,0"
                     Command="{Binding Current.Settings.ResetCommand, FallbackValue={x:Null}}"
-                    IsVisible="{Binding Current.Settings.CanReset, FallbackValue=False}" />
+                    IsEnabled="{Binding Current.Settings.CanReset, FallbackValue=False}"
+                    IsVisible="{Binding Current.Settings.HasSettings, FallbackValue=False}" />
             <ToggleSwitch Grid.Column="2" IsChecked="{Binding Current.IsSelected, FallbackValue=False}"
                           VerticalAlignment="Center"
                           AutomationProperties.Name="{Binding Current.Name, StringFormat='Use {0}', FallbackValue=''}" />
@@ -241,10 +243,10 @@
                      IsIndeterminate="{Binding ProgressIsIndeterminate}" Height="4" MinHeight="4"
                      Foreground="{StaticResource AccentBrush}" />
 
-        <!-- Nothing works without the runtime: where to get it, and a check without a restart. -->
+        <!-- Nothing works without Oodle: where to get a missing runtime, and a check without a restart. -->
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0" VerticalAlignment="Center"
-                    IsVisible="{Binding NeedsRuntime}">
-          <Button Classes="update" Content="Get it from Microsoft" Command="{Binding OpenRuntimePageCommand}"
+                    IsVisible="{Binding CanRetryOodle}">
+          <Button Classes="update" Content="Get it from Microsoft" Command="{Binding OpenRuntimePageCommand}" IsVisible="{Binding NeedsRuntime}"
                   ToolTip.Tip="Opens Microsoft's page. Install the X64 version." />
           <Button Content="Try again" Command="{Binding RetryOodleCommand}" />
         </StackPanel>

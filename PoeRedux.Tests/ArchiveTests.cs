@@ -62,6 +62,12 @@ public sealed class RightAdviceTestsInGgpk : RightAdviceTests, IDisposable
     public void Dispose() => AsArchive = false;
 }
 
+public sealed class SecurityBlockTestsInGgpk : SecurityBlockTests, IDisposable
+{
+    public SecurityBlockTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}
+
 /// <summary>What only an archive can get wrong.</summary>
 public sealed class ArchiveTests : IDisposable
 {

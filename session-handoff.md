@@ -2,7 +2,7 @@
 
 The current state for the next session. Rewrite it each time; git keeps the history.
 
-**Updated:** 2026-12-22, on top of 1883ad3 (app version 1.2.4)
+**Updated:** 2026-12-23, on main after undo-reset and save-choices (app version 1.2.4)
 
 ## State
 
@@ -26,9 +26,13 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `patched-elsewhere`: Apply adds a small file to the game's index that names the backup (`InstallMark`), and Restore changes it to "restored". `BackupStore.CheckMark` refuses a game whose backup is not in this Windows account, and asks when an older version left no mark.
 - App code, `unknown-bytes`: bytes in PoE Redux's bundles that it did not write are damage, not a game update (`PatchRunner.Decide`). Apply stops; Restore puts the originals back and keeps the backup, and `BackupStore.IsDone` ends that.
 - App code, `keep-together`: Effects and Particles offer to keep a folder in both lists, and a row says when the other patch still hides half of it (`FoldersViewModel.Pair`, `FolderSweepPatch.PartnerId`). The `--render` id `@kept` draws it. Merged into `main`.
-- App code, `right-advice`: the status bar gives the next step that fits an error (`ErrorAdvice`, `MainWindowViewModel.ErrorNotice`). `security-block` and `apply-preflight` should use the same texts. Merged into `main`.
+- App code, `right-advice`: the status bar gives the next step that fits an error (`ErrorAdvice`, `MainWindowViewModel.ErrorNotice`). `apply-preflight` should use the same texts. Merged into `main`.
 - App code, `delirium-own-switch`: only the Delirium patch changes its fog files (`Delirium.Files`, in `Excluded` of Effects and Particles). Merged into `main`.
+- App code, `security-block`: errors 225 and 226, and access denied without a visible reason, name a security program as the cause or the possible cause (`ErrorAdvice`, `OodleCheck`). The `--render` id `@blocked` draws it. Merged into `main`.
 - Everything before that is committed and pushed on branch `feature/backup-per-install`.
+- App code, `undo-reset`: after Reset the button says "Undo reset" until another change (`SettingsViewModel.ResetText`, `CanReset`). Reset is off at the defaults.
+- App code, `save-choices`: choices are saved 1.5 s after the last change (`MainWindowViewModel.SaveSoon`), `AppSettings.Save` writes only a change, and an unreadable settings file is kept until the player changes something (`AppSettings.WasUnreadable`).
+- Release, `trusted-download`: the release lists the SHA-256 of its exe, and the README says how to check it.
 
 ## In progress
 
@@ -41,6 +45,7 @@ Nothing.
 ## Not checked
 
 - `delirium-own-switch` in a game: with only Effects on, enter a Delirium mirror. The fog must be there. With Delirium on too, it must be gone.
+- `security-block` with a real security program. The tests deny access with file permissions.
 - `keep-together` in a game: keep a boss folder in Effects with the box on, then look at the boss. The count of particles in the built-in folders is done for PoE 2 and open for PoE 1.
 - `unknown-bytes` with a real index. In the tests the real Oodle did not open a half-written index file, so the test builds one that opens.
 - **`patched-elsewhere`: whether both games start with the extra file `metadata/poeredux/install.ot` in the index.** Every Apply adds it now. Also with two Windows accounts on a copy of a game.
@@ -60,6 +65,9 @@ Nothing.
 - A real `Content.ggpk`. The tests use a small generated one, and cannot tell whether the game accepts a patched one.
 - The release exe was built but not started: that needs Windows.
 - `init.sh` and `cleanup.sh` were run on macOS only, not in Git Bash or on Linux.
+- `save-choices` with the real app: end it in the Task Manager 3 seconds after a change. Use a copy of `%LOCALAPPDATA%\PoeRedux`, never the real one.
+- `undo-reset`: the Undo reset state was not drawn by `--render` or clicked in a real window.
+- `trusted-download`: `release.yml` with a tag in a test repository, and what SmartScreen really shows.
 
 ## Next
 

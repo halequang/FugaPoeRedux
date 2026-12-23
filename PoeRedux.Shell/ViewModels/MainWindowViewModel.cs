@@ -44,6 +44,15 @@ public partial class MainWindowViewModel : ObservableObject
 
     private readonly Func<OodleProblem?> _checkOodle;
 
+    /// <summary>How long after the last change the choices are saved (SC-1). Dragging a color restarts it.</summary>
+    public static TimeSpan SaveDelay { get; set; } = TimeSpan.FromSeconds(1.5);
+
+    private readonly Timer _saveTimer;
+    private readonly SynchronizationContext? _ui = SynchronizationContext.Current;
+    private bool _savePending;
+    private bool _playerChanged;
+    private bool _saveProblemShown;
+
     public MainWindowViewModel() : this(checkForUpdate: true, GameFinder.Current) { }
 
     /// <param name="finder">Looks for the game file when there is none, or null to never look.</param>
@@ -51,6 +60,7 @@ public partial class MainWindowViewModel : ObservableObject
     public MainWindowViewModel(bool checkForUpdate, GameFinder? finder = null, Func<OodleProblem?>? checkOodle = null)
     {
         _finder = finder;
+        _saveTimer = new Timer(_ => { if (_ui is null) SavePendingNow(); else _ui.Post(_ => SavePendingNow(), null); });
         // Before anything opens a game file.
         _checkOodle = checkOodle ?? OodleCheck.Run;
         CheckOodle();
@@ -166,11 +176,14 @@ public partial class MainWindowViewModel : ObservableObject
 
     /// <summary>Why no game file can be opened on this PC, or null when it can. Apply and Restore are off until then.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(PathProblem), nameof(ApplyProblem), nameof(NeedsRuntime))]
+    [NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(PathProblem), nameof(ApplyProblem), nameof(NeedsRuntime), nameof(CanRetryOodle))]
     [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand))]
     public partial OodleProblem? OodleProblem { get; set; }
 
     public bool NeedsRuntime => OodleProblem is { NeedsRuntime: true };
+
+    /// <summary>Whether the user can solve it while the app is open.</summary>
+    public bool CanRetryOodle => OodleProblem is { NeedsRuntime: true } or { Denied: true };
 
     private void CheckOodle()
     {
@@ -179,13 +192,14 @@ public partial class MainWindowViewModel : ObservableObject
             return;
         using var log = RunLog.Start("start", _settings.Game.ToString());
         log.Line(OodleProblem.Text);
+        log.Line("looked for oo2core.dll in: " + OodleCheck.Folders);
         log.Line("error: " + OodleProblem.Error);
     }
 
     [RelayCommand]
     private void OpenRuntimePage() => Window?.Open(OodleCheck.RuntimePage);
 
-    /// <summary>Checks again, for a user who installed the runtime while the app was open.</summary>
+    /// <summary>Checks again, for a user who installed the runtime or allowed the file while the app was open.</summary>
     [RelayCommand]
     private void RetryOodle()
     {
@@ -195,6 +209,8 @@ public partial class MainWindowViewModel : ObservableObject
             // The same text again would look as if the button did nothing.
             if (problem.NeedsRuntime)
                 OodleProblem = problem with { Text = "The Visual C++ runtime is still missing. Install the X64 version." };
+            else if (problem.Denied)
+                OodleProblem = problem with { Text = "Still blocked. " + problem.Text };
             return;
         }
         LoadCurrentSettings();
@@ -274,7 +290,10 @@ public partial class MainWindowViewModel : ObservableObject
         saved.ApplyTo(_patches);
 
         foreach (var item in Items)
+        {
             item.PropertyChanged -= ItemChanged;
+            item.Settings.Changed -= ChoiceChanged;
+        }
         Groups.Clear();
         var icons = new IconCatalog(game);
         foreach (var group in _patches.GroupBy(PatchGroupViewModel.ColumnOf).OrderBy(g => g.Key))
@@ -287,7 +306,10 @@ public partial class MainWindowViewModel : ObservableObject
         }
         FoldersViewModel.Pair(Items.Select(i => i.Settings));
         foreach (var item in Items)
+        {
             item.PropertyChanged += ItemChanged;
+            item.Settings.Changed += ChoiceChanged;
+        }
 
         GamePath = _ownPath = saved.Path;
         Current = Items.FirstOrDefault();
@@ -359,7 +381,10 @@ public partial class MainWindowViewModel : ObservableObject
     private void ItemChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(PatchItemViewModel.IsSelected))
+        {
             OnSelectionChanged();
+            SaveSoon();
+        }
         else if (e.PropertyName == nameof(PatchItemViewModel.IsCurrent) && sender is PatchItemViewModel { IsCurrent: true } item)
             Current = item;
     }
@@ -450,13 +475,56 @@ public partial class MainWindowViewModel : ObservableObject
         bool CanReplaceNotice() => Notice is null || Notice == _foundNotice;
     }
 
+    private void ChoiceChanged(object? sender, EventArgs e) => SaveSoon();
+
+    /// <summary>Saves the choices once no change came for <see cref="SaveDelay"/>, so a crash does not cost them (SC-1).</summary>
+    public void SaveSoon()
+    {
+        if (_switchingGame)
+            return;
+        _playerChanged = true;
+        _savePending = true;
+        _saveTimer.Change(SaveDelay, Timeout.InfiniteTimeSpan);
+    }
+
+    /// <summary>Whether a change waits for <see cref="SaveDelay"/> to pass.</summary>
+    public bool SavePending => _savePending;
+
+    /// <summary>Saves a change that still waits; the timer calls it, and tests do.</summary>
+    public void SavePendingNow()
+    {
+        if (!_savePending)
+            return;
+        // Apply saves before its run, and reads the choices then; a save half way would only repeat that.
+        if (IsBusy)
+        {
+            _saveTimer.Change(SaveDelay, Timeout.InfiniteTimeSpan);
+            return;
+        }
+        SaveSettings();
+    }
+
+    /// <summary>Takes the choices from the window and writes them when they changed (SC-2).</summary>
     public void SaveSettings()
     {
+        _savePending = false;
+        _saveTimer.Change(Timeout.Infinite, Timeout.Infinite);
         var saved = _settings.For(Game);
         saved.Path = GamePath.Trim();
         saved.CaptureFrom(_patches, Items.Where(i => i.IsSelected).Select(i => i.Id));
+        // Choices that were only out of reach at the start stay in the file until the player makes new ones (SC-5).
+        if (_settings.WasUnreadable && !_playerChanged)
+            return;
         try { _settings.Save(); }
-        catch (IOException) { /* settings are a convenience; never block the user on them */ }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Settings are a convenience: never stop Apply or the close for them, and say so once (SC-3).
+            // A run's own result comes first; the next save says it.
+            if (_saveProblemShown || IsBusy || Notice is not (null or { Kind: NoticeKind.Success }))
+                return;
+            _saveProblemShown = true;
+            Notice = new Notice(NoticeKind.Warning, "Your choices cannot be saved: " + e.Message);
+        }
     }
 
     partial void OnGamePathChanged(string value)
@@ -465,6 +533,7 @@ public partial class MainWindowViewModel : ObservableObject
             return;
         if (!NeedsFile)
             Installs = [];
+        SaveSoon();
         LoadCurrentSettings();
         RefreshBackup();
         CheckReplaced();
@@ -695,7 +764,7 @@ public partial class MainWindowViewModel : ObservableObject
         }
         catch (Exception e)
         {
-            log.Line("error: " + e);
+            log.Line($"error: 0x{e.HResult:X8} {e}");
             Notice = ErrorNotice(e, GamePath.Trim());
         }
         finally

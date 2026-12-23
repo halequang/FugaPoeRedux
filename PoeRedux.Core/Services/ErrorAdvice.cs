@@ -3,7 +3,7 @@ using LibGGPK3;
 namespace PoeRedux.Services;
 
 /// <summary>
-/// What a player can do about an error that stopped an Apply or a Restore. The RA rules are in docs/product/requirements.md.
+/// What a player can do about an error that stopped an Apply or a Restore. The RA and SB rules are in docs/product/requirements.md.
 /// Only causes that are certain are here: wrong advice is worse than none.
 /// </summary>
 public static class ErrorAdvice
@@ -11,6 +11,14 @@ public static class ErrorAdvice
     public const string InUse = "Another program is using a file that PoeRedux needs. Close the game and retry.";
     public const string NoRight = "Windows does not let PoeRedux change this folder. Check that it is not read-only.";
     public const string Damaged = "A game file is missing or damaged. Verify the game files in your launcher, then retry.";
+
+    // The app never says to turn protection off.
+    private const string BeforeAllowing = " Before you allow a file, compare the checksum as the README says.";
+    public const string Blocked = "A security program blocked PoeRedux. Look at its list of blocked files." + BeforeAllowing;
+
+    /// <summary>For access that is denied without a reason the app can see. It cannot know that a security program did it.</summary>
+    public static string MayBeBlocked(string file) =>
+        $"Windows denied access to {file}. A security program may be the cause: look at its list of blocked files." + BeforeAllowing;
 
     public static string DriveFull(string drive) => $"Free some space on drive {drive}, then retry.";
 
@@ -27,13 +35,53 @@ public static class ErrorAdvice
                 return InUse;
             case 39 or 112: // ERROR_HANDLE_DISK_FULL, ERROR_DISK_FULL
                 return DriveFull(FullDrive(error, gamePath));
+            case 225 or 226: // ERROR_VIRUS_INFECTED, ERROR_VIRUS_DELETED
+                return Blocked;
         }
         // The rest of the advice is about the game's folder. An error in the backup's needs another step.
         if (error.Message.Contains(BackupStore.BackupDirectory, StringComparison.OrdinalIgnoreCase))
             return null;
+        if (error is UnauthorizedAccessException && DeniedFile(error.Message) is { } file)
+        {
+            if (IsHeld(file))
+                return InUse;
+            if (CanWriteBeside(file))
+                return MayBeBlocked(Path.GetFileName(file));
+        }
         if (error is UnauthorizedAccessException || (error is IOException && (error.HResult & 0xFFFF) == 19)) // ERROR_WRITE_PROTECT
             return NoRight;
         return IsDamage(error) ? Damaged : null;
+    }
+
+    // The file in "Access to the path '...' is denied.", if it is there and not read-only. The text is always English: the
+    // release has no other language of .NET.
+    private static string? DeniedFile(string message)
+    {
+        var (start, end) = (message.IndexOf('\''), message.LastIndexOf('\''));
+        return end > start && message[(start + 1)..end] is var path && File.Exists(path) && !File.GetAttributes(path).HasFlag(FileAttributes.ReadOnly)
+            ? path : null;
+    }
+
+    private static bool IsHeld(string file)
+    {
+        try
+        {
+            using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.None);
+            return false;
+        }
+        catch (IOException e) { return (e.HResult & 0xFFFF) is 32 or 33; }
+        catch (UnauthorizedAccessException) { return false; }
+    }
+
+    private static bool CanWriteBeside(string file)
+    {
+        try
+        {
+            using var test = new FileStream(Path.Combine(Path.GetDirectoryName(file)!, $"PoeRedux-{Guid.NewGuid():N}.tmp"),
+                FileMode.CreateNew, FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose);
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
     }
 
     // InvalidDataException is not here: the app's own readers throw it, also for a table that is whole but has a new layout,
