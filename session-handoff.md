@@ -47,6 +47,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `effect-presets`: Effects and Particles offer Clean, Safe and Custom (`FolderSweepPatch.Choice`, `SafeKept`, `FoldersViewModel.Choose`). Safe is saved by name and with its folders. The `--render` id `@safe` draws it.
 - App code, `applied-state`: `AppliedState` (in `GameSettings.Applied`, saved as "applied") remembers per install what the last Apply wrote; `PatchItemViewModel.Waits` and `MainWindowViewModel.ApplyHighlighted` show what waits. Restore clears it; files left patched clear it to null (no claim).
 - App code, `folder-search`: the box of Effects, Particles and Microtransactions finds folders of the game (`GameFolders`, `FolderSource`, `FoldersViewModel.Search`). `RunAsync` waits for its read. The `--render` id `@search` draws it, and with a real game file prints how long the read took.
+- App code, `bulk-select`: Color Mods and Unique Items switch all shown rows at once, with an undo (`BulkViewModel`, `BulkBar`). The `--render` id `@bulk` draws it and needs a real game file, which it only reads. On branch `feature/bulk-select`, not merged.
 
 ## In progress
 
@@ -59,6 +60,7 @@ Nothing.
 
 ## Not checked
 
+- `bulk-select` in the real window: click "Move to…" and choose a group. The menu must close.
 - `folder-search` with PoE 1, and by hand in the window.
 - `effect-presets` in a game: with Safe in Effects and Particles, volatiles, stormcaller runes, elemental circles and chaos projectiles must be visible. Also whether it is still clearly faster than no patch.
 - `partial-result` after an Apply on a real install. `game-check` ran it on both games without writing. How much longer an Apply takes was not measured.
