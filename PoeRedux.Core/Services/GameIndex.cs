@@ -123,6 +123,9 @@ public static class GameIndex
         };
     });
 
+    /// <summary>The game that the file at <paramref name="path"/> is from, or null when that is not clear. It only reads.</summary>
+    public static PoeGame? FindGame(string path) => ReadOnly(path, GameOf);
+
     /// <summary>
     /// The game <paramref name="index"/> is from, or null when that is not clear. PoE 2 keeps its tables under
     /// data/balance and PoE 1 directly under data, by the paths this app reads in each; files are found by path hash.

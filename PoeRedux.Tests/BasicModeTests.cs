@@ -39,7 +39,9 @@ public sealed class BasicModeTests : IDisposable
         settings.Game = game;
         settings.For(game).Selected = [.. on];
         settings.Save();
-        return new MainWindowViewModel(checkForUpdate: false, checkOodle: () => null);
+        var window = new MainWindowViewModel(checkForUpdate: false, checkOodle: () => null);
+        window.LookAroundCommand.Execute(null); // without a file the setup hides the cards and Undo
+        return window;
     }
 
     private static PatchItemViewModel Item(MainWindowViewModel window, string id) => window.Groups.SelectMany(g => g.Items).Single(i => i.Id == id);

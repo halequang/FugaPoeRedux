@@ -49,7 +49,7 @@ When there is a new version, an **Update** button shows at the top. PoeRedux ask
 
 ## Using it
 
-1. Choose **PoE 1** or **PoE 2** at the top. PoeRedux looks for the game in Steam, Epic and the standalone client, and lists the installs if there are several. If it finds none, choose the game file with **Browse**: `Content.ggpk` in the standalone client's folder, or `Bundles2\_.index.bin` in a Steam or Epic install. If the file is from the other game, PoeRedux says so and offers to switch.
+1. Choose your game, then its file. PoeRedux looks for the game in Steam, Epic and the standalone client: click **Continue to the patches** if it found the right one, or choose one if there are several. If it finds none, use **Browse**: the file is `Content.ggpk` in the standalone client's folder, or `Bundles2\_.index.bin` in a Steam or Epic install. If the file is from the other game, PoeRedux says so and offers to switch. Later, **PoE 1** and **PoE 2** at the top switch the game, and **Change** beside the path chooses another file.
 2. Turn on the patches you want. **Basic** has the most used ones on four cards, and **Advanced** has all of them with every option; both show the same choices. **Balanced** and **Info Only** turn on a ready set; **Custom** brings your own choice back. In Advanced, **All on** above a column turns on, or off, the whole column. It never turns on Black Screen, which is experimental.
 3. Close the game and click **Apply**.
 
