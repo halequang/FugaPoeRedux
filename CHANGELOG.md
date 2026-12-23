@@ -20,6 +20,7 @@ One section per version, newest first. The release takes the text of its version
 - **Checksum**: Each release lists the SHA-256 of its exe, and the README says how to check it and what Windows may show.
 - **Kept folders**: A folder added in Effects is also kept in Particles, and the other way round, unless you clear the box. A folder that only one of them keeps says so.
 - **Clean, Safe, Custom**: Effects and Particles offer a ready choice above the list of folders. Safe also shows attacks and modifiers of monsters. Nothing changes until you choose it. Custom brings your own list back.
+- **Find a folder**: Type a word such as "ritual" in Effects, Particles or Microtransactions to see the folders of your game, with how many files each keeps, and keep one with a click.
 - **Moved by an update**: Apply says when a folder you kept, or a mod line you colored, is no longer in the game. The panel shows them first, with a button to remove them.
 - **One window**: Starting PoeRedux again brings the open window to the front, so two copies no longer overwrite each other's choices.
 - **Undo reset**: After Reset, the button takes it back until you change something else. Reset is off when nothing differs from the defaults.

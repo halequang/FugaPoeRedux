@@ -23,8 +23,8 @@
     </StackPanel>
 
     <Grid Grid.Row="1" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,0,0,8">
-      <TextBlock Classes="group" Text="KEPT FOLDERS" VerticalAlignment="Center" />
-      <TextBlock Grid.Column="1" Classes="mono secondary" Text="{Binding KeptCount}" VerticalAlignment="Center" />
+      <TextBlock Classes="group" Text="{Binding ListTitle}" VerticalAlignment="Center" />
+      <TextBlock Grid.Column="1" Classes="mono secondary" Text="{Binding ListCount}" VerticalAlignment="Center" />
       <Grid Grid.Row="1" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto" Margin="0,8,0,0"
             IsVisible="{Binding GoneText, Converter={x:Static ObjectConverters.IsNotNull}}">
         <TextBlock Classes="small" Text="{Binding GoneText}" Foreground="{StaticResource WarningBrush}"
@@ -35,7 +35,7 @@
     </Grid>
 
     <!-- Every kept folder, by its full path. -->
-    <Border Grid.Row="2" Background="{StaticResource StageBrush}" CornerRadius="8" Padding="4">
+    <Border Grid.Row="2" Background="{StaticResource StageBrush}" CornerRadius="8" Padding="4" IsVisible="{Binding !IsSearching}">
       <ScrollViewer>
         <ItemsControl ItemsSource="{Binding Kept}">
           <ItemsControl.ItemTemplate>
@@ -72,10 +72,49 @@
       </ScrollViewer>
     </Border>
 
+    <!-- What the text below finds in the game, with what keeping it keeps. -->
+    <Border Grid.Row="2" Background="{StaticResource StageBrush}" CornerRadius="8" Padding="4" IsVisible="{Binding IsSearching}">
+      <ScrollViewer>
+        <StackPanel>
+          <ItemsControl ItemsSource="{Binding Found}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:FoundFolderViewModel">
+                <Grid ColumnDefinitions="*,Auto" Margin="8,4,6,4">
+                  <StackPanel>
+                    <SelectableTextBlock Text="{Binding Folder}" FontFamily="{StaticResource PathFont}" FontSize="11.5" TextWrapping="Wrap" />
+                    <TextBlock Classes="small secondary" Text="{Binding Count}" TextWrapping="Wrap" />
+                    <TextBlock Classes="small secondary" Text="{Binding More}" TextWrapping="Wrap"
+                               IsVisible="{Binding More, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <TextBlock Classes="small" Text="{Binding KeptText}" Foreground="{StaticResource AccentBrush}" TextWrapping="Wrap"
+                               IsVisible="{Binding !CanKeep}" />
+                  </StackPanel>
+                  <Button Grid.Column="1" Classes="text link" Padding="0" Margin="8,0,0,0" VerticalAlignment="Top" Content="Keep"
+                          Command="{Binding KeepCommand}" IsVisible="{Binding CanKeep}" />
+                  <Button Grid.Column="1" Classes="text link" Padding="0" Margin="8,0,0,0" VerticalAlignment="Top" Content="Stop keeping"
+                          Command="{Binding StopCommand}" IsVisible="{Binding CanStop}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="small" Text="{Binding SearchNote}" TextWrapping="Wrap" Margin="8,6"
+                     IsVisible="{Binding SearchNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+
     <Grid Grid.Row="3" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,10,0,0">
-      <TextBox Text="{Binding NewFolder}" Classes="path" PlaceholderText="{Binding Root, StringFormat='{}{0}…'}"
-               AutomationProperties.Name="Folder to keep" />
-      <Button Grid.Column="1" Margin="6,0,0,0" Content="Add" Command="{Binding AddCommand}" />
+      <TextBox Text="{Binding NewFolder}" Classes="path" PlaceholderText="Find a folder, such as ritual"
+               ToolTip.Tip="{Binding Root, StringFormat='Words from the path, or a full path that starts with {0}'}"
+               AutomationProperties.Name="Find a folder to keep">
+        <TextBox.KeyBindings>
+          <KeyBinding Gesture="Escape" Command="{Binding ClearSearchCommand}" />
+        </TextBox.KeyBindings>
+      </TextBox>
+      <StackPanel Grid.Column="1" Orientation="Horizontal">
+        <Button Margin="6,0,0,0" Content="Add" ToolTip.Tip="Adds the full path you typed" Command="{Binding AddCommand}" />
+        <Button Margin="6,0,0,0" Content="Done" ToolTip.Tip="Back to the kept folders" Command="{Binding ClearSearchCommand}"
+                IsVisible="{Binding IsSearching}" />
+      </StackPanel>
       <CheckBox Grid.Row="1" Margin="0,8,0,0" HorizontalAlignment="Left" Content="{Binding AlsoText}"
                 IsChecked="{Binding AddToBoth}" IsVisible="{Binding ShowAlso}" IsEnabled="{Binding CanAlso}" />
       <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Margin="0,8,0,0" Classes="small" Text="{Binding WrongList}"

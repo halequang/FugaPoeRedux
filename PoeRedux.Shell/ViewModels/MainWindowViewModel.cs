@@ -922,6 +922,7 @@ public partial class MainWindowViewModel : ObservableObject
         try
         {
             await _replacedCheck; // it has the game file open
+            await Task.WhenAll(Items.Select(i => i.Settings.Reading)); // and so does this
             log.Stage("opening the game file");
             Notice = await work(progress);
         }
