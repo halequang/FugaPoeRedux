@@ -24,8 +24,9 @@ public sealed class Preflight(string gamePath, PoeGame game, bool restoring, Act
     /// The checks before the game file is opened, in the order of AP-1: the game is closed, and the folder can be written.
     /// They open the file and make one small file that deletes itself, so they take a few milliseconds (AP-8).
     /// </summary>
+    /// <param name="trying">For Try, which writes nothing: the folder is not tested by making a file in it (TF-1).</param>
     /// <exception cref="PreflightException">The first check that failed.</exception>
-    public void BeforeOpening()
+    public void BeforeOpening(bool trying = false)
     {
         // The file decides, not a list of program names (AP-2): the game keeps it open while it runs.
         try
@@ -41,6 +42,8 @@ public sealed class Preflight(string gamePath, PoeGame game, bool restoring, Act
             throw NoRight(e);
         }
 
+        if (trying)
+            return;
         try
         {
             using var _ = new FileStream(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(gamePath))!, $"PoeRedux-{Guid.NewGuid():N}.tmp"),

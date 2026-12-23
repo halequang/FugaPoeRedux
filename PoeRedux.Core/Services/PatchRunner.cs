@@ -145,9 +145,10 @@ public static class PatchRunner
     /// <see cref="PatchResult.OriginalBytes"/> the room the new originals need at most (TF-3).
     /// </summary>
     /// <param name="store">From <see cref="BackupStore.OpenToTry"/>: the run changes it in memory.</param>
+    /// <param name="preflight">The checks of Apply, made here too (TF-5), or null to skip them.</param>
     public static PatchResult Try(LibBundle3.Index index, IReadOnlyList<IPatch> patches, BackupStore store, IProgress<PatchProgress>? progress = null,
-        bool notPatched = false, CancellationToken stop = default) =>
-        Run(index, patches, store, progress, notPatched, preflight: null, stop, trying: true);
+        bool notPatched = false, CancellationToken stop = default, Preflight? preflight = null) =>
+        Run(index, patches, store, progress, notPatched, preflight, stop, trying: true);
 
     private static PatchResult Run(LibBundle3.Index index, IReadOnlyList<IPatch> patches, BackupStore store, IProgress<PatchProgress>? progress,
         bool notPatched, Preflight? preflight, CancellationToken stop, bool trying)
@@ -235,6 +236,12 @@ public static class PatchRunner
                 || (w.Outcome == Outcome.Unchanged && !w.HoldsOriginal && store.Find(w.Path) is { IsPatched: true })));
             var mark = MarkToWrite(index, store, patched, writes: toWrite.Count > 0);
             var objects = PrepareObjects(index, store, plan, changed, toWrite, mark, keepAll, stop, write: !trying);
+            // Once the run knows what it writes, and before it writes (AP-3). Added objects are small and count with the game's.
+            // The new index is written beside the old one.
+            var room = toWrite.Count > 0 || objects.Writes > 0 || mark is not null ? (index as PatchIndex)?.IndexRoom ?? default : default;
+            preflight?.Room(toWrite.Sum(w => (long)w.Content!.Length) + plan.Objects.Values.Sum(o => (long)o.Content.Length) + room.Game,
+                toWrite.Sum(w => (long)(w.NewOriginal?.Length ?? 0)) + room.Backup);
+            // After the checks of Apply, so that what would stop it stops this too (TF-5).
             if (trying)
                 return new PatchResult(
                     FilesChecked: work.Count + objects.Checked,
@@ -247,12 +254,7 @@ public static class PatchRunner
                     UnknownFiles: unknown,
                     Failed: failed,
                     Planned: plan.CountByPatch(patches.Count),
-                    OriginalBytes: toWrite.Sum(w => (long)(w.NewOriginal?.Length ?? 0)));
-            // Once the run knows what it writes, and before it writes (AP-3). Added objects are small and count with the game's.
-            // The new index is written beside the old one.
-            var room = toWrite.Count > 0 || objects.Writes > 0 || mark is not null ? (index as PatchIndex)?.IndexRoom ?? default : default;
-            preflight?.Room(toWrite.Sum(w => (long)w.Content!.Length) + plan.Objects.Values.Sum(o => (long)o.Content.Length) + room.Game,
-                toWrite.Sum(w => (long)(w.NewOriginal?.Length ?? 0)) + room.Backup);
+                    OriginalBytes: work.Sum(w => (long)(w.NewOriginal?.Length ?? 0)));
             using var session = store.BeginSession();
             for (var i = 0; i < toWrite.Count; i++)
             {

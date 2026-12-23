@@ -296,6 +296,28 @@ internal static class RenderMode
                                 Save(window, Path.Combine(outDir, $"{game}-bulk-{patchId}-{width}x{height}.png"));
                             }
                             continue;
+                        case "@uniqueicon":
+                            // The icon for all uniques, two with their own, and the picker of one of those. It needs a real game file, which is only read.
+                            var uniqueItem = vm.Groups.SelectMany(g => g.Items).Single(i => i.Id == "unique-items");
+                            uniqueItem.IsSelected = true;
+                            vm.Current = uniqueItem;
+                            var icons = (UniqueItemsViewModel)uniqueItem.Settings;
+                            for (var i = 0; i < 100 && !icons.HasShown; i++)
+                                await Task.Delay(200);
+                            icons.SharedIcon.PickCommand.Execute(new IconViewModel("NPC", null, false));
+                            foreach (var row in icons.Choices.Take(3).Where((_, i) => i != 1))
+                                row.Icon.PickCommand.Execute(new IconViewModel("QuestObject", null, false));
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-uniqueicon-{width}x{height}.png"));
+                            var ownPicker = window.GetVisualDescendants().OfType<Button>().First(b => b.DataContext is IconPickerViewModel { CanFollow: true } && b.Flyout is not null);
+                            ownPicker.Flyout!.ShowAt(ownPicker);
+                            await Task.Delay(700);
+                            Save(window, Path.Combine(outDir, $"{game}-uniqueicon-picker-{width}x{height}.png"));
+                            ownPicker.Flyout.Hide();
+                            icons.UseForAllCommand.Execute(null);
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-uniqueicon-all-{width}x{height}.png"));
+                            continue;
                         case "@parts":
                             // Parts that found nothing in the last Apply, in the panels that can say so.
                             foreach (var (patchId, missing) in new[] { ("environment", new[] { "fog", "clouds_intensity" }), ("monster-icons", ["magic"]),

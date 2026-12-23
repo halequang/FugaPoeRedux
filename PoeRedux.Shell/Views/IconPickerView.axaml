@@ -74,6 +74,8 @@
             </ItemsControl>
           </ScrollViewer>
           <TextBlock Classes="secondary" Text="{Binding Name, StringFormat='In use: {0}'}" />
+          <Button Classes="text link" Padding="0" Content="Use the icon for all" Command="{Binding FollowCommand}"
+                  IsVisible="{Binding CanFollow}" />
         </StackPanel>
       </Flyout>
     </Button.Flyout>

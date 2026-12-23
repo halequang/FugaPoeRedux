@@ -41,6 +41,25 @@ public sealed class PartReport
         : !Search.Found(id) ? "Found nothing in the last Apply."
         : _details.GetValueOrDefault(id);
 
+    /// <summary>A copy of what the last run found, for a run that must not change it (Try).</summary>
+    public PartReport Copy()
+    {
+        var copy = new PartReport();
+        copy.SetFrom(this);
+        return copy;
+    }
+
+    /// <summary>Takes back what <paramref name="other"/> holds. A run gives its parts a new search, so the old one stays as it was.</summary>
+    public void SetFrom(PartReport other)
+    {
+        _parts = other._parts;
+        Search = other.Search;
+        _details.Clear();
+        foreach (var (id, text) in other._details)
+            _details[id] = text;
+        _shown = other._shown;
+    }
+
     /// <summary>Forgets the last run.</summary>
     public void Clear() => Begin([]);
 

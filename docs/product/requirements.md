@@ -330,7 +330,7 @@ Six more gaps, found on 2026-12-22 by asking what the player sees when a game up
 | **Built** | `partial-result` | M |
 | **Next** | `undo-reset` | S |
 | **Later** | `known-outdated` | S |
-| **Later** | `one-unique-icon` | S |
+| **Built** | `one-unique-icon` | S |
 
 `missing-uniques` is first because the player cannot get out of it without losing the other choices, and it can follow any league update.
 
@@ -446,6 +446,12 @@ Six more gaps, found on 2026-12-22 by asking what the player sees when a game up
 **Accepted when** *given* ten items, one with its own icon, *when* the icon for all changes, *then* nine change.
 
 **Check first.** OI-3: today an own icon that equals the shared one is not stored, so it would follow the next change.
+
+**Built** 2026-12-23. Choices made while building it:
+- An icon picked by hand is always stored, also when it is the shared one. So picking the shared picture no longer makes an item follow the others.
+- For that, the picker of an item with its own icon has "Use the icon for all".
+- "Use for all" shares its undo with the actions for all shown rows, and shows only while an item has its own icon. It also counts items that are not selected.
+- 1.2.4 drops an own icon that equals the shared one when it loads newer settings. Nothing else differs there.
 
 ---
 
