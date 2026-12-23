@@ -29,7 +29,7 @@ The source is the public issue list of the upstream project, `Gineticus/PoeRedux
 | **Now** | `corpse-boss-revive` | A boss can be invisible | S |
 | **Next** | `apply-preflight` | Errors do not say what to do | M |
 | **Next** | `league-icons` | League encounters are easy to miss | M |
-| **Next** | `problem-report` | Reports lack what is needed to fix them | S |
+| **Built** | `problem-report` | Reports lack what is needed to fix them | S |
 | **Built** | `folder-search` | Kept folders need paths nobody knows | M |
 | **Next** | `find-bad-patch` | Finding the patch that breaks the game is manual | M |
 | **Later** | `profiles` | Settings cannot be shared or switched | M |

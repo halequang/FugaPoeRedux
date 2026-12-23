@@ -198,6 +198,15 @@ public partial class MainWindow : Window, IWindowServices
     public Task<bool> ConfirmAsync(string title, string message, string confirm, string cancel) =>
         new ConfirmDialog(title, message, confirm, cancel).ShowDialog<bool>(this);
 
+    private void OnReportClick(object? sender, RoutedEventArgs e)
+    {
+        DetailsButton.Flyout?.Hide();
+        ViewModel?.ReportCommand.Execute(null);
+    }
+
+    public Task ShowReportAsync(string report, string issuePage) =>
+        new ReportDialog(report, () => Open(issuePage)).ShowDialog(this);
+
     public void Open(string pathOrUrl)
     {
         try
