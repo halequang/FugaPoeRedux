@@ -123,5 +123,5 @@ The player had the answer on the screen, and had to open an issue to have it rea
 
 ## Decisions for the owner
 
-1. **Where does "Report" lead?** The prototype names `@fungamingvnbot` beside GitHub. Recommended: one place only, because two places mean two lists of problems. Today it is the issue page of the original project, because the fork takes no issues. If issues are turned on there, the fork is the better place.
+1. **Where does "Report" lead?** The prototype names `@fungamingvnbot` beside GitHub. Recommended: one place only, because two places mean two lists of problems. **Decided on 2026-12-23:** the issue page of this project, `runninghorseq/FugaPoeRedux`. Issues are still turned off there and must be turned on first, or the page does not open.
 2. **Is there a real `Client.txt`** of each game to look at? Without it, `game-log` waits.

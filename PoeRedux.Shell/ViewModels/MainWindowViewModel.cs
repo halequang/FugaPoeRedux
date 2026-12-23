@@ -215,6 +215,9 @@ public partial class MainWindowViewModel : ObservableObject
 
     public const string ReleasesPage = $"https://github.com/{GitHubUpdateChecker.Owner}/{GitHubUpdateChecker.Repository}/releases";
 
+    /// <summary>Where a report goes (RP-6). GitHub shows it only while issues are turned on in the settings of the project.</summary>
+    public const string IssuePage = $"https://github.com/{GitHubUpdateChecker.Owner}/{GitHubUpdateChecker.Repository}/issues/new";
+
     public bool HasBackup => PatchedFiles > 0;
 
     public string BackupText => BackupState;
@@ -275,9 +278,8 @@ public partial class MainWindowViewModel : ObservableObject
         PatchedFiles, LostFiles, OodleProblem is { } problem ? $"{Everything.English}{Environment.NewLine}{problem.Error}" : Everything.English,
         ErrorText, _error is null ? null : ErrorAnswer(_error).English).ToString();
 
-    // The fork takes no issues, so a report goes to the original project.
     [RelayCommand(CanExecute = nameof(IsIdle))]
-    private Task Report() => Window?.ShowReportAsync(MakeReport(), "https://github.com/Gineticus/PoeRedux/issues/new") ?? Task.CompletedTask;
+    private Task Report() => Window?.ShowReportAsync(MakeReport(), IssuePage) ?? Task.CompletedTask;
 
     /// <summary>Whether the notice about replaced files shows, with its buttons Apply again and Leave it (UP-1).</summary>
     public bool AsksAboutReplaced => !IsBusy && !IsSearching && _replaced > 0 && Notice is not null && ReferenceEquals(Notice, _replacedNotice);

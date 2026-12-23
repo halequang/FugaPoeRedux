@@ -112,7 +112,7 @@ To do it by hand, click **Restore original** for each game and each install firs
 
 ## Support
 
-For bugs and suggestions, open an issue in the [GitHub repository](https://github.com/Gineticus/PoeRedux/issues).
+For bugs and suggestions, open an issue in the [GitHub repository](https://github.com/runninghorseq/FugaPoeRedux/issues).
 
 ## Building from source
 

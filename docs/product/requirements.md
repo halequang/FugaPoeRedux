@@ -1250,10 +1250,10 @@ From the [roadmap](roadmap.md), where #50, #61, #69 and #70 are the reason.
 - *Given* an error whose text names a backup under `C:\Users\Ann`, *when* the report is made, *then* "Ann" is nowhere in it.
 - *Given* a report from another person, *then* the choices can be set up again from it by hand, without a question back.
 
-**Depends on** `true-log` for the version. **Open.** Which project the button of RP-6 opens is the roadmap's first decision.
+**Depends on** `true-log` for the version. **Decided on 2026-12-23:** the button of RP-6 opens this project, not the original one.
 
 **Built** on 2026-12-23. Choices made while building it:
-- RP-6: the button opens the project that the update check asks, upstream today. Both use `ProjectOwner` in `MainWindowViewModel`.
+- RP-6: the button opens the project that the update check asks, `runninghorseq/FugaPoeRedux`. Both use `GitHubUpdateChecker.Owner`. Issues must be turned on there.
 - RP-1: a crash that is told at the next start offers a report too, and the report then has the log of the crash.
 - RP-3: the folder under `Users` is hidden whatever its name is, and the user name also outside of paths, as a whole word. The place of the game is also hidden for the game file that the log names.
 - RP-2: the launcher is told by the path: `Content.ggpk` is the standalone client, `steamapps` is Steam, a folder `.egstore` is Epic.
