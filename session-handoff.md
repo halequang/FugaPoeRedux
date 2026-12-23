@@ -33,6 +33,8 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `undo-reset`: after Reset the button says "Undo reset" until another change (`SettingsViewModel.ResetText`, `CanReset`). Reset is off at the defaults.
 - App code, `save-choices`: choices are saved 1.5 s after the last change (`MainWindowViewModel.SaveSoon`), `AppSettings.Save` writes only a change, and an unreadable settings file is kept until the player changes something (`AppSettings.WasUnreadable`).
 - Release, `trusted-download`: the release lists the SHA-256 of its exe, and the README says how to check it.
+- Harness, `game-check`: `scripts/game-check.cs` runs every patch and switch on a real game file without writing (`GameCheck`). `BackupStore.Peek` finds the originals without changing the backup. Exit code 1 is a failure, 2 means that not everything could be checked. Merged into `main`.
+- App code, `missing-uniques`, MU-6 and MU-7: four uniques made Apply fail when selected. A unique whose model is not in the game is now left out (`UniqueCatalog.WithoutModel`), and a double slash in a model path is read as one. `game-check` passes on both games. Merged into `main`.
 - App code, `apply-preflight`: before Apply and Restore, `Preflight` checks that the game file is free and the folder can be written (`BeforeOpening`), then in `PatchRunner.Run` that the bundles exist and there is room. Its errors keep Windows' error for the log.
 - Harness, `play-check`: `docs/harness/play-check.md` is the list for one session in the game, in seven rounds. `scripts/check.cs` fails for a patch that is not in it.
 - App code, `one-bad-patch`: a patch that throws in `Collect` is taken out of the plan (`PatchPlan.Drop`) and reported in `PatchResult.Failed`; the others are applied. `ErrorAdvice.IsOfPatch` decides which errors stop the run instead.
@@ -43,11 +45,12 @@ Nothing.
 
 ## Known faults
 
-- On Windows, `BackupStore.Save` is sometimes refused when it replaces the backup list ("Access to the path is denied"), also before `one-bad-patch`. Seen about once in several hundred tests; the cause is not known. A run that stops there can be repeated.
+- Two tests failed once each on Windows in nine full runs on 2026-12-23, because a file just written was in use: `An_archive_in_use_is_not_taken_for_damaged` (`BackupStore.Save`, the rename of the list) and `Nothing_opens_the_game_until_it_works` (`settings.json.tmp`). The cause is not known; a virus scanner is a guess. A player could meet it too: neither place tries again.
 - After a version without `patched-elsewhere` patched a restored game, another Windows account is not warned.
 
 ## Not checked
 
+- Hide of the Vendigo in PoE 1: drop it with Unique Items on. Its model must look right, and its name and icon must show.
 - `one-bad-patch` on a copy of a real install: Apply, Apply again and Restore, with a patch that fails.
 - `delirium-own-switch` in a game: with only Effects on, enter a Delirium mirror. The fog must be there. With Delirium on too, it must be gone.
 - `security-block` with a real security program. The tests deny access with file permissions.

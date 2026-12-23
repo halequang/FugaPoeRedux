@@ -3,6 +3,7 @@
 Go through this before you end a session. Report anything you could not tick, and do not hide it.
 
 - [ ] `./init.sh` passes. Add `--render` after UI changes and `--publish` after changes to packages, project files, JSON or reflection.
+- [ ] Before a release: `dotnet run scripts/game-check.cs -- <game file>` ends with "All checks passed." on a real file of each game, or the handoff says what failed.
 - [ ] You looked at the PNGs if you ran `--render`.
 - [ ] `scripts/cleanup.sh` shows no debug leftovers, no whitespace errors and no file you cannot explain.
 - [ ] `feature_list.json`: nothing is `in_progress` unless the handoff says where it stopped, and every new `passing` has evidence.

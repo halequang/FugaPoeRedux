@@ -202,6 +202,18 @@ public sealed class BackupStore
     }
 
     /// <summary>
+    /// The backup with the originals of the install that <paramref name="index"/> belongs to, or null. Unlike <see cref="Open"/> it
+    /// changes nothing on the disk, and takes the backup of another path too, as for a copy of a patched game.
+    /// </summary>
+    internal static BackupStore? Peek(PoeGame game, string install, LibBundle3.Index index)
+    {
+        var stores = ReadAll(game, out var error, readOnly: true);
+        return stores.Find(s => s.Install is not null && SameFile(s.Install, install))
+            ?? stores.Find(s => s.WroteTo(index))
+            ?? Find([], install, error);
+    }
+
+    /// <summary>
     /// Whether the game loads a file with bytes this backup recorded as written. The bundle alone does not tell:
     /// originals that were put back stay in PoE Redux's bundles too.
     /// </summary>
@@ -310,7 +322,7 @@ public sealed class BackupStore
     }
 
     /// <summary>Every backup of <paramref name="game"/> that holds something. <paramref name="error"/> is the first read error.</summary>
-    private static List<BackupStore> ReadAll(PoeGame game, out Exception? error)
+    private static List<BackupStore> ReadAll(PoeGame game, out Exception? error, bool readOnly = false)
     {
         error = null;
         var stores = new List<BackupStore>();
@@ -320,7 +332,7 @@ public sealed class BackupStore
         {
             try
             {
-                if (Read(game, folder) is { _entries.Count: > 0 } store)
+                if (Read(game, folder, readOnly) is { _entries.Count: > 0 } store)
                     stores.Add(store);
             }
             catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException or JsonException)
@@ -331,8 +343,8 @@ public sealed class BackupStore
         return stores;
     }
 
-    // Archives that cannot be opened are set aside as .broken.
-    private static BackupStore Read(PoeGame game, string folder)
+    // Archives that cannot be opened are set aside as .broken, or only left out when readOnly.
+    private static BackupStore Read(PoeGame game, string folder, bool readOnly)
     {
         var prefix = Prefix(game);
         var archives = GetArchives(folder, prefix);
@@ -374,7 +386,8 @@ public sealed class BackupStore
             }
             catch (InvalidDataException)
             {
-                SetAside(archive);
+                if (!readOnly)
+                    SetAside(archive);
                 archives.Remove(archive);
             }
         }

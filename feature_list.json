@@ -574,8 +574,8 @@
       "priority": "now",
       "source": "Gap analysis 2026-12-22, confirmed by a run",
       "spec": "docs/product/requirements.md",
-      "verify": "Tests for MU-1 to MU-5 with generated tables. Then a real install with a made-up name in the settings.",
-      "evidence": "Partial. 2026-12-22, macOS: MissingUniquesTests (10) passed for MU-1 to MU-5 with generated PoE 1 tables. The panel and the result line were drawn and viewed. Not tried on a real install or with PoE 2 tables."
+      "verify": "Tests for MU-1 to MU-7 with generated tables. Then a real install with a made-up name in the settings.",
+      "evidence": "Partial. 2026-12-22, macOS: MissingUniquesTests (10) passed for MU-1 to MU-5 with generated PoE 1 tables. The panel and the result line were drawn and viewed. 2026-12-23, Windows 11: tests for MU-6 and MU-7 passed, and game-check planned all uniques on real PoE 1 and PoE 2 files without writing. No Apply on a real install yet."
     },
     {
       "id": "one-bad-patch",
@@ -1206,15 +1206,18 @@
       "area": "harness",
       "name": "Test the patches on a real game before a release",
       "files": [
+        "scripts/game-check.cs",
+        "PoeRedux.Core/Services/GameCheck.cs",
+        "PoeRedux.Core/Services/BackupManager.cs",
         "PoeRedux.Core/Services/GameIndex.cs",
         "clean-state-checklist.md"
       ],
-      "status": "planned",
+      "status": "passing",
       "priority": "next",
       "source": "Analysis of a real PoE 2 install, 2026-12-23",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for GK-1 to GK-7 on generated installs. Then a run on a real file of each game, with a comparison of the files before and after.",
-      "evidence": null
+      "evidence": "2026-12-23, Windows 11 with the real Oodle: GameCheckTests (28 with the runs on Content.ggpk) passed. Run on a patched PoE 2 Content.ggpk with its backup, and on PoE 1 from Steam and standalone. Afterwards the backups had the same hashes; the archives had the same size, time and hash of 512 samples, and the Steam bundles the same sizes and times. It found that Unique Items failed for one unique in PoE 1 and three in PoE 2. With that fixed, all checks passed on the three installs."
     },
     {
       "id": "backup-check",

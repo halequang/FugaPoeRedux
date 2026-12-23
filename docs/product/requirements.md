@@ -329,6 +329,8 @@ Six more gaps, found on 2026-12-22 by asking what the player sees when a game up
 - **MU-3** Apply leaves them out and marks the other items. The result adds: "2 selected uniques are not available in this game version: A, B." After three names it says "and 4 more".
 - **MU-4** The app never removes them by itself: an item can come back.
 - **MU-5** Names that are left out without a message today, because only their alternate art was distinct, stay without one.
+- **MU-6** A unique whose model is not in the game counts as one that the game does not have.
+- **MU-7** A double slash in the path of a model is read as a single one.
 
 **Accepted when**
 - *Given* Headhunter and a missing name, *when* applied with Camera, *then* both patches are in the game and the result names the missing one.
@@ -1733,6 +1735,12 @@ Five features about finding a problem before it costs something: before a releas
 - *Given* any run, *then* the game file and the backup folder are the same byte for byte.
 
 **Known.** A trial of this took 23 seconds on the real PoE 2 file.
+
+**Built**, with these choices:
+- Unique Items has nothing selected by default, so the check selects every unique that can be marked.
+- The exit code is 2 when a file could not be checked, or the check could not run, so that a partly checked game does not pass.
+- GK-4: "new" marks a built-in folder that the saved run still found. GK-5: ten files for each two patches are printed, and the number of the rest.
+- A patch passes when at least one file would change. Camera and Minimap make several edits without switches, so one that is gone does not show.
 
 **Relation.** `partial-result` tells the player the same after an Apply. This tells the developer before.
 

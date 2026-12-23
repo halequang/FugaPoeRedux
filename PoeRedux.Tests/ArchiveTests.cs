@@ -68,6 +68,12 @@ public sealed class SecurityBlockTestsInGgpk : SecurityBlockTests, IDisposable
     public void Dispose() => AsArchive = false;
 }
 
+public sealed class GameCheckTestsInGgpk : GameCheckTests, IDisposable
+{
+    public GameCheckTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}
+
 public sealed class OneBadPatchTestsInGgpk : OneBadPatchTests, IDisposable
 {
     public OneBadPatchTestsInGgpk() => AsArchive = true;
