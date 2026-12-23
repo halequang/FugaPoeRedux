@@ -312,7 +312,7 @@ Six more gaps, found on 2026-12-22 by asking what the player sees when a game up
 |---|---|---|
 | **Built** | `missing-uniques` | S |
 | **Next** | `one-bad-patch` | M |
-| **Next** | `partial-result` | M |
+| **Built** | `partial-result` | M |
 | **Next** | `undo-reset` | S |
 | **Later** | `known-outdated` | S |
 | **Later** | `one-unique-icon` | S |
@@ -383,6 +383,8 @@ Six more gaps, found on 2026-12-22 by asking what the player sees when a game up
 - *Given* the unchanged files of the current version of each game, *when* applied with the defaults, *then* nothing is reported.
 
 **Risk.** False warnings teach people to ignore the real ones. The second case must pass on real files of both games before release.
+
+**Built** 2026-12-23. `PartReport` holds the parts of a run. The switches look at the original of each file, so a part counts as found also when another part or patch changed the same text. Nothing had to be hidden for PR-6: `game-check` found that every switch changes something in both games.
 
 ### `undo-reset`: take back a Reset
 
