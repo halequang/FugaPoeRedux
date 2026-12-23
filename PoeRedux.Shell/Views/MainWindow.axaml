@@ -333,8 +333,13 @@
                   ToolTip.Tip="Opens Microsoft's page. Install the X64 version." />
           <Button Content="Try again" Command="{Binding RetryOodleCommand}" IsVisible="{Binding CanRetryOodle}" />
         </StackPanel>
-        <Button Grid.Column="2" Classes="text link" Content="Problem in the game?" Margin="12,0,0,0" VerticalAlignment="Center"
-                Command="{Binding StartSearchCommand}" IsVisible="{Binding OffersSearch}" ToolTip.Tip="Finds the patch that causes it" />
+        <!-- After an Apply, which can offer both. -->
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0" VerticalAlignment="Center">
+          <Button Classes="text link" Content="Problem in the game?" Command="{Binding StartSearchCommand}" IsVisible="{Binding OffersSearch}"
+                  ToolTip.Tip="Finds the patch that causes it" />
+          <Button Classes="update" Content="Update" Command="{Binding OpenUpdateCommand}" IsVisible="{Binding OffersUpdate}"
+                  ToolTip.Tip="Opens the download page of the new version" />
+        </StackPanel>
         <!-- The game replaced patched files: patch them again, or accept that the patches are out. -->
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0" VerticalAlignment="Center"
                     IsVisible="{Binding AsksAboutReplaced}">
