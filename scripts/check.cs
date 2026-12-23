@@ -226,6 +226,9 @@ IEnumerable<string> PlayCheck()
 
 IEnumerable<string> Tables()
 {
+    var builtIn = catalogs.Values.SelectMany(p => p).OfType<FolderSweepPatch>().SelectMany(p => p.DefaultKept.Concat(p.SafeKept)).ToHashSet();
+    foreach (var folder in FolderNames.Folders.Where(f => !builtIn.Contains(f))) yield return $"FolderNames.cs names {folder}, which is in no built-in list";
+    foreach (var folder in builtIn.Where(f => !FolderNames.Folders.Contains(f))) yield return $"FolderNames.cs has no group for {folder}";
     var readme = File.ReadAllText(Path.Combine(root, "README.md"));
     // The menu of the app links to this heading.
     if (!Regex.IsMatch(readme, @"^## Questions\r?$", RegexOptions.Multiline)) yield return "README.md has no section Questions";
