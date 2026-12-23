@@ -2140,7 +2140,7 @@ Three features from looking at the window with one real PoE 2 file, and from the
 | | Feature | Can lose data | Size |
 |---|---|---|---|
 | **Next** | `one-file-each` | No | S |
-| **Next** | `folder-names` | No | M |
+| **Built** | `folder-names` | No | M |
 | **Later** | `open-once` | No | S |
 
 ### `folder-names`: what a kept folder is
@@ -2163,6 +2163,13 @@ Three features from looking at the window with one real PoE 2 file, and from the
 **Relation.** `folder-search` finds folders of the game that are not kept yet, and can use the same names. `lists-that-fit` leaves out folders this game does not have. `ground-dangers` and `things-to-find` take their folders out of the list, so build them first.
 
 **Recommendation.** Start with the groups, which can be done from the paths. Names can follow a few at a time.
+
+**Built** 2026-12-23, before `ground-dangers` and `things-to-find`: both wait for a look in the game, and only take rows out of the table later. Choices made while building it:
+- All names come from the name of the folder. Nobody looked at them in the game yet. Folders whose name leaves a doubt, such as `tulandashboss`, have a group but show only their path.
+- A long list starts closed except Other, where the player's own folders are. A list of up to 12 folders starts open.
+- A group opens by itself when a folder in it needs a decision, and when a folder is added to it. It can be closed again.
+- A group without folders is not shown.
+- `scripts/check.cs` also fails when a built-in folder has no group.
 
 ### `one-file-each`: features that do not share a file
 

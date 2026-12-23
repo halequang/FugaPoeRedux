@@ -808,7 +808,8 @@ public partial class MainWindowViewModel : ObservableObject
                 log.Line($"{((IPatch)patch).Id}: no longer in the game: {string.Join(", ", patch.Memory.JustGone)}");
             // Only what was written: a patch that found nothing or failed is not in the game (AS-1, AS-6).
             var failed = (result.Failed ?? []).Select(f => f.Patch).ToHashSet();
-            _settings.For(game).Applied = AppliedState.Of(path, patches.Where(p => !failed.Contains(p) && !result.PatchesThatFoundNothing.Contains(p)));
+            _settings.For(game).Applied = AppliedState.Of(path, patches.Where(p => !failed.Contains(p) && !result.PatchesThatFoundNothing.Contains(p)),
+                result.PatchesThatFoundNothing.Where(p => !failed.Contains(p)));
             _replaced = 0;
             SaveSettings();
             finished = true;

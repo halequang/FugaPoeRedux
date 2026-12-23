@@ -1436,15 +1436,15 @@
       "files": [
         "PoeRedux.Shell/Views/FoldersView.axaml",
         "PoeRedux.Shell/ViewModels/SettingsViewModels.cs",
-        "PoeRedux.Core/Patches/Effects.cs",
-        "PoeRedux.Core/Patches/Particles.cs"
+        "PoeRedux.Core/Patches/FolderNames.cs",
+        "PoeRedux.Core/Services/GameFolders.cs"
       ],
-      "status": "planned",
+      "status": "passing",
       "priority": "next",
       "source": "#75, and the window with a real PoE 2 file, 2026-12-23",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for FN-1 to FN-7. Then the panels of both games in --render.",
-      "evidence": null
+      "evidence": "2026-12-23, Windows 11: FolderNamesTests and the full suite passed, and scripts/check.cs compares the table with the built-in lists of both games. Drawn with --render: PoE 1 with a real game file, only reading, and PoE 2 without one."
     },
     {
       "id": "open-once",

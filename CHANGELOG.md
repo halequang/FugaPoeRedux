@@ -23,6 +23,7 @@ One section per version, newest first. The release takes the text of its version
 - **Hide only**: Effects and Particles can also hide just the folders you choose, such as those of one skill, and leave everything else.
 - **Colors you can tell apart**: "Colors" in Color Mods has a second set of colors that also differ with color blindness. Custom brings your own colors back, and the panel names two colors that are too close.
 - **Find a folder**: Type a word such as "ritual" in Effects, Particles or Microtransactions to see the folders of your game, with how many files each keeps, and keep one with a click.
+- **Folders by what they show**: The kept folders of Effects, Particles and Microtransactions are in groups such as Bosses, Ground and Leagues, many with a plain name above the path. Search finds the names too.
 - **Moved by an update**: Apply says when a folder you kept, or a mod line you colored, is no longer in the game. The panel shows them first, with a button to remove them.
 - **One window**: Starting PoeRedux again brings the open window to the front, so two copies no longer overwrite each other's choices.
 - **Undo reset**: After Reset, the button takes it back until you change something else. Reset is off when nothing differs from the defaults.

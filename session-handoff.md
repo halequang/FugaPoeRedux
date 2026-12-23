@@ -59,6 +59,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `bulk-select`: Color Mods and Unique Items switch all shown rows at once, with an undo (`BulkViewModel`, `BulkBar`). The `--render` id `@bulk` draws it and needs a real game file, which it only reads. Merged into `main`.
 - App code, `why-off`: `ApplyTip`, `RestoreTip` and `DeleteTip` in `MainWindowViewModel` give the first reason a button is off; `OnPropertyChanged` raises them on every change. The buttons use `ToolTip.ShowOnDisabled` and `AutomationProperties.HelpText`.
 - App code, `problem-report`: "Copy report" shows a text for an issue (`ProblemReport`, `RunLog.ForReport`, `ReportDialog`). The `--render` id `@report` draws it.
+- App code, `folder-names`: the lists of Effects, Particles and Microtransactions are in groups with plain names (`FolderNames`, `FolderGroupViewModel`). A new built-in folder needs a line in `FolderNames.cs`. The `--render` id `@groups` draws it. Merged into `main`.
 - App code, `plain-notes`: `PatchNotes.For` returns a `PatchNote(Plain, Details)`; a loss in a plain text needs a source in a comment above it (`PlainNotesTests`). The details open with the `ToggleButton.details` style in `Theme.axaml`.
 
 ## In progress
@@ -73,6 +74,7 @@ Nothing.
 ## Not checked
 
 - `cancel-apply` on a real game: Cancel must answer within 2 seconds, also while the index is read. And close the window during an Apply: it asks, stops and closes.
+- `folder-names` by hand: open and close groups. Names for the folders that show only a path need someone who sees the effect in the game.
 - `leave-clean` with a copy of a real install, and with the release exe.
 - `find-bad-patch` in a real game: play one search to the end, with any patch as the "bad" one.
 - `hide-only` in a game: hide one skill in Effects and Particles, such as `metadata/effects/spells/shock_nova`, and look that it is gone and nothing else is. Only then can it become a ready-made entry (HO-6).

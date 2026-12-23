@@ -81,10 +81,14 @@ public static class GameFolders
         }
     }
 
-    /// <summary>The folders whose path has every word of <paramref name="text"/>, the shortest path first (FS-1, FS-6).</summary>
+    /// <summary>The folders whose path or plain name has every word of <paramref name="text"/>, the shortest path first (FS-1, FS-6, FN-5).</summary>
     public static IReadOnlyList<GameFolder> Find(IReadOnlyList<GameFolder> folders, string text)
     {
         var words = text.ToLowerInvariant().Replace('\\', '/').Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
-        return words.Length == 0 ? [] : folders.Where(f => Array.TrueForAll(words, w => f.Path.Contains(w, StringComparison.Ordinal))).ToArray();
+        return words.Length == 0 ? [] : folders.Where(f =>
+        {
+            var name = FolderNames.For(f.Path).Name;
+            return Array.TrueForAll(words, w => f.Path.Contains(w, StringComparison.Ordinal) || name?.Contains(w, StringComparison.OrdinalIgnoreCase) == true);
+        }).ToArray();
     }
 }

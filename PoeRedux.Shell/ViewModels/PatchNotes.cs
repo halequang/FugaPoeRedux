@@ -31,8 +31,7 @@ public static class PatchNotes
             "Adds minimap icons to bosses, monsters by rarity and chosen objects."),
         "atlas-fog" => new("Removes the fog that covers the Atlas.",
             "Empties the Atlas fog of war shader graph, worldmap_fogofwar.fxgraph."),
-        // Rain stays: play-check.md, round 2, seen in PoE 2 on 2026-12-23.
-        "environment" => new("Removes fog, clouds and other weather from areas. Rain stays.",
+        "environment" => new("Removes the fog, rain, clouds and other weather that you choose from every area.",
             "Switches off weather layers in every area's .env file."),
         "light" => new("Removes sun and moon light, the light around your character and reflections.",
             "Switches off light layers in every area's .env file."),
