@@ -40,6 +40,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `apply-preflight`: before Apply and Restore, `Preflight` checks that the game file is free and the folder can be written (`BeforeOpening`), then in `PatchRunner.Run` that the bundles exist and there is room. Its errors keep Windows' error for the log.
 - Harness, `play-check`: `docs/harness/play-check.md` is the list for one session in the game, in seven rounds. `scripts/check.cs` fails for a patch that is not in it.
 - App code, `one-bad-patch`: a patch that throws in `Collect` is taken out of the plan (`PatchPlan.Drop`) and reported in `PatchResult.Failed`; the others are applied. `ErrorAdvice.IsOfPatch` decides which errors stop the run instead.
+- App code, `patient-files`: PoeRedux's own files are tried again while another program holds them (`BusyFile`): 2 s for the backup list and a new archive, 0.3 s for the settings and for deleting. Two sessions built this at the same time; `BusyFile` was kept and `PatientFile` dropped. Merged into `main`.
 
 ## In progress
 
@@ -47,7 +48,7 @@ Nothing.
 
 ## Known faults
 
-- A file just written was sometimes in use on Windows: the backup list, and `settings.json.tmp`, each stopped a test once on 2026-12-23. `BusyFile` now tries again: 2 s in a run, 0.3 s for the settings and for deleting. The cause is still not known; a virus scanner is a guess. If a file of a run stays in use for longer, the run stops as before, and the error names it.
+- A file just written was sometimes in use on Windows: the backup list, and `settings.json.tmp`, each stopped a test once on 2026-12-23. `BusyFile` now tries again: 2 s in a run, 0.3 s for the settings and for deleting. The cause is still not known: leftover timers and checks of the tests were measured and ruled out, and a virus scanner is a guess. If a file of a run stays in use for longer, the run stops as before, and the error names it.
 - After a version without `patched-elsewhere` patched a restored game, another Windows account is not warned.
 
 ## Not checked
@@ -55,7 +56,7 @@ Nothing.
 - `gone-choices` with a real update: apply, let the game update, apply again. Also whether Apply takes noticeably longer: it now looks into the kept folders and at the keys of all stat descriptions.
 - `one-window` with the release exe: start it twice, also during an Apply on a copy of a game. The run must go on.
 - Hide of the Vendigo in PoE 1: drop it with Unique Items on. Its model must look right, and its name and icon must show.
-- `one-bad-patch` on a copy of a real install: Apply, Apply again and Restore, with a patch that fails.
+- `one-bad-patch` on PoE 2 and on a real `Content.ggpk`. On PoE 1 from Steam it was tried on a partial copy.
 - `delirium-own-switch` in a game: with only Effects on, enter a Delirium mirror. The fog must be there. With Delirium on too, it must be gone.
 - `security-block` with a real security program. The tests deny access with file permissions.
 - `keep-together` in a game: keep a boss folder in Effects with the box on, then look at the boss. The count of particles in the built-in folders is done for PoE 2 and open for PoE 1.

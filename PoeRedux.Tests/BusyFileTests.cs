@@ -1,3 +1,4 @@
+using PoeRedux.Helpers;
 using PoeRedux.Models;
 using PoeRedux.Services;
 using Xunit;
@@ -105,5 +106,32 @@ public class BusyFileTests
         Assert.True(settings.Save());
 
         Assert.Equal(PoeGame.PoE2, AppSettings.Load().Game);
+    }
+
+    [Fact]
+    public void A_leftover_temporary_file_in_use_for_a_moment_is_written()
+    {
+        using var game = Game(); // for its folder
+        var path = Path.Combine(Path.GetDirectoryName(BackupStore.BackupDirectory)!, "list.json");
+        File.WriteAllText(path, "old");
+        File.WriteAllText(path + ".tmp", "left over");
+        HoldBriefly(path + ".tmp", 150);
+
+        BusyFile.Write(path, "new", BusyFile.RunPatience);
+
+        Assert.Equal("new", File.ReadAllText(path));
+        Assert.False(File.Exists(path + ".tmp"));
+    }
+
+    [Fact]
+    public void Other_errors_are_not_tried_again()
+    {
+        var tries = 0;
+        Assert.Throws<DirectoryNotFoundException>(() => BusyFile.Try(() =>
+        {
+            tries++;
+            throw new DirectoryNotFoundException();
+        }, BusyFile.RunPatience));
+        Assert.Equal(1, tries);
     }
 }
