@@ -230,6 +230,8 @@ IEnumerable<string> Tables()
     foreach (var folder in FolderNames.Folders.Where(f => !builtIn.Contains(f))) yield return $"FolderNames.cs names {folder}, which is in no built-in list";
     foreach (var folder in builtIn.Where(f => !FolderNames.Folders.Contains(f))) yield return $"FolderNames.cs has no group for {folder}";
     var readme = File.ReadAllText(Path.Combine(root, "README.md"));
+    // The menu of the app links to this heading.
+    if (!Regex.IsMatch(readme, @"^## Questions\r?$", RegexOptions.Multiline)) yield return "README.md has no section Questions";
     var notes = File.ReadAllText(Path.Combine(root, "PoeRedux.Shell/ViewModels/PatchNotes.cs"));
     var columns = File.ReadAllText(Path.Combine(root, "PoeRedux.Shell/ViewModels/PatchItemViewModel.cs"));
     foreach (var patch in catalogs.Values.SelectMany(p => p).DistinctBy(p => p.Id))

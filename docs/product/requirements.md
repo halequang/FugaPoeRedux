@@ -965,6 +965,8 @@ Five features from the upstream issues. All 77 issues and pull requests were rea
 
 **Relation.** `leave-clean` adds "Removing PoeRedux" to the README. Both fit in one change. For PQ-4 see the roadmap's second decision.
 
+**Built** on 2026-12-23. "Questions and answers" is in the menu that `leave-clean` made. It opens the README of the repository that the releases come from, so the section is there once this version is merged into it. `scripts/check.cs` fails when the heading is gone.
+
 ### `player-marker`: find yourself on the minimap
 
 **As** a player in a crowded fight, **I want** a marker I can see, **so that** I know where I am.
