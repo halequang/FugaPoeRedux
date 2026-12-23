@@ -4,6 +4,19 @@ using System.Text.Json.Nodes;
 
 namespace PoeRedux.Patches;
 
+/// <summary>How much a <see cref="FolderSweepPatch"/> hides: a list that comes with PoE Redux, or the player's own.</summary>
+public enum KeptChoice
+{
+    /// <summary>The default list: hides the most.</summary>
+    Clean,
+
+    /// <summary>The default list and what monsters cast.</summary>
+    Safe,
+
+    /// <summary>Any other list.</summary>
+    Custom,
+}
+
 /// <summary>
 /// A patch that changes every file of some types under one folder, except in the folders it keeps and in what
 /// belongs to another patch (<see cref="Excluded"/>).
@@ -27,6 +40,25 @@ public abstract class FolderSweepPatch : IPatch, IPatchSettings, IGameChoices
 
     /// <summary>Kept folders out of the box: where the effect is the warning, such as boss attacks and dangerous ground.</summary>
     public abstract IReadOnlyList<string> DefaultKept { get; }
+
+    /// <summary>What <see cref="KeptChoice.Safe"/> keeps on top of <see cref="DefaultKept"/>, or empty for a patch without this choice.</summary>
+    public virtual IReadOnlyList<string> SafeKept => [];
+
+    /// <summary>The choice that <see cref="Kept"/> is, by its folders alone. Choosing Custom changes nothing.</summary>
+    public KeptChoice Choice
+    {
+        get => Kept.SetEquals(DefaultKept) ? KeptChoice.Clean
+            : SafeKept.Count > 0 && Kept.SetEquals(DefaultKept.Concat(SafeKept)) ? KeptChoice.Safe
+            : KeptChoice.Custom;
+        set
+        {
+            if (value == KeptChoice.Custom)
+                return;
+            ResetSettings();
+            if (value == KeptChoice.Safe)
+                Kept.UnionWith(SafeKept);
+        }
+    }
 
     /// <summary>
     /// Id of the patch that changes the other files of the same effects, or null. Effects and Particles have a list each,
@@ -54,7 +86,7 @@ public abstract class FolderSweepPatch : IPatch, IPatchSettings, IGameChoices
 
     public ChoiceSearch? Search { get; private set; }
     public ChoiceMemory Memory { get; } = new();
-    public bool IsDefaultChoice(string choice) => DefaultKept.Contains(choice);
+    public bool IsDefaultChoice(string choice) => DefaultKept.Contains(choice) || SafeKept.Contains(choice);
 
     // Every file type that a patch of this kind changes.
     private static readonly string[] EffectTypes = [".pet", ".trl", ".epk", ".ao"];
@@ -121,6 +153,8 @@ public abstract class FolderSweepPatch : IPatch, IPatchSettings, IGameChoices
     private static string[] Below(string folder, string[] skip) =>
         Array.FindAll(skip, s => s.StartsWith(folder, StringComparison.Ordinal));
 
+    private const string SafeName = "safe";
+
     public JsonObject? SaveSettings()
     {
         var defaults = DefaultKept.ToHashSet(StringComparer.Ordinal);
@@ -129,6 +163,9 @@ public abstract class FolderSweepPatch : IPatch, IPatchSettings, IGameChoices
         if (added.Length == 0 && removed.Length == 0)
             return null;
         var settings = new JsonObject();
+        // The name, so that a later version with a longer Safe list uses that one. The folders stay for versions
+        // that do not know the name.
+        if (Choice == KeptChoice.Safe) settings["choice"] = SafeName;
         if (added.Length > 0) settings["keep"] = new JsonArray(added);
         if (removed.Length > 0) settings["dontKeep"] = new JsonArray(removed);
         return settings;
@@ -137,6 +174,11 @@ public abstract class FolderSweepPatch : IPatch, IPatchSettings, IGameChoices
     public void LoadSettings(JsonObject settings)
     {
         ResetSettings();
+        if (SafeKept.Count > 0 && settings["choice"] is JsonValue choice && choice.TryGetValue<string>(out var name) && name == SafeName)
+        {
+            Choice = KeptChoice.Safe;
+            return;
+        }
         foreach (var path in Strings(settings["keep"]))
         {
             if (path.StartsWith(Root + "/", StringComparison.Ordinal))

@@ -140,5 +140,8 @@ public class Particles(PoeGame game = PoeGame.PoE1) : FolderSweepPatch
         "metadata/effects/spells/monsters_effects/league_ultimatum/general_combat/fx/vaal_ape/blood_impact.pet",
     ];
 
+    // The folders of Effects, and the one that holds only particles of monsters.
+    public override IReadOnlyList<string> SafeKept { get; } = [.. Effects.MonsterFolders, "metadata/particles/monster_effects"];
+
     protected override FileTransform TransformFor(FileNode file) => Blank;
 }

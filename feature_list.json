@@ -265,12 +265,12 @@
       "area": "ui",
       "name": "Effect presets",
       "files": ["PoeRedux.Core/Patches/Effects.cs", "PoeRedux.Core/Patches/Particles.cs", "PoeRedux.Shell/Views/FoldersView.axaml"],
-      "status": "planned",
+      "status": "unverified",
       "priority": "now",
       "source": "#22 #40 #60 #71 #75",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for EP-1 to EP-5 and EP-7. In both games, the effects of EP-6 are visible with Safe.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-23, Windows: EffectPresetsTests (21) passed for EP-1 to EP-5, EP-7 and EP-8, for both games on a generated install, and six planted bugs each failed a test. The panel was drawn and looked at. EP-6 is known from file names in PoE 2 only: nobody has looked in a game."
     },
     {
       "id": "reapply-notice",

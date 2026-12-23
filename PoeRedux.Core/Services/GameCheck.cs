@@ -263,7 +263,7 @@ public static class GameCheck
             checks.Select((c, i) => new CheckedPatch(c.Id, planned[i], changed[i], added[i], skipped[i], c.Patch.NothingChosen, errors[i],
                 c.Patch is MonsterIcons icons ? [.. c.Notes, .. icons.Notes] : c.Notes,
                 c.Whole && errors[i] is null && c.Patch is IPatchParts { Parts: var parts } ? parts.Missing : [])).ToList(),
-            checks.Where(c => c.Whole).Select(c => c.Patch).OfType<FolderSweepPatch>().SelectMany(p => p.DefaultKept)
+            checks.Where(c => c.Whole).Select(c => c.Patch).OfType<FolderSweepPatch>().SelectMany(p => p.DefaultKept.Concat(p.SafeKept))
                 .Distinct(StringComparer.Ordinal).Where(f => !IsInGame(root, f)).Order(StringComparer.Ordinal).ToList(),
             new SortedDictionary<string, IReadOnlyList<string>>(overlaps.GroupBy(o => o.Pair, o => o.Path)
                 .ToDictionary(g => g.Key, g => (IReadOnlyList<string>)g.Order(StringComparer.Ordinal).ToList()), StringComparer.Ordinal));

@@ -248,6 +248,15 @@ public class Effects(PoeGame game = PoeGame.PoE1) : FolderSweepPatch
         "metadata/monsters/voodookingboss",
     ];
 
+    // What monsters cast and the modifiers of rare ones, such as stormcaller runes and volatiles (#71).
+    internal static readonly IReadOnlyList<string> MonsterFolders =
+    [
+        "metadata/effects/spells/monsters_effects",
+        "metadata/monsters/monstermods",
+    ];
+
+    public override IReadOnlyList<string> SafeKept => MonsterFolders;
+
     protected override FileTransform TransformFor(FileNode file) =>
         file.Name.EndsWith(".ao", StringComparison.OrdinalIgnoreCase) ? CleanObject : Blank;
 }
