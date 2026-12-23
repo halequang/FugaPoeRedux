@@ -1246,12 +1246,12 @@
         "PoeRedux.Core/Services/BackupManager.cs",
         "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "next",
       "source": "Gap analysis 2026-12-23, read in the code",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for BC-1 to BC-7 with a missing, a damaged and a locked archive. Then on a copy of a real backup.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-23, Windows 11: BackupCheckTests for BC-1 to BC-7 pass with ./init.sh, on a generated _.index.bin and Content.ggpk. --render @checking shows Stop and the text for a missing part. Not tried on a real backup, so the time for tens of thousands of originals is not known."
     },
     {
       "id": "backup-to-go",

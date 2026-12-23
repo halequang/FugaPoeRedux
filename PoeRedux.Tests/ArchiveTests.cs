@@ -80,6 +80,12 @@ public sealed class OneBadPatchTestsInGgpk : OneBadPatchTests, IDisposable
     public void Dispose() => AsArchive = false;
 }
 
+public sealed class BackupCheckTestsInGgpk : BackupCheckTests, IDisposable
+{
+    public BackupCheckTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}
+
 /// <summary>What only an archive can get wrong.</summary>
 public sealed class ArchiveTests : IDisposable
 {

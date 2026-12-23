@@ -263,12 +263,19 @@
                   ToolTip.Tip="Opens Microsoft's page. Install the X64 version." />
           <Button Content="Try again" Command="{Binding RetryOodleCommand}" />
         </StackPanel>
-        <Button Grid.Column="3" Margin="16,0,6,0" VerticalAlignment="Center" Padding="0" Width="34"
-                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                Command="{Binding DeleteBackupCommand}" ToolTip.Tip="Delete the backup"
-                AutomationProperties.Name="Delete the backup">
-          <Path Classes="icon" Data="{StaticResource IconTrash}" />
-        </Button>
+        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" Margin="16,0,6,0" VerticalAlignment="Center">
+          <Button Content="Stop" Command="{Binding StopCheckCommand}" IsVisible="{Binding IsChecking}" />
+          <Button Padding="0" Width="34" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                  Command="{Binding CheckBackupCommand}" ToolTip.Tip="Check the backup: reads every original and changes nothing"
+                  AutomationProperties.Name="Check the backup">
+            <Path Classes="icon" Data="{StaticResource IconCheck}" />
+          </Button>
+          <Button Padding="0" Width="34" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                  Command="{Binding DeleteBackupCommand}" ToolTip.Tip="Delete the backup"
+                  AutomationProperties.Name="Delete the backup">
+            <Path Classes="icon" Data="{StaticResource IconTrash}" />
+          </Button>
+        </StackPanel>
         <Button Grid.Column="4" VerticalAlignment="Center" Command="{Binding RestoreCommand}"
                 ToolTip.Tip="Puts the backed-up originals back into the game and deletes the backup">
           <StackPanel Orientation="Horizontal" Spacing="8">
