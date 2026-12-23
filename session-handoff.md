@@ -41,11 +41,11 @@ Nothing.
 
 ## Known faults
 
+- **Selecting one of these uniques makes the whole Apply fail** with "The game has no ….ao" (`UniqueItems.Collect`, found by `game-check` on 2026-12-23). PoE 1: Hide of the Vendigo, whose path in the table has a double slash; the file exists with a single one. PoE 2: Gatecrasher, Silver Wolves Heirloom and Zalatl's Ire, whose models are not in the game. `game-check` names only the first. Until this is fixed it exits with 1 on both games; every other patch and switch passed.
 - After a version without `patched-elsewhere` patched a restored game, another Windows account is not warned.
 
 ## Not checked
 
-- **`game-check` with a real file of each game.** It only reads. Compare the hashes of the game file and the backup folder before and after.
 - `delirium-own-switch` in a game: with only Effects on, enter a Delirium mirror. The fog must be there. With Delirium on too, it must be gone.
 - `security-block` with a real security program. The tests deny access with file permissions.
 - `keep-together` in a game: keep a boss folder in Effects with the box on, then look at the boss. The count of particles in the built-in folders is done for PoE 2 and open for PoE 1.
