@@ -137,6 +137,10 @@ internal sealed class TestGame : IDisposable
     public PatchResult Apply(IProgress<PatchProgress>? progress, params IPatch[] patches) =>
         GameIndex.Use(IndexPath, parsePaths: true, index => PatchRunner.Run(index, patches, BackupStore.Open(PoeGame.PoE1, IndexPath, index), progress));
 
+    /// <summary>What an Apply of <paramref name="patches"/> would do, as the window's Try runs it.</summary>
+    public PatchResult Try(params IPatch[] patches) =>
+        GameIndex.Use(IndexPath, parsePaths: true, index => PatchRunner.Try(index, patches, BackupStore.OpenToTry(PoeGame.PoE1, IndexPath, index)));
+
     // The app restores without parsing paths, so the tests do too.
     public PatchResult Restore() =>
         GameIndex.Use(IndexPath, parsePaths: false, index => PatchRunner.Restore(index, BackupStore.Open(PoeGame.PoE1, IndexPath, index)));

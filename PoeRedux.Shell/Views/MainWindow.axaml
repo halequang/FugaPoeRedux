@@ -332,10 +332,15 @@
         <Button Grid.Column="5" Margin="6,0,0,0" MinWidth="108" VerticalAlignment="Center" HorizontalContentAlignment="Center" Content="Cancel"
                 Command="{Binding CancelRunCommand}" IsEnabled="{Binding CanCancel}" IsVisible="{Binding OffersCancel}"
                 ToolTip.Tip="{Binding CancelTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding CancelTip}" />
-        <Button Grid.Column="5" IsVisible="{Binding !OffersCancel}" Classes.primary="{Binding ApplyHighlighted}" Margin="6,0,0,0" VerticalAlignment="Center"
-                Content="{Binding ApplyText}" Command="{Binding ApplyCommand}"
-                HotKey="Ctrl+Enter" ToolTip.Tip="{Binding ApplyTip}" ToolTip.ShowOnDisabled="True"
-                AutomationProperties.HelpText="{Binding ApplyTip}" />
+        <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="6" Margin="6,0,0,0" VerticalAlignment="Center" IsVisible="{Binding !OffersCancel}">
+          <Button Classes="text" Content="Try" Command="{Binding TryCommand}" VerticalAlignment="Center"
+                  ToolTip.Tip="Shows what Apply would change, without changing anything"
+                  AutomationProperties.HelpText="Shows what Apply would change, without changing anything" />
+          <Button Classes.primary="{Binding ApplyHighlighted}" VerticalAlignment="Center"
+                  Content="{Binding ApplyText}" Command="{Binding ApplyCommand}"
+                  HotKey="Ctrl+Enter" ToolTip.Tip="{Binding ApplyTip}" ToolTip.ShowOnDisabled="True"
+                  AutomationProperties.HelpText="{Binding ApplyTip}" />
+        </StackPanel>
       </Grid>
     </Border>
   </Grid>

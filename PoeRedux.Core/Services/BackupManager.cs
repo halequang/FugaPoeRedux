@@ -230,10 +230,18 @@ public sealed class BackupStore
     /// The game holds files that belong to the backup of another game file, so patching it would take patched files
     /// for originals. It is a copy of that install, or the same one under another path.
     /// </exception>
-    public static BackupStore Open(PoeGame game, string install, LibBundle3.Index? index = null)
+    public static BackupStore Open(PoeGame game, string install, LibBundle3.Index? index = null) => Open(game, install, index, readOnly: false);
+
+    /// <summary>
+    /// As <see cref="Open"/>, for a run that only tries (TF-1): the same backup, found the same way, but nothing on the
+    /// disk changes. A damaged list is not set aside, and a backup that is claimed is not saved. Throw it away after the run.
+    /// </summary>
+    public static BackupStore OpenToTry(PoeGame game, string install, LibBundle3.Index index) => Open(game, install, index, readOnly: true);
+
+    private static BackupStore Open(PoeGame game, string install, LibBundle3.Index? index, bool readOnly)
     {
         install = Path.GetFullPath(install);
-        var stores = ReadAll(game, out var error);
+        var stores = ReadAll(game, out var error, readOnly);
         if (Find(stores, install, error) is { } own)
             return own;
 
@@ -244,7 +252,8 @@ public sealed class BackupStore
             {
                 only.ResolveRebuilt(index);
                 only.Install = install;
-                only.Save();
+                if (!readOnly)
+                    only.Save();
                 return only;
             }
             if (held.Count > 0 && held.TrueForAll(s => s.LostCount > 0))
