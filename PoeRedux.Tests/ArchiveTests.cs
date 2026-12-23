@@ -38,6 +38,12 @@ public sealed class DamagedBackupTestsInGgpk : DamagedBackupTests, IDisposable
     public void Dispose() => AsArchive = false;
 }
 
+public sealed class UnknownBytesTestsInGgpk : UnknownBytesTests, IDisposable
+{
+    public UnknownBytesTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}
+
 public sealed class WrongGameTestsInGgpk : WrongGameTests, IDisposable
 {
     public WrongGameTestsInGgpk() => AsArchive = true;

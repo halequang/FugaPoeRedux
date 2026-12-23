@@ -100,6 +100,11 @@ public static class GameIndex
             else
                 backup.Delete();
         }
+        else if (backup.IsDone(index))
+        {
+            backup.Delete();
+            backup = BackupStore.Open(game, path, index);
+        }
         return new InstallCheck(backup, CountReplaced(index, backup), GameOf(index), backup.StateOf(index));
     });
 

@@ -44,7 +44,7 @@ On Windows the tests use the real `oo2core.dll`. There is no Oodle for macOS and
 Apply and restore:
 
 - The write order in `PatchRunner.Run` is what makes a crash recoverable: originals reach the disk, then the backup list with the new hashes, then the index, and only then are old hashes dropped. The crash tests hold this in place; add one when you add a step.
-- A file the game replaced after an Apply never gets its old original back.
+- A file the game replaced after an Apply never gets its old original back. Unknown bytes in PoeRedux's own bundles are damage, not a replacement: Apply stops, and Restore keeps the backup.
 - Patches always start from the original bytes, so applying twice gives the same result.
 - A backup belongs to one install, by the path of its game file. Open it with `BackupStore.Open(game, path, index)`, so that a moved game or a backup from 1.2.4 is recognised by the bytes it wrote.
 - Delete backup keeps the list of files that are still patched (`BackupEntry.Lost`). Apply must refuse them: a patched file never becomes an original.

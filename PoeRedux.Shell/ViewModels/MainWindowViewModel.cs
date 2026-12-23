@@ -591,6 +591,13 @@ public partial class MainWindowViewModel : ObservableObject
         return backup;
     }
 
+    private static void LogUnknown(RunLog log, IReadOnlyList<string> files)
+    {
+        const int named = 10;
+        if (files.Count > 0)
+            log.Line($"unknown bytes in PoE Redux's bundles: {files.Count} files: {string.Join(", ", files.Take(named))}{(files.Count > named ? ", ..." : "")}");
+    }
+
     private bool CanRestore() => !IsBusy && HasBackup && PathProblem is null && State != InstallState.PatchedElsewhere;
 
     [RelayCommand(CanExecute = nameof(CanRestore))]
@@ -604,9 +611,12 @@ public partial class MainWindowViewModel : ObservableObject
         {
             var result = await Task.Run(() => GameIndex.Use(path, parsePaths: false, index => PatchRunner.Restore(index, OpenBackup(log, game, path, index), progress)));
             log.Line($"result: restored {result.FilesRestored}, replaced by game {result.FilesReplacedByGame}, damaged in the backup {result.FilesDamaged}");
+            LogUnknown(log, result.UnknownFiles ?? []);
             var text = $"Restored {Files(result.FilesRestored)}";
             if (result.FilesReplacedByGame > 0)
                 text += $", {result.FilesReplacedByGame:N0} skipped (updated by the game)";
+            if (result.UnknownFiles is { Count: > 0 })
+                return new Notice(NoticeKind.Warning, $"{text}. The game's files were damaged: verify them in your launcher. The backup is kept");
             var lost = BackupStore.Find(game, path)?.LostCount ?? 0;
             if (lost > 0)
                 return new Notice(NoticeKind.Warning, $"{text}. {Files(lost)} still patched {(result.FilesDamaged > 0 ? "because the backup is damaged" : "without a backup")}: verify the game files in your launcher");
@@ -667,9 +677,11 @@ public partial class MainWindowViewModel : ObservableObject
             await _replacedCheck; // it has the game file open
             Notice = await work(progress);
         }
-        catch (InvalidOperationException e) when (e is LostBackupException or DamagedBackupException or WrongGameException or PatchedElsewhereException)
+        catch (InvalidOperationException e) when (e is LostBackupException or DamagedBackupException or DamagedGameException or WrongGameException or PatchedElsewhereException)
         {
             log.Line("error: " + e.Message);
+            if (e is DamagedGameException damaged)
+                LogUnknown(log, damaged.Files);
             if (e is WrongGameException { FileGame: { } file })
                 FileGame = file;
             if (e is PatchedElsewhereException)

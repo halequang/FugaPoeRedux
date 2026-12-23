@@ -1077,14 +1077,15 @@
       "name": "Keep the backup when the game is damaged",
       "files": [
         "PoeRedux.Core/Services/PatchRunner.cs",
+        "PoeRedux.Core/Services/GameIndex.cs",
         "PoeRedux.Core/Services/BackupManager.cs",
         "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "next",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for UB-1 to UB-7 with an index that is half old and half new, and with a real replacement by the game.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-23, macOS: UnknownBytesTests passed for UB-1 to UB-7 with an index and with a generated Content.ggpk, including a crash. The half-written index was tried only as _.index.bin, with the stand-in for Oodle. Not tried on a real install."
     },
     {
       "id": "whole-index",

@@ -58,6 +58,15 @@ public sealed class DamagedBackupException(int files) : InvalidOperationExceptio
     (files == 1 ? "1 original in the backup is damaged." : $"{files:N0} originals in the backup are damaged.")
     + " Click Restore original, then verify the game files in your launcher.");
 
+/// <summary>
+/// The game loads bytes from PoE Redux's own bundles that PoE Redux did not write, as after a power cut, so nothing was patched.
+/// </summary>
+public sealed class DamagedGameException(IReadOnlyList<string> files) : InvalidOperationException(
+    "The game's files are damaged. Verify the game files in your launcher, then apply again.")
+{
+    public IReadOnlyList<string> Files { get; } = files;
+}
+
 /// <summary>The backup does not hold the bytes it should for one file.</summary>
 internal sealed class DamagedOriginalException(string path, Exception? inner = null) : Exception("The original of " + path + " is damaged.", inner);
 
@@ -608,6 +617,13 @@ public sealed class BackupStore
         replaced.ForEach(Forget);
         return true;
     }
+
+    /// <summary>
+    /// Whether no file is patched any more and the game loads none of them from PoE Redux's bundles. A backup that a restore
+    /// kept, because the game was damaged, has done its job then: the game's files were verified.
+    /// </summary>
+    internal bool IsDone(LibBundle3.Index index) => _entries.Count > 0 && !_entries.Any(e => e.Value.IsPatched
+        || (index.TryGetFile(e.Key, out var record) && PatchIndex.IsPatchedFile(record)));
 
     /// <summary>Deletes every archive and the list of this backup. Other installs keep theirs.</summary>
     public void Delete() => DeleteFiles(keepList: false);

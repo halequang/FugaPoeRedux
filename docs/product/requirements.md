@@ -11,7 +11,7 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 | | What | Why now |
 |---|---|---|
 | 1 | **Test the branch on Windows** with copies of real installs | Only the tests have run there, on GitHub. Start with `wrong-game`: with a real file of each game, Apply must be available |
-| 2 | `unknown-bytes`, then `trusted-download` | Before the next release. Without `unknown-bytes`, Restore can delete the backup of a game that a power cut damaged. `start-check` is built and needs a try on a clean Windows, `small-screens` on a small one, and `safe-release` in a test repository |
+| 2 | `trusted-download` | Before the next release. `start-check` is built and needs a try on a clean Windows, `small-screens` on a small one, and `safe-release` in a test repository |
 | 3 | `find-game`: built, needs a look on a PC with each launcher | The most reported problem: #10, #14, #32, #42 |
 | 4 | `keep-together`, then `effect-presets`, `corpse-boss-revive`, `gone-choices` | Players die to what they cannot see: #71, #74. The first two change the same lists. `effect-presets` and `corpse-boss-revive` need the owner to play: the test for `corpse-boss-revive` is in its section |
 | 5 | `right-advice`, then `apply-preflight` | Errors that do not say what to do. They share their texts, and a rule with `one-bad-patch` |
@@ -1412,7 +1412,7 @@ Two features about one moment: the PC loses power, or Windows stops, while the g
 
 | Moment | What happens today | How it was found | Feature |
 |---|---|---|---|
-| The index was written half way, and still opens | The window says "1,500 files patched, backed up", as always. Restore then says "Restored 194 files, 1,306 skipped (updated by the game)" and deletes the backup. 1,306 files stay wrong and their originals are gone | Run | `unknown-bytes` |
+| The index was written half way, and still opens | The window says "1,500 files patched, backed up", as always. Restore then says "Restored 194 files, 1,306 skipped (updated by the game)" and deletes the backup. 1,306 files stay wrong and their originals are gone. Built | Run | `unknown-bytes` |
 | The same, and the index does not open | Restore stops with an error and the backup stays. Only verifying the game files helps | Run | `whole-index` |
 | `_.index.bin` is saved | The new index is written over the old one, in the same file. In `Content.ggpk` its record stays in the same place too | Run | `whole-index` |
 | The game's drive is full while the bundles are written | Apply stops with an error, and the game still has its old files. Restore, and Apply with space again, both work | Run, with a small drive | None needed |
@@ -1421,7 +1421,7 @@ Two features about one moment: the PC loses power, or Windows stops, while the g
 
 | | Feature | Size |
 |---|---|---|
-| **Next** | `unknown-bytes` | S |
+| **Built** | `unknown-bytes` | S |
 | **Later** | `whole-index` | M |
 
 ### `unknown-bytes`: keep the backup when something does not add up
@@ -1436,7 +1436,7 @@ A file with bytes that PoeRedux did not write counts as replaced by the game tod
 - **UB-3** Restore puts back the original of each unknown file too. The original is checked first, as in `checked-originals`.
 - **UB-4** If a run finds an unknown file, it does not delete the backup, even if every file was put back. The result is a warning: "Restored 1,500 files. The game's files were damaged: verify them in your launcher. The backup is kept."
 - **UB-5** Once the game files are verified, the next look at the game forgets these files, as it does today for files the game replaced.
-- **UB-6** The check at the start counts unknown files apart from replaced ones, and does not say "probably by a game update" about them.
+- **UB-6** The check at the start does not say "probably by a game update" about unknown files. It reads only the index, so it cannot count them.
 - **UB-7** The log has the number of unknown files and the first ten paths.
 
 **Accepted when**
@@ -1444,9 +1444,14 @@ A file with bytes that PoeRedux did not write counts as replaced by the game tod
 - *Given* the same install, *when* the player applies, *then* no game file and no backup changes.
 - *Given* a real game update, *then* everything works as today.
 
-**Check first.** Whether an honest install can have unknown files: one patched by 1.2.4 and then by this version, and one whose backup list was put back from an older copy. If so, UB-2 needs a way on.
+**Checked** by reading the code. An honest install can have unknown files when its backup list was put back from an older copy, or when an older version patched a second install. The way on is to verify the files, or to click Restore original: Apply works again after both.
 
 **Relation.** `backup-repair` is about a damaged list, `checked-originals` about damaged originals, and this about a damaged game.
+
+**Built** on 2026-12-23, and tested on generated installs only. Choices made while building it:
+- If a run finds an unknown file, files that seem replaced by the game keep their originals too: in a damaged index that may not be true.
+- The kept backup is deleted when the app next opens and the game loads none of its files from PoeRedux's bundles, or by the next Restore that finds nothing wrong.
+- Damage outside PoeRedux's bundles is not found. There, other bytes look like a game update.
 
 ### `whole-index`: the old index or the new one, never half
 

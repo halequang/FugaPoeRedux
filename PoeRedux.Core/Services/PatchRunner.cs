@@ -29,8 +29,11 @@ public readonly record struct PatchProgress(PatchStage Stage, int Done, int Tota
 /// is not among them: it did not look.
 /// </param>
 /// <param name="FilesDamaged">Files a restore left patched, because their originals in the backup are damaged.</param>
+/// <param name="UnknownFiles">
+/// Files that a restore found in PoE Redux's bundles with bytes it did not write. The game was damaged, so the backup was kept.
+/// </param>
 public sealed record PatchResult(int FilesChecked, int FilesWritten, int FilesRestored, int FilesBackedUp,
-    int FilesReplacedByGame, IReadOnlyList<IPatch> PatchesThatFoundNothing, int FilesDamaged = 0);
+    int FilesReplacedByGame, IReadOnlyList<IPatch> PatchesThatFoundNothing, int FilesDamaged = 0, IReadOnlyList<string>? UnknownFiles = null);
 
 /// <summary>
 /// Makes the game files match the selected patches in one pass over the index.
@@ -84,16 +87,21 @@ public static class PatchRunner
 
         /// <summary>The backup entry belongs to a version of the file the game has replaced since.</summary>
         public bool Stale;
+
+        /// <summary>The file is in PoE Redux's bundles, with bytes that are neither its original nor a known write.</summary>
+        public bool Unknown;
     }
 
     /// <summary>
     /// Writes every original back, except to files the game replaced since PoE Redux changed them, and deletes
-    /// the backup. Files whose originals are lost or damaged stay patched, and the backup goes on listing them. Files are found by
+    /// the backup, unless the game turns out to be damaged. Files whose originals are lost or damaged stay patched, and the backup goes on listing them. Files are found by
     /// path hash, so <paramref name="index"/> needs no parsed paths.
     /// </summary>
     public static PatchResult Restore(LibBundle3.Index index, BackupStore store, IProgress<PatchProgress>? progress = null)
     {
         var result = Run(index, [], store, progress);
+        if (result.UnknownFiles is { Count: > 0 })
+            return result; // something is wrong with the game, so the originals may be needed again
         if (store.LostCount > 0)
             store.DeleteOriginals();
         else
@@ -107,6 +115,7 @@ public static class PatchRunner
     /// <exception cref="LostBackupException">A patched file has no original to start from. Nothing was written.</exception>
     /// <exception cref="PatchedElsewhereException">The originals are in another Windows account. Nothing was written.</exception>
     /// <exception cref="MaybePatchedException">With patches: only the user can know if the game is patched. Nothing was written.</exception>
+    /// <exception cref="DamagedGameException">With patches: PoE Redux's bundles hold bytes it did not write. Nothing was written.</exception>
     /// <exception cref="DamagedBackupException">With patches: an original in the backup is damaged. Nothing was written.</exception>
     public static PatchResult Run(LibBundle3.Index index, IReadOnlyList<IPatch> patches, BackupStore store, IProgress<PatchProgress>? progress = null, bool notPatched = false)
     {
@@ -163,6 +172,9 @@ public static class PatchRunner
 
             ReadAndDecide(work, store, changed, progress);
 
+            var unknown = work.Where(w => w.Unknown).Select(w => w.Path).Order(StringComparer.Ordinal).ToList();
+            if (unknown.Count > 0 && patches.Count > 0)
+                throw new DamagedGameException(unknown);
             var damaged = work.Where(w => w.Outcome == Outcome.Damaged).ToList();
             if (damaged.Count > 0 && patches.Count > 0)
                 throw new DamagedBackupException(damaged.Count);
@@ -194,7 +206,9 @@ public static class PatchRunner
             if (session.Commit())
                 store.AddArchive(session.ArchivePath);
             foreach (var item in work)
-                Record(store, item, session.ArchiveName);
+                // In a damaged game a file that looks replaced may not be, so its original is kept too.
+                if (unknown.Count == 0 || !item.Stale)
+                    Record(store, item, session.ArchiveName);
             store.Save();
 
             if (toWrite.Count > 0 || objects.Writes > 0 || mark is not null)
@@ -225,7 +239,8 @@ public static class PatchRunner
                 FilesBackedUp: work.Count(w => w.NewOriginal is not null),
                 FilesReplacedByGame: work.Count(w => w.Stale),
                 PatchesThatFoundNothing: patches.Where((p, i) => !changed[i] && !p.NothingChosen).ToList(),
-                FilesDamaged: damaged.Count);
+                FilesDamaged: damaged.Count,
+                UnknownFiles: unknown);
         }
         finally
         {
@@ -403,6 +418,14 @@ public static class PatchRunner
             item.HoldsOriginal = true;
             source = current;
             ours = false;
+        }
+        else if (PatchIndex.IsReduxFile(item.Record))
+        {
+            // The game never writes to PoE Redux's bundles, so this is not a new version of the file. An apply stops because
+            // of it, and a restore puts the original back.
+            item.Unknown = true;
+            source = store.ReadOriginal(path);
+            ours = true;
         }
         else
         {
