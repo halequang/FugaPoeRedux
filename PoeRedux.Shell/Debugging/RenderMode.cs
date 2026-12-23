@@ -61,6 +61,9 @@ internal static class RenderMode
                 window.Height = height;
                 var vm = (MainWindowViewModel)window.DataContext!;
                 await Task.Delay(800);
+                // Without a path the setup would cover what the other pictures are of.
+                if (vm.ShowsSetup && !ids.Contains("@setup"))
+                    vm.LookAroundCommand.Execute(null);
                 foreach (var id in ids.Count > 0 ? ids : ["first"])
                 {
                     // "@" ids set a window state instead of choosing a patch.
@@ -386,6 +389,50 @@ internal static class RenderMode
                                 new FoundInstall(vm.Game, "Standalone", Path.Combine("C:", "Program Files (x86)", "Grinding Gear Games", "Path of Exile", "Content.ggpk")),
                             ];
                             break;
+                        case "@setup":
+                            // Both steps in both languages, what step 2 can say, and "Change" with a long path. Needs an empty path.
+                            FoundInstall[] installs =
+                            [
+                                new FoundInstall(vm.Game, "Steam", Path.Combine("D:", "SteamLibrary", "steamapps", "common", "Path of Exile", "Bundles2", "_.index.bin")),
+                                new FoundInstall(vm.Game, "Standalone", Path.Combine("C:", "Program Files (x86)", "Grinding Gear Games", "Path of Exile", "Content.ggpk")),
+                            ];
+                            var gameFile = Path.Combine(outDir, "a folder with a long name, so that the header has to cut the path of the game file", "Path of Exile", "Content.ggpk");
+                            Directory.CreateDirectory(Path.GetDirectoryName(gameFile)!);
+                            File.WriteAllText(gameFile, "");
+                            foreach (var (name, show) in new (string, Action)[]
+                            {
+                                ("game", () => { }),
+                                ("none", () => vm.ChooseGameCommand.Execute(vm.Game)),
+                                ("several", () => vm.SetupInstalls = [.. installs.Select(i => new SetupInstall(i, _ => { }))]),
+                                ("missing", () => vm.SetupPath = installs[0].Path),
+                                ("othergame", () => { vm.SetupPath = gameFile; vm.SetupFileGame = vm.Game == PoeGame.PoE1 ? PoeGame.PoE2 : PoeGame.PoE1; }),
+                                ("one", () => { vm.SetupInstalls = [new SetupInstall(new FoundInstall(vm.Game, "Steam", gameFile), _ => { }) { IsChosen = true }]; vm.SetupFileGame = null; }),
+                                ("done", () => vm.ContinueSetupCommand.Execute(null)),
+                                ("change", () => vm.ChangeFileCommand.Execute(null)),
+                                ("runtime", () => vm.OodleProblem = new OodleProblem(T("The Visual C++ runtime that PoeRedux needs is missing."), true, new DllNotFoundException())),
+                            })
+                            {
+                                show();
+                                foreach (var language in new[] { "en", "vi" })
+                                {
+                                    vm.IsVietnamese = language == "vi";
+                                    vm.IsEnglish = language == "en";
+                                    await Task.Delay(300);
+                                    Save(window, Path.Combine(outDir, $"{game}-setup-{name}-{language}-{width}x{height}.png"));
+                                }
+                                vm.IsEnglish = true;
+                                var focus = window.FocusManager?.GetFocusedElement() as Control;
+                                Console.WriteLine($"{name}: {vm.SetupStep}, focus on {focus?.Name ?? focus?.GetType().Name ?? "nothing"}");
+                                if (name != "change")
+                                    continue;
+                                // Escape is Back (SW-4).
+                                var before = vm.GamePath;
+                                focus?.RaiseEvent(new Avalonia.Input.KeyEventArgs { RoutedEvent = Avalonia.Input.InputElement.KeyDownEvent, Key = Avalonia.Input.Key.Escape, Source = focus });
+                                Console.WriteLine($"after Escape: {vm.SetupStep}, same file {before == vm.GamePath}");
+                                vm.ChangeFileCommand.Execute(null);
+                            }
+                            vm.OodleProblem = null;
+                            continue;
                         case "@confirm":
                             vm.IsBusy = false;
                             var dialog = new ConfirmDialog(T("Delete the backup?"), MainWindowViewModel.DeleteBackupWarning(50732), T("Delete backup"), T("Keep backup"));

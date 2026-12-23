@@ -136,7 +136,7 @@ public partial class MainWindowViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasInstalls), nameof(InstallsText))]
     public partial IReadOnlyList<FoundInstall> Installs { get; set; } = [];
 
-    public bool HasInstalls => Installs.Count > 0;
+    public bool HasInstalls => Installs.Count > 0 && !ShowsSetup;
 
     public string InstallsText => T($"Found {Installs.Count} installs of {WrongGameException.ShortName(Game)}. Choose the one to patch.");
 
@@ -290,6 +290,7 @@ public partial class MainWindowViewModel : ObservableObject
     public StatusOffer Offer => IsChecking ? StatusOffer.Stop
         : IsBusy ? StatusOffer.None
         : CanReport ? StatusOffer.Report
+        : ShowsSetup ? StatusOffer.None
         : AsksAboutReplaced ? StatusOffer.Replaced
         : SwitchText is not null ? StatusOffer.SwitchGame
         : CanUndoPreset ? StatusOffer.Undo
@@ -373,14 +374,13 @@ public partial class MainWindowViewModel : ObservableObject
         LoadCurrentSettings();
         RefreshBackup();
         CheckReplaced();
+        CheckSetupFile();
     }
 
     /// <summary>Why the game file cannot be used, or null when it can.</summary>
     public string? PathProblem => OodleProblem?.Text ?? (
         GamePath.Trim() is var path && path.Length == 0 ? T("Choose Content.ggpk (standalone client) or Bundles2\\_.index.bin (Steam, Epic).")
-        : !GameIndex.IsSupported(path) ? T("This is not Content.ggpk or _.index.bin.")
-        : !File.Exists(path) ? T("There is no file at this path.")
-        : null);
+        : FileProblem(path));
 
     /// <summary>The game the chosen file is from, once it was looked at and when that is clear.</summary>
     [ObservableProperty]
@@ -409,7 +409,7 @@ public partial class MainWindowViewModel : ObservableObject
     public string? ApplyTip => CanApply() ? null
         : IsBusy ? BusyText
         : IsSearching ? SearchingText
-        : ApplyProblem ?? NoPatchText + (HasBackup ? TakeOutText : Phrase.Empty);
+        : ApplyProblem ?? (ShowsSetup ? ChooseGameText : null) ?? NoPatchText + (HasBackup ? TakeOutText : Phrase.Empty);
 
     /// <summary>The tooltip of Restore original: what it does, or while it is off, why (WO-2).</summary>
     public string RestoreTip => CanRestore() ? T("Puts the backed-up originals back into the game and deletes the backup")
@@ -434,7 +434,9 @@ public partial class MainWindowViewModel : ObservableObject
     // They depend on most of the window's state.
     private static readonly string[] FollowEveryChange =
         [nameof(ApplyTip), nameof(RestoreTip), nameof(DeleteTip), nameof(CheckTip), nameof(ReportTip), nameof(RemoveTip), nameof(Offer),
-            nameof(OffersSearch), nameof(OffersHelp)];
+            nameof(OffersSearch), nameof(OffersHelp),
+            nameof(ShowsSetup), nameof(ShowsSetupProblem), nameof(ShowsGameStep), nameof(ShowsFileStep), nameof(ShowsGameSwitch), nameof(OffersLookAround),
+            nameof(FileStepText), nameof(SetupFoundText), nameof(SetupProblem), nameof(SetupSwitchText), nameof(LauncherText), nameof(PathText), nameof(PathTip)];
 
     protected override void OnPropertyChanged(System.ComponentModel.PropertyChangedEventArgs e)
     {
@@ -491,6 +493,7 @@ public partial class MainWindowViewModel : ObservableObject
     private void LoadGame(PoeGame game)
     {
         _switchingGame = true;
+        var starts = _patches.Count == 0;
         Game = game;
         _settings.Game = game;
         var saved = _settings.For(game);
@@ -537,8 +540,9 @@ public partial class MainWindowViewModel : ObservableObject
         _switchingGame = false;
         CheckReplaced();
         Installs = [];
-        if (_finder is not null && NeedsFile)
-            InstallSearch = FindInstallAsync(_finder, game, GamePath);
+        ShowSetupFor(game, starts);
+        if (NeedsFile)
+            LookForInstalls(forSetup: false);
     }
 
     public static readonly Phrase SettingsLostText = T("Your settings could not be read, so the defaults are used. The old file was kept.");
@@ -572,15 +576,25 @@ public partial class MainWindowViewModel : ObservableObject
     // Nothing chosen yet, or the file is gone. A path that works is never replaced.
     private bool NeedsFile => GamePath.Trim() is var path && (path.Length == 0 || !File.Exists(path));
 
-    /// <summary>Fills in the game file when one install is found, and offers a choice when there are several.</summary>
-    private async Task FindInstallAsync(GameFinder finder, PoeGame game, string path)
+    /// <summary>
+    /// Fills in the game file when one install is found, and offers a choice when there are several. For a game that
+    /// never had a file, and with <paramref name="forSetup"/>, only the setup shows them.
+    /// </summary>
+    private async Task FindInstallAsync(GameFinder finder, PoeGame game, string path, int search, bool forSetup)
     {
         var found = await finder.FindAsync();
+        _found.AddRange(found.Installs.Except(_found));
+        if (search == _setupSearch)
+            SetupLooks = false;
         _likelyFolder = found.LikelyFolder;
         var installs = found.Installs.Where(i => i.Game == game).ToList();
         LogSearch(found, game, installs.Count);
         // The user may have switched the game or typed a path in the meantime.
         if (IsBusy || game != Game || path != GamePath)
+            return;
+        if (ShowsSetup && search == _setupSearch)
+            ListInSetup(installs);
+        if (forSetup || ShowsSetup || NeverHadFile)
             return;
         if (installs.Count > 1)
             Installs = installs;
@@ -590,9 +604,7 @@ public partial class MainWindowViewModel : ObservableObject
         _fillingIn = true;
         GamePath = installs[0].Path;
         _fillingIn = false;
-        Notice ??= _foundNotice = new Notice(NoticeKind.Success, installs[0].Launcher == "Standalone"
-            ? T($"Found your standalone install of {WrongGameException.ShortName(game)}.")
-            : T($"Found your {installs[0].Launcher} install of {WrongGameException.ShortName(game)}."));
+        Notice ??= _foundNotice = new Notice(NoticeKind.Success, FoundText(installs[0]));
     }
 
     // One log per start, and only when it can explain something: only the newest logs are kept, and those of Apply matter more.
@@ -825,6 +837,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if (_switchingGame)
             return;
+        CloseSetup();
         if (!NeedsFile)
             Installs = [];
         SaveSoon();
@@ -847,13 +860,13 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if (Window is null)
             return;
-        var current = GamePath.Trim();
+        var current = SetupPath.Trim();
         var folder = current.Length > 0 ? Path.GetDirectoryName(current) : null;
         if (await Window.PickGameFileAsync(Directory.Exists(folder) ? folder : _likelyFolder) is { } path)
-            GamePath = path;
+            SetupPath = path;
     }
 
-    private bool CanApply() => CanChoose && SelectedCount > 0 && ApplyProblem is null;
+    private bool CanApply() => CanChoose && !ShowsSetup && SelectedCount > 0 && ApplyProblem is null;
 
     [RelayCommand(CanExecute = nameof(CanApply))]
     private Task ApplyAsync() => ApplyPatchesAsync(Items.Where(i => i.IsSelected).Select(i => i.Patch).ToList());
