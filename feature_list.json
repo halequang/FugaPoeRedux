@@ -1635,6 +1635,51 @@
       "spec": "docs/product/logs-and-crashes.md",
       "verify": "First the kinds of lines in a real Client.txt of each game. Then tests for GL-1 to GL-6: no chat, no names, and unknown lines left out.",
       "evidence": null
+    },
+    {
+      "id": "preset-summary",
+      "area": "ui",
+      "name": "What a preset shows and hides",
+      "files": [
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
+        "PoeRedux.Shell/Views/MainWindow.axaml"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "docs/product/redesign-additions.md",
+      "spec": "docs/product/redesign-additions.md",
+      "verify": "Tests for PB-1 to PB-5 in both languages. Drawn at 1000x540 in Vietnamese.",
+      "evidence": null
+    },
+    {
+      "id": "zoom-preview",
+      "area": "ui",
+      "name": "See what a zoom means",
+      "files": [
+        "PoeRedux.Shell/ViewModels/SettingsViewModels.cs",
+        "PoeRedux.Shell/Views/CameraView.axaml"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "docs/product/redesign-additions.md",
+      "spec": "docs/product/redesign-additions.md",
+      "verify": "Tests for ZP-3 to ZP-6, with a zoom of 5.0. The sketch is compared with screenshots at 1.2 and 2.4 in each game.",
+      "evidence": null
+    },
+    {
+      "id": "patch-filter",
+      "area": "ui",
+      "name": "Only the patches that matter now",
+      "files": [
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
+        "PoeRedux.Shell/Views/MainWindow.axaml"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/redesign-additions.md",
+      "spec": "docs/product/redesign-additions.md",
+      "verify": "Tests for FT-1 to FT-6.",
+      "evidence": null
     }
   ]
 }
