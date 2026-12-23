@@ -163,7 +163,7 @@ public class RightAdviceTests
     [InlineData("It broke", "Error: It broke. The log has the details.")]
     [InlineData("It broke.", "Error: It broke. The log has the details.")]
     public void An_unknown_error_is_shown_without_advice(string message, string shown) => // RA-3
-        Assert.Equal(new Notice(NoticeKind.Error, shown), MainWindowViewModel.ErrorNotice(new InvalidOperationException(message), "_.index.bin"));
+        Assert.Equal(new Notice(NoticeKind.Error, Phrase.Raw(shown)), MainWindowViewModel.ErrorNotice(new InvalidOperationException(message), "_.index.bin"));
 
     [Fact]
     public async Task A_game_patched_under_another_path_keeps_its_message() // RA-2

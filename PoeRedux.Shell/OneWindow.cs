@@ -3,6 +3,8 @@ using System.IO.Pipes;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
+using PoeRedux.Services;
+using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux;
 
@@ -22,8 +24,8 @@ public sealed class OneWindow : IDisposable
         NoAnswer,
     }
 
-    public const string NoAnswerText = "PoeRedux is already open but does not answer. Wait a moment, then try again. "
-        + "If that does not help, sign out of Windows and in again.";
+    public static readonly Phrase NoAnswerText = T("PoeRedux is already open but does not answer. Wait a moment, then try again. "
+        + "If that does not help, sign out of Windows and in again.");
 
     // In the user's own folder, so that the place of the exe does not matter.
     public static string LockPath { get; set; } = Path.Combine(

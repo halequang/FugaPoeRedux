@@ -1,3 +1,6 @@
+using PoeRedux.Services;
+using static PoeRedux.Services.Phrase;
+
 namespace PoeRedux.Patches;
 
 /// <summary>A patch with parts that can each find nothing while the others work, such as the switches of Environment.</summary>
@@ -13,7 +16,7 @@ public interface IPatchParts
 public sealed class PartReport
 {
     private IReadOnlyList<(string Id, string Name)> _parts = [];
-    private readonly Dictionary<string, string> _details = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, Phrase> _details = new(StringComparer.Ordinal);
     private bool _shown;
 
     /// <summary>What the parts found. Looks of a plan add to it from several threads.</summary>
@@ -31,14 +34,14 @@ public sealed class PartReport
     internal void Found(string id) => Search.Add(id);
 
     /// <summary>Notes what a part that works did not do as set, for its panel.</summary>
-    internal void Detail(string id, string text) => _details[id] = text;
+    internal void Detail(string id, Phrase text) => _details[id] = text;
 
     /// <summary>Names of the parts that found nothing. Complete once the run is.</summary>
     public IReadOnlyList<string> Missing => [.. _parts.Where(p => !Search.Found(p.Id)).Select(p => p.Name)];
 
     /// <summary>What the panel says at a part, or null for nothing.</summary>
-    public string? NoteOf(string id) => !_shown || !Search.Chosen.Contains(id) ? null
-        : !Search.Found(id) ? "Found nothing in the last Apply."
+    public Phrase? NoteOf(string id) => !_shown || !Search.Chosen.Contains(id) ? null
+        : !Search.Found(id) ? T("Found nothing in the last Apply.")
         : _details.GetValueOrDefault(id);
 
     /// <summary>Forgets the last run.</summary>

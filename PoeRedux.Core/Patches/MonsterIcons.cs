@@ -5,6 +5,7 @@ using PoeRedux.Models;
 using PoeRedux.Services;
 using System.Text;
 using System.Text.RegularExpressions;
+using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.Patches;
 
@@ -243,7 +244,7 @@ public sealed partial class MonsterIcons(PoeGame game) : SwitchPatch
             if (picked != fallback)
             {
                 _notes.Add($"no minimap icon {picked}, {fallback} used");
-                Parts.Detail(id, "The icon you chose is no longer in the game. The default one is used.");
+                Parts.Detail(id, T("The icon you chose is no longer in the game. The default one is used."));
             }
             if (iconRows.ContainsKey(fallback))
                 return fallback;
@@ -305,7 +306,7 @@ public sealed partial class MonsterIcons(PoeGame game) : SwitchPatch
                 if (blockKeepsOrder)
                     Parts.Found("bosses");
                 else
-                    Parts.Detail("bosses", "Some bosses may get no icon.");
+                    Parts.Detail("bosses", T("Some bosses may get no icon."));
                 if (!blockKeepsOrder)
                     _notes.Add("bosses: bosslifebar.ot left as it is, a Stats block there would change a monster's component order");
                 plan.Add(lifeBar, Utf16.Edit(text =>

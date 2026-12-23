@@ -195,7 +195,7 @@ public class WrongGameTests
 
         Assert.False(window.ApplyCommand.CanExecute(null));
         Assert.Equal("This is a Path of Exile 2 file. Switch to PoE 2, or choose the PoE 1 file.", window.WrongGameText);
-        Assert.Equal(new Notice(NoticeKind.Warning, window.WrongGameText!), window.Notice);
+        Assert.Equal(new Notice(NoticeKind.Warning, Phrase.Raw(window.WrongGameText!)), window.Notice);
         Assert.Equal("Switch to PoE 2", window.SwitchText);
 
         window.SwitchToFileGameCommand.Execute(null);

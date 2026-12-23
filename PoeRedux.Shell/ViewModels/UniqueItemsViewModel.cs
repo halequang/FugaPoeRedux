@@ -1,6 +1,8 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PoeRedux.Patches;
+using PoeRedux.Services;
+using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.ViewModels;
 
@@ -26,7 +28,7 @@ public sealed partial class UniqueItemsViewModel : BulkViewModel
         CountShown();
     }
 
-    public override string Summary => $"{_items.Selected.Count} selected";
+    public override string Summary => T($"{_items.Selected.Count} selected");
 
     private UniqueCatalog? _catalog;
     private UniqueRow[] _missing = [];
@@ -36,8 +38,8 @@ public sealed partial class UniqueItemsViewModel : BulkViewModel
     public string? MissingText => _missing.Count(row => row.IsOn) switch
     {
         0 => null,
-        1 => "1 selected unique is not available",
-        var count => $"{count} selected uniques are not available",
+        1 => T("1 selected unique is not available"),
+        var count => T($"{count} selected uniques are not available"),
     };
 
     public IReadOnlyList<UniqueFilter> Filters { get; } = Enum.GetValues<UniqueFilter>();
@@ -45,7 +47,10 @@ public sealed partial class UniqueItemsViewModel : BulkViewModel
     public partial UniqueFilter Filter { get; set; }
     [ObservableProperty]
     public partial string ItemSearch { get; set; } = "";
-    [ObservableProperty] public partial string? CatalogNote { get; set; } = "Choose the game file to load items.";
+    public string? CatalogNote => WhyEmpty;
+
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(CatalogNote))]
+    private partial Phrase? WhyEmpty { get; set; } = T("Choose the game file to load items.");
 
     public IEnumerable<UniqueRow> Choices
     {
@@ -103,12 +108,19 @@ public sealed partial class UniqueItemsViewModel : BulkViewModel
     private void FindMissing()
     {
         _missing = _catalog?.Missing(_items.Selected)
-            .Select(name => Row(new UniqueChoice(name, [], false), " (not available in this game version)")).ToArray() ?? [];
+            .Select(name => Row(new UniqueChoice(name, [], false), " " + T("(not available in this game version)"))).ToArray() ?? [];
         OnPropertyChanged(nameof(MissingText));
         ChoicesChanged();
     }
 
-    private UniqueRow Row(UniqueChoice choice, string note) => new(choice, note, _items, _icons, SelectionChanged, NotifyChanged);
+    private UniqueRow Row(UniqueChoice choice, Phrase note) => new(choice, note, _items, _icons, SelectionChanged, NotifyChanged);
+
+    public override void Retranslate()
+    {
+        base.Retranslate();
+        foreach (var row in _missing.Concat(_rows))
+            row.Retranslate();
+    }
 
     [RelayCommand]
     private void RemoveMissing()
@@ -142,7 +154,7 @@ public sealed partial class UniqueItemsViewModel : BulkViewModel
         _catalog = null;
         FindMissing();
         NotifyChanged();
-        CatalogNote = path == null ? "Choose the game file to load items." : "Reading unique items…";
+        WhyEmpty = path == null ? T("Choose the game file to load items.") : T("Reading unique items…");
         await loading;
         if (path == null || version != _version)
             return;
@@ -152,26 +164,32 @@ public sealed partial class UniqueItemsViewModel : BulkViewModel
             if (version != _version)
                 return;
             _catalog = catalog;
-            _rows = catalog.Items.Select(c => Row(c, c.Partial ? " (some variants)" : "")).ToArray();
+            _rows = catalog.Items.Select(c => Row(c, c.Partial ? " " + T("(some variants)") : Phrase.Empty)).ToArray();
             FindMissing();
             NotifyChanged();
-            CatalogNote = null;
+            WhyEmpty = null;
         }
         catch (Exception e)
         {
             if (version != _version)
                 return;
             _source = null;
-            CatalogNote = "Cannot read unique items: " + e.Message;
+            WhyEmpty = T($"Cannot read unique items: {Of(e)}");
         }
     }
 }
 
-public sealed class UniqueRow(UniqueChoice choice, string note, UniqueItems patch, IconCatalog icons,
+public sealed class UniqueRow(UniqueChoice choice, Phrase note, UniqueItems patch, IconCatalog icons,
     Action selectionChanged, Action iconChanged) : ObservableObject, IIconRow
 {
     public string Id => choice.Name;
     public string Name => choice.Name + note;
+    internal void Retranslate()
+    {
+        OnPropertyChanged("");
+        _icon?.Retranslate();
+    }
+
     internal void Refresh()
     {
         OnPropertyChanged(nameof(IsOn));
@@ -180,7 +198,7 @@ public sealed class UniqueRow(UniqueChoice choice, string note, UniqueItems patc
 
     private IconPickerViewModel? _icon;
     public IconPickerViewModel Icon => _icon ??= new IconPickerViewModel(
-        icons, "Icon for " + choice.Name, () => patch.IconOf(choice.Name),
+        icons, T($"Icon for {choice.Name}"), () => patch.IconOf(choice.Name),
         icon => { patch.SetIcon(choice.Name, icon); iconChanged(); });
 
     public bool IsOn

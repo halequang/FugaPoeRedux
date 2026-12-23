@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:PoeRedux.Views"
              xmlns:vm="using:PoeRedux.ViewModels"
              xmlns:views="using:PoeRedux.Views"
              x:Class="PoeRedux.Views.MinimapView"
@@ -37,48 +38,48 @@
         <TextBlock Classes="small" Text="{Binding RevealNote}" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap"
                    IsVisible="{Binding RevealNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <Grid ColumnDefinitions="*,*">
-          <TextBlock Classes="muted" Text="explored" />
-          <TextBlock Grid.Column="1" Classes="muted" Text="unexplored" HorizontalAlignment="Right" />
+          <TextBlock Classes="muted" Text="{l:T 'explored'}" />
+          <TextBlock Grid.Column="1" Classes="muted" Text="{l:T 'unexplored'}" HorizontalAlignment="Right" />
         </Grid>
       </StackPanel>
 
       <Border Classes="row">
         <Grid ColumnDefinitions="*,Auto,Auto">
           <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-            <TextBlock Text="Boundary and tint" />
+            <TextBlock Text="{l:T 'Boundary and tint'}" />
             <TextBlock Classes="small" Text="{Binding BoundaryNote}" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap"
                        IsVisible="{Binding BoundaryNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
           </StackPanel>
           <views:ColorField Grid.Column="1" Color="{Binding BoundaryColor}" Margin="0,0,6,0" VerticalAlignment="Center"
-                            AutomationProperties.Name="Boundary and unexplored tint color" />
+                            AutomationProperties.Name="{l:T 'Boundary and unexplored tint color'}" />
           <views:Stepper Grid.Column="2" Value="{Binding BoundaryOpacityPercent}" Minimum="0" Maximum="100" Step="5"
-                         Format="0'%'" AutomationProperties.Name="Boundary and unexplored tint opacity" />
+                         Format="0'%'" AutomationProperties.Name="{l:T 'Boundary and unexplored tint opacity'}" />
         </Grid>
       </Border>
       <Border Classes="row">
         <Grid ColumnDefinitions="*,Auto,Auto">
           <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-            <TextBlock Text="Floor" />
+            <TextBlock Text="{l:T 'Floor'}" />
             <TextBlock Classes="small" Text="{Binding FloorNote}" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap"
                        IsVisible="{Binding FloorNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
           </StackPanel>
           <views:ColorField Grid.Column="1" Color="{Binding WalkableColor}" Margin="0,0,6,0" VerticalAlignment="Center"
-                            AutomationProperties.Name="Floor color" />
+                            AutomationProperties.Name="{l:T 'Floor color'}" />
           <views:Stepper Grid.Column="2" Value="{Binding WalkableOpacityPercent}" Minimum="0" Maximum="100" Step="5"
-                         Format="0'%'" AutomationProperties.Name="Floor opacity" />
+                         Format="0'%'" AutomationProperties.Name="{l:T 'Floor opacity'}" />
         </Grid>
       </Border>
       <Border Classes="row" BorderThickness="0">
         <Grid ColumnDefinitions="*,Auto,Auto">
           <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-            <TextBlock Text="Edges" />
+            <TextBlock Text="{l:T 'Edges'}" />
             <TextBlock Classes="small" Text="{Binding EdgesNote}" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap"
                        IsVisible="{Binding EdgesNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
           </StackPanel>
           <views:ColorField Grid.Column="1" Color="{Binding EdgeColor}" Margin="0,0,6,0" VerticalAlignment="Center"
-                            AutomationProperties.Name="Edge color" />
+                            AutomationProperties.Name="{l:T 'Edge color'}" />
           <views:Stepper Grid.Column="2" Value="{Binding EdgeOpacityPercent}" Minimum="0" Maximum="100" Step="5"
-                         Format="0'%'" AutomationProperties.Name="Edge opacity" />
+                         Format="0'%'" AutomationProperties.Name="{l:T 'Edge opacity'}" />
         </Grid>
       </Border>
     </StackPanel>

@@ -2,6 +2,7 @@ using LibBundle3;
 using LibBundle3.Records;
 using PoeRedux.Patches;
 using System.Runtime.ExceptionServices;
+using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.Services;
 
@@ -146,8 +147,8 @@ public static class PatchRunner
 
             var lost = ForgetCleanLost(index, store);
             if (lost > 0 && patches.Count > 0)
-                throw new LostBackupException((lost == 1 ? "1 file is still patched and has" : $"{lost:N0} files are still patched and have")
-                    + " no backup. Verify the game files in your launcher, then apply again.");
+                throw new LostBackupException((lost == 1 ? T("1 file is still patched and has no backup.") : T($"{lost:N0} files are still patched and have no backup."))
+                    + " " + T("Verify the game files in your launcher, then apply again."));
 
             // Before the run changes what it is judged by.
             ReplacedBy? replacedBy = patches.Count > 0 && GameIndex.CountReplaced(index, store) > 0 ? store.WhoReplaced(index) : null;

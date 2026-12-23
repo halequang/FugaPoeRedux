@@ -62,9 +62,11 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `problem-report`: "Copy report" shows a text for an issue (`ProblemReport`, `RunLog.ForReport`, `ReportDialog`). The `--render` id `@report` draws it.
 - App code, `plain-notes`: `PatchNotes.For` returns a `PatchNote(Plain, Details)`; a loss in a plain text needs a source in a comment above it (`PlainNotesTests`). The details open with the `ToggleButton.details` style in `Theme.axaml`.
 
+- App code, `two-languages`: every text of the window is a `Phrase` (`T(...)`, `{l:T ...}`), and `Vietnamese.cs` has the Vietnamese. `MainWindowViewModel.Language.cs` changes it. The program's culture stays en-US. `POEREDUX_RENDER_LANGUAGE=vi` draws the `--render` states in Vietnamese, and `@language` changes it in the open window.
+
 ## In progress
 
-Nothing.
+- `two-languages`: built and tested. Open: a Vietnamese speaker reads every text in `Vietnamese.cs` before a release, and the release exe on a Vietnamese Windows starts in Vietnamese.
 
 ## Known faults
 

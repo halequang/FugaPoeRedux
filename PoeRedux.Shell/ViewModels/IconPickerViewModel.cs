@@ -6,6 +6,8 @@ using CommunityToolkit.Mvvm.Input;
 using PoeRedux.Data;
 using PoeRedux.Models;
 using System.Runtime.InteropServices;
+using PoeRedux.Services;
+using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.ViewModels;
 
@@ -30,17 +32,19 @@ public sealed partial class IconPickerViewModel : ObservableObject
     private readonly IconCatalog _catalog;
     private readonly Func<string> _read;
     private readonly Action<string> _write;
+    private readonly Phrase _title;
 
-    public IconPickerViewModel(IconCatalog catalog, string title, Func<string> read, Action<string> write)
+    public IconPickerViewModel(IconCatalog catalog, Phrase title, Func<string> read, Action<string> write)
     {
         _catalog = catalog;
         _read = read;
         _write = write;
-        Title = title;
+        _title = title;
     }
 
-    public string Title { get; }
+    public string Title => _title;
     public string Name => _read();
+    public string InUseText => T($"In use: {Name}");
     public Bitmap? Picture => _catalog.Find(Name)?.Picture;
     public bool HasPicture => Picture is not null;
 
@@ -77,9 +81,12 @@ public sealed partial class IconPickerViewModel : ObservableObject
         Refresh();
     }
 
+    public void Retranslate() => OnPropertyChanged("");
+
     public void Refresh()
     {
         OnPropertyChanged(nameof(Name));
+        OnPropertyChanged(nameof(InUseText));
         OnPropertyChanged(nameof(Picture));
         OnPropertyChanged(nameof(HasPicture));
         OnPropertyChanged(nameof(Note));
@@ -98,7 +105,7 @@ public sealed class IconCatalog(PoeGame game)
 
     internal event Action? Changed;
     internal IReadOnlyList<IconViewModel> Icons { get; private set; } = [];
-    internal string? IconsNote { get; private set; } = "Choose the game file to see the icons.";
+    internal Phrase? IconsNote { get; private set; } = T("Choose the game file to see the icons.");
     internal IconViewModel? Find(string name) => _byName.GetValueOrDefault(name);
 
     public Task LoadAsync(string? path)
@@ -113,7 +120,7 @@ public sealed class IconCatalog(PoeGame game)
     {
         Icons = [];
         _byName.Clear();
-        IconsNote = path == null ? "Choose the game file to see the icons." : "Reading icons from the game file…";
+        IconsNote = path == null ? T("Choose the game file to see the icons.") : T("Reading icons from the game file…");
         Changed?.Invoke();
         if (path == null)
             return;
@@ -135,14 +142,14 @@ public sealed class IconCatalog(PoeGame game)
             Icons = icons;
             foreach (var icon in icons)
                 _byName.TryAdd(icon.Name, icon);
-            IconsNote = problem is null ? null : "Could not read the icon pictures, so the list shows names: " + problem;
+            IconsNote = problem is null ? null : T($"Could not read the icon pictures, so the list shows names: {problem}");
         }
         catch (Exception e)
         {
             if (version != _version)
                 return;
             _path = null;
-            IconsNote = "Could not read the icons: " + e.Message;
+            IconsNote = T($"Could not read the icons: {Of(e)}");
         }
         Changed?.Invoke();
     }

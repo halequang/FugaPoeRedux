@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:PoeRedux.Views"
              xmlns:vm="using:PoeRedux.ViewModels"
              xmlns:views="using:PoeRedux.Views"
              x:Class="PoeRedux.Views.UniqueItemsView"
@@ -7,25 +8,32 @@
   <Border Background="{StaticResource StageBrush}" CornerRadius="8" Padding="4">
     <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="6">
       <Grid ColumnDefinitions="*,Auto" Margin="4,4,4,0">
-        <TextBox Text="{Binding ItemSearch}" PlaceholderText="Search unique items" AutomationProperties.Name="Search unique items" />
+        <TextBox Text="{Binding ItemSearch}" PlaceholderText="{l:T 'Search unique items'}" AutomationProperties.Name="{l:T 'Search unique items'}" />
         <ComboBox Grid.Column="1" Margin="6,0,0,0" ItemsSource="{Binding Filters}" SelectedItem="{Binding Filter}"
-                  Width="112" VerticalAlignment="Stretch" AutomationProperties.Name="Filter unique items">
+                  Width="112" VerticalAlignment="Stretch" AutomationProperties.Name="{l:T 'Filter unique items'}">
           <ComboBox.ItemTemplate>
             <DataTemplate x:DataType="vm:UniqueFilter">
-              <TextBlock Text="{Binding Converter={x:Static vm:LabelConverter.Instance}}" />
+              <TextBlock>
+                <TextBlock.Text>
+                  <MultiBinding Converter="{x:Static vm:LabelConverter.Instance}">
+                    <Binding />
+                    <l:T Text="All items" />
+                  </MultiBinding>
+                </TextBlock.Text>
+              </TextBlock>
             </DataTemplate>
           </ComboBox.ItemTemplate>
         </ComboBox>
       </Grid>
       <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="8,0,6,0">
         <views:BulkBar />
-        <Button Grid.Column="1" Classes="text link" Padding="0" Content="Undo" Command="{Binding UndoBulkCommand}"
-                IsVisible="{Binding CanUndoBulk}" AutomationProperties.Name="Undo the last change of all shown rows" />
+        <Button Grid.Column="1" Classes="text link" Padding="0" Content="{l:T 'Undo'}" Command="{Binding UndoBulkCommand}"
+                IsVisible="{Binding CanUndoBulk}" AutomationProperties.Name="{l:T 'Undo the last change of all shown rows'}" />
       </Grid>
       <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="8,0,6,0"
             IsVisible="{Binding MissingText, Converter={x:Static ObjectConverters.IsNotNull}}">
         <TextBlock Classes="muted" Text="{Binding MissingText}" TextWrapping="Wrap" VerticalAlignment="Center" />
-        <Button Grid.Column="1" Classes="text link" Content="Remove missing" Command="{Binding RemoveMissingCommand}"
+        <Button Grid.Column="1" Classes="text link" Content="{l:T 'Remove missing'}" Command="{Binding RemoveMissingCommand}"
                 VerticalAlignment="Center" />
       </Grid>
       <TextBlock Grid.Row="3" Classes="muted" TextWrapping="Wrap" Margin="8,4"

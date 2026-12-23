@@ -90,7 +90,7 @@ public class OneBadPatchTests
 
         var notice = MainWindowViewModel.AppliedNotice(patches, game.Apply(patches));
 
-        Assert.Equal(new Notice(NoticeKind.Warning, "Applied 1 of 3 patches, 1 file changed. Bad failed: Unsupported layout. Its changes are not in the game"
+        Assert.Equal(new Notice(NoticeKind.Warning, Phrase.Raw("Applied 1 of 3 patches, 1 file changed. Bad failed: Unsupported layout. Its changes are not in the game")
             + ". Nothing found for append3: wrong game or outdated PoE Redux"), notice);
     }
 

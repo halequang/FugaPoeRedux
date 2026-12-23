@@ -6,7 +6,7 @@ PoeRedux edits the files of Path of Exile and Path of Exile 2 to change what the
 
 ## Patches
 
-Click a patch to see its settings in the panel on the right; the switch turns it on or off.
+Click a patch to see its settings in the panel on the right; the switch turns it on or off. **EN** and **VI** at the top change the language of the app: English or Vietnamese.
 
 | Patch | What it does |
 |---|---|

@@ -148,7 +148,7 @@ public sealed class ProblemReportTests : IDisposable
 
         var changed = new List<string?>();
         window.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
-        window.Notice = new Notice(NoticeKind.Error, "It broke.");
+        window.Notice = new Notice(NoticeKind.Error, Phrase.Raw("It broke."));
         Assert.True(window.CanReport);
         Assert.Contains(nameof(window.CanReport), changed);
 
@@ -158,7 +158,7 @@ public sealed class ProblemReportTests : IDisposable
         Assert.Contains("- camera", report);
         Assert.EndsWith("/issues/new", page);
 
-        window.Notice = new Notice(NoticeKind.Success, "Fine.");
+        window.Notice = new Notice(NoticeKind.Success, Phrase.Raw("Fine."));
         Assert.False(window.CanReport);
     }
 

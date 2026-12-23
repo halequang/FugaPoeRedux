@@ -9,6 +9,7 @@ using PoeRedux.Patches;
 using PoeRedux.Services;
 using PoeRedux.ViewModels;
 using PoeRedux.Views;
+using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.Debugging;
 
@@ -36,6 +37,7 @@ internal static class RenderMode
         var settings = new System.Text.Json.Nodes.JsonObject
         {
             ["game"] = game,
+            ["language"] = System.Environment.GetEnvironmentVariable("POEREDUX_RENDER_LANGUAGE"),
             ["games"] = new System.Text.Json.Nodes.JsonObject
             {
                 [game] = new System.Text.Json.Nodes.JsonObject
@@ -65,11 +67,12 @@ internal static class RenderMode
                     {
                         case "@success":
                             vm.PatchedFiles = 50732;
-                            vm.Notice = new Notice(NoticeKind.Success, $"Applied {vm.SelectedCount} patches, 50,732 files changed");
+                            vm.Notice = new Notice(NoticeKind.Success, T($"{T($"Applied {T($"{vm.SelectedCount} patches")}")}, {T($"{50732:N0} files")} changed"));
                             break;
                         case "@warning":
                             vm.PatchedFiles = 50732;
-                            vm.Notice = new Notice(NoticeKind.Warning, $"Applied {vm.SelectedCount - 1} of {vm.SelectedCount} patches, 50,732 files changed. Nothing found for Color Mods: wrong game or outdated PoE Redux");
+                            vm.Notice = new Notice(NoticeKind.Warning, T($"{T($"Applied {vm.SelectedCount - 1} of {T($"{vm.SelectedCount} patches")}")}, {T($"{50732:N0} files")} changed")
+                                + ". " + T($"Nothing found for {Known("Color Mods")}: wrong game or outdated PoE Redux"));
                             break;
                         case "@error":
                             vm.PatchedFiles = 0;
@@ -111,13 +114,13 @@ internal static class RenderMode
                             vm.Notice = null;
                             continue;
                         case "@runtime":
-                            vm.OodleProblem = new OodleProblem("The Visual C++ runtime that PoeRedux needs is missing.", true, new DllNotFoundException());
+                            vm.OodleProblem = new OodleProblem(T("The Visual C++ runtime that PoeRedux needs is missing."), true, new DllNotFoundException());
                             break;
                         case "@update":
                             vm.Notice = null;
                             vm.OfferUpdate(new GitHubUpdateChecker.UpdateInfo(true, "v1.2.5", "v1.2.4", null));
                             vm.IsBusy = true;
-                            vm.Stage = "Downloading 1.2.5…";
+                            vm.Stage = T($"Downloading {vm.UpdateText!.Split(' ')[^1]}…");
                             vm.ProgressMax = 23;
                             vm.Progress = 9;
                             break;
@@ -261,6 +264,18 @@ internal static class RenderMode
                                 Save(window, Path.Combine(outDir, $"{game}-bulk-{patchId}-{width}x{height}.png"));
                             }
                             continue;
+                        case "@language":
+                            // The other language in the open window, after the memory was cleaned: the texts follow it only weakly.
+                            for (var i = 0; i < 2; i++)
+                            {
+                                GC.Collect();
+                                GC.WaitForPendingFinalizers();
+                                if (vm.IsEnglish) vm.IsVietnamese = true;
+                                else vm.IsEnglish = true;
+                                await Task.Delay(500);
+                                Save(window, Path.Combine(outDir, $"{game}-language-{(vm.IsEnglish ? "en" : "vi")}-{width}x{height}.png"));
+                            }
+                            continue;
                         case "@parts":
                             // Parts that found nothing in the last Apply, in the panels that can say so.
                             foreach (var (patchId, missing) in new[] { ("environment", new[] { "fog", "clouds_intensity" }), ("monster-icons", ["magic"]),
@@ -293,13 +308,13 @@ internal static class RenderMode
                         case "@busy":
                             vm.Notice = null;
                             vm.IsBusy = true;
-                            vm.Stage = "Checking 21,504/65,145";
+                            vm.Stage = T($"Checking {21504:N0}/{65145:N0}");
                             vm.ProgressMax = 65145;
                             vm.Progress = 21504;
                             break;
                         case "@checking":
                             (vm.PatchedFiles, vm.IsBusy, vm.IsChecking) = (50732, true, true);
-                            (vm.Stage, vm.ProgressMax, vm.Progress) = ("Backup 21,504/50,732", 50732, 21504);
+                            (vm.Stage, vm.ProgressMax, vm.Progress) = (T($"Backup {21504:N0}/{50732:N0}"), 50732, 21504);
                             await Task.Delay(500);
                             Save(window, Path.Combine(outDir, $"{game}-checking-{width}x{height}.png"));
                             (vm.IsChecking, vm.IsBusy) = (false, false);
@@ -346,7 +361,7 @@ internal static class RenderMode
                             break;
                         case "@confirm":
                             vm.IsBusy = false;
-                            var dialog = new ConfirmDialog("Delete the backup?", MainWindowViewModel.DeleteBackupWarning(50732), "Delete backup", "Keep backup");
+                            var dialog = new ConfirmDialog(T("Delete the backup?"), MainWindowViewModel.DeleteBackupWarning(50732), T("Delete backup"), T("Keep backup"));
                             dialog.Show(window);
                             await Task.Delay(700);
                             Save(dialog, Path.Combine(outDir, $"{game}-confirm.png"));
@@ -367,9 +382,9 @@ internal static class RenderMode
                             ];
                             foreach (var (part, question) in new[]
                             {
-                                ("restore", new ConfirmDialog("Remove PoeRedux's files?", MainWindowViewModel.RemoveQuestion(patched), "Restore the originals", "Cancel")),
-                                ("delete", new ConfirmDialog("Delete PoeRedux's files?",
-                                    MainWindowViewModel.DeleteFilesQuestion(@"C:\Users\Ann\AppData\Local\PoeRedux", @"C:\Users\Ann\Downloads\PoeRedux.exe"), "Delete them", "Keep them")),
+                                ("restore", new ConfirmDialog(T("Remove PoeRedux's files?"), MainWindowViewModel.RemoveQuestion(patched), T("Restore the originals"), T("Cancel"))),
+                                ("delete", new ConfirmDialog(T("Delete PoeRedux's files?"),
+                                    MainWindowViewModel.DeleteFilesQuestion(@"C:\Users\Ann\AppData\Local\PoeRedux", @"C:\Users\Ann\Downloads\PoeRedux.exe"), T("Delete them"), T("Keep them"))),
                             })
                             {
                                 question.Show(window);

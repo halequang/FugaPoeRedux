@@ -1,6 +1,7 @@
 using LibBundle3.Records;
 using PoeRedux.Patches;
 using System.Text;
+using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.Services;
 
@@ -18,16 +19,16 @@ public enum InstallState
 }
 
 /// <summary>The game is patched, and its originals are not in this Windows account. Nothing was written.</summary>
-public sealed class PatchedElsewhereException() : InvalidOperationException(Text)
+public sealed class PatchedElsewhereException() : SaidException(Text)
 {
-    public const string Text = "This game is patched, but its backup is not in this Windows account. "
-        + "Restore it from the account that patched it, or verify the game files in your launcher.";
+    public static readonly Phrase Text = T("This game is patched, but its backup is not in this Windows account. "
+        + "Restore it from the account that patched it, or verify the game files in your launcher.");
 }
 
 /// <summary>The game may be patched without a backup, and only the user can know. Nothing was written.</summary>
-public sealed class MaybePatchedException() : InvalidOperationException(Text)
+public sealed class MaybePatchedException() : SaidException(Text)
 {
-    public const string Text = "This game may still be patched. If you are not sure, verify the game files first.";
+    public static readonly Phrase Text = T("This game may still be patched. If you are not sure, verify the game files first.");
 }
 
 /// <summary>

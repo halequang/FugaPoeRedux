@@ -1,6 +1,7 @@
 using PoeRedux.Models;
 using System.Globalization;
 using System.Text;
+using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.Services;
 
@@ -123,13 +124,13 @@ public sealed class RunLog : IDisposable
     }
 
     /// <summary>What to tell the user about a crash that no start mentioned yet, or null (TL-5, TL-6).</summary>
-    public static string? UnreadCrash()
+    public static Phrase? UnreadCrash()
     {
         try
         {
             return !File.Exists(CrashMark) ? null
-                : "PoeRedux closed because of an error last time. The log is in the Logs folder."
-                    + (File.ReadAllText(CrashMark).Length > 0 ? " Apply again, or restore the originals." : "");
+                : T("PoeRedux closed because of an error last time. The log is in the Logs folder.")
+                    + (File.ReadAllText(CrashMark).Length > 0 ? " " + T("Apply again, or restore the originals.") : Empty);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
     }

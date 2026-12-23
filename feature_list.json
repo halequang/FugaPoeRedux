@@ -1488,14 +1488,19 @@
         "PoeRedux.Shell/Views/MainWindow.axaml",
         "PoeRedux.Shell/Program.cs",
         "PoeRedux.Shell/ViewModels/PatchNotes.cs",
-        "PoeRedux.Core/Services/AppSettings.cs"
+        "PoeRedux.Core/Services/AppSettings.cs",
+        "PoeRedux.Core/Services/Phrase.cs",
+        "PoeRedux.Core/Services/Vietnamese.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.Language.cs",
+        "PoeRedux.Shell/Views/TExtension.cs",
+        "PoeRedux.Tests/TwoLanguagesTests.cs"
       ],
-      "status": "planned",
+      "status": "in_progress",
       "priority": "next",
       "source": "docs/design/ui-ux-design.md",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for LG-1 to LG-7: each state of the status bar in both languages, and the same bytes from an Apply in each. A trimmed build. A Vietnamese speaker reads every text.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-23, macOS: ./init.sh passes with 911 tests, 0 failed, 34 skipped, with TwoLanguagesTests for LG-1 to LG-7 (the same game files, settings and log after an Apply in each language). The trimmed Windows exe builds. Most --render states were looked at in Vietnamese at 1100x720 and 1000x540, drawn with Tahoma because Segoe UI is not on a Mac. Open: a Vietnamese speaker reads every text, and the exe starts in Vietnamese on a Vietnamese Windows."
     },
     {
       "id": "quiet-status",
