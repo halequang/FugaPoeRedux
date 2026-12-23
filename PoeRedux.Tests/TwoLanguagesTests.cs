@@ -166,7 +166,7 @@ public sealed partial class TwoLanguagesTests : IDisposable
             Assert.Equal(NoticeKind.Success, window.Notice!.Kind);
             var log = File.ReadAllLines(Directory.GetFiles(RunLog.LogDirectory, "* apply *.log").Single());
             var saved = JsonNode.Parse(File.ReadAllText(AppSettings.FilePath))!["games"]!["PoE1"]!.AsObject();
-            foreach (var place in (string[])["path", "applied"]) // each game of a test has its own folder
+            foreach (var place in (string[])["path", "recent", "applied"]) // each game of a test has its own folder
                 saved.Remove(place);
             results.Add((game.Read(character)!, saved.ToJsonString(),
                 [.. log.Select(l => Times().Replace(l.Replace(game.IndexPath, "", StringComparison.Ordinal), ""))]));
@@ -287,6 +287,8 @@ public sealed partial class TwoLanguagesTests : IDisposable
             yield return part;
         foreach (var group in ModColorGroup.CreateDefaults())
             yield return group.Id;
+        foreach (var name in FolderNames.Names.Concat(Enum.GetNames<FolderGroup>().Where(g => g != nameof(FolderGroup.Portals))))
+            yield return name;
         foreach (var category in (string[])["Monsters", "Players", "Area", "Rewards", ModColorDefaults.Strongbox, ModColorDefaults.Expedition, ModColorDefaults.Altar])
             yield return category;
     }

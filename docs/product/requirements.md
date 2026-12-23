@@ -13,7 +13,7 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 | 1 | **Test the branch on Windows** with copies of real installs, with the list of `play-check` | Only the tests have run there, on GitHub. Start with `wrong-game`: with a real file of each game, Apply must be available |
 | 2 | `trusted-download`, `game-check` | Before the next release. `start-check` is built and needs a try on a clean Windows, `small-screens` on a small one, and `safe-release` in a test repository |
 | 3 | `find-game`: built, needs a look on a PC with each launcher | The most reported problem: #10, #14, #32, #42 |
-| 4 | `keep-together`: built, needs the count for PoE 1 and a look in the game. `delirium-own-switch`: built, needs a look in the game. `effect-presets`: built, needs a look in the game. Then `corpse-boss-revive`. `gone-choices`: built, needs a real game update | Players die to what they cannot see: #71, #74. The first three change the same lists. `effect-presets` and `corpse-boss-revive` need the owner to play: the test for `corpse-boss-revive` is in its section |
+| 4 | `keep-together`: built, needs the count for PoE 1 and a look in the game. `delirium-own-switch`: built, needs a look in the game. `effect-presets`: built, needs a look in the game. `corpse-boss-revive`: built, needs the fight with Kulemak. `gone-choices`: built, needs a real game update | Players die to what they cannot see: #71, #74. The first three change the same lists. `effect-presets` and `corpse-boss-revive` need the owner to play: the test for `corpse-boss-revive` is in its section |
 | 5 | `right-advice` and `security-block`: built. Then `apply-preflight` | Errors that do not say what to do. They share their texts, and a rule with `one-bad-patch` |
 | 6 | `undo-reset`, then `save-choices` | In this order: once choices are saved at once, a wrong Reset is too |
 | 7 | `one-window`: built | Small, and `quick-apply` needs it |
@@ -158,6 +158,13 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 - The run stops within 2 seconds.
 
 **Check first.** CA-2 is tested for `_.index.bin` only. `Content.ggpk` writes into the game's one file as it goes, so its behavior must be tested before Cancel is offered there.
+
+**Built** on 2026-12-23. What was checked first: a stopped run leaves every file in a generated `Content.ggpk` as it was too, and stopping again and again does not make it grow. Choices made while building it:
+- The run can be stopped until the archive with the new originals has its final name. From there it goes on to its end, and the result says what was applied.
+- Cancel does nothing for the first 0.6 seconds, because the second click of a double click on Apply would land on it.
+- Restore can be stopped too. "Remove PoeRedux's files" cannot: it restores several installs one after the other, and "no game file was changed" would not be true.
+- A stopped round of `find-bad-patch` is offered again.
+- On a generated game with 40,000 files, a run stopped in less than 0.3 seconds in every stage. Opening a real index and reading its paths cannot be interrupted, and how long that takes was not measured.
 
 ### `settings-recovery`: say when settings were lost
 
@@ -325,7 +332,7 @@ Six more gaps, found on 2026-12-22 by asking what the player sees when a game up
 | **Built** | `partial-result` | M |
 | **Next** | `undo-reset` | S |
 | **Later** | `known-outdated` | S |
-| **Later** | `one-unique-icon` | S |
+| **Built** | `one-unique-icon` | S |
 
 `missing-uniques` is first because the player cannot get out of it without losing the other choices, and it can follow any league update.
 
@@ -424,6 +431,8 @@ Six more gaps, found on 2026-12-22 by asking what the player sees when a game up
 
 **Depends on** `nothing-chosen`: a patch with nothing chosen must not send people to look for updates.
 
+**Built** on 2026-12-23. The link is a button, "Update", in the status bar. A newest release without a version number in its tag gives today's text: nobody knows if it is newer.
+
 **Open.** The check asks the upstream project. A version built from a fork would point to upstream's releases; see the roadmap's first decision.
 
 ### `one-unique-icon`: one icon for all chosen uniques
@@ -439,6 +448,12 @@ Six more gaps, found on 2026-12-22 by asking what the player sees when a game up
 **Accepted when** *given* ten items, one with its own icon, *when* the icon for all changes, *then* nine change.
 
 **Check first.** OI-3: today an own icon that equals the shared one is not stored, so it would follow the next change.
+
+**Built** 2026-12-23. Choices made while building it:
+- An icon picked by hand is always stored, also when it is the shared one. So picking the shared picture no longer makes an item follow the others.
+- For that, the picker of an item with its own icon has "Use the icon for all".
+- "Use for all" shares its undo with the actions for all shown rows, and shows only while an item has its own icon. It also counts items that are not selected.
+- 1.2.4 drops an own icon that equals the shared one when it loads newer settings. Nothing else differs there.
 
 ---
 
@@ -461,7 +476,7 @@ Six more gaps, found on 2026-12-22 by asking what happens when the player picks 
 | **Next** | `right-advice` | No | S |
 | **Built** | `one-window` | Choices only, as far as known | S |
 | **Next** | `save-choices` | Choices only | S |
-| **Later** | `recent-installs` | No | M |
+| **Built** | `recent-installs` | No | M |
 | **Later** | `backup-size` | No | S |
 
 `wrong-game` comes first: it is the last known way to lose originals with ordinary clicks. `recent-installs` makes choosing the wrong file less likely, but does not prevent it.
@@ -574,7 +589,7 @@ Restoring as PoE 2 first and PoE 1 second does return `a`, but nothing tells the
 
 **Rules**
 - **RI-1** For each game, the app remembers up to five files that were used for an Apply, newest first.
-- **RI-2** The path box offers them, with "patched" on those that have a backup.
+- **RI-2** A list beside the path offers them, with "patched" on those that have a backup.
 - **RI-3** A file that is gone is shown as missing and can be taken off the list. The app does not remove it by itself: a drive can be unplugged.
 - **RI-4** An install that is patched cannot be taken off the list while its game file exists.
 - **RI-5** Patch settings stay per game, as decided in `backup-per-install`.
@@ -582,6 +597,13 @@ Restoring as PoE 2 first and PoE 1 second does return `a`, but nothing tells the
 **Accepted when** two installs can be patched one after the other without Browse, and the list shows both as patched.
 
 **Relation.** `find-game` offers installs the app has never seen; both use one list.
+
+**Built** 2026-12-23. Choices made while building it:
+- The list opens with the arrow beside "Change" in the header. It is made anew each time, so "patched" and "missing" are as they are then.
+- An install with a backup is listed even if no Apply was remembered, as after an update from an older version. Installs that the launchers name come last, as "found on this PC".
+- More than five stay when the older ones are patched (RI-4).
+- Taking a missing install off the list keeps its backup. If the game comes back, it is listed again.
+- While a backup cannot be read, no install that exists can be taken off.
 
 ### `backup-size`: show what the backup takes
 
@@ -593,6 +615,8 @@ Restoring as PoE 2 first and PoE 1 second does return `a`, but nothing tells the
 - **BZ-3** The size is that of this install's archives only, and it is read from the file system, without opening them.
 
 **Accepted when** the number matches what the folder shrinks by, for the first and for a further install.
+
+**Built** on 2026-12-23. The same rule in the code decides what is deleted and what is counted, so archives that were set aside as damaged and unfinished ones count too. The small list of patched files is left out of the number. When the size cannot be read, nothing is said about it.
 
 ---
 
@@ -728,7 +752,7 @@ No new features: these four were stories in the [roadmap](roadmap.md), too open 
 | `find-game` | Yes, with made-up launcher files | One look at a PC with each launcher |
 | `effect-presets` | Yes | The dangers in EP-6, and the frame rate |
 | `apply-preflight` | Yes, but for the open game | One try with the game running |
-| `corpse-boss-revive` | No | The test below, before anything is built |
+| `corpse-boss-revive` | Built, not seen in a game | The test below |
 
 ### `find-game`: fill in the game file
 
@@ -866,19 +890,23 @@ Choices made while building it:
 
 **What is known.** #74 reports that Kulemak is invisible in his second phase. The reporter suspects Corpses and did not test it.
 
-**What the code says.** Corpses stops drawing a monster a second after it dies, and also one that appears already dead. It is drawn again only when its "Revive" action starts. A boss that returns in another way would stay invisible. That fits the report, but it is a guess until the test below.
+**What the code says.** Corpses stops drawing a monster a second after it dies, and also one that appears already dead. It is drawn again only when its "Revive" action starts. A boss that returns in another way would stay invisible. That fits the report.
 
-**Test for the owner,** in PoE 2 at Kulemak. Apply before each fight, and note whether he is visible in every phase:
+**What the game files say,** read on 2026-12-23. Kulemak has no "Revive" action. He returns with "Emerge2" and "Emerge3", whose animations are `revive_01` and `epic_revive_01`, so Corpses never drew him again. The lightning golem boss of Incursion in PoE 1 returns with "Emerge", also without "Revive". Both games have an event for every return, `on_revive`, and PoE 1 draws some of its own monsters again in it. No monster hides itself there.
+
+**Built** on 2026-12-23, before the test, because the files showed the cause: `on_revive` draws the monster, and Corpses does so once more a second later, when the delay of a death just before the return has run out. The test now checks the fix.
+
+**Test for the owner,** in PoE 2 at Kulemak, with a version that has the fix. Apply before each fight, and note whether he is visible in every phase:
 
 | Fight | Patches on | If he is invisible |
 |---|---|---|
-| 1 | Only Corpses | Corpses is the cause: build the rules below |
+| 1 | Only Corpses | The fix is not enough: use CB-3 |
 | 2 | Only Effects and Particles | They are the cause: his folder is missing from the kept ones, and this moves to `effect-presets` |
 | 3 | None | The game itself does it: close this feature |
 
 Fights 2 and 3 are needed only if he is visible in fight 1. A recording of the moment he returns helps to find the action the game uses.
 
-**Rules,** if fight 1 shows the cause
+**Rules**
 - **CB-1** A monster that can fight is always drawn, however it came back.
 - **CB-2** Ordinary bodies still vanish a second after death, and bodies that were there from the start stay hidden.
 - **CB-3** If the game file has no sure sign of a monster's return, bosses are left out of the patch as a whole. A visible body is better than an invisible boss.
@@ -1023,7 +1051,7 @@ Four more gaps, checked on 2026-12-23. "Run" means that the real code or window 
 |---|---|---|
 | **Built** | `small-screens` | S |
 | **Next** | `patch-pictures` | M |
-| **Later** | `copy-to-other-game` | M |
+| **Built** | `copy-to-other-game` | M |
 | **Later** | `spoken-status` | S |
 
 **Checked, and no gap.** Changed lists of kept folders do get new default folders after an update: only the differences from the defaults are saved.
@@ -1085,6 +1113,14 @@ Four more gaps, checked on 2026-12-23. "Run" means that the real code or window 
 
 **Relation.** `profiles` would cover part of this. If it is built first, build this on top of it. CG-4 can use `undo-reset`.
 
+**Built** 2026-12-23. Choices made while building it:
+- The action is in the menu beside Minimize. "Undo copy" is in the status bar right after it, and in the menu until PoeRedux closes, because a player switches games to see the result.
+- Options at their defaults are copied too: they replace what the other game had.
+- A patch that only the other game has, such as Atlas Fog, stays on or off as it was there.
+- Undo brings back only what the copy replaced. Other choices made since then stay.
+- While `find-bad-patch` runs in either game, nothing is copied: it goes by the patches that were on.
+- A test fails when a patch with options is neither copied nor left out on purpose.
+
 ### `spoken-status`: names and results for screen readers
 
 **As** a player who uses a screen reader or only a keyboard, **I want** to hear what a control is and how Apply ended, **so that** I can use the app without seeing the status bar.
@@ -1097,6 +1133,13 @@ Four more gaps, checked on 2026-12-23. "Run" means that the real code or window 
 - **SP-5** A test fails when a control that can have focus has no name.
 
 **Accepted when** Narrator on Windows reads the name of every control in the window, and the result of an Apply on a copy.
+
+**Built** on 2026-12-23. Choices made while building it:
+- A text block is always called by its text, whatever name it is given. So the status text is hidden from screen readers, and an invisible line next to it holds only the result. During a run it says "Working" once.
+- The same result twice is announced twice.
+- F6 also goes to the bar of `find-bad-patch` while that is open, and passes over a part where nothing can have the focus. Each part remembers where the focus was. Shift+F6 goes back.
+- "All on" also names its column, because there are three.
+- SP-5 runs the real window without a screen (`Avalonia.Headless`), for both games, with every panel, what opens from it, and the dialogs.
 
 ---
 
@@ -1566,10 +1609,10 @@ A file with bytes that PoeRedux did not write counts as replaced by the game tod
 **Rules**
 - **WI-1** For `_.index.bin`, the new index is written to a new file next to it and flushed to the drive. Then it takes the place of the old one in one step.
 - **WI-2** The new bundles are flushed to the drive before that step. The old ones are deleted only after it.
-- **WI-3** `Content.ggpk` is too big to copy. Before its index is written, the old index is saved in the backup folder with the install's path and a hash, and flushed. It is deleted when the run has finished.
-- **WI-4** If the app finds such a saved index at the start, the last run did not finish. Apply and Restore are off, and the notice has one button: "The last run did not finish. Repair the game."
-- **WI-5** Repair writes the saved index back, then checks that every file in the backup list can be read. If that fails, the text says to verify the game files. The backup stays in both cases.
-- **WI-6** Repair does nothing if the game was updated or verified since. The app then deletes the saved index and says nothing.
+- **WI-3** `Content.ggpk` is too big to copy. New bundles go only where the game has nothing yet: free records and past the end. Every other change waits. Before the first of them is written, a journal of all is saved in the backup folder with the install's path and a hash, and flushed. It is deleted when the run has finished.
+- **WI-4** If the app finds a whole journal at the start, the last run did not finish. Apply and Restore are off, and the notice has one button: "The last run did not finish. Repair the game."
+- **WI-5** Repair writes what the journal holds, so the last run is finished, then checks that every file in the backup list can be read. If that fails, the text says to verify the game files. The backup stays in both cases.
+- **WI-6** Repair does nothing if the game was updated or verified since. The app then deletes the journal and says nothing. It knows by the sectors: each must hold its old bytes or its new ones.
 - **WI-7** A file left over from an unfinished run is deleted by the next run that finishes.
 - **WI-8** If the new index cannot take the old one's place, because another program holds it, nothing has changed and the run says so.
 
@@ -1579,9 +1622,11 @@ A file with bytes that PoeRedux did not write counts as replaced by the game tod
 
 **Tried.** With the old index and its bundles put back, Restore gave all 3,000 files their originals. That was `_.index.bin` only.
 
-**Check first.**
-- LibBundle3 writes the index into the file it has open. WI-1 needs it to write somewhere else, and the file must be closed before the swap.
-- In `Content.ggpk` the folder records and free space change too, not only the index. Stop a run at many places in a test and see if the saved index is enough. If not, WI-3 to WI-6 need another plan, and WI-1 and WI-2 can ship alone.
+**Checked** on 2026-12-23, in the source of LibGGPK3 2.7.5.
+- The index can be written to another file: LibBundle3 writes all of it anew and flushes once at the end. The swap happens in that flush.
+- In `Content.ggpk` the old index alone is not enough. A run also moves the record of the index, and changes folder records, the list of free records and the header. So WI-3 to WI-6 use a journal, not a saved index.
+
+**Built** on 2026-12-23. Tests stop the commit before each write, and mix old and new sectors at random. On a generated game with 84,000 files it took no longer than before.
 
 **Relation.** `unknown-bytes` is still needed: it also covers damage that has another cause. `apply-preflight` stops a run on a full drive before it starts, and must count the room for the second index.
 
@@ -1803,7 +1848,7 @@ Five features about finding a problem before it costs something: before a releas
 | **Next** | `backup-check` | S |
 | **Later** | `backup-to-go` | M |
 | **Later** | `try-first` | M |
-| **Later** | `lists-that-fit` | S |
+| **Built** | `lists-that-fit` | S |
 
 **Checked, and no gap.** On that install, each patch that was not applied still found its target: Color Mods, Monster Life Bars, Monster Icons, Atlas Fog, Light, Shadows, Screen Filters and Corpses, with each switch of Light and Screen Filters by itself. This shows that the files are changed, not that the game looks right. Unique Items had nothing selected, and for Particles and Microtransactions only the files were counted.
 
@@ -1913,6 +1958,14 @@ Five features about finding a problem before it costs something: before a releas
 - *Given* a generated install with two of the built-in folders, *then* two are shown and the others are behind the line, and Apply gives the same bytes as before.
 
 **Relation.** `folder-search` reads the same paths and shows numbers per folder. Build this with it.
+
+**Built** 2026-12-23. Choices made while building it:
+- The panel does not read the game by itself, as FS-8 of `folder-search` decided. Apply looks for every kept folder anyway, so it remembers those it did not find (`ChoiceMemory.IsAbsent`). A search tells it too. Before both, a line offers "Check".
+- The line of LF-1 is a last group, "Not in this game", with its number. It starts closed.
+- What was read from the file goes before what the last Apply found. After a game update, the memory can be old until the next Apply or search. This changes only where a folder is shown.
+- A folder that the game had once is not in this group: it stays on top with the mark of `gone-choices`.
+- The number in the row of the patch, such as "Custom, 94 kept", leaves the missing ones out as well.
+- Measured on both real games: PoE 1 has all built-in folders. PoE 2 has no file of the patch for 56 of 169 in Effects and 32 of 123 in Particles. For 51 and 30 of them it has no file at all, as counted before.
 
 ---
 
@@ -2155,7 +2208,7 @@ Three features from looking at the window with one real PoE 2 file, and from the
 | | Feature | Can lose data | Size |
 |---|---|---|---|
 | **Next** | `one-file-each` | No | S |
-| **Next** | `folder-names` | No | M |
+| **Built** | `folder-names` | No | M |
 | **Later** | `open-once` | No | S |
 
 ### `folder-names`: what a kept folder is
@@ -2178,6 +2231,13 @@ Three features from looking at the window with one real PoE 2 file, and from the
 **Relation.** `folder-search` finds folders of the game that are not kept yet, and can use the same names. `lists-that-fit` leaves out folders this game does not have. `ground-dangers` and `things-to-find` take their folders out of the list, so build them first.
 
 **Recommendation.** Start with the groups, which can be done from the paths. Names can follow a few at a time.
+
+**Built** 2026-12-23, before `ground-dangers` and `things-to-find`: both wait for a look in the game, and only take rows out of the table later. Choices made while building it:
+- All names come from the name of the folder. Nobody looked at them in the game yet. Folders whose name leaves a doubt, such as `tulandashboss`, have a group but show only their path.
+- A long list starts closed except Other, where the player's own folders are. A list of up to 12 folders starts open.
+- A group opens by itself when a folder in it needs a decision, and when a folder is added to it. It can be closed again.
+- A group without folders is not shown.
+- `scripts/check.cs` also fails when a built-in folder has no group.
 
 ### `one-file-each`: features that do not share a file
 

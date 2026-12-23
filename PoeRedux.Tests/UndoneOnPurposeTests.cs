@@ -59,7 +59,9 @@ public class UndoneOnPurposeTests
         Assert.Empty(asked);
         Assert.False(window.AsksAboutReplaced);
         Assert.Equal(("success", "The patches are out of the game"), (window.StatusKind, window.StatusText));
-        Assert.Equal(before, game.Snapshot());
+        // The bundles of the patches, which the verified game no longer uses, may go too (WI-7).
+        static Dictionary<string, string> Own(Dictionary<string, string> files) => files.Where(f => !f.Key.StartsWith("Folders", StringComparison.Ordinal)).ToDictionary();
+        Assert.Equal(Own(before), Own(game.Snapshot()));
         Assert.Null(game.Backup);
         var saved = AppSettings.Load().For(PoeGame.PoE1);
         Assert.Equal(["camera"], saved.Selected!);

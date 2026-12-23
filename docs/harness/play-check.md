@@ -110,7 +110,7 @@ On: Black Screen. It is experimental, and you will not see where you are. Alt+F4
 
 ## Extra: Kulemak (PoE 2)
 
-Only if you can fight him. It decides about `corpse-boss-revive`.
+Only if you can fight him. It shows whether `corpse-boss-revive` works. Apply with a version that has it first.
 
 | For | Look | Write down |
 |---|---|---|

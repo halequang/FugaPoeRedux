@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -35,6 +36,7 @@ public partial class MainWindow : Window, IWindowServices
             };
             FitToScreen(vm.WindowSize);
         };
+        AddHandler(KeyDownEvent, OnAreaKey, RoutingStrategies.Tunnel);
         StatusArea.SizeChanged += (_, _) => FitStatus();
         Closing += OnClosing;
         Opened += (_, _) => MatchTitleBar();
@@ -72,6 +74,41 @@ public partial class MainWindow : Window, IWindowServices
         vm.StatusFits = layout.TextLines.Count <= StatusLine.MaxLines;
         DetailsButton.Measure(Size.Infinity);
         StatusLine.MaxWidth = Math.Max(0, room - (vm.HasDetails ? DetailsButton.DesiredSize.Width : 0));
+    }
+
+    // Where the focus was in each part of the window, for F6.
+    private readonly Dictionary<Control, IInputElement> _lastIn = [];
+
+    // F6 goes to the next part of the window and Shift+F6 to the one before (SP-4). A part without anything to focus, as
+    // the patches during a run, is passed over.
+    private void OnAreaKey(object? sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.F6 || e.KeyModifiers is not (KeyModifiers.None or KeyModifiers.Shift))
+            return;
+        e.Handled = true;
+        Control[] areas = [SetupArea, SearchArea, BasicArea, PatchArea, PanelArea, StatusBar];
+        var focused = FocusManager?.GetFocusedElement();
+        var now = focused is Visual v ? Array.FindIndex(areas, a => a.IsVisualAncestorOf(v)) : -1;
+        if (now >= 0)
+            _lastIn[areas[now]] = focused!;
+        var back = e.KeyModifiers == KeyModifiers.Shift;
+        for (var step = 1; step <= areas.Length; step++)
+        {
+            // From the title bar, forward starts with the first part and back with the last.
+            var area = areas[now < 0 ? (back ? areas.Length - step : step - 1) : (now + (back ? areas.Length - step : step)) % areas.Length];
+            if (area.IsEffectivelyVisible && FocusIn(area))
+                return;
+        }
+    }
+
+    private bool FocusIn(Control area)
+    {
+        static bool Can(InputElement c) => c is { Focusable: true, IsEffectivelyEnabled: true, IsEffectivelyVisible: true };
+        var target = _lastIn.GetValueOrDefault(area) is InputElement last && area.IsVisualAncestorOf(last) && Can(last) ? last
+            // In the list of patches, the one that is shown.
+            : area.GetVisualDescendants().OfType<RadioButton>().FirstOrDefault(r => area == PatchArea && r.IsChecked == true && Can(r))
+            ?? area.GetVisualDescendants().OfType<InputElement>().FirstOrDefault(Can);
+        return target?.Focus(NavigationMethod.Tab) ?? false;
     }
 
     private WindowState _beforeMinimized;
@@ -146,6 +183,16 @@ public partial class MainWindow : Window, IWindowServices
             ToggleMaximized();
     }
 
+    private void OnInstallsOpening(object? sender, EventArgs e) => _ = (DataContext as MainWindowViewModel)?.ListInstallsAsync();
+
+    // Not a command of the button: closing the list takes the button out of the window before a command would run.
+    private void OnInstallChosen(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button { DataContext: Services.KnownInstall install })
+            (DataContext as MainWindowViewModel)?.UseInstallCommand.Execute(install);
+        InstallsButton.Flyout?.Hide();
+    }
+
     private void OnMinimizeClick(object? sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
 
     private void OnMaximizeClick(object? sender, RoutedEventArgs e) => ToggleMaximized();
@@ -163,7 +210,9 @@ public partial class MainWindow : Window, IWindowServices
     {
         var maximized = WindowState == WindowState.Maximized;
         MaximizeIcon.Data = Geometry.Parse(maximized ? "M2.5,0.5 H9.5 V7.5 M0.5,2.5 H7.5 V9.5 H0.5 Z" : "M0.5,0.5 H9.5 V9.5 H0.5 Z");
-        ToolTip.SetTip(MaximizeButton, (maximized ? T("Restore") : T("Maximize")).ToString());
+        var says = (maximized ? T("Restore") : T("Maximize")).ToString();
+        ToolTip.SetTip(MaximizeButton, says);
+        AutomationProperties.SetName(MaximizeButton, says);
     }
 
     /// <summary>The pointer is on a button, a text box or another control of the title bar, not on its empty part.</summary>
@@ -181,10 +230,11 @@ public partial class MainWindow : Window, IWindowServices
             return;
         if (vm.IsChecking)
             vm.StopCheck(); // it only reads
-        // Closing now would stop the game index save half way.
+        // Closing now could stop the game index save half way.
         else if (vm.IsBusy && !vm.IsDownloading)
         {
             e.Cancel = true;
+            _ = AskToStopAsync(vm);
             return;
         }
         SaveState();
@@ -217,6 +267,29 @@ public partial class MainWindow : Window, IWindowServices
         return files.Count > 0 ? files[0].TryGetLocalPath() : null;
     }
 
+
+    private bool _asksToStop;
+
+    // Closing during a run: stop it first, or wait while the game file is saved (CA-4).
+    private async Task AskToStopAsync(MainWindowViewModel vm)
+    {
+        if (_asksToStop)
+            return;
+        if (!vm.CanCancel)
+        {
+            vm.SayWait();
+            return;
+        }
+        _asksToStop = true;
+        try
+        {
+            if (!await ConfirmAsync(T("Stop and close?"), MainWindowViewModel.StopQuestion, T("Stop and close"), T("Go on")))
+                return;
+            await vm.StopRunAsync();
+        }
+        finally { _asksToStop = false; }
+        Close();
+    }
 
     public Task<bool> ConfirmAsync(string title, string message, string confirm, string cancel) =>
         new ConfirmDialog(title, message, confirm, cancel).ShowDialog<bool>(this);

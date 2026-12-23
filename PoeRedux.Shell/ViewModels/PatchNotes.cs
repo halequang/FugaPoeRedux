@@ -31,8 +31,7 @@ public static class PatchNotes
             "Adds minimap icons to bosses, monsters by rarity and chosen objects."),
         "atlas-fog" => new("Removes the fog that covers the Atlas.",
             "Empties the Atlas fog of war shader graph, worldmap_fogofwar.fxgraph."),
-        // Rain stays: play-check.md, round 2, seen in PoE 2 on 2026-12-23.
-        "environment" => new("Removes fog, clouds and other weather from areas. Rain stays.",
+        "environment" => new("Removes the fog, rain, clouds and other weather that you choose from every area.",
             "Switches off weather layers in every area's .env file."),
         "light" => new("Removes sun and moon light, the light around your character and reflections.",
             "Switches off light layers in every area's .env file."),
@@ -43,7 +42,8 @@ public static class PatchNotes
         // Dangers that cannot be seen: #71 (circles, projectiles, runes, volatiles). A missing portal and map effect: #22, #75.
         "particles" => new("Hides sparks, smoke and trails of skills and monsters. Some monster attacks are easier to miss, and a portal or a map effect may be gone. Safe keeps more of the attacks.",
             "Removes particles and trails (.pet, .trl). Shop effects have a separate patch."),
-        // Attacks that cannot be seen: #71. Skills that stay visible all the same: #2, #8.
+        // Attacks that cannot be seen: #71. Skills that stay visible all the same: #8, after this patch existed;
+        // #2 names the same skills from before it, when only particles could be removed.
         "effects" => new("Hides most effects of skills, buffs and monsters; their sounds stay. Some monster attacks are easier to miss, and some skills stay visible all the same. Safe keeps more of the attacks.",
             "Removes skill, buff and monster visuals (.epk, .ao). Delirium fog has its own patch."),
         "mtx" => new("Hides the effects of items and skills bought in the shop. Portals, waypoints and the map device look as usual.",

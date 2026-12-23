@@ -79,6 +79,7 @@ public sealed partial class PatchGroupViewModel : ObservableObject
                 {
                     OnPropertyChanged(nameof(Count));
                     OnPropertyChanged(nameof(AllLabel));
+                    OnPropertyChanged(nameof(AllName));
                 }
             };
     }
@@ -102,6 +103,9 @@ public sealed partial class PatchGroupViewModel : ObservableObject
             item.Retranslate();
         OnPropertyChanged("");
     }
+
+    /// <summary>The label with its column, for a screen reader: there is one such button in each.</summary>
+    public string AllName => $"{AllLabel}: {Title[0]}{Title[1..].ToLowerInvariant()}";
 
     [CommunityToolkit.Mvvm.Input.RelayCommand]
     private void ToggleAll()

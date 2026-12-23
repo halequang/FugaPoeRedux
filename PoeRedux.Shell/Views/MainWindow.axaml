@@ -92,17 +92,56 @@
         </Border>
 
         <!-- The path gives way first (HD-2). The whole field is the button, so that there is one place to click. -->
-        <Button Grid.Column="1" Grid.ColumnSpan="2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalAlignment="Center"
-                Command="{Binding ChangeFileCommand}" IsVisible="{Binding !ShowsSetup}" ToolTip.Tip="{Binding PathTip}" ToolTip.ShowOnDisabled="True"
-                AutomationProperties.Name="{l:T 'Change the game file'}" AutomationProperties.HelpText="{Binding PathTip}">
-          <Grid ColumnDefinitions="Auto,Auto,*,Auto">
-            <Path Classes="icon" Data="{StaticResource IconFolder}" Margin="0,0,8,0" />
-            <TextBlock Grid.Column="1" Text="{Binding LauncherText}" FontWeight="Medium" Margin="0,0,8,0"
-                       IsVisible="{Binding LauncherText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-            <TextBlock Grid.Column="2" Classes="secondary" Text="{Binding PathText}" TextTrimming="CharacterEllipsis" />
-            <TextBlock Grid.Column="3" Text="{l:T 'Change'}" Margin="12,0,0,0" Foreground="{StaticResource AccentBrush}" />
-          </Grid>
-        </Button>
+        <Grid Grid.Column="1" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto" IsVisible="{Binding !ShowsSetup}">
+          <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalAlignment="Center"
+                  Command="{Binding ChangeFileCommand}" ToolTip.Tip="{Binding PathTip}" ToolTip.ShowOnDisabled="True"
+                  AutomationProperties.Name="{l:T 'Change the game file'}" AutomationProperties.HelpText="{Binding PathTip}">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+              <Path Classes="icon" Data="{StaticResource IconFolder}" Margin="0,0,8,0" />
+              <TextBlock Grid.Column="1" Text="{Binding LauncherText}" FontWeight="Medium" Margin="0,0,8,0"
+                         IsVisible="{Binding LauncherText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <TextBlock Grid.Column="2" Classes="secondary" Text="{Binding PathText}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Grid.Column="3" Text="{l:T 'Change'}" Margin="12,0,0,0" Foreground="{StaticResource AccentBrush}" />
+            </Grid>
+          </Button>
+          <!-- The installs that were used before or are on this PC. -->
+          <Button x:Name="InstallsButton" Grid.Column="1" Classes="icon" Margin="4,0,0,0" VerticalAlignment="Center"
+                  IsEnabled="{Binding CanChoose}" ToolTip.Tip="{l:T 'Choose another install'}" AutomationProperties.Name="{l:T 'Choose another install'}">
+            <Path Data="M0,0 L4,4 L8,0" Stroke="{StaticResource SecondaryTextBrush}" StrokeThickness="1.3" StrokeLineCap="Round" StrokeJoin="Round" />
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedRight" Opening="OnInstallsOpening">
+                <StackPanel Width="420">
+                  <TextBlock Classes="small secondary" Text="{Binding InstallsNote}" TextWrapping="Wrap" Margin="8,6"
+                             IsVisible="{Binding !HasKnownInstalls}" />
+                  <ScrollViewer MaxHeight="300" IsVisible="{Binding HasKnownInstalls}">
+                    <ItemsControl ItemsSource="{Binding KnownInstalls}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="services:KnownInstall">
+                          <Grid ColumnDefinitions="*,34">
+                            <Button Classes="text" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,6"
+                                    Click="OnInstallChosen" IsEnabled="{Binding Exists}" ToolTip.Tip="{Binding Path}"
+                                    AutomationProperties.Name="{Binding Folder}" AutomationProperties.HelpText="{Binding Status}">
+                              <StackPanel>
+                                <TextBlock Text="{Binding Folder}" TextTrimming="PathSegmentEllipsis" />
+                                <TextBlock Classes="small secondary" Text="{Binding Status}" IsVisible="{Binding HasStatus}" />
+                              </StackPanel>
+                            </Button>
+                            <Button Grid.Column="1" Classes="icon" VerticalAlignment="Center" IsVisible="{Binding CanForget}"
+                                    ToolTip.Tip="{l:T 'Take it off this list. The game is not touched'}" AutomationProperties.Name="{Binding ForgetName}"
+                                    Command="{Binding $parent[ItemsControl].((vm:MainWindowViewModel)DataContext).ForgetInstallCommand}"
+                                    CommandParameter="{Binding}">
+                              <Path Classes="icon" Data="{StaticResource IconClose}" StrokeThickness="1.3" />
+                            </Button>
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </ScrollViewer>
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+        </Grid>
 
         <!-- A new version: a quiet accent button beside Browse that installs it. -->
         <Button Grid.Column="3" Classes="update" Margin="6,0,0,0" VerticalAlignment="Center"
@@ -145,6 +184,8 @@
                           ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding CheckTip}" />
                 <MenuItem Header="{l:T 'Delete the backup…'}" Command="{Binding DeleteBackupCommand}" ToolTip.Tip="{Binding DeleteTip}"
                           ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding DeleteTip}" />
+                <MenuItem Header="{Binding CopyText}" Command="{Binding CopyChoicesCommand}" />
+                <MenuItem Header="{Binding UndoCopyText}" Command="{Binding UndoCopyCommand}" IsVisible="{Binding HasCopy}" />
                 <MenuItem Header="{l:T 'Copy report'}" Command="{Binding ReportCommand}" ToolTip.Tip="{Binding ReportTip}"
                           ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding ReportTip}" />
                 <MenuItem Header="{l:T 'Questions and answers'}" Command="{Binding OpenQuestionsCommand}" />
@@ -153,13 +194,13 @@
               </MenuFlyout>
             </Button.Flyout>
           </Button>
-          <Button Classes="caption" Click="OnMinimizeClick" ToolTip.Tip="{l:T 'Minimize'}">
+          <Button Classes="caption" Click="OnMinimizeClick" ToolTip.Tip="{l:T 'Minimize'}" AutomationProperties.Name="{l:T 'Minimize'}">
             <Path Data="M0,0.5 H11" />
           </Button>
-          <Button Name="MaximizeButton" Classes="caption" Click="OnMaximizeClick" ToolTip.Tip="{l:T 'Maximize'}">
+          <Button Name="MaximizeButton" Classes="caption" Click="OnMaximizeClick" ToolTip.Tip="{l:T 'Maximize'}" AutomationProperties.Name="{l:T 'Maximize'}">
             <Path Name="MaximizeIcon" Data="M0.5,0.5 H10.5 V10.5 H0.5 Z" />
           </Button>
-          <Button Classes="caption close" Click="OnCloseClick" ToolTip.Tip="{l:T 'Close'}">
+          <Button Classes="caption close" Click="OnCloseClick" ToolTip.Tip="{l:T 'Close'}" AutomationProperties.Name="{l:T 'Close'}">
             <Path Data="M0,0 L10,10 M10,0 L0,10" />
           </Button>
         </StackPanel>
@@ -198,9 +239,9 @@
       </StackPanel>
     </Border>
 
-    <views:SearchBar Grid.Row="1" IsVisible="{Binding !ShowsSetup}" />
+    <views:SearchBar x:Name="SearchArea" Grid.Row="1" IsVisible="{Binding !ShowsSetup}" />
 
-    <views:SetupView Grid.Row="1" Grid.RowSpan="2" IsVisible="{Binding ShowsSetup}" />
+    <views:SetupView x:Name="SetupArea" Grid.Row="1" Grid.RowSpan="2" IsVisible="{Binding ShowsSetup}" />
 
     <!-- Patch tiles in three category columns on the left, the chosen patch's settings on the right. -->
     <Grid Grid.Row="2" ColumnDefinitions="*,360" RowDefinitions="Auto,*" Margin="16,0,16,16" IsVisible="{Binding !ShowsSetup}">
@@ -216,9 +257,9 @@
                        ToolTip.Tip="{Binding CustomTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding CustomTip}" />
         </StackPanel>
       </Border>
-      <views:BasicView Grid.Row="1" Grid.ColumnSpan="2" IsVisible="{Binding IsBasic}" />
+      <views:BasicView x:Name="BasicArea" Grid.Row="1" Grid.ColumnSpan="2" IsVisible="{Binding IsBasic}" />
 
-      <ScrollViewer Grid.Row="1" Grid.Column="0" Margin="0,0,8,0" IsEnabled="{Binding IsIdle}" IsVisible="{Binding IsAdvanced}">
+      <ScrollViewer x:Name="PatchArea" Grid.Row="1" Grid.Column="0" Margin="0,0,8,0" IsEnabled="{Binding IsIdle}" IsVisible="{Binding IsAdvanced}">
         <!-- Off while a search runs, but it can still be scrolled. -->
         <ItemsControl ItemsSource="{Binding Groups}" IsEnabled="{Binding !IsSearching}">
           <ItemsControl.ItemsPanel>
@@ -232,7 +273,7 @@
                              TextTrimming="CharacterEllipsis" />
                   <TextBlock Grid.Column="1" Classes="mono secondary" Text="{Binding Count}" Margin="8,0,0,0"
                              VerticalAlignment="Center" />
-                  <Button Grid.Column="3" Classes="text link" Content="{Binding AllLabel}"
+                  <Button Grid.Column="3" Classes="text link" Content="{Binding AllLabel}" AutomationProperties.Name="{Binding AllName}"
                           Command="{Binding ToggleAllCommand}" VerticalAlignment="Center" />
                 </Grid>
                 <ItemsControl ItemsSource="{Binding Items}">
@@ -265,7 +306,7 @@
         </ItemsControl>
       </ScrollViewer>
 
-      <Border Grid.RowSpan="2" Grid.Column="1" Classes="panel" Padding="16,12,16,16" IsEnabled="{Binding CanChoose}" IsVisible="{Binding IsAdvanced}">
+      <Border x:Name="PanelArea" Grid.RowSpan="2" Grid.Column="1" Classes="panel" Padding="16,12,16,16" IsEnabled="{Binding CanChoose}" IsVisible="{Binding IsAdvanced}">
         <Grid RowDefinitions="Auto,Auto,*">
           <Grid ColumnDefinitions="*,Auto,Auto" MinHeight="30">
             <TextBlock Classes="title" Text="{Binding Current.Name, FallbackValue=''}" VerticalAlignment="Center"
@@ -296,7 +337,7 @@
     </Grid>
 
     <!-- Status bar: backup state, progress, and the actions that change game files. -->
-    <Border Grid.Row="3" Background="{StaticResource DeepBrush}" Padding="16,0">
+    <Border x:Name="StatusBar" Grid.Row="3" Background="{StaticResource DeepBrush}" Padding="16,0">
       <Grid ColumnDefinitions="200,*,Auto,Auto,Auto">
         <!-- Status: a dot colored by state, then the running stage, the last result or the backup state. -->
         <Grid x:Name="StatusArea" Grid.Column="0" Grid.ColumnSpan="2" ColumnDefinitions="Auto,Auto,Auto" VerticalAlignment="Center">
@@ -306,7 +347,10 @@
                    Classes.error="{Binding StatusKind, Converter={x:Static vm:EqualsConverter.Instance}, ConverterParameter=error}" />
           <TextBlock x:Name="StatusLine" Grid.Column="1" Text="{Binding ShownStatus}" Classes="number secondary" Margin="10,0,0,0"
                      VerticalAlignment="Center" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
-                     ToolTip.Tip="{Binding StatusText}" />
+                     ToolTip.Tip="{Binding StatusText}" AutomationProperties.AccessibilityView="Raw" />
+          <!-- What a screen reader reads instead: a text block is always called by its text, and that has every stage (SP-2). -->
+          <TextBlock x:Name="SpokenLine" Grid.Column="1" Text="{Binding SpokenStatus}" Opacity="0" IsHitTestVisible="False" Width="1" Height="1"
+                     HorizontalAlignment="Left" AutomationProperties.LiveSetting="Polite" />
           <!-- It opens upward, so that it never covers Apply or Restore. -->
           <Button x:Name="DetailsButton" Grid.Column="2" Classes="text link" Content="{l:T 'Details'}" Margin="8,0,0,0" VerticalAlignment="Center"
                   IsVisible="{Binding HasDetails}">
@@ -325,7 +369,7 @@
         </Grid>
         <!-- The bar starts at a fixed place, past the longest stage text, so the text never resizes it. -->
         <ProgressBar Grid.Column="1" Margin="0,0,8,0" VerticalAlignment="Center" IsVisible="{Binding IsBusy}"
-                     Value="{Binding Progress}" Maximum="{Binding ProgressMax}"
+                     AutomationProperties.Name="{Binding Stage}" Value="{Binding Progress}" Maximum="{Binding ProgressMax}"
                      IsIndeterminate="{Binding ProgressIsIndeterminate}" Height="4" MinHeight="4"
                      Foreground="{StaticResource AccentBrush}" />
 
@@ -333,6 +377,13 @@
         <Panel Grid.Column="2" Margin="12,0" VerticalAlignment="Center" IsVisible="{Binding !ShowsSetupProblem}">
           <Button Content="{l:T 'Stop'}" Command="{Binding StopCheckCommand}"
                   IsVisible="{Binding Offer, Converter={x:Static vm:EqualsConverter.Instance}, ConverterParameter=Stop}" />
+          <!-- The last run stopped while it wrote. When it ended with an error, that has a report too. -->
+          <StackPanel Orientation="Horizontal" Spacing="6"
+                      IsVisible="{Binding Offer, Converter={x:Static vm:EqualsConverter.Instance}, ConverterParameter=Repair}">
+            <Button Classes="text link" Content="{l:T 'Copy report'}" ToolTip.Tip="{Binding ReportTip}" Click="OnReportClick" IsVisible="{Binding CanReport}" />
+            <Button Classes="update" Content="{l:T 'Repair the game'}" Command="{Binding RepairCommand}"
+                    ToolTip.Tip="{l:T 'Finishes what the last run was writing'}" />
+          </StackPanel>
           <!-- Nothing works without Oodle: where to get a missing runtime, and a check without a restart. -->
           <StackPanel Orientation="Horizontal" Spacing="6"
                       IsVisible="{Binding Offer, Converter={x:Static vm:EqualsConverter.Instance}, ConverterParameter=Report}">
@@ -358,6 +409,11 @@
           <!-- The file is from the other game: one click switches to it and takes the path along. -->
           <Button Classes="update" Content="{Binding SwitchText}" Command="{Binding SwitchToFileGameCommand}" ToolTip.Tip="{Binding WrongGameText}"
                   IsVisible="{Binding Offer, Converter={x:Static vm:EqualsConverter.Instance}, ConverterParameter=SwitchGame}" />
+          <!-- A patch found nothing, and a new version is out. -->
+          <Button Classes="update" Content="{l:T 'Update'}" Command="{Binding UpdateCommand}" ToolTip.Tip="{l:T 'Install the new version'}"
+                  IsVisible="{Binding Offer, Converter={x:Static vm:EqualsConverter.Instance}, ConverterParameter=Update}" />
+          <Button Content="{l:T 'Undo copy'}" Command="{Binding UndoCopyCommand}" ToolTip.Tip="{l:T 'Brings back the choices that the copy replaced'}"
+                  IsVisible="{Binding Offer, Converter={x:Static vm:EqualsConverter.Instance}, ConverterParameter=UndoCopy}" />
           <Button Content="{l:T 'Undo'}" Command="{Binding UndoPresetCommand}" ToolTip.Tip="{l:T 'Brings back the patches from before'}"
                   IsVisible="{Binding Offer, Converter={x:Static vm:EqualsConverter.Instance}, ConverterParameter=Undo}" />
           <Button Classes="text link" Content="{l:T 'Problem in the game?'}" Command="{Binding AskForErrorCommand}" ToolTip.Tip="{l:T 'Finds the patch that causes it'}"
@@ -370,10 +426,20 @@
             <TextBlock Text="{l:T 'Restore original'}" />
           </StackPanel>
         </Button>
-        <Button Grid.Column="4" Classes.primary="{Binding ApplyHighlighted}" Margin="6,0,0,0" VerticalAlignment="Center"
-                Content="{Binding ApplyText}" Command="{Binding ApplyCommand}" IsVisible="{Binding !ShowsSetup}"
-                HotKey="Ctrl+Enter" ToolTip.Tip="{Binding ApplyTip}" ToolTip.ShowOnDisabled="True"
-                AutomationProperties.HelpText="{Binding ApplyTip}" />
+        <Button Grid.Column="4" Margin="6,0,0,0" MinWidth="108" VerticalAlignment="Center" HorizontalContentAlignment="Center" Content="{l:T 'Cancel'}"
+                Command="{Binding CancelRunCommand}" IsEnabled="{Binding CanCancel}" IsVisible="{Binding OffersCancel}"
+                ToolTip.Tip="{Binding CancelTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding CancelTip}" />
+        <Panel Grid.Column="4" IsVisible="{Binding !ShowsSetup}">
+          <StackPanel Orientation="Horizontal" Spacing="6" Margin="6,0,0,0" VerticalAlignment="Center" IsVisible="{Binding !OffersCancel}">
+            <Button Classes="text" Content="{l:T 'Try'}" Command="{Binding TryCommand}" VerticalAlignment="Center"
+                    ToolTip.Tip="{l:T 'Shows what Apply would change, without changing anything'}"
+                    AutomationProperties.HelpText="{l:T 'Shows what Apply would change, without changing anything'}" />
+            <Button Classes.primary="{Binding ApplyHighlighted}" VerticalAlignment="Center"
+                    Content="{Binding ApplyText}" Command="{Binding ApplyCommand}"
+                    HotKey="Ctrl+Enter" ToolTip.Tip="{Binding ApplyTip}" ToolTip.ShowOnDisabled="True"
+                    AutomationProperties.HelpText="{Binding ApplyTip}" />
+          </StackPanel>
+        </Panel>
       </Grid>
     </Border>
   </Grid>

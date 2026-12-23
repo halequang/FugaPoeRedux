@@ -86,6 +86,8 @@ public partial class MainWindowViewModel
         CheckBackupCommand.NotifyCanExecuteChanged();
         RemoveFilesCommand.NotifyCanExecuteChanged();
         BrowseCommand.NotifyCanExecuteChanged();
+        CopyChoicesCommand.NotifyCanExecuteChanged();
+        UndoCopyCommand.NotifyCanExecuteChanged();
     }
 
     // A search of other choices, as an older version may have left them, or of another install is of no use.
@@ -201,6 +203,11 @@ public partial class MainWindowViewModel
             var check = await Task.Run(() => GameIndex.Check(path, game));
             _backup = check.Backup;
             ShowBackup();
+            if (check.State == InstallState.Unfinished)
+            {
+                State = check.State;
+                return false;
+            }
             return !SearchSaw(check);
         }
         catch (Exception e)
@@ -276,8 +283,8 @@ public partial class MainWindowViewModel
         RefreshSearch();
     }
 
-    /// <summary>Shows a search without a game, for the drawn window.</summary>
-    internal void ShowSearch(PatchSearch? search)
+    /// <summary>Shows a search without a game, for the drawn window and tests.</summary>
+    public void ShowSearch(PatchSearch? search)
     {
         _settings.For(Game).Search = search;
         RefreshSearch();

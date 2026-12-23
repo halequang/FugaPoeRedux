@@ -44,6 +44,8 @@ public sealed class UniqueItems(PoeGame game) : IPatch, IPatchSettings
     public IReadOnlyList<string> Missing { get; private set; } = [];
 
     private readonly Dictionary<string, string> _itemIcons = new(StringComparer.Ordinal);
+
+    /// <summary>The icon of every unique without one of its own.</summary>
     public string Icon
     {
         get;
@@ -56,13 +58,21 @@ public sealed class UniqueItems(PoeGame game) : IPatch, IPatchSettings
 
     public string IconOf(string name) => _itemIcons.GetValueOrDefault(name, Icon);
 
+    /// <summary>The uniques with an icon of their own, and that icon.</summary>
+    public IReadOnlyDictionary<string, string> OwnIcons => _itemIcons;
+
+    /// <summary>Gives a unique its own icon. It is kept even if it is <see cref="Icon"/> now, which can change later (OI-3).</summary>
     public void SetIcon(string name, string icon)
     {
-        if (icon == Icon)
-            _itemIcons.Remove(name);
-        else if (MonsterIcons.IsIconName(icon))
+        if (MonsterIcons.IsIconName(icon))
             _itemIcons[name] = icon;
     }
+
+    /// <summary>Lets a unique follow <see cref="Icon"/> again.</summary>
+    public void RemoveOwnIcon(string name) => _itemIcons.Remove(name);
+
+    /// <summary>Lets every unique follow <see cref="Icon"/> again.</summary>
+    public void RemoveOwnIcons() => _itemIcons.Clear();
 
     public void ResetSettings()
     {

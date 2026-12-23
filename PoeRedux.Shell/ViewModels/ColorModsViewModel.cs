@@ -95,6 +95,9 @@ public sealed partial class ModLineViewModel : ObservableObject
 
     public string GroupText => T($"Group: {Group.Name}");
 
+    /// <summary>For a screen reader: a click on the line shows it in the preview.</summary>
+    public string ShowName => T($"Show {Text}");
+
     [CommunityToolkit.Mvvm.Input.RelayCommand]
     private void SetGroup(ModGroupViewModel group) => Group = group;
 
@@ -109,6 +112,7 @@ public sealed partial class ModLineViewModel : ObservableObject
         OnPropertyChanged(nameof(IsOn));
         OnPropertyChanged(nameof(Group));
         OnPropertyChanged(nameof(GroupText));
+        OnPropertyChanged(nameof(ShowName));
         OnPropertyChanged(nameof(Brush));
     }
 }
