@@ -147,3 +147,9 @@ public sealed class BackupRepairUpdateTestsInGgpk : BackupRepairUpdateTests, IDi
     public BackupRepairUpdateTestsInGgpk() => AsArchive = true;
     public void Dispose() => AsArchive = false;
 }
+
+public sealed class UndoneOnPurposeTestsInGgpk : UndoneOnPurposeTests, IDisposable
+{
+    public UndoneOnPurposeTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}

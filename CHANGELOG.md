@@ -38,6 +38,7 @@ One section per version, newest first. The release takes the text of its version
 - **Check the backup**: The app says when part of the backup is missing, and a new button beside Delete backup compares every original with what was saved. A backup on a drive that was away works again once the drive is back.
 - **Logs**: The first line names the version of PoeRedux that ran, and the Windows version. It always said 1.0.0.0 before.
 - **Crashes**: If PoeRedux closes because of an error, it saves the error in the Logs folder and says so at the next start. Logs of Apply and Restore now show each step and how many files each patch wanted to change.
+- **Patches undone on purpose**: If you verified the game files to get rid of the patches, click `Leave it` in the notice and the app stops asking. `Apply again` is beside it.
 
 ## 1.2.4
 
