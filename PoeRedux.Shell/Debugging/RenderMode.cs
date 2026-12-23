@@ -210,6 +210,17 @@ internal static class RenderMode
                             vm.ProgressMax = 65145;
                             vm.Progress = 21504;
                             break;
+                        case "@checking":
+                            (vm.PatchedFiles, vm.IsBusy, vm.IsChecking) = (50732, true, true);
+                            (vm.Stage, vm.ProgressMax, vm.Progress) = ("Backup 21,504/50,732", 50732, 21504);
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-checking-{width}x{height}.png"));
+                            (vm.IsChecking, vm.IsBusy) = (false, false);
+                            vm.MissingFiles = 4210;
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-missing-{width}x{height}.png"));
+                            vm.MissingFiles = 0;
+                            continue;
                         case "@installs":
                             vm.Installs =
                             [

@@ -119,6 +119,7 @@ public class AppliedStateTests
         Assert.Empty(Waiting(window));
         Assert.True(window.ApplyHighlighted);
         await window.InstallCheck; // it has the file open, which the test deletes
+        await window.InstallCheck; // it has the file open, and the folder is deleted next
     }
 
     [Fact]

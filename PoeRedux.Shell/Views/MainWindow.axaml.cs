@@ -165,8 +165,10 @@ public partial class MainWindow : Window, IWindowServices
     {
         if (ViewModel is not { } vm)
             return;
+        if (vm.IsChecking)
+            vm.StopCheck(); // it only reads
         // Closing now would stop the game index save half way.
-        if (vm.IsBusy)
+        else if (vm.IsBusy)
         {
             e.Cancel = true;
             return;

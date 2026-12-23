@@ -1805,6 +1805,12 @@ Five features about finding a problem before it costs something: before a releas
 
 **Relation.** `checked-originals` compares an original when it is used, and says that other damage is found later. This finds it. `backup-repair` is for a damaged list.
 
+**Built** on 2026-12-23, and not yet tried on a real backup. Choices made while building it:
+- The list goes on naming an archive that is not there, also after a Restore of the rest. Before, the next save forgot it, and an archive that came back was of no use. Delete backup does forget it.
+- An archive without a single byte counts as missing.
+- Originals of a rebuilt list count as "cannot be checked" too: their hashes were made from the archives.
+- Closing the window stops a check.
+
 ### `backup-to-go`: take the backup along
 
 **As** a player who installs Windows again, **I want** to keep my backup, **so that** Restore works afterwards.
