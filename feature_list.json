@@ -936,12 +936,12 @@
       "files": [
         "PoeRedux.Shell/Views/MainWindow.axaml"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "later",
       "source": "Gap analysis 2026-12-23, from the code and the window",
       "spec": "docs/product/requirements.md",
       "verify": "The test of SP-5, and Narrator on Windows.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-23, Windows 11, ./init.sh --all: SpokenTests cover SP-1 to SP-5 in the real window without a screen. In the Debug window on a generated game, Windows' accessibility events gave 'Working' and then the result for each of two Applies, and all 60 controls had a name. Not tried: Narrator itself."
     },
     {
       "id": "gone-choices",

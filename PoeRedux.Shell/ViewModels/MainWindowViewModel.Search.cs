@@ -276,8 +276,8 @@ public partial class MainWindowViewModel
         RefreshSearch();
     }
 
-    /// <summary>Shows a search without a game, for the drawn window.</summary>
-    internal void ShowSearch(PatchSearch? search)
+    /// <summary>Shows a search without a game, for the drawn window and tests.</summary>
+    public void ShowSearch(PatchSearch? search)
     {
         _settings.For(Game).Search = search;
         RefreshSearch();

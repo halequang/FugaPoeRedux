@@ -23,6 +23,9 @@ public sealed record KnownInstall(string Path, bool HasBackup, bool Exists, bool
         IsNew && !InUse ? "found on this PC" : null,
     }.OfType<string>());
 
+    /// <summary>The name of the button that takes it off the list, for a screen reader.</summary>
+    public string ForgetName => $"Take {Folder} off this list";
+
     public bool HasStatus => Status.Length > 0;
 }
 

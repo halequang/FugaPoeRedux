@@ -45,7 +45,7 @@
     <Button.Flyout>
       <Flyout Placement="BottomEdgeAlignedRight">
         <StackPanel Spacing="8" Width="306">
-          <TextBox Text="{Binding Search}" PlaceholderText="Search icons by name" />
+          <TextBox Text="{Binding Search}" PlaceholderText="Search icons by name" AutomationProperties.Name="Search icons by name" />
           <TextBlock Classes="muted" Text="{Binding Note}" TextWrapping="Wrap"
                      IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <TextBlock Classes="muted" Text="No icon names match." IsVisible="{Binding HasNoMatches}" />

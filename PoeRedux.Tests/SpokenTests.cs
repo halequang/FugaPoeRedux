@@ -1,0 +1,211 @@
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Automation.Peers;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using PoeRedux.Models;
+using PoeRedux.Patches.ModColors;
+using PoeRedux.Services;
+using PoeRedux.ViewModels;
+using PoeRedux.Views;
+using Xunit;
+
+namespace PoeRedux.Tests;
+
+/// <summary>What a screen reader is told, and moving with the keyboard, in the real window without a screen. The SP rules are in docs/product/requirements.md.</summary>
+public sealed class SpokenTests(SpokenTests.Session session) : IClassFixture<SpokenTests.Session>
+{
+    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions());
+
+    /// <summary>One for the class: it starts the whole of Avalonia.</summary>
+    public sealed class Session : IAsyncDisposable
+    {
+        private readonly HeadlessUnitTestSession _session = HeadlessUnitTestSession.StartNew(typeof(SpokenTests));
+
+        public Task Run(Action<MainWindow, MainWindowViewModel> test) => _session.Dispatch(() =>
+        {
+            var folder = Directory.CreateTempSubdirectory("poeredux-spoken-").FullName;
+            AppSettings.FilePath = Path.Combine(folder, "settings.json");
+            RunLog.LogDirectory = Path.Combine(folder, "Logs");
+            BackupStore.BackupDirectory = Path.Combine(folder, "Backups");
+            MainWindowViewModel.SaveDelay = TimeSpan.FromHours(1);
+            var vm = new MainWindowViewModel(checkForUpdate: false, checkOodle: () => null);
+            var window = new MainWindow { DataContext = vm };
+            try
+            {
+                window.Show();
+                Dispatcher.UIThread.RunJobs();
+                test(window, vm);
+            }
+            finally
+            {
+                window.Close();
+                Directory.Delete(folder, true);
+            }
+            return true;
+        }, TestContext.Current.CancellationToken);
+
+        public ValueTask DisposeAsync() => _session.DisposeAsync();
+    }
+
+    private static IEnumerable<Control> Controls(Visual root) => root.GetSelfAndVisualDescendants().OfType<Control>()
+        .Where(c => c is { Focusable: true, IsEffectivelyVisible: true } and not TopLevel);
+
+    private static string NameOf(Control control) => ControlAutomationPeer.CreatePeerForElement(control).GetName();
+
+    // A control without a name of its own can be called by its type or that of its content.
+    private static void AssertNamed(Visual root, string place)
+    {
+        Dispatcher.UIThread.RunJobs();
+        var controls = Controls(root).ToList();
+        Assert.NotEmpty(controls);
+        Assert.Empty(controls.Select(c => (Control: c, Name: NameOf(c)))
+            .Where(x => string.IsNullOrWhiteSpace(x.Name) || x.Name.Contains("Avalonia.") || x.Name.Contains("PoeRedux."))
+            .Select(x => $"{place}: {x.Control.GetType().Name} {x.Control.Name} '{x.Name}' ({ToolTip.GetTip(x.Control)})").Distinct());
+    }
+
+    [Theory]
+    [InlineData(PoeGame.PoE1)]
+    [InlineData(PoeGame.PoE2)]
+    public Task Every_control_that_can_have_the_focus_has_a_name(PoeGame game) => session.Run((window, vm) => // SP-1, SP-5
+    {
+        (vm.IsPoe1, vm.IsPoe2) = (game == PoeGame.PoE1, game == PoeGame.PoE2);
+        Assert.Equal(game, vm.Game);
+        foreach (var item in vm.Groups.SelectMany(g => g.Items))
+        {
+            vm.Current = item;
+            if (item.Settings is ColorModsViewModel mods)
+                mods.ShowLines([new ModLine("a", "Monsters are fast", "A"), new ModLine("b", "Monsters are slow", "B")]);
+            AssertNamed(window, item.Name);
+            // What opens from the panel, each kind once. The list of installs has its own test: it is filled later.
+            foreach (var button in window.GetVisualDescendants().OfType<Button>().Where(b => b is { Flyout: Flyout, IsEffectivelyVisible: true, Name: not "InstallsButton" }).DistinctBy(b => b.Classes.ToString()).ToList())
+            {
+                button.Flyout!.ShowAt(button);
+                Dispatcher.UIThread.RunJobs();
+                AssertNamed((Control)((Flyout)button.Flyout).Content!, $"{item.Name}, {NameOf(button)}");
+                button.Flyout.Hide();
+            }
+        }
+    });
+
+    [Fact]
+    public Task Each_install_in_the_list_has_a_name() => session.Run((window, vm) => // SP-1, SP-5
+    {
+        var button = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "InstallsButton");
+        button.Flyout!.ShowAt(button);
+        // The list is made on another thread and must not replace the one below.
+        Assert.True(SpinWait.SpinUntil(() =>
+        {
+            Dispatcher.UIThread.RunJobs();
+            return vm.InstallsNote.StartsWith("No install", StringComparison.Ordinal);
+        }, TimeSpan.FromSeconds(30)));
+        var (first, second) = (Path.Combine("games", "one"), Path.Combine("games", "two"));
+        vm.KnownInstalls = [.. new[] { first, second }.Select(f => new KnownInstall(Path.Combine(f, "Content.ggpk"), false, true, false, true, false))];
+        var content = (Control)((Flyout)button.Flyout).Content!;
+        AssertNamed(content, "installs");
+        var names = Controls(content).Select(NameOf).ToList();
+        Assert.All((string[])[first, second, $"Take {first} off this list", $"Take {second} off this list"], name => Assert.Single(names, name));
+        button.Flyout.Hide();
+    });
+
+    [Fact]
+    public Task The_window_and_the_game_file_have_names() => session.Run((window, vm) => // SP-1
+    {
+        var names = Controls(window).Select(NameOf).ToList();
+        Assert.All((string[])["Game file", "Minimize", "Maximize", "Close"], name => Assert.Single(names, name));
+        Assert.All((string[])["All on: Info", "All on: Scene", "All on: Effects"], name => Assert.Single(names, name));
+
+        window.WindowState = WindowState.Maximized;
+        Dispatcher.UIThread.RunJobs();
+        Assert.Contains("Restore", Controls(window).Select(NameOf));
+    });
+
+    [Fact]
+    public Task Dialogs_and_the_search_have_names() => session.Run((window, vm) => // SP-5
+    {
+        foreach (var dialog in (Window[])[new ConfirmDialog("Title", "Message", "Yes", "No"), new ReportDialog("Report", () => { })])
+        {
+            dialog.Show();
+            AssertNamed(dialog, dialog.GetType().Name);
+            dialog.Close();
+        }
+        vm.ShowSearch(PatchSearch.Start("game/_.index.bin", ["camera", "corpse"]));
+        AssertNamed(window, "search");
+        vm.ShowSearch(null);
+    });
+
+    [Fact]
+    public Task The_result_is_announced_and_the_stages_are_not() => session.Run((window, vm) => // SP-2, SP-3
+    {
+        var line = window.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "SpokenLine");
+        var peer = ControlAutomationPeer.CreatePeerForElement(line);
+        Assert.Equal(AutomationLiveSetting.Polite, peer.GetLiveSetting());
+        var told = new List<string>();
+        peer.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == AutomationElementIdentifiers.NameProperty)
+                told.Add((string)e.NewValue!);
+        };
+
+        void RunWith(Notice notice)
+        {
+            vm.IsBusy = true;
+            foreach (var stage in (string[])["Reading index…", "Checking 1/3", "Checking 2/3", "Writing 1/1"])
+            {
+                vm.Stage = stage;
+                Dispatcher.UIThread.RunJobs();
+            }
+            vm.Notice = notice;
+            vm.IsBusy = false;
+            Dispatcher.UIThread.RunJobs();
+        }
+        RunWith(new Notice(NoticeKind.Success, "Applied 1 patch"));
+        RunWith(new Notice(NoticeKind.Success, "Applied 1 patch")); // the same result again is told again
+        RunWith(new Notice(NoticeKind.Warning, "Nothing found"));
+        RunWith(new Notice(NoticeKind.Error, "No room"));
+
+        Assert.Equal(["Working", "Applied 1 patch", "Working", "Applied 1 patch", "Working", "Warning: Nothing found", "Working", "Error: No room"], told);
+    });
+
+    [Fact]
+    public Task F6_moves_between_the_parts_of_the_window() => session.Run((window, vm) => // SP-4
+    {
+        string Focused()
+        {
+            var focused = (Visual)window.FocusManager!.GetFocusedElement()!;
+            var area = focused.GetVisualAncestors().OfType<Control>().First(c => c.Name is "SearchArea" or "PatchArea" or "PanelArea" or "StatusBar");
+            return $"{area.Name}: {NameOf((Control)focused)}";
+        }
+        string Press(RawInputModifiers modifiers = RawInputModifiers.None)
+        {
+            window.KeyPress(Key.F6, modifiers, PhysicalKey.F6, null);
+            Dispatcher.UIThread.RunJobs();
+            return Focused();
+        }
+        // Something in the status bar that can have the focus, without a game.
+        vm.Notice = new Notice(NoticeKind.Error, "No room");
+        vm.Current = vm.Groups.SelectMany(g => g.Items).Single(i => i.Id == "corpse");
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal("PatchArea: Corpses", Press());
+        Assert.Equal("PanelArea: Use Corpses", Press());
+        Assert.Equal("StatusBar: Copy report", Press());
+        Assert.Equal("PatchArea: Corpses", Press());
+        Assert.Equal("StatusBar: Copy report", Press(RawInputModifiers.Shift));
+        Assert.Equal("PanelArea: Use Corpses", Press(RawInputModifiers.Shift));
+
+        // Each part remembers where the focus was.
+        Controls(window).Single(c => NameOf(c) == "Show the game files this patch changes").Focus();
+        Press();
+        Assert.Equal("PanelArea: Show the game files this patch changes", Press(RawInputModifiers.Shift));
+
+        // The patches are off during a search, and its bar is there.
+        vm.ShowSearch(PatchSearch.Start("game/_.index.bin", ["corpse"]));
+        Dispatcher.UIThread.RunJobs();
+        Assert.StartsWith("SearchArea", Press(), StringComparison.Ordinal);
+        vm.ShowSearch(null);
+    });
+}

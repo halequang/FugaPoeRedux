@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -32,6 +33,7 @@ public partial class MainWindow : Window, IWindowServices
             };
             FitToScreen(vm.WindowSize);
         };
+        AddHandler(KeyDownEvent, OnAreaKey, RoutingStrategies.Tunnel);
         StatusArea.SizeChanged += (_, _) => FitStatus();
         Closing += OnClosing;
         Opened += (_, _) => MatchTitleBar();
@@ -58,6 +60,41 @@ public partial class MainWindow : Window, IWindowServices
         vm.StatusFits = layout.TextLines.Count <= StatusLine.MaxLines;
         DetailsButton.Measure(Size.Infinity);
         StatusLine.MaxWidth = Math.Max(0, room - (vm.HasDetails ? DetailsButton.DesiredSize.Width : 0));
+    }
+
+    // Where the focus was in each part of the window, for F6.
+    private readonly Dictionary<Control, IInputElement> _lastIn = [];
+
+    // F6 goes to the next part of the window and Shift+F6 to the one before (SP-4). A part without anything to focus, as
+    // the patches during a run, is passed over.
+    private void OnAreaKey(object? sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.F6 || e.KeyModifiers is not (KeyModifiers.None or KeyModifiers.Shift))
+            return;
+        e.Handled = true;
+        Control[] areas = [SearchArea, PatchArea, PanelArea, StatusBar];
+        var focused = FocusManager?.GetFocusedElement();
+        var now = focused is Visual v ? Array.FindIndex(areas, a => a.IsVisualAncestorOf(v)) : -1;
+        if (now >= 0)
+            _lastIn[areas[now]] = focused!;
+        var back = e.KeyModifiers == KeyModifiers.Shift;
+        for (var step = 1; step <= areas.Length; step++)
+        {
+            // From the title bar, forward starts with the first part and back with the last.
+            var area = areas[now < 0 ? (back ? areas.Length - step : step - 1) : (now + (back ? areas.Length - step : step)) % areas.Length];
+            if (area.IsEffectivelyVisible && FocusIn(area))
+                return;
+        }
+    }
+
+    private bool FocusIn(Control area)
+    {
+        static bool Can(InputElement c) => c is { Focusable: true, IsEffectivelyEnabled: true, IsEffectivelyVisible: true };
+        var target = _lastIn.GetValueOrDefault(area) is InputElement last && area.IsVisualAncestorOf(last) && Can(last) ? last
+            // In the list of patches, the one that is shown.
+            : area.GetVisualDescendants().OfType<RadioButton>().FirstOrDefault(r => area == PatchArea && r.IsChecked == true && Can(r))
+            ?? area.GetVisualDescendants().OfType<InputElement>().FirstOrDefault(Can);
+        return target?.Focus(NavigationMethod.Tab) ?? false;
     }
 
     private WindowState _beforeMinimized;
@@ -160,6 +197,7 @@ public partial class MainWindow : Window, IWindowServices
         var maximized = WindowState == WindowState.Maximized;
         MaximizeIcon.Data = Geometry.Parse(maximized ? "M2.5,0.5 H9.5 V7.5 M0.5,2.5 H7.5 V9.5 H0.5 Z" : "M0.5,0.5 H9.5 V9.5 H0.5 Z");
         ToolTip.SetTip(MaximizeButton, maximized ? "Restore" : "Maximize");
+        AutomationProperties.SetName(MaximizeButton, maximized ? "Restore" : "Maximize");
     }
 
     /// <summary>The pointer is on a button, a text box or another control of the title bar, not on its empty part.</summary>

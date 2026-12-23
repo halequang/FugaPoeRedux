@@ -50,6 +50,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `find-bad-patch`: `PatchSearch` decides what to try next and is saved in `GameSettings.Search`; `MainWindowViewModel.Search.cs` runs the rounds as ordinary Apply and Restore, and `SearchBar` asks. The `--render` id `@find` draws it.
 - App code, `cancel-apply`: `PatchRunner.Run` and `Restore` take a token that works until `BackupSession.Commit` has renamed the archive; `MainWindowViewModel.Cancel.cs` has the button and `StopRunAsync`, which closing the window uses. The `--render` id `@busy` draws it.
 - App code, `backup-size`: `BackupStore.ArchiveBytes` counts what `DeleteFiles` deletes, by the same `HoldsOriginals`; the dialog and the tooltip of Delete backup show it.
+- App code, `spoken-status`: names for all controls, `SpokenStatus` in the invisible `SpokenLine`, and F6 in `MainWindow.OnAreaKey`. `SpokenTests` opens the real window with `Avalonia.Headless`: a new control without a name fails there. Use its `Session` for other tests of the window; dispose it asynchronously, or the end takes a minute.
 - `player-questions`: README section "Questions", opened from the menu … (`QuestionsPage`). The link goes to the repository of the releases, which has the section only after this is merged there.
 - App code, `patient-files`: PoeRedux's own files are tried again while another program holds them (`BusyFile`): 2 s for the backup list and a new archive, 0.3 s for the settings and for deleting. Two sessions built this at the same time; `BusyFile` was kept and `PatientFile` dropped. Merged into `main`.
 - App code, `backup-repair`: a damaged `poeN.backup.json` is kept as `.damaged`; the store uses `.previous` (written by each save) or rebuilds entries from the archives with the hashes of their originals (`BackupEntry.Rebuilt`), which `BackupStore.ResolveRebuilt` checks against the game at the start of each run. The window asks before a Restore from a rebuilt list.
@@ -66,7 +67,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `plain-notes`: `PatchNotes.For` returns a `PatchNote(Plain, Details)`; a loss in a plain text needs a source in a comment above it (`PlainNotesTests`). The details open with the `ToggleButton.details` style in `Theme.axaml`.
 - App code, `lists-that-fit`: built-in folders that the game does not have are in the group "Not in this game" (`FoldersViewModel.Missing`, `PatchFolders.Missing`, `ChoiceMemory.IsAbsent`). The panel never reads the game unasked. The `--render` id `@fit` draws it and needs a real game file, which it only reads. Merged into `main`.
 - App code, `copy-to-other-game`: the menu beside Minimize copies choices to the other game (`ChoiceCopy`, `MainWindowViewModel.Copy.cs`). A new patch with options needs a place in `ChoiceCopy.WithOptions` or in the list of `CopyChoicesTests`. The `--render` id `@copy` draws it. Merged into `main`.
-- App code, `recent-installs`: the arrow beside the path box lists installs (`KnownInstalls`, `MainWindowViewModel.Installs.cs`, `GameSettings.Recent`). The `--render` id `@recent` draws it. One of eight drawings did not exit by itself, with an older, wider list; the cause was not found. On branch `feature/recent-installs`, not merged.
+- App code, `recent-installs`: the arrow beside the path box lists installs (`KnownInstalls`, `MainWindowViewModel.Installs.cs`, `GameSettings.Recent`). The `--render` id `@recent` draws it. Two of about 30 drawings with `@recent` were complete but did not exit; the cause was not found, and `dotnet-stack` was ready but it did not happen again. Not seen without `@recent`. On branch `feature/recent-installs`, not merged.
 
 ## In progress
 
@@ -80,6 +81,7 @@ Nothing.
 ## Not checked
 
 - `recent-installs` by hand: switch between two real installs with the list.
+- `spoken-status` with Narrator: does it read each name, and the result of an Apply on a copy?
 - `whole-index` on a copy of a real install of each kind: Apply and Restore, then end the process during "Saving index…" and look for **Repair the game**. Then start the game. No real power cut was tried.
 - `copy-to-other-game` by hand: copy, switch to the other game, undo from the menu.
 - `corpse-boss-revive` in a game: Kulemak in PoE 2 with only Corpses on, and a boss that returns in PoE 1. Also that ordinary bodies still vanish.
