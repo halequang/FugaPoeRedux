@@ -226,6 +226,13 @@ public sealed partial class ColorModsViewModel : BulkViewModel
 
     public bool HasGoneLines => GoneLines.Count > 0;
 
+    internal override Phrase? Attention => GoneLines.Count switch
+    {
+        0 => null,
+        1 => T("1 colored line is no longer in the game"),
+        var count => T($"{count} colored lines are no longer in the game"),
+    };
+
     public override void ShowGone()
     {
         base.ShowGone();

@@ -27,6 +27,9 @@ public partial class PatchItemViewModel : ObservableObject
     /// <summary>What a screen reader says for the switch.</summary>
     public string UseText => T($"Use {Name}");
 
+    /// <summary>Whether something that can kill the character may be hidden too (AD-3).</summary>
+    public bool MayHideDangers => Id is "corpse" or "particles" or "effects";
+
     /// <summary>What the player sees and may miss, shown above the settings (PN-1).</summary>
     public string Notes => Known(_note.Plain);
 

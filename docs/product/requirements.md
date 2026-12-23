@@ -2371,6 +2371,13 @@ Seven features that turn the [design](../design/ui-ux-design.md) of 2026-12-23 i
 - *Given* a change of mode and back, *then* the saved settings differ only in the mode.
 - *Given* 1000 by 540 in Vietnamese, *then* every control in Basic can be reached.
 
+**Built (2026-12-23).** `MainWindowViewModel.Basic.cs` holds no choice of its own: it shows the rows of Advanced. Choices made while building it:
+- Shadows or Delirium alone is the level Custom, so the line of MO-2 then names it. With the level Clearer it does not, because the card shows both.
+- The names of BM-1 and the warnings of BM-6 are two lines. BM-6 covers folders, lines and unique items that are gone, a patch with nothing chosen, and what Effects and Particles say about each other.
+- Undo after a level is that of the presets. As there, it is not offered when the status bar shows something that the player has to act on.
+- The presets stay in one row above the cards. Their summaries are `preset-summary`.
+- The slider and the sketch follow `zoom-preview`, except ZP-5, which needs `zoom-limit`. Nobody has compared the sketch with the game yet, so that feature stays open.
+
 ### `first-setup`: the game, then its file
 
 **As** a new player, **I want** to be led to my game file, **so that** I do not have to know what `_.index.bin` is.

@@ -6,6 +6,13 @@ using System.Text.Json.Nodes;
 
 namespace PoeRedux.Services;
 
+/// <summary>How much the window shows. Both show the same choices.</summary>
+public enum UiMode
+{
+    Basic,
+    Advanced,
+}
+
 /// <summary>
 /// What PoE Redux remembers between runs: the selected game, and per game the file, the ticked patches and
 /// each patch's options. Stored as JSON in %LOCALAPPDATA%\PoeRedux\settings.json.
@@ -17,6 +24,12 @@ public sealed class AppSettings
 
     /// <summary>The language the player chose, or null while it follows Windows (LG-2).</summary>
     public Language? Language { get; set; }
+
+    /// <summary>
+    /// Basic or Advanced, or null for settings from before there was a choice: those players know the whole list, so they
+    /// keep it (MO-9).
+    /// </summary>
+    public UiMode? Mode { get; set; }
 
     private const int Version = 1;
 
@@ -59,7 +72,11 @@ public sealed class AppSettings
     {
         var settings = new AppSettings();
         if (!File.Exists(FilePath))
+        {
+            // Saved with the first choice, or the next start would take this player for one who knows the list.
+            settings.Mode = UiMode.Basic;
             return settings;
+        }
         try
         {
             if (JsonNode.Parse(File.ReadAllText(FilePath), null, Strict) is not JsonObject root)
@@ -68,6 +85,8 @@ public sealed class AppSettings
             if (SavedValue.Read<string>(root["game"], "game", ignored, out var game, g => Enum.TryParse<PoeGame>(g, out var known) && Enum.IsDefined(known)))
                 settings.Game = Enum.Parse<PoeGame>(game);
             settings.Language = ReadLanguage(root, ignored);
+            if (SavedValue.Read<string>(root["uiMode"], "uiMode", ignored, out var mode, m => m is "basic" or "advanced"))
+                settings.Mode = mode == "basic" ? UiMode.Basic : UiMode.Advanced;
             settings.Window = WindowSize.FromJson(root["window"] as JsonObject);
             if (settings.Window is null && root["window"] is { } window)
                 ignored("window: " + window.ToJsonString());
@@ -139,6 +158,8 @@ public sealed class AppSettings
         };
         if (Language is { } language)
             root["language"] = language == Services.Language.Vietnamese ? "vi" : "en";
+        if (Mode is { } mode)
+            root["uiMode"] = mode == UiMode.Basic ? "basic" : "advanced";
         if (Window is { } window)
             root["window"] = window.ToJson();
         return root.ToJsonString(new JsonSerializerOptions { WriteIndented = true });

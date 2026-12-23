@@ -18,7 +18,12 @@ public partial class MainWindowViewModel
         foreach (var group in Groups)
             group.Retranslate();
         OnPropertyChanged("");
-        // Not SaveSoon: a language is no choice of patches, so it must not replace those of a file that was out of reach (SC-5).
+        SaveWindowSoon();
+    }
+
+    // Not SaveSoon: a language or a mode is no choice of patches, so it must not replace those of a file that was out of reach (SC-5).
+    private void SaveWindowSoon()
+    {
         _savePending = true;
         _saveTimer.Change(SaveDelay, Timeout.InfiniteTimeSpan);
     }

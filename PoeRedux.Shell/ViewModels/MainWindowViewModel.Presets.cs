@@ -70,12 +70,14 @@ public partial class MainWindowViewModel
             settings.Own = [.. selected]; // a second preset does not replace it (QP-2)
         TurnOnOnly(ids);
         // It never takes the place of something that the player has to act on.
-        if (Offer is StatusOffer.Report or StatusOffer.Replaced or StatusOffer.SwitchGame || State != InstallState.Known)
+        if (NeedsPlayer)
             return;
         Notice = _presetNotice = new Notice(NoticeKind.Success, GamePath.Trim().Length == 0 ? T($"{name} turned on. Now choose the game file.")
             : ApplyProblem is null && ApplyHighlighted ? T($"{name} turned on. Click Apply to put it into the game.")
             : T($"{name} turned on."));
     }
+
+    private bool NeedsPlayer => Offer is StatusOffer.Report or StatusOffer.Replaced or StatusOffer.SwitchGame || State != InstallState.Known;
 
     private void TurnOnOnly(IEnumerable<string> ids)
     {
@@ -89,9 +91,10 @@ public partial class MainWindowViewModel
         }
         finally { _usingPreset = false; }
         RefreshPresets();
+        RefreshBasic();
     }
 
-    /// <summary>Whether the last thing that happened is a preset, which Undo takes back (PR-2).</summary>
+    /// <summary>Whether the last thing that happened is a preset or a level of Basic, which Undo takes back (PR-2).</summary>
     private bool CanUndoPreset => CanChoose && Notice is not null && Notice == _presetNotice;
 
     [RelayCommand]
