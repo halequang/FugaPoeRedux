@@ -36,6 +36,7 @@ One section per version, newest first. The release takes the text of its version
 - **What is in the game**: A patch whose switch or options changed since the last Apply says "not applied yet", and the Apply button stands out only when something waits.
 - **Damaged backup list**: Restore works again: PoeRedux uses the list from before the last save, or makes one from the saved originals and asks before it restores. The damaged list is kept for a bug report.
 - **Whole result**: When a result is too long for the status bar, the bar says how many things to look at, and Details lists them all. The last result of each game stays until its next run.
+- **Report a problem**: After an error, and in Details, "Copy report" shows a text for a bug report: versions, patches, options and the newest log, without your Windows user name. You read it first, and nothing is sent.
 - **Check the backup**: The app says when part of the backup is missing, and a new button beside Delete backup compares every original with what was saved. A backup on a drive that was away works again once the drive is back.
 - **Logs**: The first line names the version of PoeRedux that ran, and the Windows version. It always said 1.0.0.0 before.
 - **Crashes**: If PoeRedux closes because of an error, it saves the error in the Logs folder and says so at the next start. Logs of Apply and Restore now show each step and how many files each patch wanted to change.

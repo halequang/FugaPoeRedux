@@ -97,6 +97,19 @@ internal static class RenderMode
                             details.Flyout.Hide();
                             environment.Parts.Clear();
                             continue;
+                        case "@report":
+                            // An error that names a file of this user, and its report.
+                            vm.Notice = MainWindowViewModel.ErrorNotice(new InvalidDataException(
+                                $@"Unexpected data in {Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)}\PoeRedux\poe2.backup.json."), vm.GamePath);
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-report-offer-{width}x{height}.png"));
+                            var report = new ReportDialog(vm.MakeReport(), () => { });
+                            report.Show(window);
+                            await Task.Delay(500);
+                            Save(report, Path.Combine(outDir, $"{game}-report-{width}x{height}.png"));
+                            report.Close();
+                            vm.Notice = null;
+                            continue;
                         case "@runtime":
                             vm.OodleProblem = new OodleProblem("The Visual C++ runtime that PoeRedux needs is missing.", true, new DllNotFoundException());
                             break;
