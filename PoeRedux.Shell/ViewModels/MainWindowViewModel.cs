@@ -145,8 +145,8 @@ public partial class MainWindowViewModel : ObservableObject
     public partial PatchItemViewModel? Current { get; set; }
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(RepairCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand), nameof(BrowseCommand), nameof(RemoveFilesCommand))]
-    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(CanChoose), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(HasDetails), nameof(CanReport), nameof(AsksAboutReplaced), nameof(OffersReleases), nameof(OffersRepair))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand), nameof(BrowseCommand), nameof(RemoveFilesCommand), nameof(CopyChoicesCommand), nameof(UndoCopyCommand), nameof(RepairCommand))]
+    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(CanChoose), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(HasDetails), nameof(CanReport), nameof(AsksAboutReplaced), nameof(OffersReleases), nameof(OffersCopyUndo), nameof(OffersRepair))]
     public partial bool IsBusy { get; set; }
 
     public bool IsIdle => !IsBusy;
@@ -155,12 +155,15 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty] public partial double Progress { get; set; }
     [ObservableProperty] public partial double ProgressMax { get; set; } = 1;
     [ObservableProperty] public partial bool ProgressIsIndeterminate { get; set; }
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(CanReport), nameof(ShownStatus), nameof(HasDetails), nameof(AsksAboutReplaced), nameof(OffersReleases), nameof(DetailsText))] public partial Notice? Notice { get; set; }
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(CanReport), nameof(ShownStatus), nameof(HasDetails), nameof(AsksAboutReplaced), nameof(OffersReleases), nameof(OffersCopyUndo), nameof(DetailsText))] public partial Notice? Notice { get; set; }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RestoreCommand), nameof(RepairCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand))]
     [NotifyPropertyChangedFor(nameof(BackupText), nameof(HasBackup), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(DetailsText), nameof(WrongGameText), nameof(SwitchText), nameof(ApplyProblem))]
     public partial int PatchedFiles { get; set; }
+
+    /// <summary>What Delete backup frees, or 0 when that is not known.</summary>
+    [ObservableProperty] public partial long BackupBytes { get; set; }
 
     /// <summary>Patched files whose originals are gone, after Delete backup.</summary>
     [ObservableProperty]
@@ -359,7 +362,7 @@ public partial class MainWindowViewModel : ObservableObject
         : PathProblem ?? StateProblem ?? NothingToRestoreText;
 
     /// <summary>The tooltip of Delete backup: what it does, or while it is off, why (WO-2).</summary>
-    public string DeleteTip => CanDeleteBackup() ? "Delete the backup" : IsBusy ? BusyText : IsSearching ? SearchingText : State == InstallState.Unfinished ? UnfinishedRunException.Text : NoBackupText;
+    public string DeleteTip => CanDeleteBackup() ? "Delete the backup" + (BackupBytes > 0 ? $" and free {SizeOf(BackupBytes)}" : "") : IsBusy ? BusyText : IsSearching ? SearchingText : State == InstallState.Unfinished ? UnfinishedRunException.Text : NoBackupText;
 
     // The tooltips depend on most of the window's state: they follow every change, which costs three string builds.
     protected override void OnPropertyChanged(System.ComponentModel.PropertyChangedEventArgs e)
@@ -466,6 +469,7 @@ public partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(DetailsText));
         OnPropertyChanged(nameof(IsPoe1));
         OnPropertyChanged(nameof(IsPoe2));
+        OnPropertyChanged(nameof(CopyText));
         OnSelectionChanged();
         RefreshBackup();
         _switchingGame = false;
@@ -568,6 +572,7 @@ public partial class MainWindowViewModel : ObservableObject
         PatchedFiles = _backup?.PatchedCount ?? 0;
         LostFiles = _backup?.LostCount ?? 0;
         MissingFiles = _backup?.MissingCount ?? 0;
+        BackupBytes = _backup?.ArchiveBytes() ?? 0;
     }
 
     /// <summary>
@@ -1072,7 +1077,14 @@ public partial class MainWindowViewModel : ObservableObject
 
     private bool CanCheckBackup() => !IsBusy && HasBackup;
 
-    public static string DeleteBackupWarning(int files) =>
+    private static string SizeOf(long bytes) => bytes >= 1L << 30 ? FormattableString.Invariant($"{bytes / (double)(1L << 30):0.0} GB")
+        : bytes >= 1L << 20 ? FormattableString.Invariant($"{bytes / (double)(1L << 20):0} MB")
+        : "less than 1 MB";
+
+    /// <param name="bytes">What it frees (BZ-1). 0 says nothing about it.</param>
+    /// <param name="folder">Where the backups are.</param>
+    public static string DeleteBackupWarning(int files, long bytes, string folder) =>
+        (bytes <= 0 ? "" : $"This frees {SizeOf(bytes)}{(Path.GetPathRoot(folder) is [var letter, ':', ..] ? $" on drive {letter}:" : "")}. ") +
         $"Restore original will no longer undo the patches to {Files(files)}. Verify integrity in Steam or PackCheck.exe can still bring the originals back. "
         + "You will have to verify the game files before you can apply patches again.";
 
@@ -1083,7 +1095,7 @@ public partial class MainWindowViewModel : ObservableObject
             return;
         var confirmed = await Window.ConfirmAsync(
             "Delete the backup?",
-            DeleteBackupWarning(PatchedFiles),
+            DeleteBackupWarning(PatchedFiles, _backup?.ArchiveBytes() ?? 0, BackupStore.BackupDirectory),
             "Delete backup",
             "Keep backup");
         if (!confirmed)

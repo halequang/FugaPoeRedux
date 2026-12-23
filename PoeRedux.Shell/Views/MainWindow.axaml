@@ -122,6 +122,8 @@
             <Path Data="M1,5.5 H2.2 M5,5.5 H6.2 M9,5.5 H10.2" />
             <Button.Flyout>
               <MenuFlyout Placement="BottomEdgeAlignedRight">
+                <MenuItem Header="{Binding CopyText}" Command="{Binding CopyChoicesCommand}" />
+                <MenuItem Header="{Binding UndoCopyText}" Command="{Binding UndoCopyCommand}" IsVisible="{Binding HasCopy}" />
                 <MenuItem Header="Questions and answers" Command="{Binding OpenQuestionsCommand}" />
                 <MenuItem Header="Remove PoeRedux's files…" Command="{Binding RemoveFilesCommand}" />
               </MenuFlyout>
@@ -300,6 +302,8 @@
           <Button Content="Releases" Command="{Binding OpenReleasesCommand}" IsVisible="{Binding OffersReleases}"
                   ToolTip.Tip="Opens the page with the versions of PoeRedux" />
         </StackPanel>
+        <Button Grid.Column="2" Content="Undo copy" Command="{Binding UndoCopyCommand}" IsVisible="{Binding OffersCopyUndo}"
+                Margin="12,0,0,0" VerticalAlignment="Center" ToolTip.Tip="Brings back the choices that the copy replaced" />
         <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" Margin="16,0,6,0" VerticalAlignment="Center">
           <Button Content="Stop" Command="{Binding StopCheckCommand}" IsVisible="{Binding IsChecking}" />
           <Button Padding="0" Width="34" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"

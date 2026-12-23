@@ -720,12 +720,12 @@
       "area": "ui",
       "name": "Show the backup size",
       "files": ["PoeRedux.Core/Services/BackupManager.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
-      "status": "planned",
+      "status": "passing",
       "priority": "later",
       "source": "Gap analysis 2026-12-22, from the code",
       "spec": "docs/product/requirements.md",
       "verify": "The number in the dialog matches what the folder shrinks by, for two installs.",
-      "evidence": null
+      "evidence": "2026-12-23, Windows 11, ./init.sh --all: BackupSizeTests compare the number with what the backup folder shrinks by, for a first and a further install; WhyOffTests has the tooltip; the drawn dialog (@confirm) was looked at."
     },
     {
       "id": "safe-release",
@@ -918,15 +918,16 @@
       "area": "ui",
       "name": "Copy choices to the other game",
       "files": [
-        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
-        "PoeRedux.Core/Services/AppSettings.cs"
+        "PoeRedux.Core/Services/ChoiceCopy.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.Copy.cs",
+        "PoeRedux.Shell/Views/MainWindow.axaml"
       ],
-      "status": "planned",
+      "status": "passing",
       "priority": "later",
       "source": "Gap analysis 2026-12-23, from the code and the window",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for CG-2 to CG-6 in both directions.",
-      "evidence": null
+      "evidence": "2026-12-23, Windows 11: CopyChoicesTests (7, from PoE 1 and from PoE 2) and the full suite passed. The menu, the question and the status bar drawn with --render @copy."
     },
     {
       "id": "spoken-status",
