@@ -34,6 +34,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `save-choices`: choices are saved 1.5 s after the last change (`MainWindowViewModel.SaveSoon`), `AppSettings.Save` writes only a change, and an unreadable settings file is kept until the player changes something (`AppSettings.WasUnreadable`).
 - Release, `trusted-download`: the release lists the SHA-256 of its exe, and the README says how to check it.
 - App code, `apply-preflight`: before Apply and Restore, `Preflight` checks that the game file is free and the folder can be written (`BeforeOpening`), then in `PatchRunner.Run` that the bundles exist and there is room. Its errors keep Windows' error for the log.
+- App code, `one-bad-patch`: a patch that throws in `Collect` is taken out of the plan (`PatchPlan.Drop`) and reported in `PatchResult.Failed`; the others are applied. `ErrorAdvice.IsOfPatch` decides which errors stop the run instead.
 
 ## In progress
 
@@ -41,10 +42,12 @@ Nothing.
 
 ## Known faults
 
+- On Windows, `BackupStore.Save` is sometimes refused when it replaces the backup list ("Access to the path is denied"), also before `one-bad-patch`. Seen about once in several hundred tests; the cause is not known. A run that stops there can be repeated.
 - After a version without `patched-elsewhere` patched a restored game, another Windows account is not warned.
 
 ## Not checked
 
+- `one-bad-patch` on a copy of a real install: Apply, Apply again and Restore, with a patch that fails.
 - `delirium-own-switch` in a game: with only Effects on, enter a Delirium mirror. The fog must be there. With Delirium on too, it must be gone.
 - `security-block` with a real security program. The tests deny access with file permissions.
 - `keep-together` in a game: keep a boss folder in Effects with the box on, then look at the boss. The count of particles in the built-in folders is done for PoE 2 and open for PoE 1.

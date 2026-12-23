@@ -608,6 +608,8 @@ public partial class MainWindowViewModel : ObservableObject
 
             if (patches.Where(p => p.NothingChosen).ToList() is { Count: > 0 } empty)
                 log.Line("nothing chosen: " + string.Join(", ", empty.Select(p => p.Id)));
+            foreach (var (patch, error) in result.Failed ?? [])
+                log.Line($"failed: {patch.Id}: {error}");
             if (result.PatchesThatFoundNothing.Count > 0)
                 log.Line("found nothing: " + string.Join(", ", result.PatchesThatFoundNothing.Select(p => p.Id)));
             if (patches.OfType<UniqueItems>().SelectMany(p => p.Missing).ToList() is { Count: > 0 } missing)
@@ -623,9 +625,11 @@ public partial class MainWindowViewModel : ObservableObject
     /// <summary>The status bar line after an Apply: what was done, then what needs the user's attention.</summary>
     public static Notice AppliedNotice(IReadOnlyList<IPatch> patches, PatchResult result)
     {
-        var empty = patches.Where(p => p.NothingChosen).ToList();
+        var failed = result.Failed ?? [];
+        var worked = patches.Except(failed.Select(f => f.Patch)).ToList();
+        var empty = worked.Where(p => p.NothingChosen).ToList();
         var used = patches.Count - empty.Count;
-        var applied = used - result.PatchesThatFoundNothing.Count;
+        var applied = used - result.PatchesThatFoundNothing.Count - failed.Count;
         var text = applied == used
             ? $"Applied {Patches(applied)}, {Files(result.FilesWritten)} changed"
             : $"Applied {applied} of {Patches(used)}, {Files(result.FilesWritten)} changed";
@@ -635,7 +639,18 @@ public partial class MainWindowViewModel : ObservableObject
             text += $", {result.FilesReplacedByGame:N0} re-patched after a game update";
 
         var kind = NoticeKind.Success;
-        var missing = patches.OfType<UniqueItems>().SelectMany(p => p.Missing).ToList();
+        if (failed.Count > 0)
+        {
+            const int explained = 2;
+            kind = NoticeKind.Warning;
+            foreach (var (patch, error) in failed.Take(explained))
+                // The app's own readers say what they miss. The text of any other error helps only a developer.
+                text += $". {patch.Name} failed: " + (error is InvalidDataException ? error.Message.TrimEnd().TrimEnd('.') : "the log has the details");
+            if (failed.Count > explained)
+                text += $". {Patches(failed.Count - explained)} more failed: the log has the details";
+            text += failed.Count == 1 ? ". Its changes are not in the game" : ". Their changes are not in the game";
+        }
+        var missing = worked.OfType<UniqueItems>().SelectMany(p => p.Missing).ToList();
         // Unique Items with only missing items had nothing to look for; the line below says why.
         var foundNothing = result.PatchesThatFoundNothing.Where(p => p is not UniqueItems { Missing.Count: > 0 }).ToList();
         if (foundNothing.Count > 0)

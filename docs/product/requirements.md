@@ -357,6 +357,11 @@ Six more gaps, found on 2026-12-22 by asking what the player sees when a game up
 - *Given* three patches of which the second fails after planning one file, *when* applied, *then* the game is the same as with the first and third alone.
 - *Given* a failure while writing, *then* the game still loads the files it had before.
 
+**Built** on 2026-12-23, and not yet tried on a real install. The owner agreed that the failed patch goes out of the game (OB-3). Choices made while building it:
+- An error of a drive, of a damaged or locked file, or of the memory is not the patch's fault and stops the run (`ErrorAdvice.IsOfPatch`). A table that the game does not have is: only the patches that need it are left out.
+- The result always says "Its changes are not in the game". The backup does not record which patch changed a file, so the app cannot say whether they were there before.
+- It gives the reason only when the app's own readers found it. For any other error it points to the log.
+
 **Open.** Should a failure inside a file edit count too? It happens later, on several threads, and other patches may share the file. Recommended: no, keep stopping the run, until a report shows the need.
 
 ### `partial-result`: say what did not work

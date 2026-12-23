@@ -32,8 +32,15 @@ public readonly record struct PatchProgress(PatchStage Stage, int Done, int Tota
 /// <param name="UnknownFiles">
 /// Files that a restore found in PoE Redux's bundles with bytes it did not write. The game was damaged, so the backup was kept.
 /// </param>
+/// <param name="Failed">
+/// Selected patches that failed while they planned. Nothing of them is in the game: what they had changed before was restored.
+/// They are not among <paramref name="PatchesThatFoundNothing"/>.
+/// </param>
 public sealed record PatchResult(int FilesChecked, int FilesWritten, int FilesRestored, int FilesBackedUp,
-    int FilesReplacedByGame, IReadOnlyList<IPatch> PatchesThatFoundNothing, int FilesDamaged = 0, IReadOnlyList<string>? UnknownFiles = null);
+    int FilesReplacedByGame, IReadOnlyList<IPatch> PatchesThatFoundNothing, int FilesDamaged = 0, IReadOnlyList<string>? UnknownFiles = null, IReadOnlyList<FailedPatch>? Failed = null);
+
+/// <summary>A patch that was left out of a run, and why.</summary>
+public sealed record FailedPatch(IPatch Patch, Exception Error);
 
 /// <summary>
 /// Makes the game files match the selected patches in one pass over the index.
@@ -149,12 +156,19 @@ public static class PatchRunner
             };
             // Restoring alone needs no tree: files are found by path hash, and the index may be opened without paths.
             var root = patches.Count > 0 ? index.BuildTree(true) : null;
+            var failed = new List<FailedPatch>();
             try
             {
                 for (var i = 0; i < patches.Count; i++)
                 {
                     plan.Patch = i;
-                    patches[i].Collect(root!, plan);
+                    try { patches[i].Collect(root!, plan); }
+                    catch (Exception e) when (ErrorAdvice.IsOfPatch(e))
+                    {
+                        // As if it were off: the files that only it changed before are restored below.
+                        plan.Drop(i);
+                        failed.Add(new FailedPatch(patches[i], e));
+                    }
                 }
             }
             catch (DamagedOriginalException)
@@ -246,9 +260,10 @@ public static class PatchRunner
                 FilesRestored: work.Count(w => w.Outcome == Outcome.Restore) + objects.Removed.Count,
                 FilesBackedUp: work.Count(w => w.NewOriginal is not null),
                 FilesReplacedByGame: work.Count(w => w.Stale),
-                PatchesThatFoundNothing: patches.Where((p, i) => !changed[i] && !p.NothingChosen).ToList(),
+                PatchesThatFoundNothing: patches.Where((p, i) => !changed[i] && !p.NothingChosen && !failed.Exists(f => f.Patch == p)).ToList(),
                 FilesDamaged: damaged.Count,
-                UnknownFiles: unknown);
+                UnknownFiles: unknown,
+                Failed: failed);
         }
         finally
         {

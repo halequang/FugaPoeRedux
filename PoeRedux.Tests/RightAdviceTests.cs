@@ -123,13 +123,13 @@ public class RightAdviceTests
     }
 
     [Fact]
-    public void A_missing_table_asks_to_verify() // RA-2
+    public void A_missing_table_asks_to_verify() // RA-2; the patch that needs it is left out, see OneBadPatchTests
     {
         using var game = new TestGame(Files());
         var uniques = new Patches.UniqueItems(PoeGame.PoE1);
         uniques.Selected.Add("Headhunter");
-        var error = Record.Exception(() => { game.Apply(uniques); });
-        Assert.Equal(ErrorAdvice.Damaged, ErrorAdvice.For(error!, game.IndexPath));
+        var notice = MainWindowViewModel.AppliedNotice([uniques], game.Apply(uniques));
+        Assert.Contains("verify the game files in your launcher", notice.Text);
     }
 
     [Fact]

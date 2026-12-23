@@ -93,6 +93,22 @@ public sealed class PatchPlan
         }
         planned.Transforms.Add((transform, Patch));
     }
+
+    /// <summary>Takes out everything that <paramref name="patch"/> planned, and leaves what others planned for the same files.</summary>
+    internal void Drop(int patch)
+    {
+        foreach (var file in _files)
+            file.Transforms.RemoveAll(t => t.Patch == patch);
+        foreach (var file in _files.Where(f => f.Transforms.Count == 0))
+            _byRecord.Remove(file.Record);
+        _files.RemoveAll(f => f.Transforms.Count == 0);
+        foreach (var (path, planned) in Objects)
+        {
+            // Removing during the loop is allowed for a Dictionary.
+            if (planned.Owners.Remove(patch) && planned.Owners.Count == 0)
+                Objects.Remove(path);
+        }
+    }
 }
 
 public sealed class PlannedFile(FileRecord record)

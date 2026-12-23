@@ -586,12 +586,12 @@
         "PoeRedux.Core/Patches/Infrastructure/PatchPlan.cs",
         "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "next",
       "source": "Gap analysis 2026-12-22, confirmed by a run",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for OB-1 to OB-5 with a patch that fails at each step. OB-6 in the window.",
-      "evidence": null
+      "evidence": "2026-12-23, Windows 11 with the real Oodle: OneBadPatchTests for OB-1 to OB-6 on a generated _.index.bin and Content.ggpk, with ./init.sh. Not done: Apply, Apply again and Restore on a copy of a real install."
     },
     {
       "id": "partial-result",
