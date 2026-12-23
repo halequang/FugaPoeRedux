@@ -198,6 +198,31 @@ internal static class RenderMode
                                 Save(window, Path.Combine(outDir, $"{game}-gone-{patchId}-{width}x{height}.png"));
                             }
                             continue;
+                        case "@bulk":
+                            // Actions for all shown rows, after one was used. They need a real game file, which is only read.
+                            foreach (var patchId in new[] { "color-mods", "unique-items" })
+                            {
+                                var bulkItem = vm.Groups.SelectMany(g => g.Items).Single(i => i.Id == patchId);
+                                bulkItem.IsSelected = true;
+                                vm.Current = bulkItem;
+                                for (var i = 0; i < 100 && !((BulkViewModel)bulkItem.Settings).HasShown; i++)
+                                    await Task.Delay(200);
+                                if (bulkItem.Settings is ColorModsViewModel lines)
+                                {
+                                    await Task.Delay(500);
+                                    Save(window, Path.Combine(outDir, $"{game}-bulk-all-{width}x{height}.png"));
+                                    lines.Search = "damage";
+                                    lines.MoveShownCommand.Execute(lines.Groups[0]);
+                                }
+                                else if (bulkItem.Settings is UniqueItemsViewModel uniques)
+                                {
+                                    uniques.ItemSearch = "the";
+                                    uniques.TurnOnShownCommand.Execute(null);
+                                }
+                                await Task.Delay(500);
+                                Save(window, Path.Combine(outDir, $"{game}-bulk-{patchId}-{width}x{height}.png"));
+                            }
+                            continue;
                         case "@parts":
                             // Parts that found nothing in the last Apply, in the panels that can say so.
                             foreach (var (patchId, missing) in new[] { ("environment", new[] { "fog", "clouds_intensity" }), ("monster-icons", ["magic"]),
@@ -217,7 +242,15 @@ internal static class RenderMode
                         case "@replaced":
                             // An update replaced most of the patched files.
                             vm.PatchedFiles = 50732;
-                            vm.ShowReplaced(48210, 2522);
+                            vm.ShowReplaced(48210, 2522, ReplacedBy.Update);
+                            break;
+                        case "@putback":
+                            vm.PatchedFiles = 50732;
+                            vm.ShowReplaced(50732, 0, ReplacedBy.Launcher);
+                            break;
+                        case "@loop":
+                            vm.PatchedFiles = 50732;
+                            vm.ShowReplaced(50732, 0, ReplacedBy.LauncherAgain);
                             break;
                         case "@busy":
                             vm.Notice = null;

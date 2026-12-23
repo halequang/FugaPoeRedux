@@ -189,7 +189,7 @@ Six more gaps, found on 2026-12-22 by following a player from the first start to
 |---|---|---|
 | **Built** | `all-on-safe` | S |
 | **Built** | `nothing-chosen` | S |
-| **Next** | `bulk-select` | M |
+| **Built** | `bulk-select` | M |
 | **Next** | `leave-clean` | S |
 | **Later** | `new-lines` | M |
 | **Later** | `starter-set` | S |
@@ -244,6 +244,8 @@ The first two are small, need no game to test, and occur together: "All on" for 
 **Accepted when**
 - *Given* a search that shows 14 of 300 lines, *when* they are moved to Dangerous, *then* exactly those 14 changed, and Undo brings back each line's own group and switch.
 - *Given* the filter "Selected", *when* all shown are turned off, *then* the list is empty and Undo is still there.
+
+**Built** 2026-12-23. `BulkViewModel` holds the actions and the undo for both panels. "Turn off" stands beside "Turn on 14 shown" without its own number, to fit the panel; a screen reader gets the number. A search or a filter does not end the undo, any other change in the panel does. A failed Apply keeps it.
 
 ### `leave-clean`: remove PoeRedux without leftovers
 
@@ -1940,6 +1942,8 @@ Three features from the upstream issues, compared with one real PoE 2 install on
 **Accepted when**
 - *Given* a patched install whose index was put back to the one before, *when* the app opens, *then* LL-3 shows, and after another round LL-4.
 - *Given* an index with a new or changed bundle, *then* the notice says that the game was updated, and the count starts again.
+
+**Built** on 2026-12-23. The fingerprint and the count are in the backup list of the install, so "Leave it" and Restore start the count again. After an Apply by an older version nothing is known, and the notice keeps its "probably". An update that changes no size of a bundle passes for the launcher's work. The report of LL-6 gets both from the log.
 
 **Relation.** `undone-on-purpose` adds the buttons to the same notice. A player who verifies twice on purpose sees LL-4 too, so "Leave it" must be there first.
 

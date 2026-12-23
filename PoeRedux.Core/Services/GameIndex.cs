@@ -11,6 +11,9 @@ public sealed record InstallCheck(BackupStore Backup, int Replaced, PoeGame? Fil
 {
     /// <summary>Patched files that the game still loads and that Restore can put back.</summary>
     public int StillPatched { get; init; }
+
+    /// <summary>Why files were replaced. It means nothing when none were.</summary>
+    public ReplacedBy ReplacedBy { get; init; }
 }
 
 public static class GameIndex
@@ -112,6 +115,7 @@ public static class GameIndex
         return new InstallCheck(backup, CountReplaced(index, backup), GameOf(index), backup.StateOf(index))
         {
             StillPatched = backup.Entries.Count(e => e.Value.IsPatched && !e.Value.Lost && index.TryGetFile(e.Key, out var record) && PatchIndex.IsPatchedFile(record)),
+            ReplacedBy = backup.WhoReplaced(index),
         };
     });
 
@@ -133,7 +137,7 @@ public static class GameIndex
     // Several, so that one renamed table does not matter.
     private static readonly string[] Tables = ["stats", "words", "itemvisualidentity", "minimapicons"];
 
-    private static int CountReplaced(LibBundle3.Index index, BackupStore backup) =>
+    internal static int CountReplaced(LibBundle3.Index index, BackupStore backup) =>
         backup.Entries.Count(e => e.Value.IsPatched && (index.TryGetFile(e.Key, out var record)
             ? !PatchIndex.IsPatchedFile(record)
             // An update drops the files PoE Redux added. A file the game itself removed cannot be patched again.

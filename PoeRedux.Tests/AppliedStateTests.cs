@@ -118,7 +118,7 @@ public class AppliedStateTests
         window.GamePath = other.IndexPath;
         Assert.Empty(Waiting(window));
         Assert.True(window.ApplyHighlighted);
-        await window.InstallCheck; // it has the file open, and the folder is deleted next
+        await window.InstallCheck; // it has the other game file open
     }
 
     [Fact]

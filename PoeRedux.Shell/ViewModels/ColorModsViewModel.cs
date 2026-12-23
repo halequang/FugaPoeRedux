@@ -126,7 +126,7 @@ public enum LineFilter
     NotColored,
 }
 
-public sealed partial class ColorModsViewModel : SettingsViewModel
+public sealed partial class ColorModsViewModel : BulkViewModel
 {
     private (string Path, DateTime Modified)? _source;
     private int _version;
@@ -193,7 +193,7 @@ public sealed partial class ColorModsViewModel : SettingsViewModel
             if (version != _version)
                 return;
             EmptyMessage = "No mod line matches.";
-            SetLines(catalog.Select(l => new ModLineViewModel(l, this)).ToArray());
+            ShowLines(catalog);
         }
         catch (Exception e)
         {
@@ -212,6 +212,7 @@ public sealed partial class ColorModsViewModel : SettingsViewModel
 
     public override void ShowGone()
     {
+        base.ShowGone();
         OnPropertyChanged(nameof(GoneLines));
         OnPropertyChanged(nameof(HasGoneLines));
     }
@@ -227,6 +228,9 @@ public sealed partial class ColorModsViewModel : SettingsViewModel
         OnPropertyChanged(nameof(ColoredLines));
         NotifyChanged();
     }
+
+    /// <summary>Fills the list; tests do it without a game.</summary>
+    public void ShowLines(IEnumerable<ModLine> lines) => SetLines(lines.Select(l => new ModLineViewModel(l, this)).ToArray());
 
     private void SetLines(IReadOnlyList<ModLineViewModel> lines)
     {
@@ -310,8 +314,51 @@ public sealed partial class ColorModsViewModel : SettingsViewModel
         RebuildPreview();
         if (Filter != LineFilter.All)
             Rebuild();
+        else
+            CountShown();
         NotifyChanged();
     }
+
+    private IEnumerable<ModLineViewModel> Shown => Categories.SelectMany(c => c.Lines);
+
+    protected override Action SwitchShown(bool on) => SetShown(choice => choice with { Enabled = on });
+
+    /// <summary>Moves every shown line to a group, which turns it on, as for one line (BS-2).</summary>
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void MoveShown(ModGroupViewModel group)
+    {
+        if (HasShown)
+            Bulk(() => SetShown(_ => new ModLineChoice(true, group.Id)));
+    }
+
+    private Action SetShown(Func<ModLineChoice, ModLineChoice> edit)
+    {
+        // Null for a line without a choice of its own, so that the undo leaves none behind.
+        var before = Shown.ToDictionary(l => l.Key, l => Patch.Choices.TryGetValue(l.Key, out var own) ? own : (ModLineChoice?)null, StringComparer.Ordinal);
+        foreach (var key in before.Keys)
+            Patch.Choices[key] = edit(Patch.ChoiceFor(key));
+        LinesChanged();
+        return () =>
+        {
+            foreach (var (key, choice) in before)
+            {
+                if (choice is { } own)
+                    Patch.Choices[key] = own;
+                else
+                    Patch.Choices.Remove(key);
+            }
+            LinesChanged();
+        };
+    }
+
+    private void LinesChanged()
+    {
+        foreach (var line in Lines)
+            line.Refresh();
+        LineChanged();
+    }
+
+    private void CountShown() => CountShown(Shown.Count(), Shown.Count(l => l.IsOn));
 
     private void Rebuild()
     {
@@ -323,6 +370,7 @@ public sealed partial class ColorModsViewModel : SettingsViewModel
         foreach (var category in shown.GroupBy(l => l.Category))
             Categories.Add(new ModCategoryViewModel(category.Key, category.ToList()));
         HasNoMatches = Categories.Count == 0;
+        CountShown();
         RebuildPreview();
     }
 
