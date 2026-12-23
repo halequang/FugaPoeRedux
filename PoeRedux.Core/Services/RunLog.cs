@@ -1,3 +1,4 @@
+using PoeRedux.Models;
 using System.Globalization;
 using System.Text;
 
@@ -52,6 +53,32 @@ public sealed class RunLog : IDisposable
 
     private static bool IsRun(string name) =>
         name.Contains(" apply ", StringComparison.Ordinal) || name.Contains(" restore ", StringComparison.Ordinal);
+
+    /// <summary>
+    /// The newest log of a run of <paramref name="game"/>, and one of a crash after it, for a <see cref="ProblemReport"/>.
+    /// Logs that cannot be read are left out.
+    /// </summary>
+    public static IReadOnlyList<(string Name, IReadOnlyList<string> Lines)> ForReport(PoeGame game)
+    {
+        var logs = new List<(string, IReadOnlyList<string>)>();
+        try
+        {
+            // The names start with the time.
+            var names = Directory.GetFiles(LogDirectory, "*.log").Select(l => Path.GetFileName(l)).Order(StringComparer.Ordinal).ToList();
+            var run = names.FindLast(n => IsRun(n) && n.EndsWith($" {game}.log", StringComparison.Ordinal));
+            var crash = names.FindLast(n => n.EndsWith(" crash app.log", StringComparison.Ordinal));
+            if (crash is not null && string.CompareOrdinal(crash, run) < 0)
+                crash = null;
+            foreach (var name in new[] { run, crash }.OfType<string>())
+            {
+                using var file = new FileStream(Path.Combine(LogDirectory, name), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                using var reader = new StreamReader(file);
+                logs.Add((name, reader.ReadToEnd().TrimEnd().Split(["\r\n", "\n"], StringSplitOptions.None)));
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        return logs;
+    }
 
     public void Line(string text) => Write(text, toDisk: false);
 
