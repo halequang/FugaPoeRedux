@@ -311,6 +311,7 @@ internal static class RenderMode
                         case "@busy":
                             vm.Notice = null;
                             vm.IsBusy = true;
+                            (vm.OffersCancel, vm.CanCancel) = (true, true);
                             vm.Stage = "Checking 21,504/65,145";
                             vm.ProgressMax = 65145;
                             vm.Progress = 21504;

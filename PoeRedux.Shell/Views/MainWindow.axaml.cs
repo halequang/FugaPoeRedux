@@ -167,10 +167,11 @@ public partial class MainWindow : Window, IWindowServices
             return;
         if (vm.IsChecking)
             vm.StopCheck(); // it only reads
-        // Closing now would stop the game index save half way.
+        // Closing now could stop the game index save half way.
         else if (vm.IsBusy)
         {
             e.Cancel = true;
+            _ = AskToStopAsync(vm);
             return;
         }
         vm.WindowSize = SizeToSave(vm.WindowSize);
@@ -196,6 +197,29 @@ public partial class MainWindow : Window, IWindowServices
         return files.Count > 0 ? files[0].TryGetLocalPath() : null;
     }
 
+
+    private bool _asksToStop;
+
+    // Closing during a run: stop it first, or wait while the game file is saved (CA-4).
+    private async Task AskToStopAsync(MainWindowViewModel vm)
+    {
+        if (_asksToStop)
+            return;
+        if (!vm.CanCancel)
+        {
+            vm.SayWait();
+            return;
+        }
+        _asksToStop = true;
+        try
+        {
+            if (!await ConfirmAsync("Stop and close?", MainWindowViewModel.StopQuestion, "Stop and close", "Go on"))
+                return;
+            await vm.StopRunAsync();
+        }
+        finally { _asksToStop = false; }
+        Close();
+    }
 
     public Task<bool> ConfirmAsync(string title, string message, string confirm, string cancel) =>
         new ConfirmDialog(title, message, confirm, cancel).ShowDialog<bool>(this);

@@ -58,7 +58,7 @@ public static class ErrorAdvice
     /// Trouble with a drive, the game's files or the memory would hit them too, and stops the run (OB-5).
     /// </summary>
     internal static bool IsOfPatch(Exception error) =>
-        error is not (IOException or UnauthorizedAccessException or OutOfMemoryException or DamagedOriginalException) && !IsDamage(error);
+        error is not (OperationCanceledException or IOException or UnauthorizedAccessException or OutOfMemoryException or DamagedOriginalException) && !IsDamage(error);
 
     // The file in "Access to the path '...' is denied.", if it is there and not read-only. The text is always English: the
     // release has no other language of .NET.
