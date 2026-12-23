@@ -344,6 +344,32 @@ internal static class RenderMode
                             Save(dialog, Path.Combine(outDir, $"{game}-confirm.png"));
                             dialog.Close();
                             continue;
+                        case "@remove":
+                            // The menu beside Minimize, then both questions before PoeRedux's files go.
+                            vm.IsBusy = false;
+                            var more = window.FindControl<Button>("MoreButton")!;
+                            more.Flyout!.ShowAt(more);
+                            await Task.Delay(700);
+                            Save(window, Path.Combine(outDir, $"{game}-remove-menu-{width}x{height}.png"));
+                            more.Flyout.Hide();
+                            PatchedInstall[] patched =
+                            [
+                                new(Models.PoeGame.PoE1, @"C:\Program Files (x86)\Grinding Gear Games\Path of Exile\Content.ggpk", 50732, false),
+                                new(Models.PoeGame.PoE2, @"D:\SteamLibrary\steamapps\common\Path of Exile 2\Bundles2\_.index.bin", 38110, false),
+                            ];
+                            foreach (var (part, question) in new[]
+                            {
+                                ("restore", new ConfirmDialog("Remove PoeRedux's files?", MainWindowViewModel.RemoveQuestion(patched), "Restore the originals", "Cancel")),
+                                ("delete", new ConfirmDialog("Delete PoeRedux's files?",
+                                    MainWindowViewModel.DeleteFilesQuestion(@"C:\Users\Ann\AppData\Local\PoeRedux", @"C:\Users\Ann\Downloads\PoeRedux.exe"), "Delete them", "Keep them")),
+                            })
+                            {
+                                question.Show(window);
+                                await Task.Delay(700);
+                                Save(question, Path.Combine(outDir, $"{game}-remove-{part}.png"));
+                                question.Close();
+                            }
+                            continue;
                         case "@flyout":
                             // Opens the group picker of the second mod line in Color Mods.
                             var groupButton = window.GetVisualDescendants().OfType<Button>()
