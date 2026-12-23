@@ -31,6 +31,7 @@ One section per version, newest first. The release takes the text of its version
 - **One failed patch**: If a patch does not work with your game version, the others are still applied. The app names the one that failed and why, and takes its earlier changes out of the game.
 - **Parts that find nothing**: If only a part of a patch finds nothing, such as Fog in Environment, the result and the panel name it.
 - **Files in use**: If another program holds the backup list, a new backup or the settings for a moment, PoeRedux tries again for a short time instead of stopping.
+- **Damaged backup list**: Restore works again: PoeRedux uses the list from before the last save, or makes one from the saved originals and asks before it restores. The damaged list is kept for a bug report.
 - **Logs**: The first line names the version of PoeRedux that ran, and the Windows version. It always said 1.0.0.0 before.
 
 ## 1.2.4

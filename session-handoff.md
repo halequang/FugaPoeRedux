@@ -41,6 +41,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - Harness, `play-check`: `docs/harness/play-check.md` is the list for one session in the game, in seven rounds. `scripts/check.cs` fails for a patch that is not in it.
 - App code, `one-bad-patch`: a patch that throws in `Collect` is taken out of the plan (`PatchPlan.Drop`) and reported in `PatchResult.Failed`; the others are applied. `ErrorAdvice.IsOfPatch` decides which errors stop the run instead.
 - App code, `patient-files`: PoeRedux's own files are tried again while another program holds them (`BusyFile`): 2 s for the backup list and a new archive, 0.3 s for the settings and for deleting. Two sessions built this at the same time; `BusyFile` was kept and `PatientFile` dropped. Merged into `main`.
+- App code, `backup-repair`: a damaged `poeN.backup.json` is kept as `.damaged`; the store uses `.previous` (written by each save) or rebuilds entries from the archives with the hashes of their originals (`BackupEntry.Rebuilt`), which `BackupStore.ResolveRebuilt` checks against the game at the start of each run. The window asks before a Restore from a rebuilt list.
 - App code, `partial-result`: Apply and the panels name the parts of a patch that found nothing (`PartReport`, `IPatchParts`, `SwitchPatch.LookForParts`). `game-check` fails for such a part. The `--render` id `@parts` draws it. Merged into `main`.
 - App code, `effect-presets`: Effects and Particles offer Clean, Safe and Custom (`FolderSweepPatch.Choice`, `SafeKept`, `FoldersViewModel.Choose`). Safe is saved by name and with its folders. The `--render` id `@safe` draws it.
 
@@ -77,7 +78,7 @@ Nothing.
 - `lost-backup-guard` on a real install: Delete backup, Apply, verify in the launcher, Apply.
 - `missing-uniques` on a real install, with a made-up name in the settings.
 - `reapply-notice` on a real install. The owner will test it.
-- All 18 patches, and Apply and Restore on a real install: they stay `unverified` until the owner walks through `docs/harness/play-check.md`, PoE 2 first. Seen in PoE 2 on 2026-12-23, outside the rounds: Camera, Minimap, Monster Life Bars and Screen Filters.
+- All 18 patches, and Apply and Restore on a real install: they stay `unverified` until the owner walks through `docs/harness/play-check.md`, PoE 2 first. Seen in PoE 2 on 2026-12-23, outside the rounds: Camera, Minimap, Monster Life Bars and Screen Filters. Round 1 followed that day, with all eight patches right. Next: rounds 2 to 7, and the Restore at the end.
 - On Windows with the real Oodle, all 187 tests passed at c1580fc. See the newest run of `check.yml`.
 - A real `Content.ggpk`. The tests use a small generated one, and cannot tell whether the game accepts a patched one. PoE 2 does (2026-12-23); PoE 1 is open.
 - The release exe was built but not started: that needs Windows.
@@ -86,6 +87,7 @@ Nothing.
 - `undo-reset`: the Undo reset state was not drawn by `--render` or clicked in a real window.
 - `trusted-download`: `release.yml` with a tag in a test repository, and what SmartScreen really shows.
 - `apply-preflight` with the real game running, for `_.index.bin` and `Content.ggpk`: does the game hold its file so that the first check fires?
+- `backup-repair` on a real install: damage a copy of the list, then Restore on a copy of the game.
 
 ## Next
 

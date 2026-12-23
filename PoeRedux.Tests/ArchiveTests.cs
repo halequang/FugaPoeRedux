@@ -129,3 +129,15 @@ public sealed class ArchiveTests : IDisposable
         Assert.Equal(BackupStore.Hash(Text("a")), BackupStore.Hash(game.Read(A)!));
     }
 }
+
+public sealed class BackupRepairTestsInGgpk : BackupRepairTests, IDisposable
+{
+    public BackupRepairTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}
+
+public sealed class BackupRepairUpdateTestsInGgpk : BackupRepairUpdateTests, IDisposable
+{
+    public BackupRepairUpdateTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}
