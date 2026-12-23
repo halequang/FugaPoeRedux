@@ -53,7 +53,14 @@ public sealed class BackupEntry
     /// the file is patched, so that the next apply does not take it for an original.
     /// </summary>
     [JsonIgnore]
-    public bool Lost => !Created && Archive.Length == 0;
+    public bool Lost => !Created && (Archive.Length == 0 || Missing);
+
+    /// <summary>
+    /// The archive is not in the backup folder now. It counts as lost, but the list goes on naming it: a drive may just not be
+    /// connected, and then the original is back with it (BC-3).
+    /// </summary>
+    [JsonIgnore]
+    public bool Missing { get; set; }
 
     public bool Wrote(string hash) => Written.Contains(hash, StringComparer.Ordinal);
 }
@@ -115,6 +122,7 @@ public sealed class BackupStore
         _prefix = Prefix(game);
         _entries = entries;
         Archives = archives;
+        _empty.UnionWith(archives.Where(a => new FileInfo(a) is { Exists: true, Length: 0 }).Select(a => Path.GetFileName(a)));
     }
 
     public PoeGame Game { get; }
@@ -148,6 +156,14 @@ public sealed class BackupStore
     public int PatchedCount => LostCount is var lost && lost > 0
         ? _entries.Values.Count(e => e.IsPatched && !e.Lost && !e.Created)
         : _entries.Values.Count(e => e.IsPatched);
+
+    /// <summary>Patched files whose archive the list names, and that is not there or empty (BC-1).</summary>
+    public int MissingCount => _entries.Values.Count(e => e.IsPatched && IsOutOfReach(e));
+
+    // Archives without a single byte. Reading one says it is damaged, but nothing in it can come back.
+    private readonly HashSet<string> _empty = new(StringComparer.OrdinalIgnoreCase);
+
+    internal bool IsOutOfReach(BackupEntry entry) => !entry.Created && (entry.Missing || _empty.Contains(entry.Archive));
 
     /// <summary>Patched files whose originals are gone.</summary>
     public int LostCount => _entries.Values.Count(e => e.Lost);
@@ -382,7 +398,7 @@ public sealed class BackupStore
                 {
                     if (!entry.IsPatched)
                         continue;
-                    entry.Archive = "";
+                    entry.Missing = entry.Archive.Length > 0;
                 }
                 entries[path] = entry;
             }
@@ -635,6 +651,14 @@ public sealed class BackupStore
         entry.Archive = "";
     }
 
+    /// <summary>Closes the archives and lets those that could not be opened be tried again.</summary>
+    internal void ForgetReads()
+    {
+        CloseArchives();
+        lock (_readLock)
+            _unreadable.Clear();
+    }
+
     /// <summary>Closes the archives opened by <see cref="ReadOriginal"/>.</summary>
     public void CloseArchives()
     {
@@ -745,13 +769,14 @@ public sealed class BackupStore
     /// Deletes the originals and remembers which files are still patched, so that the next apply can refuse to take
     /// them for originals. Nothing is left when no file is patched.
     /// </summary>
-    public void DeleteOriginals()
+    /// <param name="keepMissing">Goes on naming archives that are out of reach now, so that their originals can still come back.</param>
+    public void DeleteOriginals(bool keepMissing = false)
     {
         foreach (var (path, entry) in _entries.ToList())
         {
             if (!entry.IsPatched)
                 _entries.Remove(path);
-            else if (!entry.Created)
+            else if (!entry.Created && !(keepMissing && entry.Missing))
                 entry.Archive = "";
         }
         if (LostCount == 0)

@@ -1,0 +1,29 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="PoeRedux.Views.ReportDialog"
+        Title="Problem report"
+        Width="680" Height="520" MinWidth="440" MinHeight="300"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{StaticResource StageBrush}"
+        WindowDecorations="BorderOnly"
+        ExtendClientAreaToDecorationsHint="True">
+  <Grid RowDefinitions="44,Auto,*,Auto">
+    <Border Grid.Row="0" Background="Transparent" PointerPressed="OnTitleBarPressed">
+      <Grid ColumnDefinitions="*,Auto" Margin="20,0,8,0">
+        <TextBlock Classes="title" Text="Problem report" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Classes="caption close" Click="OnCloseClick" ToolTip.Tip="Close" VerticalAlignment="Center">
+          <Path Data="M0,0 L10,10 M10,0 L0,10" />
+        </Button>
+      </Grid>
+    </Border>
+    <TextBlock x:Name="Hint" Grid.Row="1" Classes="secondary" TextWrapping="Wrap" LineHeight="19" Margin="20,4,20,12"
+               Text="PoE Redux sends nothing. Your Windows user name and the place of the game are left out, but read the text before you share it." />
+    <TextBox x:Name="ReportText" Grid.Row="2" Classes="path" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" Margin="20,0"
+             VerticalContentAlignment="Top" AutomationProperties.Name="Report" />
+    <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="20,16,20,20">
+      <Button Content="Close" IsCancel="True" Click="OnCloseClick" />
+      <Button Content="Open issue page" ToolTip.Tip="Opens GitHub in your browser. Paste the text there." Click="OnIssueClick" />
+      <Button x:Name="CopyButton" Classes="primary" Content="Copy" Click="OnCopyClick" />
+    </StackPanel>
+  </Grid>
+</Window>

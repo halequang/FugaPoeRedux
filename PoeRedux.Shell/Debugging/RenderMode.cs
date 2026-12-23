@@ -97,6 +97,19 @@ internal static class RenderMode
                             details.Flyout.Hide();
                             environment.Parts.Clear();
                             continue;
+                        case "@report":
+                            // An error that names a file of this user, and its report.
+                            vm.Notice = MainWindowViewModel.ErrorNotice(new InvalidDataException(
+                                $@"Unexpected data in {Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)}\PoeRedux\poe2.backup.json."), vm.GamePath);
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-report-offer-{width}x{height}.png"));
+                            var report = new ReportDialog(vm.MakeReport(), () => { });
+                            report.Show(window);
+                            await Task.Delay(500);
+                            Save(report, Path.Combine(outDir, $"{game}-report-{width}x{height}.png"));
+                            report.Close();
+                            vm.Notice = null;
+                            continue;
                         case "@runtime":
                             vm.OodleProblem = new OodleProblem("The Visual C++ runtime that PoeRedux needs is missing.", true, new DllNotFoundException());
                             break;
@@ -213,6 +226,17 @@ internal static class RenderMode
                             vm.ProgressMax = 65145;
                             vm.Progress = 21504;
                             break;
+                        case "@checking":
+                            (vm.PatchedFiles, vm.IsBusy, vm.IsChecking) = (50732, true, true);
+                            (vm.Stage, vm.ProgressMax, vm.Progress) = ("Backup 21,504/50,732", 50732, 21504);
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-checking-{width}x{height}.png"));
+                            (vm.IsChecking, vm.IsBusy) = (false, false);
+                            vm.MissingFiles = 4210;
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-missing-{width}x{height}.png"));
+                            vm.MissingFiles = 0;
+                            continue;
                         case "@installs":
                             vm.Installs =
                             [

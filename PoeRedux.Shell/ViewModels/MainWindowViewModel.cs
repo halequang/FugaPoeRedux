@@ -14,6 +14,10 @@ public interface IWindowServices
     Task<string?> PickGameFileAsync(string? startFolder);
     Task<bool> ConfirmAsync(string title, string message, string confirm, string cancel);
     void Open(string pathOrUrl);
+
+    /// <summary>Shows the text of a report, to read and to copy.</summary>
+    /// <param name="issuePage">The page for a new issue.</param>
+    Task ShowReportAsync(string report, string issuePage) => Task.CompletedTask;
 }
 
 public partial class MainWindowViewModel : ObservableObject
@@ -83,7 +87,7 @@ public partial class MainWindowViewModel : ObservableObject
         await _replacedCheck;
         if (IsBusy || OodleProblem is not null || (Notice is not null && Notice != _foundNotice))
             return;
-        Notice = new Notice(NoticeKind.Warning, text);
+        Notice = _crashNotice = new Notice(NoticeKind.Warning, text);
         RunLog.CrashWasRead();
     }
 
@@ -134,8 +138,8 @@ public partial class MainWindowViewModel : ObservableObject
     public partial PatchItemViewModel? Current { get; set; }
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(BrowseCommand))]
-    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(HasDetails), nameof(AsksAboutReplaced))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand), nameof(BrowseCommand))]
+    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(HasDetails), nameof(CanReport), nameof(AsksAboutReplaced))]
     public partial bool IsBusy { get; set; }
 
     public bool IsIdle => !IsBusy;
@@ -144,10 +148,10 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty] public partial double Progress { get; set; }
     [ObservableProperty] public partial double ProgressMax { get; set; } = 1;
     [ObservableProperty] public partial bool ProgressIsIndeterminate { get; set; }
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(HasDetails), nameof(AsksAboutReplaced), nameof(DetailsText))] public partial Notice? Notice { get; set; }
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(CanReport), nameof(ShownStatus), nameof(HasDetails), nameof(AsksAboutReplaced), nameof(DetailsText))] public partial Notice? Notice { get; set; }
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand))]
     [NotifyPropertyChangedFor(nameof(BackupText), nameof(HasBackup), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(DetailsText), nameof(WrongGameText), nameof(SwitchText), nameof(ApplyProblem))]
     public partial int PatchedFiles { get; set; }
 
@@ -155,6 +159,11 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(BackupText), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(DetailsText))]
     public partial int LostFiles { get; set; }
+
+    /// <summary>Patched files whose archive is not in the backup folder.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(BackupText), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(DetailsText))]
+    public partial int MissingFiles { get; set; }
 
     [ObservableProperty] public partial string? UpdateText { get; set; }
     private string? _updateUrl;
@@ -165,6 +174,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         _ when State == InstallState.PatchedElsewhere => PatchedElsewhereException.Text,
         _ when State == InstallState.MaybePatched => MaybePatchedException.Text,
+        _ when MissingFiles > 0 => $"Part of the backup is missing: {Files(MissingFiles)} cannot be restored. Verify the game files in your launcher.",
         _ when LostFiles > 0 => $"{Files(PatchedFiles + LostFiles)} patched, {(HasBackup ? $"{LostFiles:N0} without a" : "no")} backup",
         0 => "Game files untouched",
         1 => "1 file patched, backed up",
@@ -197,7 +207,19 @@ public partial class MainWindowViewModel : ObservableObject
     public string StatusKind => IsBusy ? "busy"
         : OodleProblem is not null ? "error"
         : Notice is { } n ? n.Kind switch { NoticeKind.Warning => "warning", NoticeKind.Error => "error", _ => "success" }
-        : LostFiles > 0 || State != InstallState.Known ? "warning" : HasBackup ? "success" : "idle";
+        : LostFiles > 0 || MissingFiles > 0 || State != InstallState.Known ? "warning" : HasBackup ? "success" : "idle";
+
+    private Notice? _crashNotice;
+
+    /// <summary>Whether the status bar offers a report: after an error or a crash (RP-1). Details always does.</summary>
+    public bool CanReport => StatusKind == "error" || (!IsBusy && Notice is not null && Notice == _crashNotice);
+
+    /// <summary>What the player can add to an issue. Nothing is sent (RP-4).</summary>
+    public string MakeReport() => new ProblemReport(Game, GamePath.Trim(), [.. Items.Where(i => i.IsSelected).Select(i => i.Patch)],
+        PatchedFiles, LostFiles, OodleProblem is { } problem ? $"{DetailsText}{Environment.NewLine}{problem.Error}" : DetailsText).ToString();
+
+    [RelayCommand]
+    private Task Report() => Window?.ShowReportAsync(MakeReport(), $"https://github.com/{ProjectOwner}/{ProjectName}/issues/new") ?? Task.CompletedTask;
 
     /// <summary>Whether the notice about replaced files shows, with its buttons Apply again and Leave it (UP-1).</summary>
     public bool AsksAboutReplaced => !IsBusy && _replaced > 0 && Notice is not null && ReferenceEquals(Notice, _replacedNotice);
@@ -239,7 +261,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     /// <summary>Why no game file can be opened on this PC, or null when it can. Apply and Restore are off until then.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(HasDetails), nameof(DetailsText), nameof(PathProblem), nameof(ApplyProblem), nameof(NeedsRuntime), nameof(CanRetryOodle))]
+    [NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(CanReport), nameof(ShownStatus), nameof(HasDetails), nameof(DetailsText), nameof(PathProblem), nameof(ApplyProblem), nameof(NeedsRuntime), nameof(CanRetryOodle))]
     [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand))]
     public partial OodleProblem? OodleProblem { get; set; }
 
@@ -483,6 +505,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         PatchedFiles = _backup?.PatchedCount ?? 0;
         LostFiles = _backup?.LostCount ?? 0;
+        MissingFiles = _backup?.MissingCount ?? 0;
     }
 
     /// <summary>
@@ -940,6 +963,92 @@ public partial class MainWindowViewModel : ObservableObject
         Notice = new Notice(NoticeKind.Success, "Backup deleted. Verify the game files before you apply again");
     }
 
+    private CancellationTokenSource? _checkStop;
+
+    /// <summary>The backup is being checked. That only reads, so it can be stopped, also by closing the window.</summary>
+    [ObservableProperty] public partial bool IsChecking { get; set; }
+
+    [RelayCommand]
+    public void StopCheck() => _checkStop?.Cancel();
+
+    /// <summary>Compares every original in the backup with its hash (BC-4).</summary>
+    [RelayCommand(CanExecute = nameof(CanDeleteBackup))]
+    private async Task CheckBackupAsync()
+    {
+        using var stop = _checkStop = new CancellationTokenSource();
+        var game = Game;
+        using var log = RunLog.Start("check", game.ToString());
+        (IsBusy, IsChecking) = (true, true);
+        Notice? notice;
+        Stage = "Checking the backup…";
+        ProgressIsIndeterminate = true;
+        var progress = new Progress<(int Done, int Total)>(p =>
+        {
+            if (!IsChecking)
+                return; // a report that came after the end
+            ProgressIsIndeterminate = false;
+            (ProgressMax, Progress) = (Math.Max(p.Total, 1), p.Done);
+            Stage = $"Backup {p.Done:N0}/{p.Total:N0}";
+        });
+        try
+        {
+            await _replacedCheck; // it may save the backup list
+            if (_backup is not { } backup)
+                return;
+            var check = await Task.Run(() => BackupCheck.Run(backup, progress, stop.Token));
+            log.Line($"result: good {check.Good}, missing {check.Missing.Count}, damaged {check.Damaged.Count}, cannot be checked {check.Unknown.Count}");
+            LogFirst(log, "missing", check.Missing);
+            LogFirst(log, "damaged", check.Damaged);
+            LogFirst(log, "cannot be checked", check.Unknown);
+            notice = CheckedNotice(check);
+        }
+        catch (OperationCanceledException)
+        {
+            log.Line("stopped");
+            notice = new Notice(NoticeKind.Success, "The check was stopped. Nothing was changed.");
+        }
+        catch (Exception e)
+        {
+            log.Line($"error: 0x{e.HResult:X8} {e}");
+            // Only a file that is in use is sure to be fine later (BC-7).
+            notice = new Notice(NoticeKind.Error, e is IOException && (e.HResult & 0xFFFF) is 32 or 33
+                ? "Another program is using the backup. Close it and check again."
+                : $"The backup could not be checked: {e.Message.TrimEnd().TrimEnd('.')}. The log has the details.");
+        }
+        finally
+        {
+            _checkStop = null;
+            (IsChecking, IsBusy) = (false, false);
+            Stage = "";
+        }
+        Notice = notice;
+    }
+
+    /// <summary>What a check of the backup found, and what to do (BC-5).</summary>
+    public static Notice CheckedNotice(BackupCheck check)
+    {
+        static string Originals(int count) => count == 1 ? "1 original" : $"{count:N0} originals";
+        if (check.Good == check.Total)
+            return new Notice(NoticeKind.Success, check.Good == 1 ? "The 1 original is good" : $"All {check.Good:N0} originals are good");
+        var things = new List<string>();
+        if (check.Missing.Count > 0)
+            things.Add($"{Originals(check.Missing.Count)} missing");
+        if (check.Damaged.Count > 0)
+            things.Add($"{Originals(check.Damaged.Count)} damaged");
+        if (things.Count > 0)
+            things[^1] += ". Click Restore original to put the others back, then verify the game files in your launcher";
+        if (check.Unknown.Count > 0)
+            things.Add($"{Originals(check.Unknown.Count)} cannot be checked, because the list has nothing to compare with");
+        return Notice.Of(NoticeKind.Warning, $"Checked {Originals(check.Total)}", $"{check.Good:N0} of {Originals(check.Total)} are good", [.. things.Select(t => (t, t))]);
+    }
+
+    private static void LogFirst(RunLog log, string what, IReadOnlyList<string> files)
+    {
+        const int named = 10;
+        if (files.Count > 0)
+            log.Line($"{what}: {string.Join(", ", files.Take(named))}{(files.Count > named ? ", ..." : "")}");
+    }
+
     [RelayCommand]
     private void OpenUpdate()
     {
@@ -1021,11 +1130,15 @@ public partial class MainWindowViewModel : ObservableObject
 
     private static string Patches(int count) => count == 1 ? "1 patch" : $"{count} patches";
 
+    // Where updates come from, and where a report goes.
+    private const string ProjectOwner = "Gineticus";
+    private const string ProjectName = "PoeRedux";
+
     private async Task CheckForUpdateAsync()
     {
         try
         {
-            var update = await GitHubUpdateChecker.CheckForUpdatesAsync("Gineticus", "PoeRedux");
+            var update = await GitHubUpdateChecker.CheckForUpdatesAsync(ProjectOwner, ProjectName);
             if (update?.IsUpdateAvailable == true)
             {
                 _updateUrl = update.DownloadUrl;
