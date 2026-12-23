@@ -113,7 +113,7 @@ public static class PatchRunner
         if (result.UnknownFiles is { Count: > 0 })
             return result; // something is wrong with the game, so the originals may be needed again
         if (store.LostCount > 0)
-            store.DeleteOriginals();
+            store.DeleteOriginals(keepMissing: true);
         else
             store.Delete();
         return result;
