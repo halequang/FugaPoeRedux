@@ -180,3 +180,7 @@ Each step gets its own entry in `feature_list.json` before it starts.
 - *Given* any state in the table, *when* the language changes, *then* no text of the other language is left.
 - *Given* 1000x540 in Vietnamese, *then* every control can be reached.
 - Three players who do not know the app get to a first Apply on a copy without help.
+
+## Logs and crashes
+
+What the app does when the game crashes, and how a player sees the logs, is in [logs-and-crashes.md](../product/logs-and-crashes.md). The status bar gets no button for it: the logs open from the menu "…".
