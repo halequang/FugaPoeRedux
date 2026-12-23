@@ -285,6 +285,7 @@ public partial class MainWindowViewModel : ObservableObject
             }).ToList();
             Groups.Add(new PatchGroupViewModel(PatchGroupViewModel.TitleOf(group.Key), items));
         }
+        FoldersViewModel.Pair(Items.Select(i => i.Settings));
         foreach (var item in Items)
             item.PropertyChanged += ItemChanged;
 
@@ -346,7 +347,11 @@ public partial class MainWindowViewModel : ObservableObject
 
     partial void OnCurrentChanged(PatchItemViewModel? oldValue, PatchItemViewModel? newValue)
     {
-        if (oldValue is not null) oldValue.IsCurrent = false;
+        if (oldValue is not null)
+        {
+            oldValue.IsCurrent = false;
+            oldValue.Settings.Close();
+        }
         if (newValue is not null) newValue.IsCurrent = true;
         LoadCurrentSettings();
     }

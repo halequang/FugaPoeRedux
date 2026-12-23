@@ -16,6 +16,7 @@ One section per version, newest first. The release takes the text of its version
 - **Clearer results**: The app names patches with nothing chosen, and unique items that the game does not have.
 - **All on**: It no longer turns on Black Screen.
 - **Small screens**: The window fits on small laptops, and its size is remembered.
+- **Kept folders**: A folder added in Effects is also kept in Particles, and the other way round, unless you clear the box. A folder that only one of them keeps says so.
 - **Logs**: The first line names the version of PoeRedux that ran, and the Windows version. It always said 1.0.0.0 before.
 
 ## 1.2.4

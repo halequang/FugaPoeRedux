@@ -1108,12 +1108,13 @@
       "area": "core",
       "name": "Keep a folder once for both patches",
       "files": [
+        "PoeRedux.Core/Patches/Infrastructure/FolderSweepPatch.cs",
         "PoeRedux.Core/Patches/Effects.cs",
         "PoeRedux.Core/Patches/Particles.cs",
         "PoeRedux.Shell/ViewModels/SettingsViewModels.cs",
         "PoeRedux.Shell/Views/FoldersView.axaml"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "now",
       "source": "Gap analysis 2026-12-23, run on a generated install",
       "spec": "docs/product/requirements.md",
