@@ -1203,6 +1203,21 @@
       "evidence": null
     },
     {
+      "id": "patient-files",
+      "area": "core",
+      "name": "Wait for a file that is held for a moment",
+      "files": [
+        "PoeRedux.Core/Services/PatientFile.cs",
+        "PoeRedux.Core/Services/BackupManager.cs",
+        "PoeRedux.Core/Services/AppSettings.cs"
+      ],
+      "status": "passing",
+      "priority": "now",
+      "source": "Two test failures on Windows, 2026-12-23",
+      "verify": "PatientFileTests: a held file is written once it is free, a file that stays held keeps its bytes, and other errors are not tried again.",
+      "evidence": "2026-12-23, Windows 11: PatientFileTests (6) passed, and 5 of them fail without the wait. The full suite passed six times. ./init.sh passes."
+    },
+    {
       "id": "game-check",
       "area": "harness",
       "name": "Test the patches on a real game before a release",

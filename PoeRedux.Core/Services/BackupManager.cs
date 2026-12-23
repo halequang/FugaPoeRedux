@@ -570,10 +570,7 @@ public sealed class BackupStore
         // Only for version 1.2.4, which then removes the mark when it restores. This version finds it by itself.
         if (Id is not null)
             manifest.Files[InstallMark.Path] = new BackupEntry { Archive = "", Created = true, Written = [Hash(new InstallMark(Id).Bytes)] };
-        var path = ManifestPath(_folder, _prefix);
-        var temp = path + ".tmp";
-        File.WriteAllText(temp, JsonSerializer.Serialize(manifest, BackupJson.Default.Manifest));
-        File.Move(temp, path, true);
+        PatientFile.Replace(ManifestPath(_folder, _prefix), JsonSerializer.Serialize(manifest, BackupJson.Default.Manifest), PatientFile.Backup);
 
         CloseArchives();
         var used = _entries.Values.Select(e => e.Archive).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -742,7 +739,7 @@ public sealed class BackupSession : IDisposable
         Written?.Invoke(_tempPath);
         ReadBack(); // Dispose deletes the file if this fails
         _finished = true;
-        File.Move(_tempPath, ArchivePath);
+        PatientFile.Move(_tempPath, ArchivePath, overwrite: false, PatientFile.Backup);
         return true;
     }
 

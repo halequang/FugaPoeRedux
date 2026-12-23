@@ -28,6 +28,7 @@ One section per version, newest first. The release takes the text of its version
 - **Security programs**: If an antivirus blocks PoeRedux or a game file, the app says where to look, and no longer says to download it again.
 - **Checks before Apply**: Before anything changes, the app says if the game is still open, the folder cannot be written, a game file is missing or a drive is too full, and how much room is needed.
 - **One failed patch**: If a patch does not work with your game version, the others are still applied. The app names the one that failed and why, and takes its earlier changes out of the game.
+- **Files in use**: When another program, such as a virus scanner, holds the backup list or the settings for a moment, the app waits and tries again. Before, that could stop an Apply.
 - **Logs**: The first line names the version of PoeRedux that ran, and the Windows version. It always said 1.0.0.0 before.
 
 ## 1.2.4

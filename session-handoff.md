@@ -40,6 +40,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `apply-preflight`: before Apply and Restore, `Preflight` checks that the game file is free and the folder can be written (`BeforeOpening`), then in `PatchRunner.Run` that the bundles exist and there is room. Its errors keep Windows' error for the log.
 - Harness, `play-check`: `docs/harness/play-check.md` is the list for one session in the game, in seven rounds. `scripts/check.cs` fails for a patch that is not in it.
 - App code, `one-bad-patch`: a patch that throws in `Collect` is taken out of the plan (`PatchPlan.Drop`) and reported in `PatchResult.Failed`; the others are applied. `ErrorAdvice.IsOfPatch` decides which errors stop the run instead.
+- App code, `patient-files`: the backup list and a new backup archive (up to 2 s) and the settings (up to 0.3 s, on the window's thread) are written again while another program holds the file (`PatientFile`). The game's files are not. On branch `fix/save-retry`, not merged or pushed.
 
 ## In progress
 
@@ -47,7 +48,7 @@ Nothing.
 
 ## Known faults
 
-- Two tests failed once each on Windows in nine full runs on 2026-12-23, because a file just written was in use: `An_archive_in_use_is_not_taken_for_damaged` (`BackupStore.Save`, the rename of the list) and `Nothing_opens_the_game_until_it_works` (`settings.json.tmp`). The cause is not known; a virus scanner is a guess. A player could meet it too: neither place tries again.
+- Two tests failed once each on Windows on 2026-12-23, because a file just written was in use. The cause was not found: leftover timers and checks of the tests were measured and ruled out, and a virus scanner is a guess. `PatientFile` now waits for such a file. If one fails so again, the wait is not enough or the cause is another.
 - After a version without `patched-elsewhere` patched a restored game, another Windows account is not warned.
 
 ## Not checked
