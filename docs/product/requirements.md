@@ -595,6 +595,8 @@ Restoring as PoE 2 first and PoE 1 second does return `a`, but nothing tells the
 
 **Accepted when** the number matches what the folder shrinks by, for the first and for a further install.
 
+**Built** on 2026-12-23. The same rule in the code decides what is deleted and what is counted, so archives that were set aside as damaged and unfinished ones count too. The small list of patched files is left out of the number. When the size cannot be read, nothing is said about it.
+
 ---
 
 ## Part 5: getting the app, and understanding it
