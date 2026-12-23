@@ -37,6 +37,14 @@ public sealed class AppSettings
     /// </summary>
     public bool WasUnreadable { get; private set; }
 
+    /// <summary>Why the file could not be read, for the log (SR-1).</summary>
+    public Exception? ReadError { get; private set; }
+
+    /// <summary>Values of the file that are not valid and went back to their defaults, with their names (SR-2).</summary>
+    public IReadOnlyList<string> Ignored => _ignored;
+
+    private readonly List<string> _ignored = [];
+
     // What the file holds now, so a save without a change writes nothing (SC-2).
     private string? _written;
 
@@ -48,17 +56,22 @@ public sealed class AppSettings
             return settings;
         try
         {
-            if (JsonNode.Parse(File.ReadAllText(FilePath)) is not JsonObject root)
-                return settings;
-            if (root["game"] is JsonValue g && g.TryGetValue<string>(out var game) && Enum.TryParse<PoeGame>(game, out var parsed))
-                settings.Game = parsed;
+            // A name that is there twice would only throw later, when the value is read.
+            var strict = new JsonDocumentOptions { AllowDuplicateProperties = false };
+            if (JsonNode.Parse(File.ReadAllText(FilePath), null, strict) is not JsonObject root)
+                throw new JsonException("The file does not hold settings.");
+            var ignored = settings._ignored.Add;
+            if (SavedValue.Read<string>(root["game"], "game", ignored, out var game, g => Enum.TryParse<PoeGame>(g, out var known) && Enum.IsDefined(known)))
+                settings.Game = Enum.Parse<PoeGame>(game);
             settings.Window = WindowSize.FromJson(root["window"] as JsonObject);
-            if (root["games"] is JsonObject games)
+            if (settings.Window is null && root["window"] is { } window)
+                ignored("window: " + window.ToJsonString());
+            if (SavedValue.Object(root["games"], "games", ignored) is { } games)
             {
                 foreach (var key in Enum.GetValues<PoeGame>())
                 {
-                    if (games[key.ToString()] is JsonObject saved)
-                        settings.Games[key] = GameSettings.FromJson(saved);
+                    if (SavedValue.Object(games[key.ToString()], key.ToString(), ignored) is { } saved)
+                        settings.Games[key] = GameSettings.FromJson(saved, text => ignored($"{key} {text}"));
                 }
             }
         }
@@ -66,6 +79,7 @@ public sealed class AppSettings
         {
             // Keep the unreadable file for a bug report and start from the defaults.
             settings.WasUnreadable = true;
+            settings.ReadError = e;
             try { File.Copy(FilePath, UnreadableCopy, true); } catch (Exception copy) when (copy is IOException or UnauthorizedAccessException) { }
             return settings;
         }
@@ -73,7 +87,8 @@ public sealed class AppSettings
         return settings;
     }
 
-    private static string UnreadableCopy => FilePath + ".unreadable";
+    /// <summary>Where a file that could not be read is kept.</summary>
+    public static string UnreadableCopy => FilePath + ".unreadable";
 
     /// <summary>Writes the settings when they differ from the file, and says whether it wrote.</summary>
     /// <exception cref="IOException">The file or its folder cannot be written.</exception>
@@ -150,13 +165,20 @@ public sealed class GameSettings
     private readonly Dictionary<string, JsonObject> _memories = new(StringComparer.Ordinal);
 
     /// <summary>Copies the saved options into <paramref name="patches"/>.</summary>
-    public void ApplyTo(IEnumerable<IPatch> patches)
+    /// <param name="ignored">Gets each saved value that is not valid, with its name.</param>
+    public void ApplyTo(IEnumerable<IPatch> patches, Action<string>? ignored = null)
     {
+        if (ignored is not null)
+        {
+            var known = patches.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
+            foreach (var id in (Selected ?? []).Concat(PatchSettings.Keys).Where(id => !known.Contains(id)).Distinct())
+                ignored($"unknown patch: {id}");
+        }
         foreach (var patch in patches.OfType<IPatchSettings>())
         {
             var id = ((IPatch)patch).Id;
             if (PatchSettings.TryGetValue(id, out var saved))
-                patch.LoadSettings(saved.DeepClone().AsObject());
+                patch.LoadSettings(saved.DeepClone().AsObject(), ignored is null ? null : text => ignored($"{id} {text}"));
             else
                 patch.ResetSettings();
         }
@@ -206,26 +228,28 @@ public sealed class GameSettings
         }
     }
 
-    internal static GameSettings FromJson(JsonObject json)
+    internal static GameSettings FromJson(JsonObject json, Action<string>? ignored = null)
     {
         var settings = new GameSettings();
-        if (json["path"] is JsonValue p && p.TryGetValue<string>(out var path))
+        if (SavedValue.Read<string>(json["path"], "path", ignored, out var path))
             settings.Path = path;
-        if (json["selected"] is JsonArray selected)
-            settings.Selected = selected.OfType<JsonValue>().Select(v => v.TryGetValue<string>(out var s) ? s : null).OfType<string>().ToHashSet(StringComparer.Ordinal);
-        Read(settings.PatchSettings, json["patches"]);
-        Read(settings._memories, json["found"]);
+        var selected = SavedValue.Strings(json["selected"], "selected", ignored);
+        if (json["selected"] is JsonArray)
+            settings.Selected = selected.ToHashSet(StringComparer.Ordinal);
+        Read(settings.PatchSettings, json["patches"], "patches", ignored);
+        // What the app noted for itself is no choice of the player, so it is left out without a word.
+        Read(settings._memories, json["found"], "found", null);
         settings.Applied = AppliedState.FromJson(json["applied"]);
         settings.Search = PatchSearch.FromJson(json["search"]);
         return settings;
 
-        static void Read(Dictionary<string, JsonObject> values, JsonNode? node)
+        static void Read(Dictionary<string, JsonObject> values, JsonNode? node, string name, Action<string>? ignored)
         {
-            if (node is not JsonObject byId)
+            if (SavedValue.Object(node, name, ignored) is not { } byId)
                 return;
             foreach (var (id, value) in byId)
             {
-                if (value is JsonObject o)
+                if (SavedValue.Object(value, $"{name}.{id}", ignored) is { } o)
                     values[id] = o.DeepClone().AsObject();
             }
         }

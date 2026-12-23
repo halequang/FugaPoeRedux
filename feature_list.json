@@ -458,13 +458,13 @@
       "id": "settings-recovery",
       "area": "ui",
       "name": "Say when settings were lost",
-      "files": ["PoeRedux.Core/Services/AppSettings.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
-      "status": "planned",
+      "files": ["PoeRedux.Core/Services/AppSettings.cs", "PoeRedux.Core/Patches/Infrastructure/SavedValue.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
+      "status": "passing",
       "priority": "later",
       "source": "Gap analysis 2026-12-22, from the code",
       "spec": "docs/product/requirements.md",
       "verify": "With a damaged settings.json the notice shows once and the copy exists. Without the file, no notice shows.",
-      "evidence": null
+      "evidence": "2026-12-23, macOS, SDK 10.0.405: SettingsRecoveryTests (18) pass, among 879 tests; scripts/check.cs passes and the release exe builds. SR-1 with five kinds of damaged file, SR-2 for the file itself and for the options of seven patches, SR-3 with a game that the search finds and whose patched files were replaced. The notice was drawn with --render @settings at 1280x860 and 1000x540 and looked at. Not run on Windows, and the release exe was not started."
     },
     {
       "id": "find-bad-patch",

@@ -42,6 +42,11 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly GameFinder? _finder;
     private Notice? _foundNotice;
 
+    // The settings were damaged. A notice about replaced files waits until the player did something (SR-3).
+    private Notice? _settingsNotice;
+    private bool _settingsLossTold;
+    private bool _fillingIn;
+
     // The last Apply or Restore of each game (FR-4), and the one that a switch of game brought back.
     private readonly Dictionary<PoeGame, Notice> _results = [];
     private Notice? _returnedNotice;
@@ -430,8 +435,11 @@ public partial class MainWindowViewModel : ObservableObject
         Game = game;
         _settings.Game = game;
         var saved = _settings.For(game);
+        // Those of the whole file once, at the start.
+        List<string> ignored = [.. _patches.Count == 0 ? _settings.Ignored : []];
         _patches = _catalog(game);
-        saved.ApplyTo(_patches);
+        saved.ApplyTo(_patches, text => ignored.Add($"{game} {text}"));
+        LogIgnored(game, ignored);
 
         foreach (var item in Items)
         {
@@ -465,6 +473,7 @@ public partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(IsPoe1));
         OnPropertyChanged(nameof(IsPoe2));
         OnSelectionChanged();
+        TellSettingsLoss();
         RefreshBackup();
         _switchingGame = false;
         CheckReplaced();
@@ -472,6 +481,34 @@ public partial class MainWindowViewModel : ObservableObject
         if (_finder is not null && NeedsFile)
             InstallSearch = FindInstallAsync(_finder, game, GamePath);
     }
+
+    public const string SettingsLostText = "Your settings could not be read, so the defaults are used. The old file was kept.";
+
+    // Before the backup is opened, whose error matters more. Once per start: a switch of game does not bring it back (SR-3).
+    private void TellSettingsLoss()
+    {
+        if (!_settings.WasUnreadable || _settingsLossTold)
+            return;
+        _settingsLossTold = true;
+        Notice = _settingsNotice = new Notice(NoticeKind.Warning, SettingsLostText);
+        using var log = RunLog.Start("settings", Game.ToString());
+        log.Line("the settings could not be read, so the defaults are used: " + AppSettings.FilePath);
+        if (File.Exists(AppSettings.UnreadableCopy))
+            log.Line("copy of the old file: " + AppSettings.UnreadableCopy);
+        log.Line("error: " + _settings.ReadError);
+    }
+
+    private static void LogIgnored(PoeGame game, List<string> ignored)
+    {
+        if (ignored.Count == 0)
+            return;
+        using var log = RunLog.Start("settings", game.ToString());
+        log.Line("these saved values are not valid, so their defaults are used:");
+        foreach (var text in ignored)
+            log.Line(text);
+    }
+
+    private bool ShowsSettingsLoss => Notice is not null && ReferenceEquals(Notice, _settingsNotice);
 
     // Nothing chosen yet, or the file is gone. A path that works is never replaced.
     private bool NeedsFile => GamePath.Trim() is var path && (path.Length == 0 || !File.Exists(path));
@@ -490,7 +527,10 @@ public partial class MainWindowViewModel : ObservableObject
             Installs = installs;
         if (installs.Count != 1)
             return;
+        // Not a choice of the player: settings that were only out of reach must not be replaced for it (SC-5).
+        _fillingIn = true;
         GamePath = installs[0].Path;
+        _fillingIn = false;
         var launcher = installs[0].Launcher == "Standalone" ? "standalone" : installs[0].Launcher;
         Notice ??= _foundNotice = new Notice(NoticeKind.Success, $"Found your {launcher} install of {WrongGameException.ShortName(game)}.");
     }
@@ -620,7 +660,7 @@ public partial class MainWindowViewModel : ObservableObject
                 Notice = null;
             if (IsSearching)
                 SearchSaw(check);
-            else if (count > 0 && state == InstallState.Known && CanReplaceNotice())
+            else if (count > 0 && state == InstallState.Known && (CanReplaceNotice() || ShowsSettingsLoss))
                 ShowReplaced(count, check.StillPatched, check.ReplacedBy);
         }
         catch (Exception)
@@ -635,7 +675,9 @@ public partial class MainWindowViewModel : ObservableObject
     internal void ShowReplaced(int count, int stillPatched, ReplacedBy by)
     {
         (_replaced, _stillPatched, _applyingWillNotHelp) = (count, stillPatched, by == ReplacedBy.LauncherAgain);
-        Notice = _replacedNotice = new Notice(NoticeKind.Warning, ReplacedText(count, by));
+        _replacedNotice = new Notice(NoticeKind.Warning, ReplacedText(count, by));
+        if (!ShowsSettingsLoss)
+            Notice = _replacedNotice;
         OnPropertyChanged(nameof(OffersReleases));
     }
 
@@ -658,7 +700,13 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if (_switchingGame)
             return;
-        _playerChanged = true;
+        if (!_fillingIn)
+        {
+            _playerChanged = true;
+            // The player has seen it. Now files that the game replaced can be told.
+            if (ShowsSettingsLoss)
+                Notice = _replaced > 0 ? _replacedNotice : null;
+        }
         _savePending = true;
         _saveTimer.Change(SaveDelay, Timeout.InfiniteTimeSpan);
     }
