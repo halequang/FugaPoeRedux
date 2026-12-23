@@ -103,6 +103,15 @@ public sealed class PatchPlan
         return planned;
     }
 
+    /// <summary>How many files each of <paramref name="patches"/> patches plans to change or add.</summary>
+    internal int[] CountByPatch(int patches)
+    {
+        var counts = new int[patches];
+        foreach (var patch in _files.SelectMany(f => f.Transforms.Select(t => t.Patch).Distinct()).Concat(Objects.Values.SelectMany(o => o.Owners.Distinct())))
+            counts[patch]++;
+        return counts;
+    }
+
     /// <summary>Takes out everything that <paramref name="patch"/> planned, and leaves what others planned for the same files.</summary>
     internal void Drop(int patch)
     {

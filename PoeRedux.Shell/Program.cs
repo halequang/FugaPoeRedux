@@ -22,6 +22,7 @@ internal static class Program
         if (args.Length > 1 && args[0] == "--data")
             Debugging.DataFolder.Use(args[1]);
 #endif
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => Services.RunLog.Crash(e.ExceptionObject);
         // Before anything reads the settings or the game: two copies would work against each other.
         switch (OneWindow.Open(TimeSpan.FromSeconds(3), out var window))
         {

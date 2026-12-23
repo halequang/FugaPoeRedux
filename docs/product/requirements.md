@@ -1146,7 +1146,7 @@ Five more gaps, found on 2026-12-23, and rules for three features of the roadmap
 - *Given* app version 1.2.5, *when* a log is written by the released exe, *then* its first line says 1.2.5.
 - *Given* an unexpected error made on purpose, *when* the app starts again, *then* the log has the error and TL-5 shows once.
 
-**TL-1 is built,** on 2026-12-23: `RunLog` asked the library for its version instead of the app. The other rules are still planned.
+**Built** on 2026-12-23. For TL-1: `RunLog` asked the library for its version instead of the app. For TL-5: if a notice about the game goes first, the crash is told at the next start instead.
 
 ### `fresh-icons`: the icon list follows the game
 
