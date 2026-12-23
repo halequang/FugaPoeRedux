@@ -548,7 +548,7 @@ internal static class RenderMode
                         case "@copy":
                             // The menu, the question before a copy to the other game, and the status bar and menu after it.
                             vm.IsBusy = false;
-                            var ask = new ConfirmDialog("Copy your choices?", MainWindowViewModel.CopyQuestion(vm.Game, 7), "Copy", "Cancel");
+                            var ask = new ConfirmDialog(T($"Copy your choices to {"PoE 2"}?"), MainWindowViewModel.CopyQuestion(vm.Game, 7), T("Copy"), T("Cancel"));
                             ask.Show(window);
                             await Task.Delay(700);
                             Save(ask, Path.Combine(outDir, $"{game}-copy-question.png"));
@@ -626,7 +626,7 @@ internal static class RenderMode
                                 await Task.Delay(500);
                                 Save(window, Path.Combine(outDir, $"{game}-presets-{name}-{width}x{height}.png"));
                                 Console.WriteLine($"{name}: {string.Join(", ", vm.Groups.SelectMany(g => g.Items).Where(i => i.IsSelected).Select(i => i.Id))}; marked: "
-                                    + string.Join(", ", window.GetVisualDescendants().OfType<RadioButton>().Where(r => r.GroupName == "preset" && r.IsChecked == true).Select(r => r.Content)));
+                                    + string.Join(", ", window.GetVisualDescendants().OfType<RadioButton>().Where(r => r.GroupName == "preset" && r.IsChecked == true).Select(Avalonia.Automation.AutomationProperties.GetName)));
                             }
                             continue;
                         case "@wronggame":

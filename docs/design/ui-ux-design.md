@@ -47,6 +47,8 @@ It has what is needed rarely, so that the status bar has room for what fits the 
 |---|---|---|
 | Check the backup | Kiểm tra bản sao lưu | No backup, the app works, or a search runs |
 | Delete the backup… | Xóa bản sao lưu… | The same |
+| Copy my choices to PoE 2… | Sao chép lựa chọn sang PoE 2… | The app works or a search runs |
+| Undo the copy to PoE 2, after a copy | Hoàn tác việc sao chép sang PoE 2 | The same |
 | Copy report | Sao chép báo cáo | The app works |
 | Questions and answers | Hỏi và đáp | Never |
 | Remove PoeRedux's files… | Gỡ các tệp của PoeRedux… | The app works or a search runs |
@@ -127,6 +129,9 @@ The dot is never the only sign: the text says it too. A = Apply, R = Restore ori
 | Error, such as a file in use | Red | A, R, D | Another program is using a file that PoeRedux needs. Close the game and retry. **[Copy report]** | Một chương trình khác đang dùng tệp mà PoeRedux cần. Hãy đóng game rồi thử lại. **[Sao chép báo cáo]** |
 | Damaged backup | Red | A, R, D | 3 originals in the backup are damaged. Click Restore original, then verify the game files in your launcher. **[Copy report]** | 3 tệp gốc trong bản sao lưu bị hỏng. Hãy bấm Khôi phục gốc, rồi kiểm tra lại tệp game trong launcher. **[Sao chép báo cáo]** |
 | Damaged game | Red | A, R, D | The game's files are damaged. Verify the game files in your launcher, then apply again. **[Copy report]** | Tệp game bị hỏng. Hãy kiểm tra lại tệp game trong launcher, rồi áp dụng lại. **[Sao chép báo cáo]** |
+| Last run did not finish | Orange | None | The last run did not finish. Repair the game. **[Repair the game]** | Lần chạy trước chưa hoàn tất. Hãy sửa lại game. **[Sửa lại game]** |
+| A patch found nothing, new version out | Orange | A, R, D | Delirium found nothing. Version 1.2.6 is out: update **[Update]** | Sương Delirium không tìm thấy gì. Đã có phiên bản 1.2.6: hãy cập nhật **[Cập nhật]** |
+| Choices copied | Green | A, R, D | Your choices are copied to PoE 2. The game does not change until you apply them there. **[Undo copy]** | Đã sao chép lựa chọn của bạn sang PoE 2. Game không thay đổi cho đến khi bạn áp dụng ở đó. **[Hoàn tác sao chép]** |
 | Runtime missing | Red | D | The Visual C++ runtime that PoeRedux needs is missing. **[Copy report]** **[Get it from Microsoft]** **[Try again]** | Thiếu Visual C++ runtime mà PoeRedux cần để chạy. **[Sao chép báo cáo]** **[Tải từ Microsoft]** **[Thử lại]** |
 
 - **ST-1** The status bar has two lines, and the tooltip has the whole text.

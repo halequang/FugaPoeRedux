@@ -255,6 +255,68 @@ public sealed class QuickPresetsTests : IDisposable
     }
 
     [Fact]
+    public void A_preset_says_what_it_shows_and_hides() // PB-1
+    {
+        var window = Open();
+        Assert.Equal(new("Shows: camera, map, mod colors, icons", "Hides: shadows, Delirium fog", false), window.BalancedCard);
+        Assert.Equal(new("Shows: camera, map, mod colors, icons", "Hides: nothing", false), window.InfoOnlyCard);
+        window.IsVietnamese = true;
+        try
+        {
+            Assert.Equal(new("Hiện: camera, bản đồ, màu mod, biểu tượng", "Ẩn: đổ bóng, sương Delirium", false), window.BalancedCard);
+            Assert.Equal("Ẩn: không có gì", window.InfoOnlyCard.Second);
+        }
+        finally { window.IsEnglish = true; }
+    }
+
+    [Theory]
+    [InlineData(PoeGame.PoE1)]
+    [InlineData(PoeGame.PoE2)]
+    public void Every_patch_has_its_word(PoeGame game) // PB-2: one added to a preset is named without another change
+    {
+        Assert.All(PatchCatalog.Create(game), p => Assert.NotNull(PresetCard.Word(p.Id)));
+        Assert.Equal("Hides: shadows, Delirium fog, weather", PresetCard.OfPreset([.. MainWindowViewModel.Balanced, "environment"]).Second);
+    }
+
+    [Fact]
+    public void Custom_counts_the_choice_it_would_bring_back() // PB-3
+    {
+        var window = Open();
+        Assert.Equal(new("Your own choice", "", false), window.CustomCard);
+        window.IsBalanced = true;
+        Assert.Equal("Your own choice", window.CustomCard.First);
+
+        window = Open(on: ["camera", "light", "mtx"]);
+        Assert.Equal(new("3 patches on, 2 hide something", "", false), window.CustomCard);
+        window.IsInfoOnly = true;
+        Assert.Equal(new("3 patches on, 2 hide something", "", false), window.CustomCard);
+
+        var told = new HashSet<string?>();
+        window.PropertyChanged += (_, e) => told.Add(e.PropertyName);
+        Item(window, "camera").IsSelected = false;
+        Assert.Equal(new("3 patches on, none hides anything", "", false), window.CustomCard);
+        Assert.Contains(nameof(window.CustomCard), told);
+    }
+
+    [Theory]
+    [InlineData("camera", "1 patch on, it hides nothing")]
+    [InlineData("light", "1 patch on, it hides something")]
+    [InlineData("camera light", "2 patches on, 1 hides something")]
+    public void The_count_reads_well_for_one(string ids, string text) =>
+        Assert.Equal(new(text, "", false), PresetCard.OfOwn(ids.Split(' ')));
+
+    [Theory]
+    [InlineData("particles")]
+    [InlineData("effects")]
+    [InlineData("corpse")]
+    public void Patches_that_may_hide_dangers_are_named_on_the_card(string id) // PB-4
+    {
+        Assert.Equal(new("1 patch on, it hides something", "May hide dangers", true), PresetCard.OfOwn([id]));
+        Assert.True(PresetCard.OfPreset(["camera", id]).MayHideDangers);
+        Assert.EndsWith(", maybe dangers", PresetCard.OfPreset(["camera", id]).Second);
+    }
+
+    [Fact]
     public void A_patch_that_the_game_does_not_have_is_left_out() // QP-3
     {
         AppSettings.Load();
@@ -264,5 +326,6 @@ public sealed class QuickPresetsTests : IDisposable
         Assert.True(window.IsBalanced);
         Assert.Equal(5, On(window).Length);
         Assert.DoesNotContain("Delirium", window.BalancedTip);
+        Assert.Equal("Hides: shadows", window.BalancedCard.Second);
     }
 }

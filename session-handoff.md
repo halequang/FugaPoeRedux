@@ -2,7 +2,7 @@
 
 The current state for the next session. Rewrite it each time; git keeps the history.
 
-**Updated:** 2026-12-23, on `feature/backup-per-install` after merging `main` into it (app version 1.2.4)
+**Updated:** 2026-12-23, on `merge/main-into-shared`: `main` merged into `feature/backup-per-install` (app version 1.2.4)
 
 ## State
 
@@ -35,6 +35,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `read-only-file-guard`: `Preflight` stops at a read-only game file or `PoeRedux_N` bundle (`ReadOnlyFilesException`), and `MainWindowViewModel.ReadOnly.cs` clears it and runs again. A new command that starts a run must set `_again`. The render id is `@readonly`.
 - App code, `quiet-status`: one place in the status bar for what helps now (`MainWindowViewModel.Offer`, `StatusOffer`), and Check, Delete and Copy report in the menu "…". A new kind of button there needs a value in `StatusOffer`. The render ids are `@menu` and `@wronggame`.
 - App code, `quick-presets`: Balanced, Info Only and Custom above the patches (`MainWindowViewModel.Presets.cs`). `GameSettings.Own` keeps the patches for Custom. The render id is `@presets`. It closed `starter-set`.
+- App code, `preset-summary`: each preset says what it shows and hides (`PresetCard`, made from the patch ids). A new patch needs its word in `PresetCard.Word`. The row of presets is now over the whole width.
 - App code, `basic-mode`: Basic and Advanced (`MainWindowViewModel.Basic.cs`, `BasicView.axaml`, `ZoomSketch.cs`; `AppSettings.Mode`, saved as `uiMode`). A panel names what needs the player with `SettingsViewModel.Attention`. The render ids are `@basic` and `@basic-level`.
 - App code, `first-setup`: a game that never had a file gets the setup, the game and then its file (`MainWindowViewModel.Setup.cs`, `SetupView`). `SetupPath` is only a candidate until Continue sets `GamePath`. The header shows the path with "Change" in place of the box and Browse. The render id is `@setup`, with an empty path; the other ids close the setup first.
 - Planned: the rest of Part 21 of `requirements.md`, from `docs/design/ui-ux-design.md`.
@@ -86,6 +87,9 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 ## In progress
 
 - `two-languages`: built and tested. Open: a Vietnamese speaker reads every text in `Vietnamese.cs` before a release, and the release exe on a Vietnamese Windows starts in Vietnamese.
+
+- `main` and the shared branch are one again. A new text from `main` needs `T(...)` and its Vietnamese; the test finds only marked texts, so look through the diff by hand. A name in `FolderNames` needs Vietnamese too, or a place in `SameWords`.
+- `--render` needs a screen that is on. On a sleeping Mac it stops with "RenderTimer -6661". Each `@` state changes the window, so draw states that follow `@busy` in a run of their own.
 
 ## Known faults
 

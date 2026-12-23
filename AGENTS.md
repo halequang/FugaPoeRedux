@@ -71,11 +71,11 @@ Build:
 ## Adding a patch
 
 1. Add the class in `PoeRedux.Core/Patches` and register it in `PatchCatalog`, only for games that have its files.
-2. Add its id to `Columns` in `PatchItemViewModel.cs` and to `PatchNotes.cs`.
+2. Add its id to `Columns` in `PatchItemViewModel.cs`, to `PatchNotes.cs` and to `PresetCard.Word`.
 3. If it has options and is not a `SwitchPatch` or `FolderSweepPatch`, add a view model to `SettingsViewModel.For` and a view.
 4. Add it to the README table, `feature_list.json` and a round of [play-check.md](docs/harness/play-check.md).
 
-`scripts/check.cs` fails when step 2 or 4 is missing.
+`scripts/check.cs` or a test fails when step 2 or 4 is missing.
 
 ## Style
 

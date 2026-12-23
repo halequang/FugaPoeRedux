@@ -10,7 +10,7 @@
       <Setter Property="Background" Value="{StaticResource PanelBrush}" />
       <Setter Property="CornerRadius" Value="8" />
       <Setter Property="Padding" Value="14,10,14,12" />
-      <Setter Property="Margin" Value="0,0,10,10" />
+      <Setter Property="Margin" Value="0,0,10,8" />
     </Style>
     <Style Selector="TextBlock.waits">
       <Setter Property="FontSize" Value="12" />

@@ -37,6 +37,15 @@ public partial class MainWindowViewModel
 
     public string CustomTip => CanUseCustom ? T("Your own choice of patches") : T("Turn on patches yourself first.");
 
+    public PresetCard BalancedCard => PresetCard.OfPreset(InGame(Balanced));
+
+    public PresetCard InfoOnlyCard => PresetCard.OfPreset(InGame(InfoOnly));
+
+    /// <summary>Counts what Custom would bring back, or what is on now (PB-3).</summary>
+    public PresetCard CustomCard => PresetCard.OfOwn(IsCustom ? [.. Items.Where(i => i.IsSelected).Select(i => i.Id)] : InGame(_settings.For(Game).Own ?? []));
+
+    private string[] InGame(IEnumerable<string> ids) => [.. ids.Where(id => Items.Any(i => i.Id == id))];
+
     // A patch that this game does not have is left out (QP-3).
     private IEnumerable<PatchItemViewModel> ItemsOf(IReadOnlyList<string> preset) => Items.Where(i => preset.Contains(i.Id));
 
@@ -111,7 +120,8 @@ public partial class MainWindowViewModel
     {
         if (_usingPreset)
             return;
-        foreach (var name in (string[])[nameof(IsBalanced), nameof(IsInfoOnly), nameof(IsCustom), nameof(CanUseCustom), nameof(CustomTip), nameof(BalancedTip), nameof(InfoOnlyTip)])
+        foreach (var name in (string[])[nameof(IsBalanced), nameof(IsInfoOnly), nameof(IsCustom), nameof(CanUseCustom), nameof(CustomTip), nameof(BalancedTip), nameof(InfoOnlyTip),
+            nameof(BalancedCard), nameof(InfoOnlyCard), nameof(CustomCard)])
             OnPropertyChanged(name);
     }
 }

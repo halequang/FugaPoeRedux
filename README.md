@@ -78,7 +78,7 @@ The backup is in your Windows account, and the game is not. Click **Restore orig
 
 **Restore original** writes the originals back and deletes the backup. Each original is checked first: if one is damaged, its file stays patched, and PoeRedux asks you to verify the game files. If a game update replaced a file after PoeRedux changed it, that file is left as the update made it: its stored original belongs to the old game version.
 
-The trash button next to Restore original deletes the backup after asking. Do not delete it while patches are applied: without it, Restore original cannot undo them, and Apply stops until the game files are verified, so that patches do not stack. On Steam, *Properties > Installed Files > Verify integrity of game files* replaces changed files with Steam's copies. In the standalone client, `PackCheck.exe` does the same.
+**Delete the backup…** in the menu **…** deletes the backup after asking, and says how much room that frees. Do not delete it while patches are applied: without it, Restore original cannot undo them, and Apply stops until the game files are verified, so that patches do not stack. On Steam, *Properties > Installed Files > Verify integrity of game files* replaces changed files with Steam's copies. In the standalone client, `PackCheck.exe` does the same.
 
 ## Questions
 

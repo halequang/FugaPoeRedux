@@ -1,6 +1,6 @@
 # What the second prototype adds
 
-On 2026-12-23 at 18:23 the prototype in `artifacts/ui-ux-prototype.html` was redesigned. It was run in a browser and compared with the approved [design](../design/ui-ux-design.md). Most of it has a feature already: [Part 21](requirements.md#part-21-the-new-design) and [logs-and-crashes.md](logs-and-crashes.md). This file has only the rest. Nothing of it is built.
+On 2026-12-23 at 18:23 the prototype in `artifacts/ui-ux-prototype.html` was redesigned. It was run in a browser and compared with the approved [design](../design/ui-ux-design.md). Most of it has a feature already: [Part 21](requirements.md#part-21-the-new-design) and [logs-and-crashes.md](logs-and-crashes.md). This file has only the rest. Only `preset-summary` is built.
 
 ## What to do with each new part
 
@@ -43,7 +43,7 @@ On 2026-12-23 at 18:23 the prototype in `artifacts/ui-ux-prototype.html` was red
 |---|---|---|
 | Balanced | Shows: camera, map, mod colors, icons · Hides: shadows, Delirium fog | Hiện: camera, bản đồ, màu mod, biểu tượng · Ẩn: đổ bóng, sương Delirium |
 | Info Only | Shows: camera, map, mod colors, icons · Hides: nothing | Hiện: camera, bản đồ, màu mod, biểu tượng · Ẩn: không có gì |
-| Custom | 7 patches on, 3 of them hide something | Đang bật 7 mục, trong đó 3 mục ẩn hình ảnh |
+| Custom | 7 patches on, 3 hide something | Đang bật 7 mục, 3 mục ẩn hình |
 
 - **PB-2** The lines are made from the patches of the preset, not typed in. If the list changes, they change too.
 - **PB-3** Custom counts the choice it would bring back. Without one, it says "Your own choice".
@@ -53,6 +53,8 @@ On 2026-12-23 at 18:23 the prototype in `artifacts/ui-ux-prototype.html` was red
 **Accepted when**
 - *Given* a patch that is added to Balanced in the code, *then* its card names it without another change.
 - *Given* each preset in Vietnamese at 1000 by 540, *then* both lines can be read.
+
+**Built** 2026-12-23. `PresetCard` makes the lines; a new patch needs its word there, and a test fails without one. "May hide dangers" is shown for Particles, Effects and Corpses (#71, #74), also on Custom, where it has the second line. The text of Custom is shorter than first written, so that it fits at 1000 by 540.
 
 **Relation.** If `speed-check` measures a clear gain, the README says it (MS-5), not the card.
 
