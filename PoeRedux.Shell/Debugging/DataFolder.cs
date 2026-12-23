@@ -6,6 +6,7 @@ namespace PoeRedux.Debugging;
 /// <summary>
 /// <c>--data folder</c>: the real window with its settings, backups and logs in another folder, to try things by hand or
 /// from a script without touching the user's own. It does not look for installed games.
+/// With <c>--crash</c> after the folder the app ends with an error as soon as the window is open.
 /// </summary>
 internal static class DataFolder
 {

@@ -962,13 +962,14 @@
       "name": "Log with the right version and crashes",
       "files": [
         "PoeRedux.Core/Services/RunLog.cs",
-        "PoeRedux.Shell/Program.cs"
+        "PoeRedux.Shell/Program.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "next",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for TL-2 to TL-8; TL-1 is built (RunLogTests). The first log line of the released exe has its version.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-23, Windows 11: RunLogTests (13) passed for TL-1 to TL-8. The debug app, made to crash with --crash, left the full error in a log, and the next start removed the mark. The first log line of a released exe and a crash of the release exe were not looked at."
     },
     {
       "id": "full-result",

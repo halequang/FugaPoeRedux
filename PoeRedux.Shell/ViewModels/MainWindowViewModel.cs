@@ -65,12 +65,29 @@ public partial class MainWindowViewModel : ObservableObject
         _checkOodle = checkOodle ?? OodleCheck.Run;
         CheckOodle();
         LoadGame(_settings.Game);
+        CrashCheck = ShowCrashAsync();
         if (checkForUpdate)
             _ = CheckForUpdateAsync();
     }
 
     /// <summary>The running or last look at the chosen game file.</summary>
     public Task InstallCheck => _replacedCheck;
+
+    /// <summary>The look for a crash of the last start.</summary>
+    public Task CrashCheck { get; }
+
+    // Once, and after the checks of the game: what they found goes first, and then the crash is told at the next start (TL-5).
+    private async Task ShowCrashAsync()
+    {
+        if (RunLog.UnreadCrash() is not { } text)
+            return;
+        await InstallSearch;
+        await _replacedCheck;
+        if (IsBusy || OodleProblem is not null || (Notice is not null && Notice != _foundNotice))
+            return;
+        Notice = new Notice(NoticeKind.Warning, text);
+        RunLog.CrashWasRead();
+    }
 
     /// <summary>The running or last search for installs.</summary>
     public Task InstallSearch { get; private set; } = Task.CompletedTask;
@@ -610,6 +627,8 @@ public partial class MainWindowViewModel : ObservableObject
                 item.Settings.ShowGone();
                 item.Settings.ShowParts();
             }
+            if (result.Planned is { } planned)
+                log.Line("planned files: " + string.Join(", ", patches.Zip(planned, (p, n) => $"{p.Id} {n}")));
             log.Line($"result: checked {result.FilesChecked}, written {result.FilesWritten}, restored {result.FilesRestored}, backed up {result.FilesBackedUp}, replaced by game {result.FilesReplacedByGame}");
             foreach (var note in patches.OfType<MonsterIcons>().SelectMany(p => p.Notes))
                 log.Line("monster-icons: " + note);
@@ -834,10 +853,11 @@ public partial class MainWindowViewModel : ObservableObject
         Stage = "Reading index…";
         ProgressIsIndeterminate = true;
         Progress = 0;
-        var progress = new Progress<PatchProgress>(ShowProgress);
+        var progress = log.Stages(new Progress<PatchProgress>(ShowProgress));
         try
         {
             await _replacedCheck; // it has the game file open
+            log.Stage("opening the game file");
             Notice = await work(progress);
         }
         catch (InvalidOperationException e) when (e is PreflightException or LostBackupException or OtherPathException or DamagedBackupException or DamagedGameException or WrongGameException or PatchedElsewhereException)
