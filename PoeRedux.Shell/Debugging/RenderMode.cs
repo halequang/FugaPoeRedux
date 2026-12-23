@@ -79,6 +79,24 @@ internal static class RenderMode
                             vm.Notice = null;
                             vm.State = InstallState.PatchedElsewhere;
                             break;
+                        case "@details":
+                            // A result with four things to look at, closed and open.
+                            var all = vm.Groups.SelectMany(g => g.Items).Select(i => i.Patch).ToList();
+                            var environment = all.OfType<EnvironmentLayers>().Single();
+                            environment.Parts.Begin([("fog", "Fog"), ("rain", "Rain")]);
+                            var ran = all.Where(p => p is not UniqueItems).Append(new UniqueItems(vm.Game)).ToList();
+                            vm.PatchedFiles = 50732;
+                            vm.Notice = MainWindowViewModel.AppliedNotice(ran, new PatchResult(0, 50732, 0, 0, 0, [all.Single(p => p.Id == "corpse")],
+                                Failed: [new FailedPatch(all.Single(p => p.Id == "monster-icons"), new InvalidDataException("Unsupported stats layout."))]));
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-details-closed-{width}x{height}.png"));
+                            var details = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "DetailsButton");
+                            details.Flyout!.ShowAt(details);
+                            await Task.Delay(700);
+                            Save(window, Path.Combine(outDir, $"{game}-details-{width}x{height}.png"));
+                            details.Flyout.Hide();
+                            environment.Parts.Clear();
+                            continue;
                         case "@runtime":
                             vm.OodleProblem = new OodleProblem("The Visual C++ runtime that PoeRedux needs is missing.", true, new DllNotFoundException());
                             break;
@@ -94,6 +112,27 @@ internal static class RenderMode
                             effects.SafeInOtherCommand.Execute(null);
                             await Task.Delay(500);
                             Save(window, Path.Combine(outDir, $"{game}-safe-both-{width}x{height}.png"));
+                            continue;
+                        case "@search":
+                            // The folder search in Effects, with one folder kept. With a real game file it also says how long the read took.
+                            vm.Current = vm.Groups.SelectMany(g => g.Items).Single(i => i.Id == "effects");
+                            var search = (FoldersViewModel)vm.Current.Settings;
+                            var watch = System.Diagnostics.Stopwatch.StartNew();
+                            search.NewFolder = "ritual";
+                            await Task.Delay(100);
+                            Save(window, Path.Combine(outDir, $"{game}-search-reading-{width}x{height}.png"));
+                            await search.Reading;
+                            Console.WriteLine($"{game}: folders read in {watch.ElapsedMilliseconds} ms, {search.ListCount} found");
+                            watch.Restart();
+                            search.NewFolder = "e";
+                            Console.WriteLine($"{game}: searched in {watch.ElapsedMilliseconds} ms, {search.ListCount} found");
+                            search.NewFolder = "ritual";
+                            search.Found.FirstOrDefault(f => f.CanKeep)?.KeepCommand.Execute(null);
+                            foreach (var row in search.Found.Take(12))
+                                Console.WriteLine($"{row.Folder} | {row.Count} | {row.More} | {row.KeptText}");
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-search-{width}x{height}.png"));
+                            search.ClearSearchCommand.Execute(null);
                             continue;
                         case "@kept":
                             // The notes of the Effects panel: a folder that only Effects keeps, one just removed, and a typed folder of Particles.

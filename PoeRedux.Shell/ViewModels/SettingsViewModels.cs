@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PoeRedux.Patches;
 using PoeRedux.Patches.ModColors;
+using PoeRedux.Services;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text.Json.Nodes;
@@ -33,6 +34,9 @@ public abstract partial class SettingsViewModel : ObservableObject
 
     /// <summary>The button says what a click does: there is no question before a Reset, because it can be undone (UR-4).</summary>
     public string ResetText => _beforeReset is null ? "Reset" : "Undo reset";
+
+    /// <summary>A read of the game file that this panel started. Apply and Restore wait for it.</summary>
+    public virtual Task Reading => Task.CompletedTask;
 
     /// <summary>Raised when a setting changes, so the row summary and the saved settings follow.</summary>
     public event EventHandler? Changed;
@@ -407,6 +411,12 @@ public sealed partial class FoldersViewModel : SettingsViewModel
     public static void Pair(IEnumerable<SettingsViewModel> panels)
     {
         var folders = panels.OfType<FoldersViewModel>().ToList();
+        var source = new FolderSource(folders.ConvertAll(f => f.Patch));
+        foreach (var panel in folders)
+        {
+            panel._source = source;
+            source.Read += (_, _) => panel.Search();
+        }
         foreach (var panel in folders)
         {
             if (folders.Find(f => f.Patch.Id == panel.Patch.PartnerId) is not { } other)
@@ -427,13 +437,75 @@ public sealed partial class FoldersViewModel : SettingsViewModel
     [NotifyPropertyChangedFor(nameof(WrongList), nameof(ShowAlso), nameof(CanAlso))]
     public partial string NewFolder { get; set; } = "";
 
+    // The folders of the game, shared with the other panels. Null for a panel on its own, as in tests.
+    private FolderSource? _source;
+
+    public override Task Reading => _source?.Reading ?? Task.CompletedTask;
+
+    /// <summary>Whether the panel shows what the search found instead of the kept folders.</summary>
+    public bool IsSearching => _source is not null && Typed.Length > 0;
+
+    public string ListTitle => IsSearching ? "FOLDERS IN THE GAME" : "KEPT FOLDERS";
+    public string ListCount => !IsSearching ? $"{KeptCount}" : _source!.For(Patch) is null ? "" : $"{_matches.Count:N0}";
+
+    private IReadOnlyList<GameFolder> _matches = [];
+
+    /// <summary>The first folders the search found.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<FoundFolderViewModel> Found { get; set; } = [];
+
+    /// <summary>Why the list is empty, or how many it leaves out.</summary>
+    [ObservableProperty]
+    public partial string? SearchNote { get; set; }
+
+    partial void OnNewFolderChanged(string value) => Search();
+
+    [RelayCommand]
+    private void ClearSearch() => NewFolder = "";
+
+    private void Search()
+    {
+        var folders = IsSearching ? _source!.For(Patch) : null;
+        _matches = folders is null ? [] : GameFolders.Find(folders, Typed);
+        Found = _matches.Take(GameFolders.MaxShown).Select(f => new FoundFolderViewModel(f, this) { KeptBy = Patch.KeptBy(f.Path) }).ToArray();
+        SearchNote = !IsSearching ? null
+            : _source!.Path is null ? "Choose the game file to search its folders. A full path can be added without it."
+            : _source.Error is { } error ? "Cannot read the folders of the game: " + error
+            : folders is null ? "Reading the folders of the game. This takes a few seconds…"
+            : _matches.Count == 0 ? $"{Name} has no files in a folder like this.{MatchesInOther()}"
+            : _matches.Count > Found.Count ? $"And {_matches.Count - Found.Count:N0} more. Another word makes the list shorter."
+            : null;
+        foreach (var name in (string[])[nameof(IsSearching), nameof(ListTitle), nameof(ListCount)])
+            OnPropertyChanged(name);
+    }
+
+    private string MatchesInOther() =>
+        _other is not null && _source!.For(_other.Patch) is { } folders && GameFolders.Find(folders, Typed).Count is > 0 and var count
+            ? $" {_other.Name} has {(count == 1 ? "1" : $"{count:N0}")}." : "";
+
+    /// <summary>The files of the same folder in the other patch, as text to add to the own number.</summary>
+    internal string CountInOther(string folder) =>
+        _other is not null && _source?.For(_other.Patch)?.FirstOrDefault(f => f.Path == folder) is { } same
+            ? $", {same.Files:N0} in {_other.Name}" : "";
+
+    public override Task LoadAsync(string? path)
+    {
+        if (_source is not null)
+        {
+            _source.Path = path;
+            _source.Retry();
+            Search();
+        }
+        return Task.CompletedTask;
+    }
+
     /// <summary>Whether Add also keeps the folder in the other patch.</summary>
     [ObservableProperty]
     public partial bool AddToBoth { get; set; } = true;
 
     public string AlsoText => $"Also in {_other?.Name}";
     public bool ShowAlso => _other is not null && WrongList is null;
-    public bool CanAlso => Typed.Length == 0 || _other?.Patch.CanHaveFilesIn(Typed) == true;
+    public bool CanAlso => !Typed.StartsWith(Root, StringComparison.Ordinal) || _other?.Patch.CanHaveFilesIn(Typed) == true;
 
     /// <summary>Says so when the typed folder has files of the other patch only.</summary>
     public string? WrongList => _other is not null && !Patch.CanHaveFilesIn(Typed) && _other.Patch.CanHaveFilesIn(Typed)
@@ -449,9 +521,15 @@ public sealed partial class FoldersViewModel : SettingsViewModel
     private void Add()
     {
         var folder = Typed;
+        NewFolder = "";
+        Keep(folder);
+    }
+
+    /// <summary>Keeps a folder here, and in the other patch when the box says so. A search stays open, to choose more.</summary>
+    internal void Keep(string folder)
+    {
         Patch.Kept.Add(folder);
         _removed.Remove(folder);
-        NewFolder = "";
         if (AddToBoth && _other?.Patch.CanHaveFilesIn(folder) == true)
             _other.Set(folder, keep: true);
         Refresh();
@@ -534,7 +612,10 @@ public sealed partial class FoldersViewModel : SettingsViewModel
             }
             Describe(Kept[i]);
         }
+        foreach (var row in Found)
+            row.KeptBy = Patch.KeptBy(row.Folder);
         OnPropertyChanged(nameof(KeptCount));
+        OnPropertyChanged(nameof(ListCount));
         OnPropertyChanged(nameof(GoneText));
         foreach (var name in (string[])[nameof(IsClean), nameof(IsSafe), nameof(IsCustom), nameof(CanCustom), nameof(ChoiceText), nameof(SafeNote)])
             OnPropertyChanged(name);

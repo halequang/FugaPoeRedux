@@ -100,6 +100,16 @@ public abstract class FolderSweepPatch : IPatch, IPatchSettings, IGameChoices
         && (!Array.Exists(EffectTypes, t => path.EndsWith(t, StringComparison.OrdinalIgnoreCase))
             || Extensions.Any(t => path.EndsWith(t, StringComparison.OrdinalIgnoreCase)));
 
+    /// <summary>Whether this patch changes the file at <paramref name="path"/> when nothing is kept.</summary>
+    public bool CanChange(string path) =>
+        Extensions.Any(t => path.EndsWith(t, StringComparison.OrdinalIgnoreCase))
+        && path.StartsWith(Root + "/", StringComparison.Ordinal)
+        && !Excluded.Any(s => path.StartsWith(s, StringComparison.Ordinal));
+
+    /// <summary>The kept entry that covers <paramref name="folder"/>, the folder itself first, or null when none does.</summary>
+    public string? KeptBy(string folder) =>
+        Kept.Contains(folder) ? folder : Kept.FirstOrDefault(s => (folder + "/").StartsWith(s, StringComparison.Ordinal));
+
     /// <summary>Whether this patch leaves <paramref name="folder"/> alone, by the same match on the start of a path as the walk.</summary>
     public bool LeavesAlone(string folder) =>
         Kept.Concat(Excluded).Any(s => (folder + "/").StartsWith(s, StringComparison.Ordinal));

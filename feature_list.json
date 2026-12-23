@@ -86,7 +86,7 @@
       "files": ["PoeRedux.Core/Patches/EnvironmentLayers.cs"],
       "status": "unverified",
       "verify": "Visit a foggy and a rainy area: each layer switched on in the panel is gone, each one switched off stays.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-23, Windows: the owner looked in round 2 of play-check.md in PoE 2, with the build of 2de4f30, and reported all three patches of the round as right. PoE 1 was not looked at."
     },
     {
       "id": "light",
@@ -106,7 +106,7 @@
       "files": ["PoeRedux.Core/Patches/Shadow.cs"],
       "status": "unverified",
       "verify": "Nothing casts a shadow.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-23, Windows: the owner looked in round 2 of play-check.md in PoE 2, with the build of 2de4f30, and reported all three patches of the round as right. PoE 1 was not looked at."
     },
     {
       "id": "post-process",
@@ -136,7 +136,7 @@
       "files": ["PoeRedux.Core/Patches/Corpse.cs"],
       "status": "unverified",
       "verify": "Bodies vanish about a second after death, and a revived monster is visible again.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-23, Windows: the owner looked in round 2 of play-check.md in PoE 2, with the build of 2de4f30, and reported all three patches of the round as right. PoE 1 was not looked at."
     },
     {
       "id": "particles",
@@ -348,13 +348,13 @@
       "id": "folder-search",
       "area": "ui",
       "name": "Search for kept folders",
-      "files": ["PoeRedux.Shell/Views/FoldersView.axaml", "PoeRedux.Shell/ViewModels/SettingsViewModels.cs"],
-      "status": "planned",
+      "files": ["PoeRedux.Core/Services/GameFolders.cs", "PoeRedux.Shell/ViewModels/FolderSearch.cs", "PoeRedux.Shell/Views/FoldersView.axaml", "PoeRedux.Shell/ViewModels/SettingsViewModels.cs"],
+      "status": "unverified",
       "priority": "next",
       "source": "#40 #45 #75",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for FS-1 to FS-7. With the game running, typing 'ritual' lists folders, and a click keeps one.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-23, Windows: FolderSearchTests passed for FS-1 to FS-8 on a generated install. With PoE 2 running (standalone), a drawn window found 125 folders for 'ritual' in Effects after 10 s of reading, kept one, and left the game file unchanged. PoE 1 and a hand on the real window are open."
     },
     {
       "id": "profiles",
@@ -976,14 +976,15 @@
       "area": "ui",
       "name": "The whole result can be read",
       "files": [
+        "PoeRedux.Shell/ViewModels/Notice.cs",
         "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
         "PoeRedux.Shell/Views/MainWindow.axaml"
       ],
-      "status": "planned",
+      "status": "passing",
       "priority": "next",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for FR-2 and FR-4. ./init.sh --render with a long result at the smallest window size.",
-      "evidence": null
+      "evidence": "2026-12-23, Windows 11: FullResultTests for FR-1, FR-2, FR-4 and FR-6 pass with ./init.sh. --render @details at 1000x540 and 1280x860: at the smallest size the bar shows no cut-off sentence, and Details has all four kinds and covers neither Apply nor Restore. Selecting and copying the text (FR-3) was not tried by hand."
     },
     {
       "id": "fresh-icons",
@@ -1357,7 +1358,7 @@
       "source": "18 patches without a recorded look in the game, 2026-12-23",
       "spec": "docs/product/requirements.md",
       "verify": "The owner walks through the list for one game. scripts/check.cs fails for a patch that is not in it.",
-      "evidence": "Partial. 2026-12-23, Windows: scripts/check.cs passes, and fails for a missing patch, one listed twice and an unknown id. The owner saw four patches of rounds 1 and 3 work in PoE 2. Later that day they walked through round 1 and reported it as right. Rounds 2 to 7 are open."
+      "evidence": "Partial. 2026-12-23, Windows: scripts/check.cs passes, and fails for a missing patch, one listed twice and an unknown id. The owner saw four patches of rounds 1 and 3 work in PoE 2. Later that day they walked through rounds 1 and 2 and reported both as right. Rounds 3 to 7 are open."
     },
     {
       "id": "things-to-find",

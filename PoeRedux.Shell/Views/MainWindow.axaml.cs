@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Media.TextFormatting;
 using Avalonia.Platform.Storage;
 using Avalonia.VisualTree;
 using PoeRedux.Services;
@@ -22,8 +23,16 @@ public partial class MainWindow : Window, IWindowServices
             if (DataContext is not MainWindowViewModel vm)
                 return;
             vm.Window = this;
+            vm.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName is nameof(MainWindowViewModel.StatusText) or nameof(MainWindowViewModel.HasDetails))
+                    FitStatus();
+                if (e.PropertyName == nameof(MainWindowViewModel.IsBusy) && vm.IsBusy)
+                    DetailsButton.Flyout?.Hide();
+            };
             FitToScreen(vm.WindowSize);
         };
+        StatusArea.SizeChanged += (_, _) => FitStatus();
         Closing += OnClosing;
         Opened += (_, _) => MatchTitleBar();
         Activated += (_, _) => ViewModel?.LookAgain();
@@ -35,6 +44,20 @@ public partial class MainWindow : Window, IWindowServices
                 _beforeMinimized = e.GetOldValue<WindowState>();
             ShowWindowState();
         };
+    }
+
+    // Measures the whole text against the room without the Details button, so that the button cannot change the answer.
+    private void FitStatus()
+    {
+        const double rounding = 4;
+        if (ViewModel is not { } vm || StatusArea.Bounds.Width <= 0)
+            return;
+        var room = Math.Max(0, StatusArea.Bounds.Width - StatusLine.Bounds.X - rounding);
+        using var layout = new TextLayout(vm.StatusText, new Typeface(StatusLine.FontFamily, StatusLine.FontStyle, StatusLine.FontWeight),
+            StatusLine.FontSize, null, textWrapping: TextWrapping.Wrap, maxWidth: room);
+        vm.StatusFits = layout.TextLines.Count <= StatusLine.MaxLines;
+        DetailsButton.Measure(Size.Infinity);
+        StatusLine.MaxWidth = Math.Max(0, room - (vm.HasDetails ? DetailsButton.DesiredSize.Width : 0));
     }
 
     private WindowState _beforeMinimized;

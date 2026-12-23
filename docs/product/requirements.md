@@ -1133,7 +1133,13 @@ Five more gaps, found on 2026-12-23, and rules for three features of the roadmap
 - *Given* a result with four kinds of warning, *when* the window has its smallest size, *then* the status bar shows no cut-off sentence, and Details has all four.
 - *Given* a result for PoE 1, *when* the player switches to PoE 2 and back, *then* it can still be read.
 
-**Relation.** `partial-result`, `gone-choices` and `one-bad-patch` all make the result longer. Build this before them, or with the first of them.
+**Relation.** `partial-result`, `gone-choices` and `one-bad-patch` all make the result longer. They were built before this.
+
+**Built** on 2026-12-23. Choices made while building it:
+- A result that fits in the two lines of the bar is shown whole, without Details. The window measures it.
+- A patch with nothing chosen and a part that found nothing count as things to look at, although they alone are no warning.
+- Details cuts no list: it names every failed patch, missing unique and lost folder. The text in the bar still does.
+- After a switch of game, a new notice such as "patched files were replaced" goes before the old result. Details then has both.
 
 ### `true-log`: a log that can be trusted
 
@@ -1222,6 +1228,12 @@ From the [roadmap](roadmap.md), where #40, #45 and #75 are the reason.
 **Accepted when**
 - *Given* the running game, *when* "ritual" is typed, *then* the folders appear, and a click keeps one.
 - *Given* a kept folder with 41 files in the list, *when* applied, *then* exactly these 41 hold their originals.
+
+**Built** on 2026-12-23. Choices made while building it:
+- FS-8: the game is read when the player first searches, not when the panel opens. In PoE 2 with the game running this took 10 s, and each search after it 20 ms. Apply and Restore wait for the read, which has the game file open.
+- FS-3: the number is of files that the patch looks at. A few `.ao` files have nothing to hide and look the same either way.
+- A folder that has files of Effects and of Particles shows both numbers. The box "Also in" counts for a click in the list too.
+- The search stays open after a click, so that several folders can be chosen.
 
 **Relation.** `hide-only` uses the same search for its own list.
 
