@@ -1135,6 +1135,68 @@
       "spec": "docs/product/requirements.md",
       "verify": "First the count on both real games. Then tests for KP-1 to KP-8, and the benchmark.",
       "evidence": null
+    },
+    {
+      "id": "delirium-own-switch",
+      "area": "core",
+      "name": "The Delirium switch decides about the fog",
+      "files": [
+        "PoeRedux.Core/Patches/Delirium.cs",
+        "PoeRedux.Core/Patches/Effects.cs",
+        "PoeRedux.Core/Patches/Particles.cs"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "Analysis of a real PoE 2 install, 2026-12-23",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for DO-1 to DO-4 for both games. Then the owner enters a Delirium mirror with only Effects on: the fog is there.",
+      "evidence": null
+    },
+    {
+      "id": "security-block",
+      "area": "ui",
+      "name": "Say when a security program is in the way",
+      "files": [
+        "PoeRedux.Core/Services/OodleCheck.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "Analysis of a real PoE 2 install, 2026-12-23",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for SB-1 to SB-7 with a loader and a stream that throw each error.",
+      "evidence": null
+    },
+    {
+      "id": "tell-patches",
+      "area": "core",
+      "name": "Say which patches are in the game",
+      "files": [
+        "PoeRedux.Core/Services/GameIndex.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "Analysis of a real PoE 2 install, 2026-12-23",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for TP-1 to TP-6 on generated installs, with and without the backup. Then on a copy of a real install.",
+      "evidence": null
+    },
+    {
+      "id": "recover-originals",
+      "area": "core",
+      "name": "Recover originals from the game bundles",
+      "files": [
+        "PoeRedux.Core/Services/PatchIndex.cs",
+        "PoeRedux.Core/Services/PatchRunner.cs",
+        "PoeRedux.Core/Services/BackupManager.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "Analysis of a real PoE 2 install, 2026-12-23",
+      "spec": "docs/product/requirements.md",
+      "verify": "First compare the matches with the hashes in a real backup list. Then tests for RO-1 to RO-7, with crash tests.",
+      "evidence": null
     }
   ]
 }

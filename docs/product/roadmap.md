@@ -164,6 +164,7 @@ Evidence is thin: #55 asked to remember the selection so that applying again is 
 | A route line to a target (#62) | It needs the player's position while playing. PoeRedux only edits files and should not read the running game. |
 | Hide only my own or only my party's effects (#60) | All players use the same files. The upstream author calls it impossible. |
 | Remove terrain (#12) | High risk of hiding walls and doors, for one request. |
+| Delete textures or shaders to save space | Nobody asked; it came up when a real install was read. High-quality textures take 81 of its 145 GiB, but whether the game needs them at low settings is unknown, and the launcher may download them again. |
 
 ## Measuring success
 
