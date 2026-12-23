@@ -35,7 +35,7 @@
     </Style>
   </UserControl.Styles>
 
-  <Button Classes="outline iconpick" ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Title}">
+  <Button Classes="outline iconpick" ToolTip.Tip="{Binding InUse}" AutomationProperties.Name="{Binding Title}">
     <Panel>
       <Image Source="{Binding Picture}" Width="32" Height="32" IsVisible="{Binding HasPicture}"
              RenderOptions.BitmapInterpolationMode="HighQuality" />
@@ -73,7 +73,7 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </ScrollViewer>
-          <TextBlock Classes="secondary" Text="{Binding Name, StringFormat='In use: {0}'}" />
+          <TextBlock Classes="secondary" Text="{Binding InUse, StringFormat='In use: {0}'}" TextWrapping="Wrap" />
         </StackPanel>
       </Flyout>
     </Button.Flyout>

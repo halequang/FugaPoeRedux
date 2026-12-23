@@ -1092,7 +1092,7 @@ Five more gaps, found on 2026-12-23, and rules for three features of the roadmap
 | A game update renames a kept folder | Effects empties the files at the new place and reports a plain success. A colored mod line whose key is gone loses its color the same way | Run, for Effects and Color Mods | `gone-choices` |
 | Read the result of an Apply | It is one line that is cut off at the window's edge. The rest is only in a tooltip, and the text is gone after a switch of game | Drawn at 1100 by 720; read for the switch | `full-result` |
 | Send a log | Its first line said version 1.0.0.0, whatever the version. Built. A crash of the app writes nothing to it | Run for the version, read for the crash | `true-log` |
-| The game updates while the app is open | The icon list is read once per path, so it stays the old one. Unique Items and Color Mods do notice the change | Read | `fresh-icons` |
+| The game updates while the app is open | The icon list is read once per path, so it stayed the old one. Built. Unique Items and Color Mods did notice the change | Read | `fresh-icons` |
 | A new version of the app is out | The button says "Update 1.2.5" and opens a web page. What changed is not said | Read | `update-notes` |
 
 | | Feature | Can hide a danger | Size |
@@ -1101,7 +1101,7 @@ Five more gaps, found on 2026-12-23, and rules for three features of the roadmap
 | **Next** | `true-log` | No | S |
 | **Next** | `full-result` | No | S |
 | **Next** | `problem-report`, `folder-search`, `find-bad-patch` | No | S, M, M |
-| **Later** | `fresh-icons` | No | S |
+| **Built** | `fresh-icons` | No | S |
 | **Later** | `update-notes` | No | S |
 
 `gone-choices` comes first: the kept folders are there because the effect is the warning. `true-log` comes before `problem-report`, which would otherwise copy a wrong version.
@@ -1193,6 +1193,11 @@ Five more gaps, found on 2026-12-23, and rules for three features of the roadmap
 - **FI-4** An Apply also changes the file. Reading the icons again after it does not hold up the window.
 
 **Accepted when** *given* an open app, *when* the game file is replaced by one with another icon, *then* the picker offers it without a restart.
+
+**Built** on 2026-12-23, and not yet tried on a real install. `IconCatalog` compares the time of the file, as Unique Items does. The tests are in `PoeRedux.Tests/FreshIconsTests.cs`. Choices made while building it:
+- The file is looked at when a panel with icons opens, and when the user comes back to the window while one is open. The app does not watch the file.
+- If the file cannot be read, for example because the launcher is still writing it, the old icons stay, the picker gives the reason, and the next look tries again.
+- The mark is in the picker and in the tip of the icon button. After an Apply, Monster Icons also says that the default icon is used instead, as before.
 
 ### `update-notes`: say what a new version brings
 

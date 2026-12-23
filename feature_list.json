@@ -993,13 +993,14 @@
       "area": "ui",
       "name": "Icon list follows game updates",
       "files": [
-        "PoeRedux.Shell/ViewModels/IconPickerViewModel.cs"
+        "PoeRedux.Shell/ViewModels/IconPickerViewModel.cs",
+        "PoeRedux.Tests/FreshIconsTests.cs"
       ],
-      "status": "planned",
+      "status": "passing",
       "priority": "later",
       "spec": "docs/product/requirements.md",
       "verify": "A test that replaces the game file and reads the list again.",
-      "evidence": null
+      "evidence": "2026-12-23, macOS: ./init.sh passed with FreshIconsTests, which replace the game file of a generated install and read the list again (FI-1 to FI-4). The mark for an icon that is gone is tested, but was not seen: --render on macOS does not draw the open picker. A real game update was not tried."
     },
     {
       "id": "update-notes",

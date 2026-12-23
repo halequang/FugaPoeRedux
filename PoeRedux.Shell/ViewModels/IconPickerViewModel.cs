@@ -44,6 +44,9 @@ public sealed partial class IconPickerViewModel : ObservableObject
     public Bitmap? Picture => _catalog.Find(Name)?.Picture;
     public bool HasPicture => Picture is not null;
 
+    /// <summary>The icon in use, and whether an update took it out of the game. It stays chosen until the user picks another.</summary>
+    public string InUse => _catalog.IsGone(Name) ? Name + " (no longer in the game)" : Name;
+
     /// <summary>Loading, a missing game file or a read error, as the picker shows it.</summary>
     public string? Note => _catalog.IconsNote;
 
@@ -80,6 +83,7 @@ public sealed partial class IconPickerViewModel : ObservableObject
     public void Refresh()
     {
         OnPropertyChanged(nameof(Name));
+        OnPropertyChanged(nameof(InUse));
         OnPropertyChanged(nameof(Picture));
         OnPropertyChanged(nameof(HasPicture));
         OnPropertyChanged(nameof(Note));
@@ -93,6 +97,7 @@ public sealed class IconCatalog(PoeGame game)
 {
     private readonly Dictionary<string, IconViewModel> _byName = new(StringComparer.Ordinal);
     private string? _path;
+    private DateTime? _modified;
     private Task _loading = Task.CompletedTask;
     private int _version;
 
@@ -101,20 +106,33 @@ public sealed class IconCatalog(PoeGame game)
     internal string? IconsNote { get; private set; } = "Choose the game file to see the icons.";
     internal IconViewModel? Find(string name) => _byName.GetValueOrDefault(name);
 
+    /// <summary>Whether the list was read and does not have the icon.</summary>
+    internal bool IsGone(string name) => Icons.Count > 0 && !_byName.ContainsKey(name);
+
     public Task LoadAsync(string? path)
     {
-        if (path != null && path == _path)
+        // A game update changes the file, and with it the list.
+        var modified = path is null ? (DateTime?)null : File.GetLastWriteTimeUtc(path);
+        if (path != null && path == _path && modified == _modified)
             return _loading;
-        _path = path;
-        return _loading = ReadAsync(path, ++_version);
+        var sameFile = path == _path;
+        (_path, _modified) = (path, modified);
+        return _loading = ReadAsync(path, sameFile, ++_version);
     }
 
-    private async Task ReadAsync(string? path, int version)
+    /// <summary>Reads the icons again if they are from <paramref name="path"/> and the file changed since.</summary>
+    public Task LookAgain(string path) => path == _path ? LoadAsync(path) : Task.CompletedTask;
+
+    private async Task ReadAsync(string? path, bool sameFile, int version)
     {
-        Icons = [];
-        _byName.Clear();
-        IconsNote = path == null ? "Choose the game file to see the icons." : "Reading icons from the game file…";
-        Changed?.Invoke();
+        // The icons of the same game stay until the new ones are there, so that an open picker can still be used.
+        if (!sameFile || Icons.Count == 0)
+        {
+            Icons = [];
+            _byName.Clear();
+            IconsNote = path == null ? "Choose the game file to see the icons." : "Reading icons from the game file…";
+            Changed?.Invoke();
+        }
         if (path == null)
             return;
 
@@ -133,6 +151,7 @@ public sealed class IconCatalog(PoeGame game)
                 return;
             }
             Icons = icons;
+            _byName.Clear();
             foreach (var icon in icons)
                 _byName.TryAdd(icon.Name, icon);
             IconsNote = problem is null ? null : "Could not read the icon pictures, so the list shows names: " + problem;
@@ -141,7 +160,7 @@ public sealed class IconCatalog(PoeGame game)
         {
             if (version != _version)
                 return;
-            _path = null;
+            _modified = null; // the next look tries again
             IconsNote = "Could not read the icons: " + e.Message;
         }
         Changed?.Invoke();

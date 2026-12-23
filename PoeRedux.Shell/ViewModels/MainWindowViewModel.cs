@@ -395,11 +395,13 @@ public partial class MainWindowViewModel : ObservableObject
     private DateTime _lookedAt;
 
     /// <summary>
-    /// Looks at the game file again if it changed and Apply is off because the game is patched elsewhere: the user may
-    /// have restored or verified it while the app was open.
+    /// Looks at the game file again if it changed while the app was open. The icons of the open panel follow a game
+    /// update. If Apply is off because the game is patched elsewhere, the user may have restored or verified it.
     /// </summary>
     public void LookAgain()
     {
+        if (!IsBusy && PathProblem is null)
+            _ = Current?.Settings.LookAgain(GamePath.Trim());
         if (State == InstallState.PatchedElsewhere && !IsBusy && PathProblem is null && File.GetLastWriteTimeUtc(GamePath.Trim()) != _lookedAt)
             CheckReplaced();
     }

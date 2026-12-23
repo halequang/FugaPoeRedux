@@ -61,6 +61,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `why-off`: `ApplyTip`, `RestoreTip` and `DeleteTip` in `MainWindowViewModel` give the first reason a button is off; `OnPropertyChanged` raises them on every change. The buttons use `ToolTip.ShowOnDisabled` and `AutomationProperties.HelpText`.
 - App code, `problem-report`: "Copy report" shows a text for an issue (`ProblemReport`, `RunLog.ForReport`, `ReportDialog`). The `--render` id `@report` draws it.
 - App code, `plain-notes`: `PatchNotes.For` returns a `PatchNote(Plain, Details)`; a loss in a plain text needs a source in a comment above it (`PlainNotesTests`). The details open with the `ToggleButton.details` style in `Theme.axaml`.
+- App code, `fresh-icons`: the icon list is read again when the game file changed (`IconCatalog.LoadAsync`), also when the user comes back to the window (`SettingsViewModel.LookAgain`). The old icons stay until the new ones are read. On branch `feature/fresh-icons`.
 
 ## In progress
 
@@ -76,6 +77,7 @@ Nothing.
 - **`self-update` with a real release.** It needs two published releases of the fork: install the first by hand, then click Update. GitHub runs the test that replaces a running program on Windows, but not with the real exe.
 - `leave-clean` with a copy of a real install, and with the release exe.
 - `find-bad-patch` in a real game: play one search to the end, with any patch as the "bad" one.
+- `fresh-icons` with a real update: leave the app open with Monster Icons shown, let the game update, come back to the window. Also how long the second read takes after an Apply, and how the picker shows an icon that is gone: `--render` on macOS does not draw the open picker.
 - `hide-only` in a game: hide one skill in Effects and Particles, such as `metadata/effects/spells/shock_nova`, and look that it is gone and nothing else is. Only then can it become a ready-made entry (HO-6).
 - `clear-colors` in a game, and by a player with color blindness.
 - `launcher-loop` on a copy of a real install: apply and verify twice, and once with a real game update in between. Not known: whether a launcher that repairs the game always leaves the names and sizes of the bundles alone.

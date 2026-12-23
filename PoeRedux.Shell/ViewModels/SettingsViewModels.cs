@@ -101,6 +101,9 @@ public abstract partial class SettingsViewModel : ObservableObject
     /// <summary>Loads game data when the panel opens or the game file changes.</summary>
     public virtual Task LoadAsync(string? path) => Task.CompletedTask;
 
+    /// <summary>Called when the user comes back to the window while this panel is open: the game may have been updated.</summary>
+    public virtual Task LookAgain(string path) => Task.CompletedTask;
+
     public static SettingsViewModel For(IPatch patch, IconCatalog catalog) => patch switch
     {
         ColorMods colorMods => new ColorModsViewModel(colorMods),
