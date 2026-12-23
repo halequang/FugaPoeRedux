@@ -1223,6 +1223,12 @@ From the [roadmap](roadmap.md), where #40, #45 and #75 are the reason.
 - *Given* the running game, *when* "ritual" is typed, *then* the folders appear, and a click keeps one.
 - *Given* a kept folder with 41 files in the list, *when* applied, *then* exactly these 41 hold their originals.
 
+**Built** on 2026-12-23. Choices made while building it:
+- FS-8: the game is read when the player first searches, not when the panel opens. In PoE 2 with the game running this took 10 s, and each search after it 20 ms. Apply and Restore wait for the read, which has the game file open.
+- FS-3: the number is of files that the patch looks at. A few `.ao` files have nothing to hide and look the same either way.
+- A folder that has files of Effects and of Particles shows both numbers. The box "Also in" counts for a click in the list too.
+- The search stays open after a click, so that several folders can be chosen.
+
 **Relation.** `hide-only` uses the same search for its own list.
 
 ### `find-bad-patch`: find the patch that breaks the game

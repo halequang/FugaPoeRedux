@@ -30,7 +30,7 @@ The source is the public issue list of the upstream project, `Gineticus/PoeRedux
 | **Next** | `apply-preflight` | Errors do not say what to do | M |
 | **Next** | `league-icons` | League encounters are easy to miss | M |
 | **Next** | `problem-report` | Reports lack what is needed to fix them | S |
-| **Next** | `folder-search` | Kept folders need paths nobody knows | M |
+| **Built** | `folder-search` | Kept folders need paths nobody knows | M |
 | **Next** | `find-bad-patch` | Finding the patch that breaks the game is manual | M |
 | **Later** | `profiles` | Settings cannot be shared or switched | M |
 | **Later** | `mute-sounds` | Some sounds annoy | M |
