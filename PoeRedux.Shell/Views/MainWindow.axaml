@@ -207,9 +207,11 @@
           <Grid ColumnDefinitions="*,Auto,Auto" MinHeight="30">
             <TextBlock Classes="title" Text="{Binding Current.Name, FallbackValue=''}" VerticalAlignment="Center"
                        TextTrimming="CharacterEllipsis" />
-            <Button Grid.Column="1" Classes="text link" Content="Reset" VerticalAlignment="Center" Margin="0,0,6,0"
+            <Button Grid.Column="1" Classes="text link" Content="{Binding Current.Settings.ResetText, FallbackValue=Reset}"
+                    VerticalAlignment="Center" Margin="0,0,6,0"
                     Command="{Binding Current.Settings.ResetCommand, FallbackValue={x:Null}}"
-                    IsVisible="{Binding Current.Settings.CanReset, FallbackValue=False}" />
+                    IsEnabled="{Binding Current.Settings.CanReset, FallbackValue=False}"
+                    IsVisible="{Binding Current.Settings.HasSettings, FallbackValue=False}" />
             <ToggleSwitch Grid.Column="2" IsChecked="{Binding Current.IsSelected, FallbackValue=False}"
                           VerticalAlignment="Center"
                           AutomationProperties.Name="{Binding Current.Name, StringFormat='Use {0}', FallbackValue=''}" />

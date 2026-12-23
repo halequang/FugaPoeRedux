@@ -18,6 +18,8 @@ One section per version, newest first. The release takes the text of its version
 - **Small screens**: The window fits on small laptops, and its size is remembered.
 - **Checksum**: Each release lists the SHA-256 of its exe, and the README says how to check it and what Windows may show.
 - **Kept folders**: A folder added in Effects is also kept in Particles, and the other way round, unless you clear the box. A folder that only one of them keeps says so.
+- **Undo reset**: After Reset, the button takes it back until you change something else. Reset is off when nothing differs from the defaults.
+- **Saved at once**: Choices are saved shortly after each change, not only on Apply or close, so a crash does not lose them. A failed save says so once.
 - **Logs**: The first line names the version of PoeRedux that ran, and the Windows version. It always said 1.0.0.0 before.
 
 ## 1.2.4
