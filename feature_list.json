@@ -518,13 +518,13 @@
       "id": "bulk-select",
       "area": "ui",
       "name": "Change all shown lines",
-      "files": ["PoeRedux.Shell/ViewModels/ColorModsViewModel.cs", "PoeRedux.Shell/ViewModels/UniqueItemsViewModel.cs"],
-      "status": "planned",
+      "files": ["PoeRedux.Shell/ViewModels/BulkViewModel.cs", "PoeRedux.Shell/ViewModels/ColorModsViewModel.cs", "PoeRedux.Shell/ViewModels/UniqueItemsViewModel.cs"],
+      "status": "passing",
       "priority": "next",
       "source": "Gap analysis 2026-12-22, from the code",
       "spec": "docs/product/requirements.md",
       "verify": "The cases of BS-1 to BS-5 with the lists of a real install.",
-      "evidence": null
+      "evidence": "2026-12-23, Windows 11: BulkSelectTests (5) and the full suite passed. Drawn with --render @bulk from the real lists of PoE 1 (456 mod lines) and PoE 2, only reading. Not clicked by hand."
     },
     {
       "id": "leave-clean",

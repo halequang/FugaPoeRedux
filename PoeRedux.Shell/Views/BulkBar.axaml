@@ -1,0 +1,12 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PoeRedux.ViewModels"
+             x:Class="PoeRedux.Views.BulkBar"
+             x:DataType="vm:BulkViewModel">
+  <!-- Actions for every row that the search and the filter show. -->
+  <StackPanel Orientation="Horizontal" Spacing="12">
+    <Button Classes="text link" Padding="0" Content="{Binding TurnOnText}" Command="{Binding TurnOnShownCommand}" />
+    <Button Classes="text link" Padding="0" Content="Turn off" Command="{Binding TurnOffShownCommand}"
+            AutomationProperties.Name="{Binding TurnOffName}" />
+  </StackPanel>
+</UserControl>

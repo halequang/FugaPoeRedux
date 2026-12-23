@@ -189,7 +189,7 @@ Six more gaps, found on 2026-12-22 by following a player from the first start to
 |---|---|---|
 | **Built** | `all-on-safe` | S |
 | **Built** | `nothing-chosen` | S |
-| **Next** | `bulk-select` | M |
+| **Built** | `bulk-select` | M |
 | **Next** | `leave-clean` | S |
 | **Later** | `new-lines` | M |
 | **Later** | `starter-set` | S |
@@ -244,6 +244,8 @@ The first two are small, need no game to test, and occur together: "All on" for 
 **Accepted when**
 - *Given* a search that shows 14 of 300 lines, *when* they are moved to Dangerous, *then* exactly those 14 changed, and Undo brings back each line's own group and switch.
 - *Given* the filter "Selected", *when* all shown are turned off, *then* the list is empty and Undo is still there.
+
+**Built** 2026-12-23. `BulkViewModel` holds the actions and the undo for both panels. "Turn off" stands beside "Turn on 14 shown" without its own number, to fit the panel; a screen reader gets the number. A search or a filter does not end the undo, any other change in the panel does. A failed Apply keeps it.
 
 ### `leave-clean`: remove PoeRedux without leftovers
 
