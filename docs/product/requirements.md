@@ -13,7 +13,7 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 | 1 | **Test the branch on Windows** with copies of real installs, with the list of `play-check` | Only the tests have run there, on GitHub. Start with `wrong-game`: with a real file of each game, Apply must be available |
 | 2 | `trusted-download`, `game-check` | Before the next release. `start-check` is built and needs a try on a clean Windows, `small-screens` on a small one, and `safe-release` in a test repository |
 | 3 | `find-game`: built, needs a look on a PC with each launcher | The most reported problem: #10, #14, #32, #42 |
-| 4 | `keep-together`: built, needs the count for PoE 1 and a look in the game. `ground-dangers` and `delirium-own-switch`, then `effect-presets`, `corpse-boss-revive`, `gone-choices` | Players die to what they cannot see: #71, #74. The first four change the same lists. `effect-presets` and `corpse-boss-revive` need the owner to play: the test for `corpse-boss-revive` is in its section |
+| 4 | `keep-together`: built, needs the count for PoE 1 and a look in the game. `delirium-own-switch`: built, needs a look in the game. `ground-dangers`, then `effect-presets`, `corpse-boss-revive`, `gone-choices` | Players die to what they cannot see: #71, #74. The first four change the same lists. `effect-presets` and `corpse-boss-revive` need the owner to play: the test for `corpse-boss-revive` is in its section |
 | 5 | `right-advice`: built. `security-block`, then `apply-preflight` | Errors that do not say what to do. They share their texts, and a rule with `one-bad-patch` |
 | 6 | `undo-reset`, then `save-choices` | In this order: once choices are saved at once, a wrong Reset is too |
 | 7 | `one-window` | Small, and `quick-apply` needs it |
@@ -1585,7 +1585,7 @@ Four features from one real PoE 2 install, patched by an older version and read 
 
 | | Feature | Size |
 |---|---|---|
-| **Next** | `delirium-own-switch` | S |
+| **Built** | `delirium-own-switch` | S |
 | **Next** | `security-block` | S |
 | **Later** | `tell-patches` | M |
 | **Later** | `recover-originals` | L |
@@ -1609,6 +1609,10 @@ Four features from one real PoE 2 install, patched by an older version and read 
 - All of these for both games.
 
 **Check first.** The owner looks in PoE 2 whether the fog shows something a player needs, such as where the encounter ends. If it does, this goes up to **Now**. If players prefer it gone, do DO-5 only and say in the Delirium row that Effects already removes most of it.
+
+**Built** on 2026-12-23, after the owner decided that the fog comes back for players who have Effects on and Delirium off. Not yet tried in a game. Choices made while building it:
+- The paths are in `Delirium.Files`. There are six: five in the PoE 2 install that was read, and `fogattachment_debug.ao`, which it did not have. A missing file is skipped.
+- Only these files are left alone. Other effects in the same folders still follow the lists of Effects and Particles, so with Particles on the ash can still be missing.
 
 **Relation.** `keep-together` and `effect-presets` change the same lists.
 
@@ -2029,7 +2033,7 @@ Two features about the frame rate, from the upstream issues, the patched files a
 6. Have players in your group patched one game while the other was selected? If so, `wrong-game` needs a warning in the release notes too.
 7. Does anyone in your group play in a language other than English, or have trouble telling the mod colors apart? Without a yes, `own-language` can wait.
 8. Who publishes the next release: this fork, or upstream after a pull request? `safe-release` and `trusted-download` depend on it.
-9. Should Effects leave the Delirium fog alone, so that only the Delirium switch removes it? `delirium-own-switch` needs a look in the game.
+9. ~~Should Effects leave the Delirium fog alone, so that only the Delirium switch removes it?~~ Yes, the owner decided on 2026-12-23.
 10. May a developer read the backup list of a real install, without changing it, to check the matches of `recover-originals`?
 11. Should "Show dangerous ground" be on for players who already use Effects? Recommended: they see more after the update, but the ground they could not see can kill them. It would be an exception to EP-9.
 12. Who plays the session of `play-check`, and for which game first? Recommended: PoE 2, because the open questions of Parts 14, 16 and 17 are about it.
