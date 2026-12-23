@@ -111,7 +111,18 @@ Rules and tests: [requirements.md](requirements.md#part-6-the-roadmaps-next-feat
 | Breach | 7 of 26 | Helper objects |
 | Ritual | 1 of 5 | Blood pool, blocker |
 
-So an object can carry an icon, which answers the question for #77. For PoE 2, first look in the game which encounter is really missing on the map: this may be a few chests, and `louder-icons` may be what players want. PoE 1 was not counted.
+So an object can carry an icon, which answers the question for #77. For PoE 2, first look in the game which encounter is really missing on the map: this may be a few chests, and `louder-icons` may be what players want.
+
+**The four encounters of #62**, counted on 2026-12-23 by reading the `.ot` files of PoE 1 (Steam, updated 12 Dec) and PoE 2 (standalone, updated 23 Dec), without writing. An object counts as marked when it or a file it extends has a `MinimapIcon`:
+
+| Encounter | PoE 1 | PoE 2 |
+|---|---|---|
+| Ritual altar | `ritualruneinteractable` marked | `ritualruneinteractable` and the act altars marked |
+| Breach | `breachobject` marked | `breachobject` marked |
+| Delirium mirror | `affliction/afflictioninitiator` marked | `delirium/deliriuminitiator` marked |
+| Expedition detonator | `expeditiondetonator` marked | `expeditiondetonator` and the boss entrances marked |
+
+Without an icon are only helpers: rune lights, fuses, controllers. So by the rule above, `league-icons` would add no icon for these four in either game. Before building it, look in the game why players miss them: the icon may be too small, hidden by a patch, or shown only nearby. If it is the look, `louder-icons` is the feature.
 
 ### `problem-report`: one click for a useful report
 
