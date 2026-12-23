@@ -55,6 +55,21 @@ public sealed class OneWindowTests : IDisposable
     }
 
     [Fact]
+    public void A_window_that_hung_once_answers_the_next_start() // OW-1, OW-3
+    {
+        using var first = First();
+        var calls = 0;
+        // The first time the window does not come to the front; after that it does.
+        first.Listen(() => Interlocked.Increment(ref calls) == 1 ? new TaskCompletionSource().Task : Task.CompletedTask);
+
+        Assert.Equal(OneWindow.Start.NoAnswer, OneWindow.Open(TimeSpan.FromSeconds(1), out _));
+        // The listener gives up on the hung window after its 5 seconds and listens again.
+        Assert.Equal(OneWindow.Start.Shown, OneWindow.Open(TimeSpan.FromSeconds(10), out var second));
+        Assert.Null(second);
+        Assert.Equal(2, calls);
+    }
+
+    [Fact]
     public void A_start_while_the_first_one_is_still_opening_waits_for_it() // OW-1
     {
         using var first = First();
