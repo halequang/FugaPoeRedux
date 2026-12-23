@@ -65,7 +65,9 @@ public partial class MainWindowViewModel : ObservableObject
     /// <param name="finder">Looks for the game file when there is none, or null to never look.</param>
     /// <param name="checkOodle">Replaces <see cref="OodleCheck.Run()"/> in tests.</param>
     /// <param name="catalog">Replaces <see cref="PatchCatalog.Create"/> in tests.</param>
-    public MainWindowViewModel(bool checkForUpdate, GameFinder? finder = null, Func<OodleProblem?>? checkOodle = null, Func<PoeGame, List<IPatch>>? catalog = null)
+    /// <param name="update">Replaces the question to GitHub in tests.</param>
+    public MainWindowViewModel(bool checkForUpdate, GameFinder? finder = null, Func<OodleProblem?>? checkOodle = null, Func<PoeGame, List<IPatch>>? catalog = null,
+        Func<Task<GitHubUpdateChecker.UpdateInfo?>>? update = null)
     {
         _catalog = catalog ?? PatchCatalog.Create;
         _finder = finder;
@@ -76,7 +78,7 @@ public partial class MainWindowViewModel : ObservableObject
         LoadGame(_settings.Game);
         CrashCheck = ShowCrashAsync();
         if (checkForUpdate)
-            _ = CheckForUpdateAsync();
+            UpdateCheck = LookForUpdateAsync(update ?? (() => GitHubUpdateChecker.CheckForUpdatesAsync(ProjectOwner, ProjectName)));
     }
 
     /// <summary>The running or last look at the chosen game file.</summary>
@@ -146,7 +148,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand), nameof(BrowseCommand), nameof(RemoveFilesCommand), nameof(CopyChoicesCommand), nameof(UndoCopyCommand), nameof(RepairCommand))]
-    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(CanChoose), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(HasDetails), nameof(CanReport), nameof(AsksAboutReplaced), nameof(OffersReleases), nameof(OffersCopyUndo), nameof(OffersRepair))]
+    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(CanChoose), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(HasDetails), nameof(CanReport), nameof(AsksAboutReplaced), nameof(OffersReleases), nameof(OffersUpdate), nameof(OffersCopyUndo), nameof(OffersRepair))]
     public partial bool IsBusy { get; set; }
 
     public bool IsIdle => !IsBusy;
@@ -155,7 +157,7 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty] public partial double Progress { get; set; }
     [ObservableProperty] public partial double ProgressMax { get; set; } = 1;
     [ObservableProperty] public partial bool ProgressIsIndeterminate { get; set; }
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(CanReport), nameof(ShownStatus), nameof(HasDetails), nameof(AsksAboutReplaced), nameof(OffersReleases), nameof(OffersCopyUndo), nameof(DetailsText))] public partial Notice? Notice { get; set; }
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(CanReport), nameof(ShownStatus), nameof(HasDetails), nameof(AsksAboutReplaced), nameof(OffersReleases), nameof(OffersUpdate), nameof(OffersCopyUndo), nameof(DetailsText))] public partial Notice? Notice { get; set; }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RestoreCommand), nameof(RepairCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand))]
@@ -176,7 +178,14 @@ public partial class MainWindowViewModel : ObservableObject
     public partial int MissingFiles { get; set; }
 
     [ObservableProperty] public partial string? UpdateText { get; set; }
+    private GitHubUpdateChecker.UpdateInfo? _update;
     private string? _updateUrl;
+
+    /// <summary>The look for a new version at the start; tests wait for it. Nothing else does (KO-4).</summary>
+    public Task UpdateCheck { get; private set; } = Task.CompletedTask;
+
+    /// <summary>Whether the last Apply found nothing for a patch, and a newer version may (KO-1).</summary>
+    public bool OffersUpdate => !IsBusy && _updateUrl is not null && Notice is { NeedsUpdate: true };
 
     public const string ReleasesPage = $"https://github.com/{ProjectOwner}/{ProjectName}/releases";
 
@@ -843,7 +852,7 @@ public partial class MainWindowViewModel : ObservableObject
             _replaced = 0;
             SaveSettings();
             finished = true;
-            return AppliedNotice(patches, result);
+            return AppliedNotice(patches, result, _update);
         }, stoppable: true);
         return finished;
     }
@@ -852,8 +861,19 @@ public partial class MainWindowViewModel : ObservableObject
         + " PoeRedux wrote to it before, and this Windows account has no backup. Go on only if you clicked Restore original after the last Apply: "
         + "patches that are still in it could not be undone any more.";
 
+    /// <summary>What to do about patches that found nothing: update, or wait (KO-1 to KO-3).</summary>
+    private static string FoundNothingText(List<string> names, GitHubUpdateChecker.UpdateInfo? update)
+    {
+        // A release without a version in its name says nothing about what is newest.
+        if (update?.LatestVersion?.TrimStart('v', 'V') is not { } latest || !Version.TryParse(latest, out _))
+            return $"Nothing found for {string.Join(", ", names)}: wrong game or outdated PoE Redux";
+        var who = names.Count == 1 ? names[0] : $"{string.Join(", ", names.SkipLast(1))} and {names[^1]}";
+        return $"{who} found nothing. " + (update.IsUpdateAvailable ? $"Version {latest} is out: update" : "No newer version is out yet");
+    }
+
     /// <summary>The status bar line after an Apply: what was done, then what needs the user's attention.</summary>
-    public static Notice AppliedNotice(IReadOnlyList<IPatch> patches, PatchResult result)
+    /// <param name="update">What the look for a new version found, or null when it failed or is not done.</param>
+    public static Notice AppliedNotice(IReadOnlyList<IPatch> patches, PatchResult result, GitHubUpdateChecker.UpdateInfo? update = null)
     {
         var failed = result.Failed ?? [];
         var worked = patches.Except(failed.Select(f => f.Patch)).ToList();
@@ -896,7 +916,7 @@ public partial class MainWindowViewModel : ObservableObject
         // Unique Items with only missing items had nothing to look for; the line below says why.
         var foundNothing = result.PatchesThatFoundNothing.Where(p => p is not (UniqueItems { Missing.Count: > 0 } or FolderSweepPatch { HidesOnly: true })).ToList();
         if (foundNothing.Count > 0)
-            Warn($"Nothing found for {string.Join(", ", foundNothing.Select(p => p.Name))}: wrong game or outdated PoE Redux");
+            Warn(FoundNothingText([.. foundNothing.Select(p => p.Name)], update));
         foreach (var patch in result.PatchesThatFoundNothing.OfType<FolderSweepPatch>().Where(p => p.HidesOnly))
             Warn($"{patch.Name}: none of the folders to hide has files in this game");
         if (missing.Count > 0)
@@ -944,7 +964,7 @@ public partial class MainWindowViewModel : ObservableObject
             if (used == 0 && result.FilesRestored == 0)
                 kind = NoticeKind.Warning;
         }
-        return Notice.Of(kind, done, text, [.. things]);
+        return Notice.Of(kind, done, text, [.. things]) with { NeedsUpdate = foundNothing.Count > 0 && update is { IsUpdateAvailable: true } };
 
         static string FirstOf(List<string> names)
         {
@@ -1425,11 +1445,11 @@ public partial class MainWindowViewModel : ObservableObject
     private const string ProjectOwner = "Gineticus";
     private const string ProjectName = "PoeRedux";
 
-    private async Task CheckForUpdateAsync()
+    internal async Task LookForUpdateAsync(Func<Task<GitHubUpdateChecker.UpdateInfo?>> look)
     {
         try
         {
-            var update = await GitHubUpdateChecker.CheckForUpdatesAsync(ProjectOwner, ProjectName);
+            var update = _update = await look();
             if (update?.IsUpdateAvailable == true)
             {
                 _updateUrl = update.DownloadUrl;

@@ -23,6 +23,9 @@ public sealed record Notice(NoticeKind Kind, string Text)
             Things = [.. things.Select(t => t.Whole)],
         };
 
+    /// <summary>Whether a newer version may do what this one could not.</summary>
+    public bool NeedsUpdate { get; init; }
+
     private string Done { get; init; } = "";
     private string Result { get; init; } = "";
 
