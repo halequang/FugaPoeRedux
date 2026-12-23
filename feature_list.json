@@ -1710,8 +1710,7 @@
       "name": "Include GPU, free disk space, and PoE renderer in reports",
       "games": ["PoE1", "PoE2"],
       "files": [
-        "PoeRedux.Core/Services/ProblemReport.cs",
-        "PoeRedux.Core/Services/GameCrashCollector.cs"
+        "PoeRedux.Core/Services/ProblemReport.cs"
       ],
       "status": "planned",
       "priority": "later",
@@ -1756,8 +1755,7 @@
       "area": "ui",
       "name": "View bundled release notes offline inside the app",
       "files": [
-        "PoeRedux.Shell/PoeRedux.Shell.csproj",
-        "PoeRedux.Shell/Views/HelpDialog.axaml"
+        "PoeRedux.Shell/PoeRedux.Shell.csproj"
       ],
       "status": "planned",
       "priority": "later",
@@ -2018,7 +2016,6 @@
       "area": "ui",
       "name": "Bilingual SmartScreen and Controlled Folder Access help section",
       "files": [
-        "PoeRedux.Shell/Views/HelpDialog.axaml",
         "README.md"
       ],
       "status": "planned",
@@ -2112,8 +2109,7 @@
       "area": "ui",
       "name": "On-demand Check for updates button in menu",
       "files": [
-        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
-        "PoeRedux.Shell/Views/HelpDialog.axaml"
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
       ],
       "status": "planned",
       "priority": "later",
