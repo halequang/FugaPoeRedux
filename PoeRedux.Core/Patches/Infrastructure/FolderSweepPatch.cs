@@ -5,8 +5,8 @@ using System.Text.Json.Nodes;
 namespace PoeRedux.Patches;
 
 /// <summary>
-/// A patch that changes every file of some types under one folder, except in the folders it keeps and in the folders
-/// another patch sweeps (<see cref="Excluded"/>).
+/// A patch that changes every file of some types under one folder, except in the folders it keeps and in what
+/// belongs to another patch (<see cref="Excluded"/>).
 /// A kept entry is a path prefix: "a/boss" keeps a/boss/x.pet and also a/boss_room/x.pet. Before this was
 /// configurable, that wider match kept a few more dangerous effects visible (maven_orb under maven, evil_red
 /// under evil), so it stays.
@@ -22,7 +22,7 @@ public abstract class FolderSweepPatch : IPatch, IPatchSettings
 
     public abstract IReadOnlyList<string> Extensions { get; }
 
-    /// <summary>Folders under <see cref="Root"/> that another patch sweeps: never changed by this one.</summary>
+    /// <summary>Folders and files under <see cref="Root"/> that belong to another patch: never changed by this one, whatever is kept.</summary>
     public virtual IReadOnlyList<string> Excluded => [];
 
     /// <summary>Kept folders out of the box: where the effect is the warning, such as boss attacks and dangerous ground.</summary>

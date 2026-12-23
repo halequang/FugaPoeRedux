@@ -20,7 +20,7 @@ public static class PatchNotes
         "shadow" => "Sets shadows_enabled to false in every area's .env file.",
         "post-process" => "Switches off filters in the screen shader postprocessuber.hlsl.",
         "particles" => "Removes particles and trails (.pet, .trl). Shop effects have a separate patch.",
-        "effects" => "Removes skill, buff and monster visuals (.epk, .ao). Their sounds stay on.",
+        "effects" => "Removes skill, buff and monster visuals (.epk, .ao). Their sounds stay on. Delirium fog has its own patch.",
         "mtx" => "Empties shop effects under metadata/effects/microtransactions except the kept folders.",
         "corpse" => "Stops drawing a monster a second after it dies; a revived monster shows again.",
         "delirium" => "Replaces the Delirium fog and ash with empty objects.",
