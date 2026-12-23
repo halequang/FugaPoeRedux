@@ -6,6 +6,7 @@ One section per version, newest first. The release takes the text of its version
 
 - **Updates**: PoeRedux can install a new version by itself. It asks first. New versions now come from runninghorseq/FugaPoeRedux.
 - **Find the game**: Without a game file, PoeRedux looks for the installs of Steam, Epic and the standalone client.
+- **Setup**: At the first start PoeRedux asks for the game and then for its file, and shows the installs it found. "Look around first" skips it, and **Change** at the top chooses another file later.
 - **Several installs**: Each install has its own backup.
 - **Game updates**: When the app opens, it says if the game replaced patched files.
 - **Wrong game**: Apply is off when the chosen file is from the other game, and one click switches to the right one.
@@ -26,6 +27,8 @@ One section per version, newest first. The release takes the text of its version
 - **Find a folder**: Type a word such as "ritual" in Effects, Particles or Microtransactions to see the folders of your game, with how many files each keeps, and keep one with a click.
 - **Moved by an update**: Apply says when a folder you kept, or a mod line you colored, is no longer in the game. The panel shows them first, with a button to remove them.
 - **One window**: Starting PoeRedux again brings the open window to the front, so two copies no longer overwrite each other's choices.
+- **Quieter status bar**: Beside Restore original there is only the button that helps now, such as "Switch to PoE 2" or "Problem in the game?". Check the backup, Delete the backup and Copy report are in the menu "…", and say why when they are off.
+- **Presets**: Balanced and Info Only above the patches turn on a ready set with one click, and leave zoom, colors and other options alone. Custom brings your own patches back, also after a restart, and Undo takes the click back.
 - **Undo reset**: After Reset, the button takes it back until you change something else. Reset is off when nothing differs from the defaults.
 - **Saved at once**: Choices are saved shortly after each change, not only on Apply or close, so a crash does not lose them. A failed save says so once.
 - **Errors**: The app says what helps: close the game, free some space, allow changes to the folder, or verify the game files. Before, it always said to close the game.
@@ -40,16 +43,18 @@ One section per version, newest first. The release takes the text of its version
 - **Plain notes**: Each patch says what you will see and what you may miss. The game files it changes are under "Details".
 - **Gray buttons**: Apply, Restore original and Delete backup say why they are off, also to screen readers. Without a game file, the status bar asks for one instead of calling the game files untouched.
 - **Find the bad patch**: If the game crashes or looks wrong after an Apply, "Problem in the game?" finds the patch that causes it in a few rounds: PoeRedux applies fewer and fewer patches, and you say whether the problem is still there. Your choices are kept.
+- **Read the game's error**: "Problem in the game?" first asks for the text of the game's error. PoeRedux says if it changed the file that the error names, and with which patch. This needs one Apply with this version.
 - **Questions**: The README answers common questions, such as what to do before and after a game update. The menu … at the top right opens them.
 - **What is in the game**: A patch whose switch or options changed since the last Apply says "not applied yet", and the Apply button stands out only when something waits.
 - **Damaged backup list**: Restore works again: PoeRedux uses the list from before the last save, or makes one from the saved originals and asks before it restores. The damaged list is kept for a bug report.
 - **Whole result**: When a result is too long for the status bar, the bar says how many things to look at, and Details lists them all. The last result of each game stays until its next run.
 - **Report a problem**: After an error, and in Details, "Copy report" shows a text for a bug report: versions, patches, options and the newest log, without your Windows user name. You read it first, and nothing is sent.
-- **Check the backup**: The app says when part of the backup is missing, and a new button beside Delete backup compares every original with what was saved. A backup on a drive that was away works again once the drive is back.
+- **Check the backup**: The app says when part of the backup is missing, and "Check the backup" in the menu "…" compares every original with what was saved. A backup on a drive that was away works again once the drive is back.
 - **Logs**: The first line names the version of PoeRedux that ran, and the Windows version. It always said 1.0.0.0 before.
 - **Crashes**: If PoeRedux closes because of an error, it saves the error in the Logs folder and says so at the next start. Logs of Apply and Restore now show each step and how many files each patch wanted to change.
 - **Patches undone on purpose**: If you verified the game files to get rid of the patches, click `Leave it` in the notice and the app stops asking. `Apply again` is beside it.
 - **Launcher undoes the patches**: The notice about replaced files now tells a game update from a launcher that puts its own files back. If that happens again after the next Apply, it says that applying again will not help.
+- **Icons after an update**: If the game updates while PoeRedux is open, the icon picker shows the new icons without a restart. An icon you chose that is gone stays chosen and says so.
 - **Remove PoeRedux**: The new menu beside Minimize restores every patched game and then deletes PoeRedux's own files. The README says how to do it by hand.
 - **Vietnamese**: PoeRedux speaks English and Vietnamese. EN and VI at the top change every text at once. Names from the game, the log and the bug report stay as they are.
 

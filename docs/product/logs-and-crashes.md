@@ -22,14 +22,14 @@ The player had the answer on the screen, and had to open an issue to have it rea
 | Logs of every run, with stages and crashes of the app | Built: `true-log` |
 | Report with versions, patches, options and newest log, without names | Built: `problem-report`, as "Copy report" |
 | Finding the bad patch | Built: `find-bad-patch`, as "Problem in the game?" |
-| Reading the game's error | New: `named-file` |
+| Reading the game's error | Built: `named-file` |
 | List of recent logs | New: `recent-logs` |
 | `Client.txt` in the report | New: `game-log` |
 | Windows crash files | Left out, see below |
 
 | | Feature | Size | Can lose data | Needs first |
 |---|---|---|---|---|
-| **Next** | `named-file` | M | No | Nothing |
+| **Built** | `named-file` | M | No | Nothing |
 | **Later** | `recent-logs` | S | No | Nothing |
 | **Later** | `game-log` | M | No, but can show private chat | A real `Client.txt` of each game |
 
@@ -65,6 +65,13 @@ The player had the answer on the screen, and had to open an issue to have it rea
 - *Given* the four texts above, *then* the file name is found in each.
 - *Given* an install patched by an older version, *then* the third answer comes, and no patch is guessed.
 - *Given* a file that two patches changed, *then* both are named.
+
+**Built** on 2026-12-23, and not yet tried with a real error of the game. Choices made while building it:
+- The record of NF-3 is `poeN.patched-by.json` beside the backup list. Each file has the start of the hash that was written. If the list has another hash, as after an Apply of an older version, the record is out of date and the third answer comes.
+- An Apply does not fail when this record cannot be saved.
+- If the text names several files, a patched one goes first. The panel shows the name of the file it means.
+- A name without its folder, such as `fogAttachment.ao`, is not enough: many files share one name.
+- The search takes one more click than before: "There was no error" in the panel.
 
 **Measure.** New issues with a picture of the error and nothing else. #28, #59 and #68 began like that, #68 with a list of the patches.
 

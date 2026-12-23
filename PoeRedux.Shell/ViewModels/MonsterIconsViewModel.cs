@@ -61,6 +61,7 @@ public sealed class MonsterIconsViewModel : SettingsViewModel
     }
 
     public override Task LoadAsync(string? path) => _icons.LoadAsync(path);
+    public override Task LookAgain(string path) => _icons.LookAgain(path);
 
     public override void ShowParts() => Reload();
 

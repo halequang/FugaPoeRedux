@@ -21,8 +21,8 @@ public partial class MainWindowViewModel
 
     private IEnumerable<PatchItemViewModel> Suspicious => Items.Where(i => i.IsSelected && !i.Patch.NothingChosen);
 
-    /// <summary>Whether the status bar offers the search: the game is patched, and nothing else asks for attention.</summary>
-    public bool OffersSearch => CanChoose && HasBackup && !AsksAboutReplaced && StatusKind != "error" && ApplyProblem is null && Suspicious.Any();
+    // The game is patched and a patch is on (ST-6). Whether something else asks for attention is up to Offer.
+    private bool CanSearch => CanChoose && HasBackup && ApplyProblem is null && Suspicious.Any();
 
     /// <summary>Whether the panel asks about the game.</summary>
     public bool SearchAsks => Search is { InGame: true, Step: not SearchStep.Found };
@@ -83,6 +83,8 @@ public partial class MainWindowViewModel
         ApplyCommand.NotifyCanExecuteChanged();
         RestoreCommand.NotifyCanExecuteChanged();
         DeleteBackupCommand.NotifyCanExecuteChanged();
+        CheckBackupCommand.NotifyCanExecuteChanged();
+        RemoveFilesCommand.NotifyCanExecuteChanged();
         BrowseCommand.NotifyCanExecuteChanged();
     }
 
@@ -92,6 +94,7 @@ public partial class MainWindowViewModel
         if (Search is { } s && !(s.IsFor(GamePath.Trim()) && s.Chosen.All(id => Items.Any(i => i.IsSelected && i.Id == id))))
             _settings.For(Game).Search = null;
         _notSure = false;
+        ForgetError(); // of the game file from before
         RefreshSearch();
     }
 
@@ -101,6 +104,7 @@ public partial class MainWindowViewModel
         if (!OffersSearch)
             return;
         _playerChanged = true;
+        AsksForError = false;
         _notSure = false;
         _settings.For(Game).Search = PatchSearch.Start(GamePath.Trim(), Suspicious.Select(i => i.Id));
         Notice = null;

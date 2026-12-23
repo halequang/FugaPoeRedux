@@ -80,9 +80,9 @@
 
     <!-- Header: game, game file and the window's buttons. Its empty part moves the window. -->
     <Border Grid.Row="0" Background="Transparent" PointerPressed="OnTitleBarPressed" DoubleTapped="OnTitleBarDoubleTapped">
-      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto" Margin="16,0">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" Margin="16,0">
         <Border Grid.Column="0" Margin="0,0,10,0" Padding="3" CornerRadius="8" VerticalAlignment="Center"
-                Background="{StaticResource DeepBrush}" IsEnabled="{Binding IsIdle}">
+                Background="{StaticResource DeepBrush}" IsEnabled="{Binding IsIdle}" IsVisible="{Binding ShowsGameSwitch}">
           <StackPanel Orientation="Horizontal" Spacing="2">
             <RadioButton Classes="segment" GroupName="game" Content="PoE 1" IsChecked="{Binding IsPoe1}"
                          ToolTip.Tip="Path of Exile" />
@@ -91,26 +91,21 @@
           </StackPanel>
         </Border>
 
-        <TextBox Grid.Column="1" Classes="path" Text="{Binding GamePath}" VerticalAlignment="Center"
-                 VerticalContentAlignment="Center" IsEnabled="{Binding CanChoose}"
-                 ToolTip.Tip="{Binding PathProblem}">
-          <TextBox.PlaceholderText><l:T Text="Content.ggpk or Bundles2\_.index.bin" /></TextBox.PlaceholderText>
-        </TextBox>
-        <Button Grid.Column="2" Margin="10,0,0,0" VerticalAlignment="Center" Command="{Binding BrowseCommand}">
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <Path Classes="icon" Data="{StaticResource IconFolder}" />
-            <TextBlock Text="{l:T 'Browse'}" />
-          </StackPanel>
+        <!-- The path gives way first (HD-2). The whole field is the button, so that there is one place to click. -->
+        <Button Grid.Column="1" Grid.ColumnSpan="2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalAlignment="Center"
+                Command="{Binding ChangeFileCommand}" IsVisible="{Binding !ShowsSetup}" ToolTip.Tip="{Binding PathTip}" ToolTip.ShowOnDisabled="True"
+                AutomationProperties.Name="{l:T 'Change the game file'}" AutomationProperties.HelpText="{Binding PathTip}">
+          <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+            <Path Classes="icon" Data="{StaticResource IconFolder}" Margin="0,0,8,0" />
+            <TextBlock Grid.Column="1" Text="{Binding LauncherText}" FontWeight="Medium" Margin="0,0,8,0"
+                       IsVisible="{Binding LauncherText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <TextBlock Grid.Column="2" Classes="secondary" Text="{Binding PathText}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="3" Text="{l:T 'Change'}" Margin="12,0,0,0" Foreground="{StaticResource AccentBrush}" />
+          </Grid>
         </Button>
 
-        <!-- The file is from the other game: one click switches to it and takes the path along. -->
-        <Button Grid.Column="3" Classes="update" Margin="6,0,0,0" VerticalAlignment="Center" IsEnabled="{Binding IsIdle}"
-                IsVisible="{Binding SwitchText, Converter={x:Static ObjectConverters.IsNotNull}}"
-                Content="{Binding SwitchText}" Command="{Binding SwitchToFileGameCommand}"
-                ToolTip.Tip="{Binding WrongGameText}" />
-
         <!-- A new version: a quiet accent button beside Browse that installs it. -->
-        <Button Grid.Column="4" Classes="update" Margin="6,0,0,0" VerticalAlignment="Center"
+        <Button Grid.Column="3" Classes="update" Margin="6,0,0,0" VerticalAlignment="Center"
                 IsVisible="{Binding UpdateText, Converter={x:Static ObjectConverters.IsNotNull}}"
                 Command="{Binding UpdateCommand}" ToolTip.Tip="{l:T 'Install the new version'}">
           <StackPanel Orientation="Horizontal" Spacing="7">
@@ -120,7 +115,7 @@
         </Button>
 
         <!-- Each language is named in itself, so that a player finds it whatever the window shows now. It also works during a run. -->
-        <Border Grid.Column="5" Margin="10,0,0,0" Padding="3" CornerRadius="8" VerticalAlignment="Center"
+        <Border Grid.Column="4" Margin="10,0,0,0" Padding="3" CornerRadius="8" VerticalAlignment="Center"
                 Background="{StaticResource DeepBrush}">
           <StackPanel Orientation="Horizontal" Spacing="2">
             <RadioButton Classes="segment" GroupName="language" Content="EN" IsChecked="{Binding IsEnglish}"
@@ -130,13 +125,20 @@
           </StackPanel>
         </Border>
 
-        <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="2" Margin="10,0,0,0" VerticalAlignment="Center">
+        <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="2" Margin="10,0,0,0" VerticalAlignment="Center">
           <Button x:Name="MoreButton" Classes="caption" ToolTip.Tip="{l:T 'More'}" AutomationProperties.Name="{l:T 'More'}">
             <Path Data="M1,5.5 H2.2 M5,5.5 H6.2 M9,5.5 H10.2" />
             <Button.Flyout>
               <MenuFlyout Placement="BottomEdgeAlignedRight">
+                <MenuItem Header="{l:T 'Check the backup'}" Command="{Binding CheckBackupCommand}" ToolTip.Tip="{Binding CheckTip}"
+                          ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding CheckTip}" />
+                <MenuItem Header="{l:T 'Delete the backup…'}" Command="{Binding DeleteBackupCommand}" ToolTip.Tip="{Binding DeleteTip}"
+                          ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding DeleteTip}" />
+                <MenuItem Header="{l:T 'Copy report'}" Command="{Binding ReportCommand}" ToolTip.Tip="{Binding ReportTip}"
+                          ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding ReportTip}" />
                 <MenuItem Header="{l:T 'Questions and answers'}" Command="{Binding OpenQuestionsCommand}" />
-                <MenuItem Header="{l:T &quot;Remove PoeRedux's files…&quot;}" Command="{Binding RemoveFilesCommand}" />
+                <MenuItem Header="{l:T &quot;Remove PoeRedux's files…&quot;}" Command="{Binding RemoveFilesCommand}" ToolTip.Tip="{Binding RemoveTip}"
+                          ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding RemoveTip}" />
               </MenuFlyout>
             </Button.Flyout>
           </Button>
@@ -185,11 +187,25 @@
       </StackPanel>
     </Border>
 
-    <views:SearchBar Grid.Row="1" IsVisible="{Binding IsSearching}" />
+    <views:SearchBar Grid.Row="1" IsVisible="{Binding !ShowsSetup}" />
+
+    <views:SetupView Grid.Row="1" Grid.RowSpan="2" IsVisible="{Binding ShowsSetup}" />
 
     <!-- Patch tiles in three category columns on the left, the chosen patch's settings on the right. -->
-    <Grid Grid.Row="2" ColumnDefinitions="*,360" Margin="16,0,16,16">
-      <ScrollViewer Grid.Column="0" Margin="0,0,8,0" IsEnabled="{Binding IsIdle}">
+    <Grid Grid.Row="2" ColumnDefinitions="*,360" RowDefinitions="Auto,*" Margin="16,0,16,16" IsVisible="{Binding !ShowsSetup}">
+      <!-- Ready sets of patches. Custom brings the player's own back. Off while a search runs, as every choice is. -->
+      <Border Margin="0,0,0,8" Padding="3" CornerRadius="8" HorizontalAlignment="Left" Background="{StaticResource DeepBrush}"
+              IsEnabled="{Binding CanChoose}">
+        <StackPanel Orientation="Horizontal" Spacing="2">
+          <RadioButton Classes="segment" GroupName="preset" Content="{l:T 'Balanced'}" IsChecked="{Binding IsBalanced}"
+                       ToolTip.Tip="{Binding BalancedTip}" AutomationProperties.HelpText="{Binding BalancedTip}" />
+          <RadioButton Classes="segment" GroupName="preset" Content="{l:T 'Info Only'}" IsChecked="{Binding IsInfoOnly}"
+                       ToolTip.Tip="{Binding InfoOnlyTip}" AutomationProperties.HelpText="{Binding InfoOnlyTip}" />
+          <RadioButton Classes="segment" GroupName="preset" Content="{l:T 'Custom'}" IsChecked="{Binding IsCustom}" IsEnabled="{Binding CanUseCustom}"
+                       ToolTip.Tip="{Binding CustomTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding CustomTip}" />
+        </StackPanel>
+      </Border>
+      <ScrollViewer Grid.Row="1" Grid.Column="0" Margin="0,0,8,0" IsEnabled="{Binding IsIdle}">
         <!-- Off while a search runs, but it can still be scrolled. -->
         <ItemsControl ItemsSource="{Binding Groups}" IsEnabled="{Binding !IsSearching}">
           <ItemsControl.ItemsPanel>
@@ -236,7 +252,7 @@
         </ItemsControl>
       </ScrollViewer>
 
-      <Border Grid.Column="1" Classes="panel" Padding="16,12,16,16" IsEnabled="{Binding CanChoose}">
+      <Border Grid.RowSpan="2" Grid.Column="1" Classes="panel" Padding="16,12,16,16" IsEnabled="{Binding CanChoose}">
         <Grid RowDefinitions="Auto,Auto,*">
           <Grid ColumnDefinitions="*,Auto,Auto" MinHeight="30">
             <TextBlock Classes="title" Text="{Binding Current.Name, FallbackValue=''}" VerticalAlignment="Center"
@@ -266,7 +282,7 @@
 
     <!-- Status bar: backup state, progress, and the actions that change game files. -->
     <Border Grid.Row="3" Background="{StaticResource DeepBrush}" Padding="16,0">
-      <Grid ColumnDefinitions="200,*,Auto,Auto,Auto,Auto">
+      <Grid ColumnDefinitions="200,*,Auto,Auto,Auto">
         <!-- Status: a dot colored by state, then the running stage, the last result or the backup state. -->
         <Grid x:Name="StatusArea" Grid.Column="0" Grid.ColumnSpan="2" ColumnDefinitions="Auto,Auto,Auto" VerticalAlignment="Center">
           <Ellipse Grid.Column="0" Classes="status" Classes.busy="{Binding IsBusy}"
@@ -298,48 +314,45 @@
                      IsIndeterminate="{Binding ProgressIsIndeterminate}" Height="4" MinHeight="4"
                      Foreground="{StaticResource AccentBrush}" />
 
-        <!-- Nothing works without Oodle: where to get a missing runtime, and a check without a restart. -->
-        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0" VerticalAlignment="Center">
-          <Button Classes="text link" Content="{l:T 'Copy report'}" ToolTip.Tip="{l:T 'Shows a text for a bug report first'}" Click="OnReportClick"
-                  IsVisible="{Binding CanReport}" />
-          <Button Classes="update" Content="{l:T 'Get it from Microsoft'}" Command="{Binding OpenRuntimePageCommand}" IsVisible="{Binding NeedsRuntime}"
-                  ToolTip.Tip="{l:T &quot;Opens Microsoft's page. Install the X64 version.&quot;}" />
-          <Button Content="{l:T 'Try again'}" Command="{Binding RetryOodleCommand}" IsVisible="{Binding CanRetryOodle}" />
-        </StackPanel>
-        <Button Grid.Column="2" Classes="text link" Content="{l:T 'Problem in the game?'}" Margin="12,0,0,0" VerticalAlignment="Center"
-                Command="{Binding StartSearchCommand}" IsVisible="{Binding OffersSearch}" ToolTip.Tip="{l:T 'Finds the patch that causes it'}" />
-        <!-- The game replaced patched files: patch them again, or accept that the patches are out. -->
-        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0" VerticalAlignment="Center"
-                    IsVisible="{Binding AsksAboutReplaced}">
-          <Button Classes="update" Content="{l:T 'Apply again'}" Command="{Binding ApplyCommand}" ToolTip.Tip="{Binding ApplyTip}"
-                  ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding ApplyTip}" />
-          <Button Content="{l:T 'Leave it'}" Command="{Binding LeaveItCommand}"
-                  ToolTip.Tip="{l:T 'Leaves the game without the patches and stops asking. Your choices stay.'}" />
-          <Button Content="{l:T 'Releases'}" Command="{Binding OpenReleasesCommand}" IsVisible="{Binding OffersReleases}"
-                  ToolTip.Tip="{l:T 'Opens the page with the versions of PoeRedux'}" />
-        </StackPanel>
-        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" Margin="16,0,6,0" VerticalAlignment="Center">
-          <Button Content="{l:T 'Stop'}" Command="{Binding StopCheckCommand}" IsVisible="{Binding IsChecking}" />
-          <Button Padding="0" Width="34" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                  Command="{Binding CheckBackupCommand}" ToolTip.Tip="{l:T 'Check the backup: reads every original and changes nothing'}"
-                  AutomationProperties.Name="{l:T 'Check the backup'}">
-            <Path Classes="icon" Data="{StaticResource IconCheck}" />
-          </Button>
-          <Button Padding="0" Width="34" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                  Command="{Binding DeleteBackupCommand}" ToolTip.Tip="{Binding DeleteTip}" ToolTip.ShowOnDisabled="True"
-                  AutomationProperties.Name="{l:T 'Delete the backup'}" AutomationProperties.HelpText="{Binding DeleteTip}">
-            <Path Classes="icon" Data="{StaticResource IconTrash}" />
-          </Button>
-        </StackPanel>
-        <Button Grid.Column="4" VerticalAlignment="Center" Command="{Binding RestoreCommand}"
+        <!-- One place for what helps now (ST-5): MainWindowViewModel.Offer lets only one kind show at a time. -->
+        <Panel Grid.Column="2" Margin="12,0" VerticalAlignment="Center" IsVisible="{Binding !ShowsSetupProblem}">
+          <Button Content="{l:T 'Stop'}" Command="{Binding StopCheckCommand}"
+                  IsVisible="{Binding Offer, Converter={x:Static vm:EqualsConverter.Instance}, ConverterParameter=Stop}" />
+          <!-- Nothing works without Oodle: where to get a missing runtime, and a check without a restart. -->
+          <StackPanel Orientation="Horizontal" Spacing="6"
+                      IsVisible="{Binding Offer, Converter={x:Static vm:EqualsConverter.Instance}, ConverterParameter=Report}">
+            <Button Classes="text link" Content="{l:T 'Copy report'}" ToolTip.Tip="{Binding ReportTip}" Click="OnReportClick" />
+            <Button Classes="update" Content="{l:T 'Get it from Microsoft'}" Command="{Binding OpenRuntimePageCommand}" IsVisible="{Binding NeedsRuntime}"
+                    ToolTip.Tip="{l:T &quot;Opens Microsoft's page. Install the X64 version.&quot;}" />
+            <Button Content="{l:T 'Try again'}" Command="{Binding RetryOodleCommand}" IsVisible="{Binding CanRetryOodle}" />
+          </StackPanel>
+          <!-- The game replaced patched files: patch them again, or accept that the patches are out. -->
+          <StackPanel Orientation="Horizontal" Spacing="6"
+                      IsVisible="{Binding Offer, Converter={x:Static vm:EqualsConverter.Instance}, ConverterParameter=Replaced}">
+            <Button Classes="update" Content="{l:T 'Apply again'}" Command="{Binding ApplyCommand}" ToolTip.Tip="{Binding ApplyTip}"
+                    ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding ApplyTip}" />
+            <Button Content="{l:T 'Leave it'}" Command="{Binding LeaveItCommand}"
+                    ToolTip.Tip="{l:T 'Leaves the game without the patches and stops asking. Your choices stay.'}" />
+            <Button Content="{l:T 'Releases'}" Command="{Binding OpenReleasesCommand}" IsVisible="{Binding OffersReleases}"
+                    ToolTip.Tip="{l:T 'Opens the page with the versions of PoeRedux'}" />
+          </StackPanel>
+          <!-- The file is from the other game: one click switches to it and takes the path along. -->
+          <Button Classes="update" Content="{Binding SwitchText}" Command="{Binding SwitchToFileGameCommand}" ToolTip.Tip="{Binding WrongGameText}"
+                  IsVisible="{Binding Offer, Converter={x:Static vm:EqualsConverter.Instance}, ConverterParameter=SwitchGame}" />
+          <Button Content="{l:T 'Undo'}" Command="{Binding UndoPresetCommand}" ToolTip.Tip="{l:T 'Brings back the patches from before'}"
+                  IsVisible="{Binding Offer, Converter={x:Static vm:EqualsConverter.Instance}, ConverterParameter=Undo}" />
+          <Button Classes="text link" Content="{l:T 'Problem in the game?'}" Command="{Binding AskForErrorCommand}" ToolTip.Tip="{l:T 'Finds the patch that causes it'}"
+                  IsVisible="{Binding OffersHelp}" />
+        </Panel>
+        <Button Grid.Column="3" VerticalAlignment="Center" Command="{Binding RestoreCommand}" IsVisible="{Binding !ShowsSetup}"
                 ToolTip.Tip="{Binding RestoreTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding RestoreTip}">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <Path Classes="icon" Data="{StaticResource IconRestore}" />
             <TextBlock Text="{l:T 'Restore original'}" />
           </StackPanel>
         </Button>
-        <Button Grid.Column="5" Classes.primary="{Binding ApplyHighlighted}" Margin="6,0,0,0" VerticalAlignment="Center"
-                Content="{Binding ApplyText}" Command="{Binding ApplyCommand}"
+        <Button Grid.Column="4" Classes.primary="{Binding ApplyHighlighted}" Margin="6,0,0,0" VerticalAlignment="Center"
+                Content="{Binding ApplyText}" Command="{Binding ApplyCommand}" IsVisible="{Binding !ShowsSetup}"
                 HotKey="Ctrl+Enter" ToolTip.Tip="{Binding ApplyTip}" ToolTip.ShowOnDisabled="True"
                 AutomationProperties.HelpText="{Binding ApplyTip}" />
       </Grid>

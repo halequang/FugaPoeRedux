@@ -49,8 +49,8 @@ When there is a new version, an **Update** button shows at the top. PoeRedux ask
 
 ## Using it
 
-1. Choose **PoE 1** or **PoE 2** at the top. PoeRedux looks for the game in Steam, Epic and the standalone client, and lists the installs if there are several. If it finds none, choose the game file with **Browse**: `Content.ggpk` in the standalone client's folder, or `Bundles2\_.index.bin` in a Steam or Epic install. If the file is from the other game, PoeRedux says so and offers to switch.
-2. Turn on the patches you want. **All on** above a column turns on, or off, the whole column. It never turns on Black Screen, which is experimental.
+1. Choose your game, then its file. PoeRedux looks for the game in Steam, Epic and the standalone client: click **Continue to the patches** if it found the right one, or choose one if there are several. If it finds none, use **Browse**: the file is `Content.ggpk` in the standalone client's folder, or `Bundles2\_.index.bin` in a Steam or Epic install. If the file is from the other game, PoeRedux says so and offers to switch. Later, **PoE 1** and **PoE 2** at the top switch the game, and **Change** beside the path chooses another file.
+2. Turn on the patches you want. **Balanced** and **Info Only** turn on a ready set; **Custom** brings your own choice back. **All on** above a column turns on, or off, the whole column. It never turns on Black Screen, which is experimental.
 3. Close the game and click **Apply**.
 
 Apply always starts from the original files: a patch you turn off gets its files back on the next Apply, and changing a setting does not stack on the earlier result. A game update replaces patched files, so apply again after each update. When PoeRedux opens and finds that patched files were replaced, the status bar says so.
@@ -90,7 +90,7 @@ The trash button next to Restore original deletes the backup after asking. Do no
 
 **PoeRedux says "Nothing found" for a patch. What now?** The other patches are applied, and this one changes nothing. Usually a game update moved its files: get the newest version from the [Releases page](https://github.com/runninghorseq/FugaPoeRedux/releases), or open an issue if you have it.
 
-**The game does not start, crashes or looks wrong. What now?** Close it, verify its files in your launcher (see [Backups](#backups) for how) and apply again. If the problem is still there, click **Problem in the game?** at the bottom of the window: PoeRedux finds the patch that causes it, or shows that no patch does. That link is there while the game is patched.
+**The game does not start, crashes or looks wrong. What now?** Close it, verify its files in your launcher (see [Backups](#backups) for how) and apply again. If the problem is still there, click **Problem in the game?** at the bottom of the window, which is there while the game is patched. There PoeRedux says which patch changed the file that the game's error names, or finds the patch that causes the problem by trying, or shows that no patch does.
 
 **Can I be banned for using it?** PoeRedux changes files of the game, and whether that is allowed is decided by the game's terms. Nobody here can promise you anything about it.
 

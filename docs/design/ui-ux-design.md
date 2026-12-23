@@ -15,9 +15,9 @@ Rules are numbered so that tests can name them. "Run" and "read" below mean what
 
 | | Question | Recommended |
 |---|---|---|
-| 1 | Does the app carry the FunGaming VN name and mark? This is a fork of Gineticus/PoeRedux under the MIT license, which asks to keep its copyright notice | Yes for this fork, with "Based on PoeRedux by Gineticus" and the license in the app. File name, settings folder and backup folder stay `PoeRedux` |
+| 1 | Does the app carry the FunGaming VN name and mark? This is a fork of Gineticus/PoeRedux under the MIT license, which asks to keep its copyright notice | **Agreed on 2026-12-23.** Yes for this fork, with "Based on PoeRedux by Gineticus" and the license in the app. File name, settings folder and backup folder stay `PoeRedux` |
 | 2 | May presets include Particles, Effects or Corpses? | Not until they were tested in both games, see PR-6 |
-| 3 | Which patches are in Balanced? | The ones below, after the owner played with them |
+| 3 | Which patches are in Balanced? | **Agreed on 2026-12-23:** the six below |
 
 ## Setup
 
@@ -186,7 +186,7 @@ This table has the main states. The full list for translation is every text in `
 | Text, secondary, muted | `#F8FAFC`, `#94A3B8`, `#8390A5` | |
 | Success, warning, danger | `#34D399`, `#FB923C`, `#F87171` | Status only |
 
-The mark is the pixel gamepad, if the owner agrees to the name.
+The mark is the pixel gamepad.
 
 - **SY-1** The warning is orange. The yellow of the first draft (`#FBBF24`) looked the same as the brand gold.
 - **SY-2** Text has a contrast of at least 4.5 to 1. The gold button goes from `#FEF08A` to `#CA8A04`, no darker, so that its text can be read over the whole width.

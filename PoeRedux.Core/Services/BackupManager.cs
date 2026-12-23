@@ -804,6 +804,49 @@ public sealed class BackupStore
         }
     }
 
+    // Beside the list and not in it, so that older versions still read their list (NF-3).
+    private string PatchesPath => Path.Combine(_folder, _prefix + ".patched-by.json");
+
+    // Enough to tell two writes of one file apart.
+    private const int ShortHash = 16;
+
+    /// <summary>
+    /// Remembers which patches changed each file, for <see cref="PatchesOf"/>. Called when the list of the same Apply is saved.
+    /// Each file has the start of the hash that was written: after an Apply of a version that does not write this file, it says
+    /// nothing instead of something wrong. An Apply does not fail because of it.
+    /// </summary>
+    internal void SavePatches(IEnumerable<(string Path, IEnumerable<string> Patches)> files)
+    {
+        var patches = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        foreach (var (path, ids) in files)
+        {
+            if (Find(path) is { Written: [var written, ..] })
+                patches[path] = [written[..ShortHash], .. ids];
+        }
+        try
+        {
+            if (patches.Count > 0)
+                BusyFile.Write(PatchesPath, JsonSerializer.Serialize(patches, BackupJson.Default.PatchedBy), BusyFile.ShortPatience);
+            else
+                BusyFile.TryDelete(PatchesPath);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* the hashes tell that an older one is out of date */ }
+    }
+
+    /// <summary>The ids of the patches that made <paramref name="path"/> what it is now, or none when that is not known.</summary>
+    public IReadOnlyList<string> PatchesOf(string path)
+    {
+        if (Find(path) is not { IsPatched: true } entry)
+            return [];
+        try
+        {
+            return File.Exists(PatchesPath)
+                && JsonSerializer.Deserialize(File.ReadAllText(PatchesPath), BackupJson.Default.PatchedBy)?.GetValueOrDefault(path) is [var written, .. var ids]
+                && entry.Written.Exists(w => w[..Math.Min(ShortHash, w.Length)] == written) ? ids : [];
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return []; }
+    }
+
     /// <summary>
     /// Deletes the originals and remembers which files are still patched, so that the next apply can refuse to take
     /// them for originals. Nothing is left when no file is patched.
@@ -862,6 +905,7 @@ public sealed class BackupStore
             var name = Path.GetFileName(path);
             if (GetArchiveNumber(name, _prefix) > 0
                 || (!keepList && name.Equals(_prefix + ".backup.json", StringComparison.OrdinalIgnoreCase))
+                || name.StartsWith(_prefix + ".patched-by.json", StringComparison.OrdinalIgnoreCase) // and its .tmp
                 // It names originals that are gone now, also when the list stays.
                 || name.Equals(_prefix + ".backup.json.previous", StringComparison.OrdinalIgnoreCase)
                 || (_damaged.Count == 0 && name.EndsWith(".zip.broken", StringComparison.OrdinalIgnoreCase))
@@ -903,6 +947,7 @@ internal sealed class BackupManifest
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(BackupManifest), TypeInfoPropertyName = "Manifest")]
 [JsonSerializable(typeof(string))]
+[JsonSerializable(typeof(Dictionary<string, string[]>), TypeInfoPropertyName = "PatchedBy")]
 internal sealed partial class BackupJson : JsonSerializerContext;
 
 /// <summary>

@@ -27,6 +27,24 @@ public interface IWindowServices
     Task ShowReportAsync(string report, string issuePage) => Task.CompletedTask;
 }
 
+/// <summary>The kinds of buttons that the status bar can offer beside Restore original.</summary>
+public enum StatusOffer
+{
+    None,
+    /// <summary>Stops a check of the backup.</summary>
+    Stop,
+    /// <summary>A report, and for a missing or blocked Oodle also the way to solve it.</summary>
+    Report,
+    /// <summary>Apply again or leave it, after the game replaced patched files.</summary>
+    Replaced,
+    /// <summary>Switches to the game that the file is from.</summary>
+    SwitchGame,
+    /// <summary>Takes back the preset that was just chosen.</summary>
+    Undo,
+    /// <summary>The search for the patch that breaks the game.</summary>
+    Search,
+}
+
 public partial class MainWindowViewModel : ObservableObject
 {
     private readonly AppSettings _settings = AppSettings.Load();
@@ -118,7 +136,7 @@ public partial class MainWindowViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasInstalls), nameof(InstallsText))]
     public partial IReadOnlyList<FoundInstall> Installs { get; set; } = [];
 
-    public bool HasInstalls => Installs.Count > 0;
+    public bool HasInstalls => Installs.Count > 0 && !ShowsSetup;
 
     public string InstallsText => T($"Found {Installs.Count} installs of {WrongGameException.ShortName(Game)}. Choose the one to patch.");
 
@@ -157,7 +175,7 @@ public partial class MainWindowViewModel : ObservableObject
     public partial PatchItemViewModel? Current { get; set; }
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand), nameof(BrowseCommand), nameof(RemoveFilesCommand), nameof(UpdateCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand), nameof(BrowseCommand), nameof(RemoveFilesCommand), nameof(ReportCommand), nameof(UpdateCommand))]
     [NotifyPropertyChangedFor(nameof(IsIdle), nameof(CanChoose), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(HasDetails), nameof(CanReport), nameof(AsksAboutReplaced), nameof(OffersReleases))]
     public partial bool IsBusy { get; set; }
 
@@ -252,10 +270,11 @@ public partial class MainWindowViewModel : ObservableObject
 
     /// <summary>What the player can add to an issue, in English for those who read it (LG-6). Nothing is sent (RP-4).</summary>
     public string MakeReport() => new ProblemReport(Game, GamePath.Trim(), [.. Items.Where(i => i.IsSelected).Select(i => i.Patch)],
-        PatchedFiles, LostFiles, OodleProblem is { } problem ? $"{Everything.English}{Environment.NewLine}{problem.Error}" : Everything.English).ToString();
+        PatchedFiles, LostFiles, OodleProblem is { } problem ? $"{Everything.English}{Environment.NewLine}{problem.Error}" : Everything.English,
+        ErrorText, _error is null ? null : ErrorAnswer(_error).English).ToString();
 
     // The fork takes no issues, so a report goes to the original project.
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(IsIdle))]
     private Task Report() => Window?.ShowReportAsync(MakeReport(), "https://github.com/Gineticus/PoeRedux/issues/new") ?? Task.CompletedTask;
 
     /// <summary>Whether the notice about replaced files shows, with its buttons Apply again and Leave it (UP-1).</summary>
@@ -263,6 +282,20 @@ public partial class MainWindowViewModel : ObservableObject
 
     /// <summary>Whether that notice also links to the releases, because only a new version can help (LL-4).</summary>
     public bool OffersReleases => AsksAboutReplaced && _applyingWillNotHelp;
+
+    /// <summary>
+    /// The one kind of button beside Restore original (ST-5): what the state needs, and only when nothing does, the
+    /// search for a bad patch.
+    /// </summary>
+    public StatusOffer Offer => IsChecking ? StatusOffer.Stop
+        : IsBusy ? StatusOffer.None
+        : CanReport ? StatusOffer.Report
+        : ShowsSetup ? StatusOffer.None
+        : AsksAboutReplaced ? StatusOffer.Replaced
+        : SwitchText is not null ? StatusOffer.SwitchGame
+        : CanUndoPreset ? StatusOffer.Undo
+        : CanSearch ? StatusOffer.Search
+        : StatusOffer.None;
 
     public int SelectedCount => Items.Count(i => i.IsSelected);
 
@@ -341,14 +374,13 @@ public partial class MainWindowViewModel : ObservableObject
         LoadCurrentSettings();
         RefreshBackup();
         CheckReplaced();
+        CheckSetupFile();
     }
 
     /// <summary>Why the game file cannot be used, or null when it can.</summary>
     public string? PathProblem => OodleProblem?.Text ?? (
         GamePath.Trim() is var path && path.Length == 0 ? T("Choose Content.ggpk (standalone client) or Bundles2\\_.index.bin (Steam, Epic).")
-        : !GameIndex.IsSupported(path) ? T("This is not Content.ggpk or _.index.bin.")
-        : !File.Exists(path) ? T("There is no file at this path.")
-        : null);
+        : FileProblem(path));
 
     /// <summary>The game the chosen file is from, once it was looked at and when that is clear.</summary>
     [ObservableProperty]
@@ -377,7 +409,7 @@ public partial class MainWindowViewModel : ObservableObject
     public string? ApplyTip => CanApply() ? null
         : IsBusy ? BusyText
         : IsSearching ? SearchingText
-        : ApplyProblem ?? NoPatchText + (HasBackup ? TakeOutText : Phrase.Empty);
+        : ApplyProblem ?? (ShowsSetup ? ChooseGameText : null) ?? NoPatchText + (HasBackup ? TakeOutText : Phrase.Empty);
 
     /// <summary>The tooltip of Restore original: what it does, or while it is off, why (WO-2).</summary>
     public string RestoreTip => CanRestore() ? T("Puts the backed-up originals back into the game and deletes the backup")
@@ -385,19 +417,34 @@ public partial class MainWindowViewModel : ObservableObject
         : PathProblem ?? (State == InstallState.PatchedElsewhere ? PatchedElsewhereException.Text : NothingToRestoreText);
 
     /// <summary>The tooltip of Delete backup: what it does, or while it is off, why (WO-2).</summary>
-    public string DeleteTip => CanDeleteBackup() ? T("Delete the backup") : IsBusy ? BusyText : IsSearching ? SearchingText : NoBackupText;
+    public string DeleteTip => MenuTip(T("Deletes the originals. Restore original will no longer work."), needsBackup: true);
 
-    // The tooltips depend on most of the window's state: they follow every change, which costs three string builds.
+    /// <summary>The tooltip of Check the backup: what it does, or while it is off, why (MN-2).</summary>
+    public string CheckTip => MenuTip(T("Reads every original and changes nothing"), needsBackup: true);
+
+    /// <summary>The tooltip of Copy report: what it does, or while it is off, why (MN-2).</summary>
+    public string ReportTip => IsBusy ? BusyText : T("Shows a text for a bug report first");
+
+    /// <summary>The tooltip of Remove PoeRedux's files: what it does, or while it is off, why (MN-2).</summary>
+    public string RemoveTip => MenuTip(T("Restores the originals and deletes PoeRedux's files. It asks first."), needsBackup: false);
+
+    private string MenuTip(Phrase does, bool needsBackup) =>
+        IsBusy ? BusyText : IsSearching ? SearchingText : needsBackup && !HasBackup ? NoBackupText : does;
+
+    // They depend on most of the window's state.
+    private static readonly string[] FollowEveryChange =
+        [nameof(ApplyTip), nameof(RestoreTip), nameof(DeleteTip), nameof(CheckTip), nameof(ReportTip), nameof(RemoveTip), nameof(Offer),
+            nameof(OffersSearch), nameof(OffersHelp),
+            nameof(ShowsSetup), nameof(ShowsSetupProblem), nameof(ShowsGameStep), nameof(ShowsFileStep), nameof(ShowsGameSwitch), nameof(OffersLookAround),
+            nameof(FileStepText), nameof(SetupFoundText), nameof(SetupProblem), nameof(SetupSwitchText), nameof(LauncherText), nameof(PathText), nameof(PathTip)];
+
     protected override void OnPropertyChanged(System.ComponentModel.PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
-        if (e.PropertyName is not (nameof(ApplyTip) or nameof(RestoreTip) or nameof(DeleteTip) or nameof(OffersSearch)))
-        {
-            base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(ApplyTip)));
-            base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(RestoreTip)));
-            base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(DeleteTip)));
-            base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(OffersSearch)));
-        }
+        if (FollowEveryChange.Contains(e.PropertyName))
+            return;
+        foreach (var name in FollowEveryChange)
+            base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(name));
     }
 
     /// <summary>Why Apply is off.</summary>
@@ -412,11 +459,13 @@ public partial class MainWindowViewModel : ObservableObject
     private DateTime _lookedAt;
 
     /// <summary>
-    /// Looks at the game file again if it changed and Apply is off because the game is patched elsewhere: the user may
-    /// have restored or verified it while the app was open.
+    /// Looks at the game file again if it changed while the app was open. The icons of the open panel follow a game
+    /// update. If Apply is off because the game is patched elsewhere, the user may have restored or verified it.
     /// </summary>
     public void LookAgain()
     {
+        if (!IsBusy && PathProblem is null)
+            _ = Current?.Settings.LookAgain(GamePath.Trim());
         if (State == InstallState.PatchedElsewhere && !IsBusy && PathProblem is null && File.GetLastWriteTimeUtc(GamePath.Trim()) != _lookedAt)
             CheckReplaced();
     }
@@ -444,6 +493,7 @@ public partial class MainWindowViewModel : ObservableObject
     private void LoadGame(PoeGame game)
     {
         _switchingGame = true;
+        var starts = _patches.Count == 0;
         Game = game;
         _settings.Game = game;
         var saved = _settings.For(game);
@@ -490,8 +540,9 @@ public partial class MainWindowViewModel : ObservableObject
         _switchingGame = false;
         CheckReplaced();
         Installs = [];
-        if (_finder is not null && NeedsFile)
-            InstallSearch = FindInstallAsync(_finder, game, GamePath);
+        ShowSetupFor(game, starts);
+        if (NeedsFile)
+            LookForInstalls(forSetup: false);
     }
 
     public static readonly Phrase SettingsLostText = T("Your settings could not be read, so the defaults are used. The old file was kept.");
@@ -525,15 +576,25 @@ public partial class MainWindowViewModel : ObservableObject
     // Nothing chosen yet, or the file is gone. A path that works is never replaced.
     private bool NeedsFile => GamePath.Trim() is var path && (path.Length == 0 || !File.Exists(path));
 
-    /// <summary>Fills in the game file when one install is found, and offers a choice when there are several.</summary>
-    private async Task FindInstallAsync(GameFinder finder, PoeGame game, string path)
+    /// <summary>
+    /// Fills in the game file when one install is found, and offers a choice when there are several. For a game that
+    /// never had a file, and with <paramref name="forSetup"/>, only the setup shows them.
+    /// </summary>
+    private async Task FindInstallAsync(GameFinder finder, PoeGame game, string path, int search, bool forSetup)
     {
         var found = await finder.FindAsync();
+        _found.AddRange(found.Installs.Except(_found));
+        if (search == _setupSearch)
+            SetupLooks = false;
         _likelyFolder = found.LikelyFolder;
         var installs = found.Installs.Where(i => i.Game == game).ToList();
         LogSearch(found, game, installs.Count);
         // The user may have switched the game or typed a path in the meantime.
         if (IsBusy || game != Game || path != GamePath)
+            return;
+        if (ShowsSetup && search == _setupSearch)
+            ListInSetup(installs);
+        if (forSetup || ShowsSetup || NeverHadFile)
             return;
         if (installs.Count > 1)
             Installs = installs;
@@ -543,9 +604,7 @@ public partial class MainWindowViewModel : ObservableObject
         _fillingIn = true;
         GamePath = installs[0].Path;
         _fillingIn = false;
-        Notice ??= _foundNotice = new Notice(NoticeKind.Success, installs[0].Launcher == "Standalone"
-            ? T($"Found your standalone install of {WrongGameException.ShortName(game)}.")
-            : T($"Found your {installs[0].Launcher} install of {WrongGameException.ShortName(game)}."));
+        Notice ??= _foundNotice = new Notice(NoticeKind.Success, FoundText(installs[0]));
     }
 
     // One log per start, and only when it can explain something: only the newest logs are kept, and those of Apply matter more.
@@ -583,6 +642,9 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if (e.PropertyName == nameof(PatchItemViewModel.IsSelected))
         {
+            // Undo of a preset would take back this change by hand too.
+            if (CanUndoPreset && !_usingPreset)
+                Notice = _beforePreset.Notice;
             OnSelectionChanged();
             SaveSoon();
         }
@@ -594,7 +656,9 @@ public partial class MainWindowViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(SelectedCount));
         OnPropertyChanged(nameof(ApplyText));
+        RefreshPresets();
         RefreshWaiting();
+        OnPropertyChanged(nameof(LeaveErrorText));
         ApplyCommand.NotifyCanExecuteChanged();
     }
 
@@ -682,7 +746,7 @@ public partial class MainWindowViewModel : ObservableObject
         }
 
         // What is wrong with a file matters more than that it was found, or than a result from before a switch of game.
-        bool CanReplaceNotice() => Notice is null || Notice == _foundNotice || Notice == _returnedNotice;
+        bool CanReplaceNotice() => Notice is null || Notice == _foundNotice || Notice == _returnedNotice || Notice == _presetNotice;
     }
 
     internal void ShowReplaced(int count, int stillPatched, ReplacedBy by)
@@ -773,6 +837,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if (_switchingGame)
             return;
+        CloseSetup();
         if (!NeedsFile)
             Installs = [];
         SaveSoon();
@@ -795,13 +860,13 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if (Window is null)
             return;
-        var current = GamePath.Trim();
+        var current = SetupPath.Trim();
         var folder = current.Length > 0 ? Path.GetDirectoryName(current) : null;
         if (await Window.PickGameFileAsync(Directory.Exists(folder) ? folder : _likelyFolder) is { } path)
-            GamePath = path;
+            SetupPath = path;
     }
 
-    private bool CanApply() => CanChoose && SelectedCount > 0 && ApplyProblem is null;
+    private bool CanApply() => CanChoose && !ShowsSetup && SelectedCount > 0 && ApplyProblem is null;
 
     [RelayCommand(CanExecute = nameof(CanApply))]
     private Task ApplyAsync() => ApplyPatchesAsync(Items.Where(i => i.IsSelected).Select(i => i.Patch).ToList());
@@ -1109,15 +1174,13 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     // The rounds of a search need the backup.
-    private bool CanDeleteBackup() => CanChoose && HasBackup;
-
-    private bool CanCheckBackup() => !IsBusy && HasBackup;
+    private bool CanUseBackup() => CanChoose && HasBackup;
 
     public static Phrase DeleteBackupWarning(int files) =>
         T($"Restore original will no longer undo the patches to {Files(files)}. Verify integrity in Steam or PackCheck.exe can still bring the originals back.")
         + " " + T("You will have to verify the game files before you can apply patches again.");
 
-    [RelayCommand(CanExecute = nameof(CanDeleteBackup))]
+    [RelayCommand(CanExecute = nameof(CanUseBackup))]
     private async Task DeleteBackupAsync()
     {
         if (Window is null)
@@ -1153,7 +1216,7 @@ public partial class MainWindowViewModel : ObservableObject
     public void StopCheck() => _checkStop?.Cancel();
 
     /// <summary>Compares every original in the backup with its hash (BC-4).</summary>
-    [RelayCommand(CanExecute = nameof(CanCheckBackup))]
+    [RelayCommand(CanExecute = nameof(CanUseBackup))]
     private async Task CheckBackupAsync()
     {
         using var stop = _checkStop = new CancellationTokenSource();
@@ -1246,7 +1309,7 @@ public partial class MainWindowViewModel : ObservableObject
         + T($"PoeRedux does not delete itself. To finish, delete {exe ?? "PoeRedux.exe"}.");
 
     /// <summary>Restores every patched install, then deletes PoeRedux's own files and closes the app.</summary>
-    [RelayCommand(CanExecute = nameof(IsIdle))]
+    [RelayCommand(CanExecute = nameof(CanChoose))]
     private async Task RemoveFilesAsync()
     {
         if (Window is null)
@@ -1410,6 +1473,7 @@ public partial class MainWindowViewModel : ObservableObject
     private async Task RunAsync(RunLog log, Func<IProgress<PatchProgress>, Task<Notice>> work)
     {
         IsBusy = true;
+        AsksForError = false; // its answer is about the files from before this run
         var game = Game;
         _results.Remove(game);
         Notice = _returnedNotice = null;
