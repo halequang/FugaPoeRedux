@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PoeRedux.ViewModels"
+             x:Class="PoeRedux.Views.SearchBar"
+             x:DataType="vm:MainWindowViewModel">
+  <!-- The search for the patch that breaks the game: what to do now, and the answers. -->
+  <Border Margin="16,0,16,10" Padding="12,10" CornerRadius="8" Background="{StaticResource PanelBrush}">
+    <Grid ColumnDefinitions="*,Auto">
+      <StackPanel Spacing="3" VerticalAlignment="Center" Margin="0,0,16,0">
+        <TextBlock Text="{Binding SearchTitle}" FontWeight="Medium" />
+        <TextBlock Classes="secondary" Text="{Binding SearchText}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" IsEnabled="{Binding IsIdle}">
+        <Button Classes="update" Content="{Binding SearchApplyText}" Command="{Binding SearchApplyCommand}"
+                IsVisible="{Binding SearchApplyText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <Button Content="Problem is there" Command="{Binding ProblemThereCommand}" IsVisible="{Binding SearchAsks}" />
+        <Button Content="Problem is gone" Command="{Binding ProblemGoneCommand}" IsVisible="{Binding SearchAsks}" />
+        <Button Content="Not sure" Command="{Binding NotSureCommand}" IsVisible="{Binding SearchAsks}" />
+        <Button Classes="update" Content="Leave it off" Command="{Binding LeaveOffCommand}" IsVisible="{Binding SearchFound}" />
+        <Button Content="Keep it on" Command="{Binding StopSearchCommand}" IsVisible="{Binding SearchFound}" />
+        <Button Content="Stop" Command="{Binding StopSearchCommand}" IsVisible="{Binding !SearchFound}"
+                ToolTip.Tip="Ends the search. Your choices stay." />
+      </StackPanel>
+    </Grid>
+  </Border>
+</UserControl>

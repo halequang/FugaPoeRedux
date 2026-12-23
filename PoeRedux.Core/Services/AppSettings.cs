@@ -143,6 +143,9 @@ public sealed class GameSettings
     /// <summary>What the last successful Apply put into the game, or null when nothing is known, as after an update of the app.</summary>
     public AppliedState? Applied { get; set; }
 
+    /// <summary>The running search for the patch that breaks the game, or null.</summary>
+    public PatchSearch? Search { get; set; }
+
     /// <summary>Which choices of a patch the game had, per patch id, as <see cref="ChoiceMemory"/> wrote them.</summary>
     private readonly Dictionary<string, JsonObject> _memories = new(StringComparer.Ordinal);
 
@@ -190,6 +193,8 @@ public sealed class GameSettings
             json["found"] = ById(_memories);
         if (Applied is not null)
             json["applied"] = Applied.ToJson();
+        if (Search is not null)
+            json["search"] = Search.ToJson();
         return json;
 
         static JsonObject ById(Dictionary<string, JsonObject> values)
@@ -211,6 +216,7 @@ public sealed class GameSettings
         Read(settings.PatchSettings, json["patches"]);
         Read(settings._memories, json["found"]);
         settings.Applied = AppliedState.FromJson(json["applied"]);
+        settings.Search = PatchSearch.FromJson(json["search"]);
         return settings;
 
         static void Read(Dictionary<string, JsonObject> values, JsonNode? node)

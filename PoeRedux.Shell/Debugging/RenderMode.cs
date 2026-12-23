@@ -300,6 +300,35 @@ internal static class RenderMode
                             Save(window, Path.Combine(outDir, $"{game}-missing-{width}x{height}.png"));
                             vm.MissingFiles = 0;
                             continue;
+                        case "@find":
+                            async Task Draw(string name)
+                            {
+                                await Task.Delay(500);
+                                Save(window, Path.Combine(outDir, $"{game}-find-{name}-{width}x{height}.png"));
+                            }
+                            foreach (var row in vm.Groups.SelectMany(g => g.Items))
+                                row.IsSelected = true;
+                            vm.PatchedFiles = 50732;
+                            await Draw("offer");
+                            var everyId = vm.Groups.SelectMany(g => g.Items).Select(i => i.Id).ToList();
+                            var hunt = PatchSearch.Start(path.Length > 0 ? path : "Content.ggpk", everyId);
+                            vm.ShowSearch(hunt);
+                            await Draw("first");
+                            while (hunt.Step != SearchStep.Found)
+                            {
+                                hunt.Applied(everyId, null);
+                                if (hunt.Step is SearchStep.Half or SearchStep.Others)
+                                {
+                                    vm.ShowSearch(hunt);
+                                    await Draw(hunt.Step.ToString().ToLowerInvariant());
+                                }
+                                hunt.Answer(hunt.Step == SearchStep.Again || hunt.Testing.Contains("camera"));
+                            }
+                            vm.ShowSearch(hunt);
+                            await Draw("found");
+                            vm.ShowSearch(null);
+                            vm.PatchedFiles = 0;
+                            continue;
                         case "@installs":
                             vm.Installs =
                             [

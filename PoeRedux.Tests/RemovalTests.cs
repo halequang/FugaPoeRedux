@@ -200,6 +200,28 @@ public class RemovalTests
     }
 
     [Fact]
+    public async Task Restoring_ends_a_search_for_the_bad_patch() // FB-8
+    {
+        using var game = new TestGame(Files());
+        UseAppFolder();
+        game.Apply(Append("1", A));
+        await Open(game);
+        var settings = AppSettings.Load();
+        settings.For(PoeGame.PoE1).Search = PatchSearch.Start(game.IndexPath, ["camera"]);
+        settings.Save();
+        var player = new Player(true, false);
+        var window = new MainWindowViewModel(checkForUpdate: false, checkOodle: () => null) { Window = player };
+        await window.InstallCheck;
+        Assert.True(window.IsSearching);
+
+        await window.RemoveFilesCommand.ExecuteAsync(null);
+
+        Assert.Equal("a", game.ReadText(A));
+        Assert.False(window.IsSearching);
+        Assert.Null(AppSettings.Load().For(PoeGame.PoE1).Search);
+    }
+
+    [Fact]
     public void Nothing_is_deleted_while_a_game_is_patched() // LC-3
     {
         using var game = new TestGame(Files());
