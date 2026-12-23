@@ -9,7 +9,7 @@ On 2026-12-23 at 18:23 the prototype in `artifacts/ui-ux-prototype.html` was red
 | Zoom slider and a small picture | New: `zoom-preview` |
 | Bars for "Clarity" and "FPS" on each preset | New, in another form: `preset-summary` |
 | Search and All / Enabled / Disabled above the patches | New: `patch-filter` |
-| New colors, pixel gamepad as the mark | `gold-style`. The mark waits for the owner's word on the name |
+| New colors, pixel gamepad as the mark | `gold-style` |
 | Tags on the game cards, such as "Full Minimap" | `first-setup`, without "FPS Boost" |
 | Progress line in the status bar | The app has one. `cancel-apply` adds Cancel |
 | Messages that pop up and vanish after 3 seconds | Left out: a player who looks at the game misses them, and results already stay in the status bar (`full-result`). The Copy button of the report already says "Copied" |
@@ -97,5 +97,5 @@ On 2026-12-23 at 18:23 the prototype in `artifacts/ui-ux-prototype.html` was red
 
 ## Decisions
 
-1. **Agreed** on 2026-12-23: the colors, the mark, the summaries and the corrected sketch are in the approved [prototype](../design/ui-ux-prototype.html), with the rules and texts of the approved design. The one in `artifacts` is not in git and is not used. The name itself is still open.
+1. **Agreed** on 2026-12-23: the colors, the mark, the summaries and the corrected sketch are in the approved [prototype](../design/ui-ux-prototype.html), with the rules and texts of the approved design. The one in `artifacts` is not in git and is not used. The owner also agreed to the name FunGaming VN with its mark, and to the six patches of Balanced, so `gold-style` and `quick-presets` wait for no decision.
 2. **Open:** `patch-filter`. Build it, or wait until someone asks? Recommended: wait.
