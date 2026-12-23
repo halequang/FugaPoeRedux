@@ -55,7 +55,7 @@ Nothing.
 - `gone-choices` with a real update: apply, let the game update, apply again. Also whether Apply takes noticeably longer: it now looks into the kept folders and at the keys of all stat descriptions.
 - `one-window` with the release exe: start it twice, also during an Apply on a copy of a game. The run must go on.
 - Hide of the Vendigo in PoE 1: drop it with Unique Items on. Its model must look right, and its name and icon must show.
-- `one-bad-patch` on a copy of a real install: Apply, Apply again and Restore, with a patch that fails.
+- `one-bad-patch` on PoE 2 and on a real `Content.ggpk`. On PoE 1 from Steam it was tried on a partial copy.
 - `delirium-own-switch` in a game: with only Effects on, enter a Delirium mirror. The fog must be there. With Delirium on too, it must be gone.
 - `security-block` with a real security program. The tests deny access with file permissions.
 - `keep-together` in a game: keep a boss folder in Effects with the box on, then look at the boss. The count of particles in the built-in folders is done for PoE 2 and open for PoE 1.

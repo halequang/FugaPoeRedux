@@ -586,12 +586,12 @@
         "PoeRedux.Core/Patches/Infrastructure/PatchPlan.cs",
         "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
       ],
-      "status": "unverified",
+      "status": "passing",
       "priority": "next",
       "source": "Gap analysis 2026-12-22, confirmed by a run",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for OB-1 to OB-5 with a patch that fails at each step. OB-6 in the window.",
-      "evidence": "2026-12-23, Windows 11 with the real Oodle: OneBadPatchTests for OB-1 to OB-6 on a generated _.index.bin and Content.ggpk, with ./init.sh. Not done: Apply, Apply again and Restore on a copy of a real install."
+      "evidence": "2026-12-23, Windows 11 with the real Oodle: OneBadPatchTests for OB-1 to OB-6 on a generated _.index.bin and Content.ggpk, with ./init.sh. Then on a copy of the index and the 94 bundles that the patches use, from PoE 1 on Steam: 16 patches, 69,234 files. Unique Items failed early (an icon the game does not have) and Effects was made to fail after planning. Each time only that patch was missing, the files were the same as with it off, applying again wrote nothing, and Restore gave every original back. The game was not started with it."
     },
     {
       "id": "partial-result",
