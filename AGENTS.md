@@ -70,7 +70,7 @@ Build:
 1. Add the class in `PoeRedux.Core/Patches` and register it in `PatchCatalog`, only for games that have its files.
 2. Add its id to `Columns` in `PatchItemViewModel.cs` and to `PatchNotes.cs`.
 3. If it has options and is not a `SwitchPatch` or `FolderSweepPatch`, add a view model to `SettingsViewModel.For` and a view.
-4. Add it to the README table and `feature_list.json`.
+4. Add it to the README table, `feature_list.json` and a round of [play-check.md](docs/harness/play-check.md).
 
 `scripts/check.cs` fails when step 2 or 4 is missing.
 
@@ -78,4 +78,4 @@ Build:
 
 Match the code around you: short comments that give the reason, XML docs on public types, `StringComparison.Ordinal` for game text. `dotnet format` already reports whitespace in `UniqueItems.cs` and `GitHubUpdateChecker.cs`; do not mix that cleanup into other changes.
 
-What to build next, and why, is in [docs/product/roadmap.md](docs/product/roadmap.md) and [docs/product/requirements.md](docs/product/requirements.md). Quality grades are in [docs/harness/quality-document.md](docs/harness/quality-document.md). Reviews follow [docs/harness/evaluator-rubric.md](docs/harness/evaluator-rubric.md).
+What to build next, and why, is in [docs/product/roadmap.md](docs/product/roadmap.md) and [docs/product/requirements.md](docs/product/requirements.md). The session that tests the patches in the game is in [docs/harness/play-check.md](docs/harness/play-check.md). Quality grades are in [docs/harness/quality-document.md](docs/harness/quality-document.md). Reviews follow [docs/harness/evaluator-rubric.md](docs/harness/evaluator-rubric.md).
