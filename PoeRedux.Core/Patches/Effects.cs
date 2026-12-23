@@ -30,7 +30,7 @@ public class Effects(PoeGame game = PoeGame.PoE1) : FolderSweepPatch
     public override string Description => "No skill, buff and monster effects";
     public override string Root => "metadata";
     public override IReadOnlyList<string> Extensions { get; } = [".epk", ".ao"];
-    public override IReadOnlyList<string> Excluded { get; } = [Mtx.Folder];
+    public override IReadOnlyList<string> Excluded { get; } = [Mtx.Folder, .. Delirium.Files];
     public override string? PartnerId => "particles";
 
     /// <summary>metadata/particles holds only the files of Particles.</summary>

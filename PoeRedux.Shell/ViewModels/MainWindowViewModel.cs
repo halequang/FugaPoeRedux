@@ -176,11 +176,14 @@ public partial class MainWindowViewModel : ObservableObject
 
     /// <summary>Why no game file can be opened on this PC, or null when it can. Apply and Restore are off until then.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(PathProblem), nameof(ApplyProblem), nameof(NeedsRuntime))]
+    [NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(PathProblem), nameof(ApplyProblem), nameof(NeedsRuntime), nameof(CanRetryOodle))]
     [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand))]
     public partial OodleProblem? OodleProblem { get; set; }
 
     public bool NeedsRuntime => OodleProblem is { NeedsRuntime: true };
+
+    /// <summary>Whether the user can solve it while the app is open.</summary>
+    public bool CanRetryOodle => OodleProblem is { NeedsRuntime: true } or { Denied: true };
 
     private void CheckOodle()
     {
@@ -189,13 +192,14 @@ public partial class MainWindowViewModel : ObservableObject
             return;
         using var log = RunLog.Start("start", _settings.Game.ToString());
         log.Line(OodleProblem.Text);
+        log.Line("looked for oo2core.dll in: " + OodleCheck.Folders);
         log.Line("error: " + OodleProblem.Error);
     }
 
     [RelayCommand]
     private void OpenRuntimePage() => Window?.Open(OodleCheck.RuntimePage);
 
-    /// <summary>Checks again, for a user who installed the runtime while the app was open.</summary>
+    /// <summary>Checks again, for a user who installed the runtime or allowed the file while the app was open.</summary>
     [RelayCommand]
     private void RetryOodle()
     {
@@ -205,6 +209,8 @@ public partial class MainWindowViewModel : ObservableObject
             // The same text again would look as if the button did nothing.
             if (problem.NeedsRuntime)
                 OodleProblem = problem with { Text = "The Visual C++ runtime is still missing. Install the X64 version." };
+            else if (problem.Denied)
+                OodleProblem = problem with { Text = "Still blocked. " + problem.Text };
             return;
         }
         LoadCurrentSettings();
@@ -745,7 +751,7 @@ public partial class MainWindowViewModel : ObservableObject
             await _replacedCheck; // it has the game file open
             Notice = await work(progress);
         }
-        catch (InvalidOperationException e) when (e is LostBackupException or DamagedBackupException or DamagedGameException or WrongGameException or PatchedElsewhereException)
+        catch (InvalidOperationException e) when (e is LostBackupException or OtherPathException or DamagedBackupException or DamagedGameException or WrongGameException or PatchedElsewhereException)
         {
             log.Line("error: " + e.Message);
             if (e is DamagedGameException damaged)
@@ -758,8 +764,8 @@ public partial class MainWindowViewModel : ObservableObject
         }
         catch (Exception e)
         {
-            log.Line("error: " + e);
-            Notice = new Notice(NoticeKind.Error, $"Error: {e.Message} Close the game and retry.");
+            log.Line($"error: 0x{e.HResult:X8} {e}");
+            Notice = ErrorNotice(e, GamePath.Trim());
         }
         finally
         {
@@ -768,6 +774,10 @@ public partial class MainWindowViewModel : ObservableObject
             RefreshBackup();
         }
     }
+
+    /// <summary>The status bar line for an error: the next step, or for an unknown cause what failed. The log has the error itself.</summary>
+    public static Notice ErrorNotice(Exception error, string gamePath) => new(NoticeKind.Error,
+        ErrorAdvice.For(error, gamePath) ?? $"Error: {error.Message.TrimEnd().TrimEnd('.')}. The log has the details.");
 
     private void ShowProgress(PatchProgress p)
     {

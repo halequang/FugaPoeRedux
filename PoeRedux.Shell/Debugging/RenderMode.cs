@@ -72,7 +72,7 @@ internal static class RenderMode
                             break;
                         case "@error":
                             vm.PatchedFiles = 0;
-                            vm.Notice = new Notice(NoticeKind.Error, "Error: The process cannot access the file because it is being used by another process. Close the game and retry.");
+                            vm.Notice = new Notice(NoticeKind.Error, ErrorAdvice.NoRight);
                             break;
                         case "@elsewhere":
                             vm.Notice = null;
@@ -100,6 +100,9 @@ internal static class RenderMode
                             await Task.Delay(500);
                             Save(window, Path.Combine(outDir, $"{game}-kept-wrong-list-{width}x{height}.png"));
                             continue;
+                        case "@blocked":
+                            vm.OodleProblem = new OodleProblem(ErrorAdvice.MayBeBlocked("oo2core.dll"), false, new DllNotFoundException(), Denied: true);
+                            break;
                         case "@busy":
                             vm.Notice = null;
                             vm.IsBusy = true;

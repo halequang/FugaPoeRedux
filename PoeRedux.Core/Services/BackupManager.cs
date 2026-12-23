@@ -53,6 +53,9 @@ public sealed class BackupEntry
 /// <summary>The game holds patched files whose originals are gone, so nothing can be patched before they are replaced.</summary>
 public sealed class LostBackupException(string message) : InvalidOperationException(message);
 
+/// <summary>The game was patched under another path, and the backup belongs to that one. Nothing was written.</summary>
+public sealed class OtherPathException(string message) : InvalidOperationException(message);
+
 /// <summary>Originals in the backup are damaged, so nothing was patched. Restore puts the others back.</summary>
 public sealed class DamagedBackupException(int files) : InvalidOperationException(
     (files == 1 ? "1 original in the backup is damaged." : $"{files:N0} originals in the backup are damaged.")
@@ -189,7 +192,7 @@ public sealed class BackupStore
             if (held.Count > 0 && held.TrueForAll(s => s.LostCount > 0))
                 throw new LostBackupException("This game holds patched files that have no backup. Verify the game files in your launcher, then apply again.");
             if (held.Count > 0)
-                throw new InvalidOperationException(PatchedAs(held.Find(s => !IsUnclaimed(s))?.Install ?? held[0].Install));
+                throw new OtherPathException(PatchedAs(held.Find(s => !IsUnclaimed(s))?.Install ?? held[0].Install));
         }
 
         var folder = BackupDirectory;
@@ -255,7 +258,7 @@ public sealed class BackupStore
         }
         // A copy of an install of this account, from before that was patched again.
         if (InstallMark.Read(index)?.Backup is { } id && id != Id && ReadAll(Game, out _).Find(s => s.Id == id) is { Install: { } install })
-            throw new InvalidOperationException(PatchedAs(install));
+            throw new OtherPathException(PatchedAs(install));
     }
 
     private static string PatchedAs(string? install) =>
