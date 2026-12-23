@@ -48,6 +48,9 @@ public abstract partial class SettingsViewModel : ObservableObject
     /// <summary>Reads every value back from the patch after it changed outside this view model.</summary>
     public abstract void Reload();
 
+    /// <summary>Called after an Apply, which may have found that some choices are no longer in the game.</summary>
+    public virtual void ShowGone() { }
+
     /// <summary>Loads game data when the panel opens or the game file changes.</summary>
     public virtual Task LoadAsync(string? path) => Task.CompletedTask;
 
@@ -249,11 +252,11 @@ public sealed partial class KeptFolderViewModel(string folder, FoldersViewModel 
     [ObservableProperty]
     public partial bool IsKept { get; set; }
 
-    /// <summary>What the other patch does with this folder, when the player should know.</summary>
+    /// <summary>What the player should know: the folder is gone, or what the other patch does with it.</summary>
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasNote))]
     public partial string? Note { get; set; }
 
-    /// <summary>The button next to the note.</summary>
+    /// <summary>The button next to the note, or null for none.</summary>
     [ObservableProperty]
     public partial string? NoteAction { get; set; }
 
@@ -360,6 +363,25 @@ public sealed partial class FoldersViewModel : SettingsViewModel
         NotifyChanged();
     }
 
+    /// <summary>How many kept folders the game no longer has, or null when none.</summary>
+    public string? GoneText => GoneFolders.Count() switch
+    {
+        0 => null,
+        1 => "1 kept folder is no longer in the game",
+        var count => $"{count} kept folders are no longer in the game",
+    };
+
+    private IEnumerable<string> GoneFolders => Patch.Kept.Where(Patch.Memory.IsGone);
+
+    [RelayCommand]
+    private void RemoveGone()
+    {
+        foreach (var folder in GoneFolders.ToList())
+            Remove(folder);
+    }
+
+    public override void ShowGone() => Refresh();
+
     public override void Close()
     {
         _removed.Clear();
@@ -376,24 +398,36 @@ public sealed partial class FoldersViewModel : SettingsViewModel
     private void Refresh()
     {
         _removed.RemoveWhere(f => Patch.Kept.Contains(f) || _other?.Patch.Kept.Contains(f) != true);
-        var folders = Patch.Kept.Concat(_removed).Order(StringComparer.Ordinal).ToList();
+        // Folders that are gone come first: they need a decision.
+        var folders = Patch.Kept.Concat(_removed).OrderByDescending(IsGone).ThenBy(f => f, StringComparer.Ordinal).ToList();
+        var shown = folders.ToHashSet(StringComparer.Ordinal);
+        for (var i = Kept.Count - 1; i >= 0; i--)
+        {
+            if (!shown.Contains(Kept[i].Folder))
+                Kept.RemoveAt(i);
+        }
         for (var i = 0; i < folders.Count; i++)
         {
-            while (i < Kept.Count && string.CompareOrdinal(Kept[i].Folder, folders[i]) < 0)
-                Kept.RemoveAt(i);
             if (i == Kept.Count || Kept[i].Folder != folders[i])
-                Kept.Insert(i, new KeptFolderViewModel(folders[i], this));
+            {
+                if (Kept.FirstOrDefault(k => k.Folder == folders[i]) is { } row)
+                    Kept.Move(Kept.IndexOf(row), i);
+                else
+                    Kept.Insert(i, new KeptFolderViewModel(folders[i], this));
+            }
             Describe(Kept[i]);
         }
-        while (Kept.Count > folders.Count)
-            Kept.RemoveAt(Kept.Count - 1);
         OnPropertyChanged(nameof(KeptCount));
+        OnPropertyChanged(nameof(GoneText));
     }
+
+    private bool IsGone(string folder) => Patch.Kept.Contains(folder) && Patch.Memory.IsGone(folder);
 
     private void Describe(KeptFolderViewModel row)
     {
         row.IsKept = Patch.Kept.Contains(row.Folder);
-        (row.Note, row.NoteAction) = _other is null ? (null, null)
+        (row.Note, row.NoteAction) = IsGone(row.Folder) ? ("No longer in the game.", null)
+            : _other is null ? (null, null)
             : !row.IsKept ? ($"Still kept in {_other.Name}.", $"Also stop in {_other.Name}")
             : HiddenByOther(row.Folder) ? ($"{_other.Name} still hides its {_other.Name.ToLowerInvariant()}.", $"Keep in {_other.Name}")
             : (null, null);

@@ -11,7 +11,7 @@ namespace PoeRedux.Patches;
 /// configurable, that wider match kept a few more dangerous effects visible (maven_orb under maven, evil_red
 /// under evil), so it stays.
 /// </summary>
-public abstract class FolderSweepPatch : IPatch, IPatchSettings
+public abstract class FolderSweepPatch : IPatch, IPatchSettings, IGameChoices
 {
     public abstract string Id { get; }
     public abstract string Name { get; }
@@ -45,9 +45,16 @@ public abstract class FolderSweepPatch : IPatch, IPatchSettings
 
     public void Collect(DirectoryNode root, PatchPlan plan)
     {
-        if (GameTree.FindDirectory(root, Root) is { } dir)
-            Sweep(dir, Root, [.. Kept, .. Excluded], plan);
+        Search = null;
+        if (GameTree.FindDirectory(root, Root) is not { } dir)
+            return;
+        Search = new ChoiceSearch(Kept);
+        Sweep(dir, Root, [.. Kept, .. Excluded], plan);
     }
+
+    public ChoiceSearch? Search { get; private set; }
+    public ChoiceMemory Memory { get; } = new();
+    public bool IsDefaultChoice(string choice) => DefaultKept.Contains(choice);
 
     // Every file type that a patch of this kind changes.
     private static readonly string[] EffectTypes = [".pet", ".trl", ".epk", ".ao"];
@@ -79,12 +86,35 @@ public abstract class FolderSweepPatch : IPatch, IPatchSettings
             {
                 nodePath = path + "/" + node.Name;
                 if (Array.Exists(skip, s => nodePath.StartsWith(s, StringComparison.Ordinal)))
+                {
+                    LookFor([.. Search!.Chosen], node, nodePath);
                     continue;
+                }
             }
             if (file is not null)
                 plan.Add(file, TransformFor(file));
             else if (node is DirectoryNode child)
                 Sweep(child, nodePath, skip.Length == 0 ? skip : Below(nodePath + "/", skip), plan);
+        }
+    }
+
+    // Finds the kept entries that match a file in a skipped folder. Stops as soon as each entry that can match has one.
+    private void LookFor(string[] kept, ITreeNode node, string path)
+    {
+        var inside = path + "/";
+        kept = Array.FindAll(kept, k => !Search!.Found(k)
+            && (path.StartsWith(k, StringComparison.Ordinal) || (node is DirectoryNode && k.StartsWith(inside, StringComparison.Ordinal))));
+        if (kept.Length == 0)
+            return;
+        if (node is DirectoryNode dir)
+        {
+            foreach (var child in dir.Children)
+                LookFor(kept, child, inside + child.Name);
+        }
+        else if (node is FileNode file && GameTree.HasExtension(file, Extensions))
+        {
+            foreach (var entry in kept)
+                Search!.Add(entry);
         }
     }
 

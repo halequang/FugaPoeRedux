@@ -27,6 +27,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `unknown-bytes`: bytes in PoE Redux's bundles that it did not write are damage, not a game update (`PatchRunner.Decide`). Apply stops; Restore puts the originals back and keeps the backup, and `BackupStore.IsDone` ends that.
 - App code, `keep-together`: Effects and Particles offer to keep a folder in both lists, and a row says when the other patch still hides half of it (`FoldersViewModel.Pair`, `FolderSweepPatch.PartnerId`). The `--render` id `@kept` draws it. Merged into the local `main`, not pushed.
 - App code, `delirium-own-switch`: only the Delirium patch changes its fog files (`Delirium.Files`, in `Excluded` of Effects and Particles). On branch `feature/delirium-own-switch`, pushed to the fork and not merged.
+- App code, `gone-choices`: Apply says when a kept folder or a colored line that was in the game is gone (`ChoiceMemory`, `IGameChoices`, `PatchPlan.Look`), and the panels show them first. The `--render` id `@gone` draws it. On branch `feature/gone-choices`, which builds on `feature/delirium-own-switch`.
 - Everything before that is committed and pushed on branch `feature/backup-per-install`.
 
 ## In progress
@@ -39,6 +40,7 @@ Nothing.
 
 ## Not checked
 
+- `gone-choices` with a real update: apply, let the game update, apply again. Also whether Apply takes noticeably longer: it now looks into the kept folders and at the keys of all stat descriptions.
 - `delirium-own-switch` in a game: with only Effects on, enter a Delirium mirror. The fog must be there. With Delirium on too, it must be gone.
 - `keep-together` in a game: keep a boss folder in Effects with the box on, then look at the boss. The count of particles in the built-in folders is done for PoE 2 and open for PoE 1.
 - `unknown-bytes` with a real index. In the tests the real Oodle did not open a half-written index file, so the test builds one that opens.

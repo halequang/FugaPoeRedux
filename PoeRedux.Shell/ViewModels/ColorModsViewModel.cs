@@ -103,6 +103,15 @@ public sealed partial class ModLineViewModel : ObservableObject
     }
 }
 
+/// <summary>A colored line that the game no longer has. Its text is gone with it, so its key stands for it.</summary>
+public sealed partial class GoneLineViewModel(string key, ColorModsViewModel owner)
+{
+    public string Key => key;
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void Remove() => owner.RemoveGoneLines([key]);
+}
+
 public sealed class ModCategoryViewModel(string title, IReadOnlyList<ModLineViewModel> lines)
 {
     /// <summary>Set in capitals, as section headings are.</summary>
@@ -194,12 +203,37 @@ public sealed partial class ColorModsViewModel : SettingsViewModel
         }
     }
 
+    /// <summary>Colored lines that an Apply no longer found, unless the list has them again.</summary>
+    public IReadOnlyList<GoneLineViewModel> GoneLines =>
+        [.. Patch.GoneLines.Except(Lines.Select(l => l.Key), StringComparer.Ordinal).Select(k => new GoneLineViewModel(k, this))];
+
+    public bool HasGoneLines => GoneLines.Count > 0;
+
+    public override void ShowGone()
+    {
+        OnPropertyChanged(nameof(GoneLines));
+        OnPropertyChanged(nameof(HasGoneLines));
+    }
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void RemoveAllGone() => RemoveGoneLines(GoneLines.Select(l => l.Key));
+
+    internal void RemoveGoneLines(IEnumerable<string> keys)
+    {
+        foreach (var key in keys)
+            Patch.Remove(key);
+        ShowGone();
+        OnPropertyChanged(nameof(ColoredLines));
+        NotifyChanged();
+    }
+
     private void SetLines(IReadOnlyList<ModLineViewModel> lines)
     {
         Lines = lines;
         SelectedLine = null;
         OnPropertyChanged(nameof(Lines));
         OnPropertyChanged(nameof(ColoredLines));
+        ShowGone();
         Rebuild();
         NotifyChanged();
     }
@@ -266,6 +300,7 @@ public sealed partial class ColorModsViewModel : SettingsViewModel
         foreach (var line in Lines)
             line.Refresh();
         OnPropertyChanged(nameof(ColoredLines));
+        ShowGone();
         Rebuild();
     }
 }
