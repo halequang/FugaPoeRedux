@@ -143,18 +143,15 @@ public class Minimap : IPatch, IPatchSettings, IPatchParts
         return settings;
     }
 
-    public void LoadSettings(JsonObject settings)
+    public void LoadSettings(JsonObject settings, Action<string>? ignored = null)
     {
         ResetSettings();
-        BoundaryOpacity = ReadFraction(settings, "boundaryOpacity") ?? BoundaryOpacity;
-        if (settings["boundaryColor"] is JsonValue b && b.TryGetValue<string>(out var bHex) && Rgb.TryParse(bHex, out var bRgb))
-            BoundaryColor = bRgb;
-        WalkableOpacity = ReadFraction(settings, "walkableOpacity") ?? WalkableOpacity;
-        EdgeOpacity = ReadFraction(settings, "edgeOpacity") ?? EdgeOpacity;
-        if (settings["walkableColor"] is JsonValue w && w.TryGetValue<string>(out var wHex) && Rgb.TryParse(wHex, out var wRgb))
-            WalkableColor = wRgb;
-        if (settings["edgeColor"] is JsonValue e && e.TryGetValue<string>(out var eHex) && Rgb.TryParse(eHex, out var eRgb))
-            EdgeColor = eRgb;
+        BoundaryOpacity = ReadFraction(settings, "boundaryOpacity", ignored) ?? BoundaryOpacity;
+        BoundaryColor = ReadColor(settings, "boundaryColor", ignored) ?? BoundaryColor;
+        WalkableOpacity = ReadFraction(settings, "walkableOpacity", ignored) ?? WalkableOpacity;
+        EdgeOpacity = ReadFraction(settings, "edgeOpacity", ignored) ?? EdgeOpacity;
+        WalkableColor = ReadColor(settings, "walkableColor", ignored) ?? WalkableColor;
+        EdgeColor = ReadColor(settings, "edgeColor", ignored) ?? EdgeColor;
     }
 
     public void ResetSettings()
@@ -167,6 +164,9 @@ public class Minimap : IPatch, IPatchSettings, IPatchParts
         EdgeOpacity = DefaultEdgeOpacity;
     }
 
-    private static double? ReadFraction(JsonObject settings, string name) =>
-        settings[name] is JsonValue v && v.TryGetValue<double>(out var d) && d is >= 0 and <= 1 ? d : null;
+    private static double? ReadFraction(JsonObject settings, string name, Action<string>? ignored) =>
+        SavedValue.Read<double>(settings[name], name, ignored, out var d, d => d is >= 0 and <= 1) ? d : null;
+
+    private static Rgb? ReadColor(JsonObject settings, string name, Action<string>? ignored) =>
+        SavedValue.Read<string>(settings[name], name, ignored, out var hex, h => Rgb.TryParse(h, out _)) && Rgb.TryParse(hex, out var rgb) ? rgb : null;
 }
