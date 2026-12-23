@@ -2375,7 +2375,8 @@ Seven features that turn the [design](../design/ui-ux-design.md) of 2026-12-23 i
 - Shadows or Delirium alone is the level Custom, so the line of MO-2 then names it. With the level Clearer it does not, because the card shows both.
 - The names of BM-1 and the warnings of BM-6 are two lines. BM-6 covers folders, lines and unique items that are gone, a patch with nothing chosen, and what Effects and Particles say about each other.
 - Undo after a level is that of the presets. As there, it is not offered when the status bar shows something that the player has to act on.
-- The presets stay in one row above the cards. Their summaries are `preset-summary`.
+- The presets stay in one row above the cards. Their summaries came with `preset-summary`.
+- The switch between the modes is hidden during the setup, where a click would change nothing that can be seen.
 - The slider and the sketch follow `zoom-preview`, except ZP-5, which needs `zoom-limit`. Nobody has compared the sketch with the game yet, so that feature stays open.
 
 ### `first-setup`: the game, then its file

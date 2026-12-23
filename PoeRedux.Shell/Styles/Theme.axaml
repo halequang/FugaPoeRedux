@@ -259,14 +259,18 @@
   <Style Selector="RadioButton.segment">
     <Setter Property="Template">
       <ControlTemplate>
-        <Border Name="Segment" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" Padding="10,0" Height="26" CornerRadius="5">
-          <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center"
+        <Border Name="Segment" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" Padding="10,0" CornerRadius="5">
+          <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"
                             Foreground="{TemplateBinding Foreground}" />
         </Border>
       </ControlTemplate>
     </Setter>
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="Foreground" Value="{StaticResource SecondaryTextBrush}" />
     <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="RadioButton.segment /template/ Border#Segment">
+    <Setter Property="Height" Value="26" />
   </Style>
   <Style Selector="RadioButton.segment:pointerover">
     <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
@@ -282,6 +286,18 @@
   </Style>
   <Style Selector="RadioButton.segment:focus-visible /template/ Border#Segment">
     <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+  </Style>
+
+  <!-- A segment with two more lines, as wide as its place. -->
+  <Style Selector="RadioButton.preset">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="RadioButton.preset /template/ Border#Segment">
+    <Setter Property="Height" Value="34" />
+  </Style>
+  <Style Selector="RadioButton.preset TextBlock.warning">
+    <Setter Property="Foreground" Value="{StaticResource WarningBrush}" />
   </Style>
 
   <!-- A patch tile: clicking it shows its settings on the right; its switch decides whether Apply uses it. -->
