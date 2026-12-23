@@ -61,7 +61,8 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `why-off`: `ApplyTip`, `RestoreTip` and `DeleteTip` in `MainWindowViewModel` give the first reason a button is off; `OnPropertyChanged` raises them on every change. The buttons use `ToolTip.ShowOnDisabled` and `AutomationProperties.HelpText`.
 - App code, `problem-report`: "Copy report" shows a text for an issue (`ProblemReport`, `RunLog.ForReport`, `ReportDialog`). The `--render` id `@report` draws it.
 - App code, `plain-notes`: `PatchNotes.For` returns a `PatchNote(Plain, Details)`; a loss in a plain text needs a source in a comment above it (`PlainNotesTests`). The details open with the `ToggleButton.details` style in `Theme.axaml`.
-- App code, `named-file`, on branch `feature/named-file`: "Problem in the game?" first asks for the game's error (`GameError`, `MainWindowViewModel.GameError.cs`, the first bar in `SearchBar`). Each Apply saves which patches changed each file in `poeN.patched-by.json` (`BackupStore.SavePatches`, `PatchesOf`). The `--render` id `@gameerror` draws it. `quiet-status` moves the button that opens it.
+- App code, `named-file`: "Problem in the game?" first asks for the game's error (`GameError`, `MainWindowViewModel.GameError.cs`, the first bar in `SearchBar`). Each Apply saves which patches changed each file in `poeN.patched-by.json` (`BackupStore.SavePatches`, `PatchesOf`). The `--render` id `@gameerror` draws it. `quiet-status` moves the button that opens it.
+- App code, `settings-recovery`: damaged settings are told once per start (`MainWindowViewModel.TellSettingsLoss`), and a log named `settings` lists values that are not valid. New options must be read with `SavedValue`, so that the log names them. A game file that the search fills in no longer counts as a change by the player, so it does not replace a settings file that could not be read. The `--render` id `@settings` draws the notice.
 
 - App code, `two-languages`: every text of the window is a `Phrase` (`T(...)`, `{l:T ...}`), and `Vietnamese.cs` has the Vietnamese. `MainWindowViewModel.Language.cs` changes it. The program's culture stays en-US. `POEREDUX_RENDER_LANGUAGE=vi` draws the `--render` states in Vietnamese, and `@language` changes it in the open window.
 
@@ -116,6 +117,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - The release exe was built but not started: that needs Windows.
 - `init.sh` and `cleanup.sh` were run on macOS only, not in Git Bash or on Linux.
 - `save-choices` with the real app: end it in the Task Manager 3 seconds after a change. Use a copy of `%LOCALAPPDATA%\PoeRedux`, never the real one.
+- `settings-recovery` in the release exe: damage a copy of `settings.json`, start the app, and read the notice and the log. Never use the real folder.
 - `undo-reset`: the Undo reset state was not drawn by `--render` or clicked in a real window.
 - `trusted-download`: `release.yml` with a tag in a test repository, and what SmartScreen really shows.
 - `apply-preflight` with the real game running, for `_.index.bin` and `Content.ggpk`: does the game hold its file so that the first check fires?

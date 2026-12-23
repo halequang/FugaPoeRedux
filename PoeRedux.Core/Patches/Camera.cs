@@ -65,10 +65,10 @@ public class Camera : IPatch, IPatchSettings
     public JsonObject? SaveSettings() =>
         ZoomLevel == DefaultZoom ? null : new JsonObject { ["zoom"] = ZoomLevel };
 
-    public void LoadSettings(JsonObject settings)
+    public void LoadSettings(JsonObject settings, Action<string>? ignored = null)
     {
         ResetSettings();
-        if (settings["zoom"] is JsonValue v && v.TryGetValue<double>(out var zoom) && double.IsFinite(zoom))
+        if (SavedValue.Read<double>(settings["zoom"], "zoom", ignored, out var zoom, double.IsFinite))
             ZoomLevel = zoom;
     }
 
