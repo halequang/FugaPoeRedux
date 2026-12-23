@@ -1070,6 +1070,37 @@
       "spec": "docs/product/requirements.md",
       "verify": "Tests for UP-2 to UP-6, with all and with half of the files replaced.",
       "evidence": null
+    },
+    {
+      "id": "unknown-bytes",
+      "area": "core",
+      "name": "Keep the backup when the game is damaged",
+      "files": [
+        "PoeRedux.Core/Services/PatchRunner.cs",
+        "PoeRedux.Core/Services/BackupManager.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for UB-1 to UB-7 with an index that is half old and half new, and with a real replacement by the game.",
+      "evidence": null
+    },
+    {
+      "id": "whole-index",
+      "area": "core",
+      "name": "The old index or the new one, never half",
+      "files": [
+        "PoeRedux.Core/Services/PatchIndex.cs",
+        "PoeRedux.Core/Services/PatchArchive.cs",
+        "PoeRedux.Core/Services/GameIndex.cs",
+        "PoeRedux.Core/Services/BackupManager.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for WI-1 to WI-8 that stop the write at many places, with an index and with a Content.ggpk.",
+      "evidence": null
     }
   ]
 }

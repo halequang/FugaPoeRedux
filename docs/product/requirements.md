@@ -1,6 +1,6 @@
 # Requirements
 
-Features that close gaps in how the app works today: six about backups and runs, six about [choosing, a new league and leaving](#part-2-choosing-patches-a-new-league-and-leaving), six about [patches that cannot do their job](#part-3-when-a-patch-cannot-do-its-job), six [around the game file](#part-4-around-the-game-file), and five about [getting the app and understanding it](#part-5-getting-the-app-and-understanding-it). A [last part](#part-6-the-roadmaps-next-features-in-detail) gives rules to four features of the roadmap. What players asked for is in [Part 7](#part-7-what-players-asked-for), and four gaps in the window and its options are in [Part 8](#part-8-seeing-it-reaching-it-and-doing-it-once). [Part 9](#part-9-after-an-update-and-when-something-goes-wrong) is about game updates and finding faults, and [Part 10](#part-10-originals-that-can-be-trusted) about two ways to lose originals without a word. [Part 11](#part-11-the-routine-after-each-update) is about the routine after each update. What to build first, from all of them, is in [Build order](#build-order). The [roadmap](roadmap.md) starts from what users ask for; this starts from what the app does, checked on 2026-12-22 by running the real code on generated installs or by reading it. Nobody has reported these gaps in the upstream issues that were read, so how often they happen is unknown.
+Features that close gaps in how the app works today: six about backups and runs, six about [choosing, a new league and leaving](#part-2-choosing-patches-a-new-league-and-leaving), six about [patches that cannot do their job](#part-3-when-a-patch-cannot-do-its-job), six [around the game file](#part-4-around-the-game-file), and five about [getting the app and understanding it](#part-5-getting-the-app-and-understanding-it). A [last part](#part-6-the-roadmaps-next-features-in-detail) gives rules to four features of the roadmap. What players asked for is in [Part 7](#part-7-what-players-asked-for), and four gaps in the window and its options are in [Part 8](#part-8-seeing-it-reaching-it-and-doing-it-once). [Part 9](#part-9-after-an-update-and-when-something-goes-wrong) is about game updates and finding faults, and [Part 10](#part-10-originals-that-can-be-trusted) about two ways to lose originals without a word. [Part 11](#part-11-the-routine-after-each-update) is about the routine after each update. What to build first, from all of them, is in [Build order](#build-order). The [roadmap](roadmap.md) starts from what users ask for; this starts from what the app does, checked on 2026-12-22 by running the real code on generated installs or by reading it. Nobody has reported these gaps in the upstream issues that were read, so how often they happen is unknown. [Part 12](#part-12-when-writing-the-game-stops-half-way) has two about a run that stops while the game is written.
 
 Rules are numbered so that tests can name them. "Install" means one game file: a `Content.ggpk` or an `_.index.bin`.
 
@@ -11,7 +11,7 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 | | What | Why now |
 |---|---|---|
 | 1 | **Test the branch on Windows** with copies of real installs | Only the tests have run there, on GitHub. Start with `wrong-game`: with a real file of each game, Apply must be available |
-| 2 | `trusted-download` | Before the next release. `start-check` is built and needs a try on a clean Windows, `small-screens` on a small one, and `safe-release` in a test repository |
+| 2 | `unknown-bytes`, then `trusted-download` | Before the next release. Without `unknown-bytes`, Restore can delete the backup of a game that a power cut damaged. `start-check` is built and needs a try on a clean Windows, `small-screens` on a small one, and `safe-release` in a test repository |
 | 3 | `find-game`: built, needs a look on a PC with each launcher | The most reported problem: #10, #14, #32, #42 |
 | 4 | `effect-presets`, `corpse-boss-revive`, `gone-choices` | Players die to what they cannot see: #71, #74. The first two need the owner to play: the test for `corpse-boss-revive` is in its section |
 | 5 | `right-advice`, then `apply-preflight` | Errors that do not say what to do. They share their texts, and a rule with `one-bad-patch` |
@@ -1405,6 +1405,74 @@ From the [roadmap](roadmap.md), where #23 and #43 are the reason. The evidence i
 - *Given* a file that was changed by hand to hold a path, *when* it is imported, *then* the path of the game file stays as it was.
 
 **Relation.** `copy-to-other-game` copies between the games, which a profile does not. `save-choices` decides when choices are saved, so build it first.
+
+## Part 12: when writing the game stops half way
+
+Two features about one moment: the PC loses power, or Windows stops, while the game's index is written. The crash tests stop between the steps of a run, never inside this one. Written on 2026-12-23. "Run" means the app's own code was run on a generated install, with an index that is half new and half old.
+
+| Moment | What happens today | How it was found | Feature |
+|---|---|---|---|
+| The index was written half way, and still opens | The window says "1,500 files patched, backed up", as always. Restore then says "Restored 194 files, 1,306 skipped (updated by the game)" and deletes the backup. 1,306 files stay wrong and their originals are gone | Run | `unknown-bytes` |
+| The same, and the index does not open | Restore stops with an error and the backup stays. Only verifying the game files helps | Run | `whole-index` |
+| `_.index.bin` is saved | The new index is written over the old one, in the same file. In `Content.ggpk` its record stays in the same place too | Run | `whole-index` |
+| The game's drive is full while the bundles are written | Apply stops with an error, and the game still has its old files. Restore, and Apply with space again, both work | Run, with a small drive | None needed |
+
+**How likely is it?** Not known. The moment is short, and the tests use a stand-in for Oodle. With the real one, a half-written index may more often fail to open, which is the safer case. The first row costs the player the backup, so it is worth closing anyway.
+
+| | Feature | Size |
+|---|---|---|
+| **Next** | `unknown-bytes` | S |
+| **Later** | `whole-index` | M |
+
+### `unknown-bytes`: keep the backup when something does not add up
+
+**As** a player whose PC stopped during an Apply, **I want** the app to keep my originals until the game is right again, **so that** Restore does not throw them away.
+
+A file with bytes that PoeRedux did not write counts as replaced by the game today. But the game never writes to PoeRedux's bundles. If such a file is in one of them, something is damaged.
+
+**Rules**
+- **UB-1** A file in the backup list that the index places in a `Folders/PoeRedux_N` bundle, with bytes that are neither its original nor a known write, is "unknown". It does not count as replaced by the game.
+- **UB-2** Apply stops before it writes anything: "The game's files are damaged. Verify the game files in your launcher, then apply again."
+- **UB-3** Restore puts back the original of each unknown file too. The original is checked first, as in `checked-originals`.
+- **UB-4** If a run finds an unknown file, it does not delete the backup, even if every file was put back. The result is a warning: "Restored 1,500 files. The game's files were damaged: verify them in your launcher. The backup is kept."
+- **UB-5** Once the game files are verified, the next look at the game forgets these files, as it does today for files the game replaced.
+- **UB-6** The check at the start counts unknown files apart from replaced ones, and does not say "probably by a game update" about them.
+- **UB-7** The log has the number of unknown files and the first ten paths.
+
+**Accepted when**
+- *Given* the first row of the table above, *when* the player restores, *then* the backup is still there and the result is a warning.
+- *Given* the same install, *when* the player applies, *then* no game file and no backup changes.
+- *Given* a real game update, *then* everything works as today.
+
+**Check first.** Whether an honest install can have unknown files: one patched by 1.2.4 and then by this version, and one whose backup list was put back from an older copy. If so, UB-2 needs a way on.
+
+**Relation.** `backup-repair` is about a damaged list, `checked-originals` about damaged originals, and this about a damaged game.
+
+### `whole-index`: the old index or the new one, never half
+
+**As** a player, **I want** a power cut to leave a game that works, **so that** I do not have to download files again.
+
+**Rules**
+- **WI-1** For `_.index.bin`, the new index is written to a new file next to it and flushed to the drive. Then it takes the place of the old one in one step.
+- **WI-2** The new bundles are flushed to the drive before that step. The old ones are deleted only after it.
+- **WI-3** `Content.ggpk` is too big to copy. Before its index is written, the old index is saved in the backup folder with the install's path and a hash, and flushed. It is deleted when the run has finished.
+- **WI-4** If the app finds such a saved index at the start, the last run did not finish. Apply and Restore are off, and the notice has one button: "The last run did not finish. Repair the game."
+- **WI-5** Repair writes the saved index back, then checks that every file in the backup list can be read. If that fails, the text says to verify the game files. The backup stays in both cases.
+- **WI-6** Repair does nothing if the game was updated or verified since. The app then deletes the saved index and says nothing.
+- **WI-7** A file left over from an unfinished run is deleted by the next run that finishes.
+- **WI-8** If the new index cannot take the old one's place, because another program holds it, nothing has changed and the run says so.
+
+**Accepted when**
+- *Given* a run stopped at any byte of the index, *when* the game is opened, *then* every file has its old bytes or every file has its new ones. For `Content.ggpk`, this holds after Repair.
+- *Given* a stopped run, *when* the player restores, *then* all files hold their originals.
+
+**Tried.** With the old index and its bundles put back, Restore gave all 3,000 files their originals. That was `_.index.bin` only.
+
+**Check first.**
+- LibBundle3 writes the index into the file it has open. WI-1 needs it to write somewhere else, and the file must be closed before the swap.
+- In `Content.ggpk` the folder records and free space change too, not only the index. Stop a run at many places in a test and see if the saved index is enough. If not, WI-3 to WI-6 need another plan, and WI-1 and WI-2 can ship alone.
+
+**Relation.** `unknown-bytes` is still needed: it also covers damage that has another cause. `apply-preflight` stops a run on a full drive before it starts, and must count the room for the second index.
 
 ---
 
