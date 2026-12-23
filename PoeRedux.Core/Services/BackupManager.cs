@@ -1,3 +1,4 @@
+using PoeRedux.Helpers;
 using PoeRedux.Models;
 using System.Globalization;
 using System.IO.Compression;
@@ -396,7 +397,8 @@ public sealed class BackupStore
 
     private static void SetAside(string archive)
     {
-        try { File.Move(archive, archive + ".broken", true); } catch (IOException) { /* best effort */ }
+        try { BusyFile.Move(archive, archive + ".broken", overwrite: true, BusyFile.ShortPatience); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* best effort */ }
     }
 
     // Oldest first.
@@ -506,9 +508,7 @@ public sealed class BackupStore
         Directory.CreateDirectory(_folder);
         // Left over from an apply that was interrupted before it finished.
         foreach (var temp in Directory.GetFiles(_folder, _prefix + ".*.zip.tmp"))
-        {
-            try { File.Delete(temp); } catch (IOException) { /* best effort */ }
-        }
+            BusyFile.TryDelete(temp);
         var last = Archives.Count == 0 ? 0 : GetArchiveNumber(Path.GetFileName(Archives[^1]), _prefix);
         var next = last + 1;
         var archive = Path.Combine(_folder, next == 1 ? _prefix + ".zip" : $"{_prefix}.{next}.zip");
@@ -570,7 +570,7 @@ public sealed class BackupStore
         // Only for version 1.2.4, which then removes the mark when it restores. This version finds it by itself.
         if (Id is not null)
             manifest.Files[InstallMark.Path] = new BackupEntry { Archive = "", Created = true, Written = [Hash(new InstallMark(Id).Bytes)] };
-        PatientFile.Replace(ManifestPath(_folder, _prefix), JsonSerializer.Serialize(manifest, BackupJson.Default.Manifest), PatientFile.Backup);
+        BusyFile.Write(ManifestPath(_folder, _prefix), JsonSerializer.Serialize(manifest, BackupJson.Default.Manifest), BusyFile.RunPatience);
 
         CloseArchives();
         var used = _entries.Values.Select(e => e.Archive).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -584,12 +584,8 @@ public sealed class BackupStore
                 Archives.Remove(archive);
                 continue;
             }
-            try
-            {
-                File.Delete(archive);
+            if (BusyFile.TryDelete(archive)) // otherwise next time
                 Archives.Remove(archive);
-            }
-            catch (IOException) { /* deleted next time */ }
         }
     }
 
@@ -654,7 +650,7 @@ public sealed class BackupStore
                 || name.EndsWith(".zip.tmp", StringComparison.OrdinalIgnoreCase)
                 || name.EndsWith(".backup.json.tmp", StringComparison.OrdinalIgnoreCase))
             {
-                try { File.Delete(path); } catch (IOException) { /* best effort */ }
+                BusyFile.TryDelete(path);
             }
         }
         if (_folder != BackupDirectory && !Directory.EnumerateFileSystemEntries(_folder).Any())
@@ -739,7 +735,7 @@ public sealed class BackupSession : IDisposable
         Written?.Invoke(_tempPath);
         ReadBack(); // Dispose deletes the file if this fails
         _finished = true;
-        PatientFile.Move(_tempPath, ArchivePath, overwrite: false, PatientFile.Backup);
+        BusyFile.Move(_tempPath, ArchivePath, overwrite: false, BusyFile.RunPatience);
         return true;
     }
 
@@ -773,6 +769,6 @@ public sealed class BackupSession : IDisposable
         _stream?.Dispose();
         _zip = null;
         _stream = null;
-        try { File.Delete(_tempPath); } catch (IOException) { /* best effort */ }
+        BusyFile.TryDelete(_tempPath);
     }
 }
