@@ -155,11 +155,18 @@ internal static class RenderMode
                                 await Task.Delay(500);
                             colors.Filter = LineFilter.Colored;
                             colors.IsClear = true;
+                            await Task.Delay(300);
+                            Console.WriteLine($"{width}x{height}: room for mod lines {window.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "LineList").Bounds.Height:0}");
                             await Task.Delay(500);
                             Save(window, Path.Combine(outDir, $"{game}-colors-clear-{width}x{height}.png"));
                             colors.Groups[1].Color = Avalonia.Media.Color.Parse("#C8F0A0");
                             await Task.Delay(500);
                             Save(window, Path.Combine(outDir, $"{game}-colors-close-{width}x{height}.png"));
+                            var sets = window.GetVisualDescendants().OfType<Button>().Single(b => b.Flyout is not null && b.DataContext == colors && b.Classes.Contains("modchip"));
+                            sets.Flyout!.ShowAt(sets);
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-colors-sets-{width}x{height}.png"));
+                            sets.Flyout.Hide();
                             colors.IsStandard = true;
                             colors.Filter = LineFilter.All;
                             continue;
