@@ -707,13 +707,13 @@
       "id": "recent-installs",
       "area": "ui",
       "name": "Recent installs",
-      "files": ["PoeRedux.Core/Services/AppSettings.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs", "PoeRedux.Shell/Views/MainWindow.axaml"],
-      "status": "planned",
+      "files": ["PoeRedux.Core/Services/KnownInstalls.cs", "PoeRedux.Core/Services/AppSettings.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.Installs.cs", "PoeRedux.Shell/Views/MainWindow.axaml"],
+      "status": "passing",
       "priority": "later",
       "source": "Gap analysis 2026-12-22, from the code",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for RI-1 to RI-4. In the window, patch two installs without Browse.",
-      "evidence": null
+      "evidence": "2026-12-23, Windows 11: RecentInstallsTests (7, on loose bundles and on Content.ggpk) and the full suite passed; one patches two generated installs in turn without Browse. The list drawn with --render @recent. Not tried by hand on two real installs."
     },
     {
       "id": "backup-size",

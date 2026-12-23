@@ -815,6 +815,7 @@ public partial class MainWindowViewModel : ObservableObject
             var failed = (result.Failed ?? []).Select(f => f.Patch).ToHashSet();
             _settings.For(game).Applied = AppliedState.Of(path, patches.Where(p => !failed.Contains(p) && !result.PatchesThatFoundNothing.Contains(p)),
                 result.PatchesThatFoundNothing.Where(p => !failed.Contains(p)));
+            _settings.For(game).Remember(path, p => Services.KnownInstalls.MustStay(game, p));
             _replaced = 0;
             SaveSettings();
             finished = true;
