@@ -315,6 +315,11 @@ public sealed partial class KeptFolderViewModel(string folder, FoldersViewModel 
 {
     public string Folder => folder;
 
+    /// <summary>What players call it, or null for a row with only its path (FN-3).</summary>
+    public string? Name { get; } = FolderNames.For(folder).Name;
+
+    public FolderGroup Group { get; } = FolderNames.For(folder).Group;
+
     /// <summary>False for a folder that was just removed and that the other patch still keeps.</summary>
     [ObservableProperty]
     public partial bool IsKept { get; set; }
@@ -337,6 +342,54 @@ public sealed partial class KeptFolderViewModel(string folder, FoldersViewModel 
     private void FollowInOther() => list.FollowInOther(folder);
 }
 
+/// <summary>The rows of one <see cref="FolderGroup"/>, under a heading that opens them.</summary>
+public sealed partial class FolderGroupViewModel(FolderGroup group) : ObservableObject
+{
+    public FolderGroup Group { get; } = group;
+    public string Title { get; } = FolderNames.TitleOf(group);
+    public ObservableCollection<KeptFolderViewModel> Rows { get; } = [];
+
+    /// <summary>How many of the rows are on the list. One that was just removed can still be shown.</summary>
+    public int Count => Rows.Count(r => r.IsKept);
+
+    public bool HasRows => Rows.Count > 0;
+
+    [ObservableProperty]
+    public partial bool IsOpen { get; set; }
+
+    [RelayCommand]
+    private void Toggle() => IsOpen = !IsOpen;
+
+    // Rows that asked for a decision when the group was last shown, so that it opens once for each and can be closed again.
+    private HashSet<string> _noted = [];
+
+    /// <summary>Takes over the rows of this group in their order, changing only those that differ.</summary>
+    internal void Show(IEnumerable<KeptFolderViewModel> all)
+    {
+        var rows = all.Where(r => r.Group == Group).ToList();
+        for (var i = Rows.Count - 1; i >= 0; i--)
+        {
+            if (!rows.Contains(Rows[i]))
+                Rows.RemoveAt(i);
+        }
+        for (var i = 0; i < rows.Count; i++)
+        {
+            if (i < Rows.Count && Rows[i] == rows[i])
+                continue;
+            if (Rows.IndexOf(rows[i]) is >= 0 and var from)
+                Rows.Move(from, i);
+            else
+                Rows.Insert(i, rows[i]);
+        }
+        var noted = rows.Where(r => r.HasNote).Select(r => r.Folder).ToHashSet(StringComparer.Ordinal);
+        if (noted.Except(_noted).Any())
+            IsOpen = true;
+        _noted = noted;
+        OnPropertyChanged(nameof(Count));
+        OnPropertyChanged(nameof(HasRows));
+    }
+}
+
 /// <summary>The kept folders of a patch. Effects and Particles know each other: see <see cref="Pair"/>.</summary>
 public sealed partial class FoldersViewModel : SettingsViewModel
 {
@@ -352,6 +405,17 @@ public sealed partial class FoldersViewModel : SettingsViewModel
 
     public new FolderSweepPatch Patch { get; }
     public ObservableCollection<KeptFolderViewModel> Kept { get; } = [];
+
+    /// <summary>The rows of <see cref="Kept"/> by what they show (FN-1).</summary>
+    public IReadOnlyList<FolderGroupViewModel> FolderGroups { get; } = [.. Enum.GetValues<FolderGroup>().Select(g => new FolderGroupViewModel(g))];
+
+    // A short list is open from the start. In a long one only Other is, where the player's own folders are.
+    private void OpenGroups()
+    {
+        const int shortList = 12;
+        foreach (var group in FolderGroups)
+            group.IsOpen = Kept.Count <= shortList || group.Group == FolderGroup.Other;
+    }
     public int KeptCount => Patch.Listed.Count;
     public string Root => Patch.Root + "/";
     public override string Summary => !HasChoices ? $"{Patch.Kept.Count} kept"
@@ -431,6 +495,7 @@ public sealed partial class FoldersViewModel : SettingsViewModel
         _removed.Clear();
         Search();
         Refresh();
+        OpenGroups();
         NotifyChanged();
     }
 
@@ -560,6 +625,7 @@ public sealed partial class FoldersViewModel : SettingsViewModel
         if (AddToBoth && Peer is { } other && other.Patch.CanHaveFilesIn(folder))
             other.Set(folder, keep: true);
         Refresh();
+        FolderGroups.Single(g => g.Group == FolderNames.For(folder).Group).IsOpen = true; // to see where it went
         NotifyChanged();
     }
 
@@ -620,6 +686,7 @@ public sealed partial class FoldersViewModel : SettingsViewModel
     {
         _removed.Clear();
         Refresh();
+        OpenGroups();
     }
 
     // Changes only the rows that differ, so that the list stays where the player scrolled it.
@@ -647,6 +714,8 @@ public sealed partial class FoldersViewModel : SettingsViewModel
             }
             Describe(Kept[i]);
         }
+        foreach (var group in FolderGroups)
+            group.Show(Kept);
         foreach (var row in Found)
             row.KeptBy = Patch.ListedBy(row.Folder);
         OnPropertyChanged(nameof(KeptCount));

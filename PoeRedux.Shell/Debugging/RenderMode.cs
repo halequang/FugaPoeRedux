@@ -189,6 +189,16 @@ internal static class RenderMode
                             await Task.Delay(500);
                             Save(window, Path.Combine(outDir, $"{game}-kept-wrong-list-{width}x{height}.png"));
                             continue;
+                        case "@groups":
+                            // Effects and Particles with their bosses open: names, and folders with only a path.
+                            foreach (var listId in new[] { "effects", "particles" })
+                            {
+                                vm.Current = vm.Groups.SelectMany(g => g.Items).Single(i => i.Id == listId);
+                                ((FoldersViewModel)vm.Current.Settings).FolderGroups[0].IsOpen = true;
+                                await Task.Delay(500);
+                                Save(window, Path.Combine(outDir, $"{game}-groups-{listId}-{width}x{height}.png"));
+                            }
+                            continue;
                         case "@gone":
                             // Choices that an update removed, in the panels of Effects and Color Mods.
                             foreach (var (patchId, gone) in new[] { ("effects", "metadata/effects/environment/act8"), ("color-mods", "") })

@@ -42,38 +42,73 @@
       </Grid>
     </Grid>
 
-    <!-- Every kept folder, by its full path. -->
+    <!-- Every folder on the list, in groups that open with a click. -->
     <Border Grid.Row="2" Background="{StaticResource StageBrush}" CornerRadius="8" Padding="4" IsVisible="{Binding !IsSearching}">
       <ScrollViewer>
-        <ItemsControl ItemsSource="{Binding Kept}">
+        <ItemsControl ItemsSource="{Binding FolderGroups}">
           <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="vm:KeptFolderViewModel">
-              <Border Classes="kept" CornerRadius="6" Padding="8,3,2,3">
-                <Border.Styles>
-                  <Style Selector="Border.kept:pointerover">
-                    <Setter Property="Background" Value="{StaticResource RaisedBrush}" />
-                  </Style>
-                  <Style Selector="SelectableTextBlock.removed">
-                    <Setter Property="Opacity" Value="0.5" />
-                  </Style>
-                </Border.Styles>
-                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
-                  <SelectableTextBlock Text="{Binding Folder}" FontFamily="{StaticResource PathFont}" FontSize="11.5"
-                                       VerticalAlignment="Center" TextWrapping="Wrap" Classes.removed="{Binding !IsKept}" />
-                  <Button Grid.Column="1" Classes="icon" ToolTip.Tip="{Binding $parent[UserControl].((vm:FoldersViewModel)DataContext).StopText}"
-                          AutomationProperties.Name="{Binding $parent[UserControl].((vm:FoldersViewModel)DataContext).StopText}"
-                          Command="{Binding RemoveCommand}" IsVisible="{Binding IsKept}">
-                    <Path Classes="icon" Data="{StaticResource IconClose}" StrokeThickness="1.3" />
-                  </Button>
-                  <!-- What the other patch does with the same folder, and a button that brings it in line. -->
-                  <WrapPanel Grid.Row="1" Grid.ColumnSpan="2" IsVisible="{Binding HasNote}">
-                    <TextBlock Classes="small" Text="{Binding Note}" Foreground="{StaticResource WarningBrush}"
-                               VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" />
-                    <Button Classes="text link" Padding="0" Content="{Binding NoteAction}" Command="{Binding FollowInOtherCommand}"
-                            IsVisible="{Binding NoteAction, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                  </WrapPanel>
-                </Grid>
-              </Border>
+            <DataTemplate x:DataType="vm:FolderGroupViewModel">
+              <StackPanel IsVisible="{Binding HasRows}">
+                <Button Classes="text" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,6"
+                        Command="{Binding ToggleCommand}" AutomationProperties.Name="{Binding Title}"
+                        AutomationProperties.HelpText="{Binding Count, StringFormat='{}{0} folders'}">
+                  <Grid ColumnDefinitions="14,*,Auto">
+                    <Path Data="M0,0 L3,3 L0,6" Stroke="{StaticResource SecondaryTextBrush}" StrokeThickness="1.3" StrokeLineCap="Round"
+                          StrokeJoin="Round" HorizontalAlignment="Left" VerticalAlignment="Center" IsVisible="{Binding !IsOpen}" />
+                    <Path Data="M0,0 L3,3 L6,0" Stroke="{StaticResource SecondaryTextBrush}" StrokeThickness="1.3" StrokeLineCap="Round"
+                          StrokeJoin="Round" HorizontalAlignment="Left" VerticalAlignment="Center" IsVisible="{Binding IsOpen}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Title}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Classes="mono secondary" Text="{Binding Count}" VerticalAlignment="Center" />
+                  </Grid>
+                </Button>
+                <ItemsControl ItemsSource="{Binding Rows}" IsVisible="{Binding IsOpen}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:KeptFolderViewModel">
+                      <Border Classes="kept" CornerRadius="6" Padding="8,3,2,3">
+                        <Border.Styles>
+                          <Style Selector="Border.kept:pointerover">
+                            <Setter Property="Background" Value="{StaticResource RaisedBrush}" />
+                          </Style>
+                          <Style Selector="SelectableTextBlock">
+                            <Setter Property="FontSize" Value="11.5" />
+                          </Style>
+                          <Style Selector="SelectableTextBlock.named">
+                            <Setter Property="FontSize" Value="10.5" />
+                            <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+                          </Style>
+                          <Style Selector="TextBlock.removed">
+                            <Setter Property="Opacity" Value="0.5" />
+                          </Style>
+                          <Style Selector="SelectableTextBlock.removed">
+                            <Setter Property="Opacity" Value="0.5" />
+                          </Style>
+                        </Border.Styles>
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                          <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Name}" TextWrapping="Wrap" FontSize="12.5" Classes.removed="{Binding !IsKept}"
+                                       IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <SelectableTextBlock Text="{Binding Folder}" FontFamily="{StaticResource PathFont}" TextWrapping="Wrap"
+                                                 Classes.named="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                 Classes.removed="{Binding !IsKept}" />
+                          </StackPanel>
+                          <Button Grid.Column="1" Classes="icon" ToolTip.Tip="{Binding $parent[UserControl].((vm:FoldersViewModel)DataContext).StopText}"
+                                  AutomationProperties.Name="{Binding $parent[UserControl].((vm:FoldersViewModel)DataContext).StopText}"
+                                  Command="{Binding RemoveCommand}" IsVisible="{Binding IsKept}">
+                            <Path Classes="icon" Data="{StaticResource IconClose}" StrokeThickness="1.3" />
+                          </Button>
+                          <!-- What the other patch does with the same folder, and a button that brings it in line. -->
+                          <WrapPanel Grid.Row="1" Grid.ColumnSpan="2" IsVisible="{Binding HasNote}">
+                            <TextBlock Classes="small" Text="{Binding Note}" Foreground="{StaticResource WarningBrush}"
+                                       VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" />
+                            <Button Classes="text link" Padding="0" Content="{Binding NoteAction}" Command="{Binding FollowInOtherCommand}"
+                                    IsVisible="{Binding NoteAction, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                          </WrapPanel>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
@@ -89,6 +124,8 @@
               <DataTemplate x:DataType="vm:FoundFolderViewModel">
                 <Grid ColumnDefinitions="*,Auto" Margin="8,4,6,4">
                   <StackPanel>
+                    <TextBlock Text="{Binding Name}" TextWrapping="Wrap" FontSize="12.5"
+                               IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     <SelectableTextBlock Text="{Binding Folder}" FontFamily="{StaticResource PathFont}" FontSize="11.5" TextWrapping="Wrap" />
                     <TextBlock Classes="small secondary" Text="{Binding Count}" TextWrapping="Wrap" />
                     <TextBlock Classes="small secondary" Text="{Binding More}" TextWrapping="Wrap"

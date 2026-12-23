@@ -72,6 +72,9 @@ public sealed partial class FoundFolderViewModel(GameFolder folder, FoldersViewM
 {
     public string Folder => folder.Path;
 
+    /// <summary>What players call it, or null.</summary>
+    public string? Name { get; } = FolderNames.For(folder.Path).Name;
+
     // The list the panel shows when the row is made; a change of the choice searches again.
     private readonly bool _hides = list.Patch.HidesOnly;
 
