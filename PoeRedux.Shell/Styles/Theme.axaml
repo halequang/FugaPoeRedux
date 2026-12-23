@@ -159,6 +159,22 @@
     <Setter Property="Background" Value="{StaticResource RaisedBrush}" />
     <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
   </Style>
+  <!-- "Details" under a patch's text: a quiet text toggle that opens the file list beneath it. -->
+  <Style Selector="ToggleButton.details">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+  <Style Selector="ToggleButton.details:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                   ToggleButton.details:checked /template/ ContentPresenter#PART_ContentPresenter,
+                   ToggleButton.details:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+  </Style>
   <Style Selector="Button.link">
     <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
     <Setter Property="FontSize" Value="12" />

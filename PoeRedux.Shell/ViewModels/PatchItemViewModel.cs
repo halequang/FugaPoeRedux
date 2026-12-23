@@ -9,7 +9,7 @@ public partial class PatchItemViewModel : ObservableObject
     public PatchItemViewModel(IPatch patch, SettingsViewModel settings)
     {
         Patch = patch;
-        Notes = PatchNotes.For(patch.Id);
+        (Notes, Details) = PatchNotes.For(patch.Id);
         Settings = settings;
         settings.Changed += (_, _) => OnPropertyChanged(nameof(Summary));
     }
@@ -20,8 +20,11 @@ public partial class PatchItemViewModel : ObservableObject
     public string Name => Patch.Name;
     public string Description => Patch.Description;
 
-    /// <summary>What the patch changes in the game files, shown above its settings.</summary>
+    /// <summary>What the player sees and may miss, shown above the settings (PN-1).</summary>
     public string Notes { get; }
+
+    /// <summary>Which game files the patch changes, in a part that starts closed (PN-2).</summary>
+    public string Details { get; }
 
     /// <summary>Short state shown at the end of the row, such as "zoom 2.4".</summary>
     public string Summary => (IsSelected && Patch.NothingChosen ? "nothing chosen" : Settings.Summary) is var text && Waits
