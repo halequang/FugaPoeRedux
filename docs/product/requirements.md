@@ -2215,7 +2215,7 @@ Most of each time is the opening, which is done anew for every list.
 **As** a player, **I want** the app to bring itself up to date, **so that** I do not have to find, download and replace a file after each release.
 
 **Rules**
-- **SU-1** At the start the app asks GitHub for the newest release of `halequang/FugaPoeRedux`. If it is newer, the "Update" button shows. Drafts and pre-releases do not count.
+- **SU-1** At the start the app asks GitHub for the newest release of `runninghorseq/FugaPoeRedux`. If it is newer, the "Update" button shows. Drafts and pre-releases do not count.
 - **SU-2** The app installs only the file that `release.yml` makes: with that name, from that project, and with a SHA-256 from GitHub. For anything else, the button opens the page of the release, as before.
 - **SU-3** The download goes next to the program and is compared with the hash. A wrong one is deleted, and the program is not touched.
 - **SU-4** Nothing is downloaded or changed before the player says yes. The question names the size, and says that choices and backups stay.

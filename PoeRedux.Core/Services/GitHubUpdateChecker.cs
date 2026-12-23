@@ -9,7 +9,7 @@ public static partial class GitHubUpdateChecker
     private const string GitHubApiUrl = "https://api.github.com/repos/{0}/{1}/releases/latest";
 
     /// <summary>The project whose releases this app offers and installs. A copy of the app with other changes must name its own.</summary>
-    public const string Owner = "halequang", Repository = "FugaPoeRedux";
+    public const string Owner = "runninghorseq", Repository = "FugaPoeRedux";
 
     // The program is about 23 MB.
     private const long MaxSize = 200 * 1024 * 1024;

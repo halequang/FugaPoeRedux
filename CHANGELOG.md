@@ -4,7 +4,7 @@ One section per version, newest first. The release takes the text of its version
 
 ## Unreleased
 
-- **Updates**: PoeRedux can install a new version by itself. It asks first. New versions now come from halequang/FugaPoeRedux.
+- **Updates**: PoeRedux can install a new version by itself. It asks first. New versions now come from runninghorseq/FugaPoeRedux.
 - **Find the game**: Without a game file, PoeRedux looks for the installs of Steam, Epic and the standalone client.
 - **Several installs**: Each install has its own backup.
 - **Game updates**: When the app opens, it says if the game replaced patched files.
