@@ -60,7 +60,7 @@ Nothing.
 - `security-block` with a real security program. The tests deny access with file permissions.
 - `keep-together` in a game: keep a boss folder in Effects with the box on, then look at the boss. The count of particles in the built-in folders is done for PoE 2 and open for PoE 1.
 - `unknown-bytes` with a real index. In the tests the real Oodle did not open a half-written index file, so the test builds one that opens.
-- **`patched-elsewhere`: whether both games start with the extra file `metadata/poeredux/install.ot` in the index.** Every Apply adds it now. Also with two Windows accounts on a copy of a game.
+- **`patched-elsewhere`: whether PoE 1 starts with the extra file `metadata/poeredux/install.ot` in the index.** Every Apply adds it now. The standalone PoE 2 does (2026-12-23). Also with two Windows accounts on a copy of a game.
 - `checked-originals` on a real install: change a byte in a copy of the backup, then Restore on a copy of the game.
 - `small-screens` on Windows at 1366x768 and 125%: the title bar and Apply must both be visible. Also the saved size, also after maximizing.
 - The first line of a log written by the release exe: it must say v1.2.4.
@@ -72,9 +72,9 @@ Nothing.
 - `lost-backup-guard` on a real install: Delete backup, Apply, verify in the launcher, Apply.
 - `missing-uniques` on a real install, with a made-up name in the settings.
 - `reapply-notice` on a real install. The owner will test it.
-- All 18 patches, and Apply and Restore on a real install: they stay `unverified` until the owner walks through `docs/harness/play-check.md`, PoE 2 first.
+- All 18 patches, and Apply and Restore on a real install: they stay `unverified` until the owner walks through `docs/harness/play-check.md`, PoE 2 first. Seen in PoE 2 on 2026-12-23, outside the rounds: Camera, Minimap, Monster Life Bars and Screen Filters.
 - On Windows with the real Oodle, all 187 tests passed at c1580fc. See the newest run of `check.yml`.
-- A real `Content.ggpk`. The tests use a small generated one, and cannot tell whether the game accepts a patched one.
+- A real `Content.ggpk`. The tests use a small generated one, and cannot tell whether the game accepts a patched one. PoE 2 does (2026-12-23); PoE 1 is open.
 - The release exe was built but not started: that needs Windows.
 - `init.sh` and `cleanup.sh` were run on macOS only, not in Git Bash or on Linux.
 - `save-choices` with the real app: end it in the Task Manager 3 seconds after a change. Use a copy of `%LOCALAPPDATA%\PoeRedux`, never the real one.
