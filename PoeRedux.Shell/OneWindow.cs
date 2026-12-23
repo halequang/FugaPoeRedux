@@ -115,7 +115,8 @@ public sealed class OneWindow : IDisposable
                 BinaryPrimitives.WriteInt32LittleEndian(id, System.Environment.ProcessId);
                 await pipe.WriteAsync(id, limit.Token);
                 await pipe.ReadExactlyAsync(new byte[1], limit.Token);
-                await show();
+                // A window that is slow to come to the front must not keep this loop from answering the next start.
+                await show().WaitAsync(limit.Token);
                 await pipe.WriteAsync(new byte[1], limit.Token);
                 _ = await pipe.ReadAtLeastAsync(new byte[1], 1, throwOnEndOfStream: false, limit.Token); // until the other copy has read the answer and hung up
             }
