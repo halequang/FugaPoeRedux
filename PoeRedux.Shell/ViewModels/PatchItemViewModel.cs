@@ -30,6 +30,8 @@ public partial class PatchItemViewModel : ObservableObject
     [ObservableProperty, NotifyPropertyChangedFor(nameof(Summary))]
     public partial bool IsSelected { get; set; }
 
+    partial void OnIsSelectedChanged(bool value) => Settings.IsOn = value;
+
     /// <summary>Whether this row's settings are shown.</summary>
     [ObservableProperty]
     public partial bool IsCurrent { get; set; }

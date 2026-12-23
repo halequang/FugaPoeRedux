@@ -23,15 +23,27 @@ Click a patch to see its settings in the panel on the right; the switch turns it
 | Screen Filters | Turns off dark screen edges, background blur and gray-out. |
 | Delirium | Removes the fog and ash, including the second fog layer in PoE 2. |
 | Corpses | Makes bodies vanish a second after monsters die. |
-| Particles, Effects, Microtransactions | Remove particle, skill, buff and shop effects. Boss mechanics, dangerous ground, portals, map devices and waypoints are kept, and the list of kept folders can be changed. |
+| Particles, Effects, Microtransactions | Remove particle, skill, buff and shop effects. Boss mechanics, dangerous ground, portals, map devices and waypoints are kept, and the list of kept folders can be changed. A folder you add is kept in both Particles and Effects, unless you clear the box. |
 | Loading Screen | Hides the loading screen picture, tip and area name. |
 | Black Screen | Makes the game screen black. Experimental. |
 
 ## Installation
 
-1. Go to the [Releases page](https://github.com/Gineticus/PoeRedux/releases).
+1. Go to the [Releases page](https://github.com/Gineticus/PoeRedux/releases). It is the only place PoeRedux is published; a copy from anywhere else can be changed.
 2. Download the latest `PoeRedux-vX.Y.Z-win-x64.exe`.
-3. Run it. It needs no installation and no separate .NET runtime.
+3. Check the file. Each release lists the SHA-256 of its exe under **SHA-256**. In PowerShell, in the folder of the download, run this with your file's name:
+
+   ```powershell
+   (Get-FileHash .\PoeRedux-vX.Y.Z-win-x64.exe -Algorithm SHA256).Hash
+   ```
+
+   It must print the same 64 characters as the release. If it does not, delete the file and do not open it.
+4. Run it. It needs no installation and no separate .NET runtime.
+
+PoeRedux is not signed, so Windows does not know who made it:
+
+- SmartScreen may show **Windows protected your PC**. If the checksum matched, click **More info**, then **Run anyway**. If it did not, click **Don't run**.
+- An antivirus may stop a new version for a while, because few people have run it yet. Do not turn off your antivirus or Windows protection for PoeRedux. If the checksum matched, report the file to your antivirus as a false detection, or wait for a later version.
 
 ## Using it
 

@@ -38,6 +38,13 @@ public abstract partial class SettingsViewModel : ObservableObject
         NotifyChanged();
     }
 
+    /// <summary>Whether Apply uses the patch. Its row sets this.</summary>
+    [ObservableProperty]
+    public partial bool IsOn { get; set; }
+
+    /// <summary>Called when another panel is shown instead of this one.</summary>
+    public virtual void Close() { }
+
     /// <summary>Reads every value back from the patch after it changed outside this view model.</summary>
     public abstract void Reload();
 
@@ -233,8 +240,40 @@ public sealed class SwitchesViewModel : SettingsViewModel
     }
 }
 
+/// <summary>One row of the kept folders.</summary>
+public sealed partial class KeptFolderViewModel(string folder, FoldersViewModel list) : ObservableObject
+{
+    public string Folder => folder;
+
+    /// <summary>False for a folder that was just removed and that the other patch still keeps.</summary>
+    [ObservableProperty]
+    public partial bool IsKept { get; set; }
+
+    /// <summary>What the other patch does with this folder, when the player should know.</summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasNote))]
+    public partial string? Note { get; set; }
+
+    /// <summary>The button next to the note.</summary>
+    [ObservableProperty]
+    public partial string? NoteAction { get; set; }
+
+    public bool HasNote => Note is not null;
+
+    [RelayCommand]
+    private void Remove() => list.Remove(folder);
+
+    /// <summary>Does in the other patch what was done here: keeps the folder, or stops keeping it.</summary>
+    [RelayCommand]
+    private void FollowInOther() => list.FollowInOther(folder);
+}
+
+/// <summary>The kept folders of a patch. Effects and Particles know each other: see <see cref="Pair"/>.</summary>
 public sealed partial class FoldersViewModel : SettingsViewModel
 {
+    // Folders removed here that the other patch still keeps: their rows stay until the panel closes.
+    private readonly HashSet<string> _removed = new(StringComparer.Ordinal);
+    private FoldersViewModel? _other;
+
     public FoldersViewModel(FolderSweepPatch patch) : base(patch)
     {
         Patch = patch;
@@ -242,37 +281,126 @@ public sealed partial class FoldersViewModel : SettingsViewModel
     }
 
     public new FolderSweepPatch Patch { get; }
-    public ObservableCollection<string> Kept { get; } = [];
+    public ObservableCollection<KeptFolderViewModel> Kept { get; } = [];
+    public int KeptCount => Patch.Kept.Count;
     public string Root => Patch.Root + "/";
     public override string Summary => $"{Patch.Kept.Count} kept";
 
+    /// <summary>Lets the panels of two patches that draw the same effects keep a folder in both.</summary>
+    public static void Pair(IEnumerable<SettingsViewModel> panels)
+    {
+        var folders = panels.OfType<FoldersViewModel>().ToList();
+        foreach (var panel in folders)
+        {
+            if (folders.Find(f => f.Patch.Id == panel.Patch.PartnerId) is not { } other)
+                continue;
+            panel._other = other;
+            other.Changed += (_, _) => panel.Refresh();
+            other.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(IsOn))
+                    panel.Refresh();
+            };
+            panel.Refresh();
+        }
+    }
+
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(AddCommand))]
+    [NotifyPropertyChangedFor(nameof(WrongList), nameof(ShowAlso), nameof(CanAlso))]
     public partial string NewFolder { get; set; } = "";
 
-    private bool CanAdd() => NewFolder.Trim().TrimEnd('/') is var f && f.StartsWith(Root, StringComparison.Ordinal) && f.Length > Root.Length && !Patch.Kept.Contains(f);
+    /// <summary>Whether Add also keeps the folder in the other patch.</summary>
+    [ObservableProperty]
+    public partial bool AddToBoth { get; set; } = true;
+
+    public string AlsoText => $"Also in {_other?.Name}";
+    public bool ShowAlso => _other is not null && WrongList is null;
+    public bool CanAlso => Typed.Length == 0 || _other?.Patch.CanHaveFilesIn(Typed) == true;
+
+    /// <summary>Says so when the typed folder has files of the other patch only.</summary>
+    public string? WrongList => _other is not null && !Patch.CanHaveFilesIn(Typed) && _other.Patch.CanHaveFilesIn(Typed)
+        ? $"{Name} has no files there. Add it in {_other.Name}."
+        : null;
+
+    private string Typed => NewFolder.Trim().TrimEnd('/');
+
+    private bool CanAdd() => Typed.Length > Root.Length && Patch.CanHaveFilesIn(Typed) && !Patch.Kept.Contains(Typed);
 
     [RelayCommand(CanExecute = nameof(CanAdd))]
     private void Add()
     {
-        Patch.Kept.Add(NewFolder.Trim().TrimEnd('/'));
+        var folder = Typed;
+        Patch.Kept.Add(folder);
+        _removed.Remove(folder);
         NewFolder = "";
-        Reload();
+        if (AddToBoth && _other?.Patch.CanHaveFilesIn(folder) == true)
+            _other.Set(folder, keep: true);
+        Refresh();
         NotifyChanged();
     }
 
-    [RelayCommand]
-    private void Remove(string folder)
+    internal void Remove(string folder)
     {
         Patch.Kept.Remove(folder);
-        Reload();
+        if (_other?.Patch.Kept.Contains(folder) == true)
+            _removed.Add(folder);
+        Refresh();
         NotifyChanged();
+    }
+
+    internal void FollowInOther(string folder) => _other?.Set(folder, keep: Patch.Kept.Contains(folder));
+
+    // A change made from the other panel, which refreshes itself through Changed.
+    private void Set(string folder, bool keep)
+    {
+        if (keep ? !Patch.Kept.Add(folder) : !Patch.Kept.Remove(folder))
+            return;
+        Refresh();
+        NotifyChanged();
+    }
+
+    public override void Close()
+    {
+        _removed.Clear();
+        Refresh();
     }
 
     public override void Reload()
     {
-        Kept.Clear();
-        foreach (var folder in Patch.Kept)
-            Kept.Add(folder);
+        _removed.Clear();
+        Refresh();
     }
+
+    // Changes only the rows that differ, so that the list stays where the player scrolled it.
+    private void Refresh()
+    {
+        _removed.RemoveWhere(f => Patch.Kept.Contains(f) || _other?.Patch.Kept.Contains(f) != true);
+        var folders = Patch.Kept.Concat(_removed).Order(StringComparer.Ordinal).ToList();
+        for (var i = 0; i < folders.Count; i++)
+        {
+            while (i < Kept.Count && string.CompareOrdinal(Kept[i].Folder, folders[i]) < 0)
+                Kept.RemoveAt(i);
+            if (i == Kept.Count || Kept[i].Folder != folders[i])
+                Kept.Insert(i, new KeptFolderViewModel(folders[i], this));
+            Describe(Kept[i]);
+        }
+        while (Kept.Count > folders.Count)
+            Kept.RemoveAt(Kept.Count - 1);
+        OnPropertyChanged(nameof(KeptCount));
+    }
+
+    private void Describe(KeptFolderViewModel row)
+    {
+        row.IsKept = Patch.Kept.Contains(row.Folder);
+        (row.Note, row.NoteAction) = _other is null ? (null, null)
+            : !row.IsKept ? ($"Still kept in {_other.Name}.", $"Also stop in {_other.Name}")
+            : HiddenByOther(row.Folder) ? ($"{_other.Name} still hides its {_other.Name.ToLowerInvariant()}.", $"Keep in {_other.Name}")
+            : (null, null);
+    }
+
+    // Only for folders the player added: the built-in lists differ in places on purpose.
+    private bool HiddenByOther(string folder) =>
+        _other is { IsOn: true } && _other.Patch.CanHaveFilesIn(folder) && !_other.Patch.LeavesAlone(folder)
+        && !Patch.DefaultKept.Contains(folder);
 }

@@ -154,7 +154,7 @@ public sealed class UniqueItems(PoeGame game) : IPatch, IPatchSettings
         if (NothingChosen)
             return;
         FileNode Require(string path) => GameTree.FindFile(root, path.ToLowerInvariant())
-            ?? throw new InvalidDataException("Unique Items requires " + path);
+            ?? throw new FileNotFoundException("The game has no " + path + ".");
         var world = Require(World);
         var script = Encoding.Unicode.GetString(plan.ReadOriginal(world.Record));
         if (script.Contains("ekDropMarker"))

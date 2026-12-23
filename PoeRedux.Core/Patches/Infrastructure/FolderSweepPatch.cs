@@ -28,6 +28,12 @@ public abstract class FolderSweepPatch : IPatch, IPatchSettings
     /// <summary>Kept folders out of the box: where the effect is the warning, such as boss attacks and dangerous ground.</summary>
     public abstract IReadOnlyList<string> DefaultKept { get; }
 
+    /// <summary>
+    /// Id of the patch that changes the other files of the same effects, or null. Effects and Particles have a list each,
+    /// but the game draws one effect from the files of both.
+    /// </summary>
+    public virtual string? PartnerId => null;
+
     /// <summary>Folders left as they are.</summary>
     public SortedSet<string> Kept { get; } = new(StringComparer.Ordinal);
 
@@ -42,6 +48,22 @@ public abstract class FolderSweepPatch : IPatch, IPatchSettings
         if (GameTree.FindDirectory(root, Root) is { } dir)
             Sweep(dir, Root, [.. Kept, .. Excluded], plan);
     }
+
+    // Every file type that a patch of this kind changes.
+    private static readonly string[] EffectTypes = [".pet", ".trl", ".epk", ".ao"];
+
+    /// <summary>
+    /// Whether this patch can have files at <paramref name="path"/>, so that keeping it can make a difference. The lists
+    /// also hold single files, and those are of one type.
+    /// </summary>
+    public virtual bool CanHaveFilesIn(string path) =>
+        path.StartsWith(Root + "/", StringComparison.Ordinal)
+        && (!Array.Exists(EffectTypes, t => path.EndsWith(t, StringComparison.OrdinalIgnoreCase))
+            || Extensions.Any(t => path.EndsWith(t, StringComparison.OrdinalIgnoreCase)));
+
+    /// <summary>Whether this patch leaves <paramref name="folder"/> alone, by the same match on the start of a path as the walk.</summary>
+    public bool LeavesAlone(string folder) =>
+        Kept.Concat(Excluded).Any(s => (folder + "/").StartsWith(s, StringComparison.Ordinal));
 
     // Walks a folder; a kept or excluded folder is skipped whole, without looking at its files. skip holds the kept and
     // excluded prefixes that can still match below this folder: most folders have none, and there are over 100 in all.

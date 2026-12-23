@@ -31,6 +31,11 @@ public class Effects(PoeGame game = PoeGame.PoE1) : FolderSweepPatch
     public override string Root => "metadata";
     public override IReadOnlyList<string> Extensions { get; } = [".epk", ".ao"];
     public override IReadOnlyList<string> Excluded { get; } = [Mtx.Folder];
+    public override string? PartnerId => "particles";
+
+    /// <summary>metadata/particles holds only the files of Particles.</summary>
+    public override bool CanHaveFilesIn(string path) =>
+        base.CanHaveFilesIn(path) && !(path + "/").StartsWith("metadata/particles/", StringComparison.Ordinal);
 
     // PoE 2 often keeps an emitter and the object that triggers it in the same folder.
     internal static readonly IReadOnlyList<string> SharedPoe2Kept =

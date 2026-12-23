@@ -37,7 +37,8 @@ File.WriteAllText(output, $"""
 
     ### Installation
     1. Download `PoeRedux-{tag}-win-x64.exe`
-    2. Run the executable
+    2. Check that its SHA-256 is the one below
+    3. Run the executable
 
     ### System Requirements
     - Windows 10 version 2004 or later
