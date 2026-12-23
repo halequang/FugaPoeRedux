@@ -235,7 +235,7 @@ IEnumerable<string> Tables()
     foreach (var patch in catalogs.Values.SelectMany(p => p).DistinctBy(p => p.Id))
     {
         if (!readme.Contains(patch.Name, StringComparison.Ordinal)) yield return $"README.md does not name {patch.Name}";
-        if (!notes.Contains($"\"{patch.Id}\" =>", StringComparison.Ordinal)) yield return $"PatchNotes.cs has no note for {patch.Id}";
+        if (!notes.Contains($"\"{patch.Id}\" => new(\"", StringComparison.Ordinal)) yield return $"PatchNotes.cs has no plain note for {patch.Id}";
         if (!columns.Contains($"\"{patch.Id}\"", StringComparison.Ordinal)) yield return $"PatchItemViewModel.cs gives {patch.Id} no column";
     }
 }

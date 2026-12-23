@@ -530,13 +530,13 @@
       "id": "leave-clean",
       "area": "core",
       "name": "Remove PoeRedux cleanly",
-      "files": ["README.md", "PoeRedux.Core/Services/BackupManager.cs"],
-      "status": "planned",
+      "files": ["README.md", "PoeRedux.Core/Services/BackupManager.cs", "PoeRedux.Core/Services/Removal.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
+      "status": "unverified",
       "priority": "next",
       "source": "Gap analysis 2026-12-22, from the code",
       "spec": "docs/product/requirements.md",
       "verify": "LC-1 is in the README. Tests for LC-2 to LC-4 with two installs, one of which cannot be restored.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-23, Windows 11: RemovalTests passed for LC-2 to LC-5 with an index and with a generated Content.ggpk: two installs, one of them open in another program, a moved and a missing game, a backup that cannot be read, a file of the player in the folder. LC-1 is in the README. The menu and both questions were looked at in a drawn window. The Debug app with --data and no game was clicked through: it closed and the folder was gone. Not tried on a real install."
     },
     {
       "id": "new-lines",
@@ -768,12 +768,12 @@
         "PoeRedux.Shell/Views/MainWindow.axaml",
         "scripts/check.cs"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "next",
       "source": "Gap analysis 2026-12-22, from the code",
       "spec": "docs/product/requirements.md",
       "verify": "scripts/check.cs for PN-5, the panel in the window, and three players for the texts.",
-      "evidence": null
+      "evidence": "2026-12-23, Windows 11, SDK 10.0.405: ./init.sh --render passes, 788 tests; render checked by eye (Camera: plain text, then a closed \"Details\" link). PlainNotesTests: PN-1 and PN-2 (every patch of both catalogs has a plain text and file details, the plain text names no files, details start closed), PN-3 (every loss has an issue or the play check in a comment above it: #73, #71, #22, #75, #2, #8, rounds 2 and 7), PN-4 (no word about speed), PN-5 (scripts/check.cs wants a plain note). Not done: the three players who do not know the app."
     },
     {
       "id": "clear-colors",

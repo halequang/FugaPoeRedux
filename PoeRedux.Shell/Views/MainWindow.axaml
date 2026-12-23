@@ -118,6 +118,14 @@
         </Button>
 
         <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="2" Margin="10,0,0,0" VerticalAlignment="Center">
+          <Button x:Name="MoreButton" Classes="caption" ToolTip.Tip="More" AutomationProperties.Name="More">
+            <Path Data="M1,5.5 H2.2 M5,5.5 H6.2 M9,5.5 H10.2" />
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedRight">
+                <MenuItem Header="Remove PoeRedux's files…" Command="{Binding RemoveFilesCommand}" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
           <Button Classes="caption" Click="OnMinimizeClick" ToolTip.Tip="Minimize">
             <Path Data="M0,0.5 H11" />
           </Button>
@@ -221,8 +229,14 @@
                           VerticalAlignment="Center"
                           AutomationProperties.Name="{Binding Current.Name, StringFormat='Use {0}', FallbackValue=''}" />
           </Grid>
-          <TextBlock Grid.Row="1" Classes="muted" Text="{Binding Current.Notes, FallbackValue=''}" TextWrapping="Wrap"
-                     LineHeight="17" Margin="0,4,0,12" />
+          <StackPanel Grid.Row="1" Margin="0,4,0,12" Spacing="4">
+            <TextBlock Classes="muted" Text="{Binding Current.Notes, FallbackValue=''}" TextWrapping="Wrap" LineHeight="17" />
+            <!-- The files, for experienced players and bug reports; closed for everyone else (PN-2). -->
+            <ToggleButton Name="DetailsToggle" Classes="details" Content="Details" IsChecked="False"
+                          AutomationProperties.Name="Show the game files this patch changes" />
+            <SelectableTextBlock Classes="muted mono" Text="{Binding Current.Details, FallbackValue=''}" TextWrapping="Wrap" LineHeight="17"
+                                 IsVisible="{Binding #DetailsToggle.IsChecked}" />
+          </StackPanel>
           <ContentControl Grid.Row="2" Classes="settings" Classes.off="{Binding !Current.IsSelected, FallbackValue=False}"
                           Content="{Binding Current.Settings, FallbackValue={x:Null}}" />
         </Grid>

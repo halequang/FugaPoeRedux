@@ -190,7 +190,7 @@ Six more gaps, found on 2026-12-22 by following a player from the first start to
 | **Built** | `all-on-safe` | S |
 | **Built** | `nothing-chosen` | S |
 | **Built** | `bulk-select` | M |
-| **Next** | `leave-clean` | S |
+| **Built** | `leave-clean` | S |
 | **Later** | `new-lines` | M |
 | **Later** | `starter-set` | S |
 
@@ -261,6 +261,8 @@ The first two are small, need no game to test, and occur together: "All on" for 
 **Accepted when**
 - *Given* two patched installs, *when* both restore, *then* both hold their originals and the folder is gone.
 - *Given* one install that is open in the game, *when* the user removes, *then* the other is restored and nothing of the open one is deleted.
+
+**Built** on 2026-12-23, in the menu "…" beside Minimize. Only files that PoeRedux makes are deleted: with a file of the player in it, the folder stays. A game whose file is not found counts as not restored, so after deleting a game its backup has to be deleted by hand. The lock file of the running app and the empty folder go when the window has closed.
 
 **Depends on** `backup-per-install` for LC-2 and LC-3.
 
