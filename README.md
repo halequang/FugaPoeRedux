@@ -92,8 +92,8 @@ For bugs and suggestions, open an issue in the [GitHub repository](https://githu
 You need Git and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). On Windows, run the scripts in Git Bash.
 
 ```bash
-git clone https://github.com/Gineticus/PoeRedux.git
-cd PoeRedux
+git clone https://github.com/runninghorseq/FugaPoeRedux.git
+cd FugaPoeRedux
 ./init.sh             # Debug build, tests and consistency checks
 ./init.sh --publish   # also builds artifacts/publish/out/PoeRedux.exe
 ```
