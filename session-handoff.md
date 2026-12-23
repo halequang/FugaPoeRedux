@@ -40,7 +40,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `apply-preflight`: before Apply and Restore, `Preflight` checks that the game file is free and the folder can be written (`BeforeOpening`), then in `PatchRunner.Run` that the bundles exist and there is room. Its errors keep Windows' error for the log.
 - Harness, `play-check`: `docs/harness/play-check.md` is the list for one session in the game, in seven rounds. `scripts/check.cs` fails for a patch that is not in it.
 - App code, `one-bad-patch`: a patch that throws in `Collect` is taken out of the plan (`PatchPlan.Drop`) and reported in `PatchResult.Failed`; the others are applied. `ErrorAdvice.IsOfPatch` decides which errors stop the run instead.
-- App code, `patient-files`: the backup list and a new backup archive (up to 2 s) and the settings (up to 0.3 s, on the window's thread) are written again while another program holds the file (`PatientFile`). The game's files are not. On branch `fix/save-retry`, not merged or pushed.
+- App code, `patient-files`: the backup list and a new backup archive (up to 2 s) and the settings (up to 0.3 s, on the window's thread) are written again while another program holds the file (`PatientFile`). The game's files are not. Merged into `main`.
 
 ## In progress
 
