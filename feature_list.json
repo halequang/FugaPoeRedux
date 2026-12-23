@@ -1878,21 +1878,6 @@
       "evidence": null
     },
     {
-      "id": "steam-library-vdf-parser",
-      "area": "core",
-      "name": "Discover PoE installs in custom Steam libraryfolders.vdf paths",
-      "games": ["PoE1", "PoE2"],
-      "files": [
-        "PoeRedux.Core/Services/GameFinder.cs"
-      ],
-      "status": "planned",
-      "priority": "next",
-      "source": "docs/product/requirements.md",
-      "spec": "docs/product/requirements.md",
-      "verify": "Tests for SL-1 to SL-3: parses libraryfolders.vdf paths and ignores malformed lines.",
-      "evidence": null
-    },
-    {
       "id": "color-mods-batch-group",
       "area": "patch",
       "name": "Assign all filtered Color Mods lines to a group in one click",
@@ -1941,21 +1926,6 @@
       "evidence": null
     },
     {
-      "id": "epic-manifest-finder",
-      "area": "core",
-      "name": "Discover PoE installs from Epic Games Launcher manifests",
-      "games": ["PoE1", "PoE2"],
-      "files": [
-        "PoeRedux.Core/Services/GameFinder.cs"
-      ],
-      "status": "planned",
-      "priority": "next",
-      "source": "docs/product/requirements.md",
-      "spec": "docs/product/requirements.md",
-      "verify": "Tests for EL-1 to EL-3: parses .item manifests with JsonNode and ignores malformed files.",
-      "evidence": null
-    },
-    {
       "id": "corpse-keep-rare-boss",
       "area": "patch",
       "name": "Option to keep Rare and Boss corpses visible",
@@ -1999,21 +1969,6 @@
       "source": "docs/product/requirements.md",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for US-1 and US-2: skipped tag stays hidden across restarts until a newer tag appears.",
-      "evidence": null
-    },
-    {
-      "id": "release-sha256-checksums",
-      "area": "release",
-      "name": "Publish .sha256 checksum file and hash in release notes",
-      "files": [
-        ".github/workflows/release.yml",
-        "scripts/release.cs"
-      ],
-      "status": "planned",
-      "priority": "next",
-      "source": "docs/product/requirements.md",
-      "spec": "docs/product/requirements.md",
-      "verify": "Tests for RC-1 and RC-2: release workflow produces .exe.sha256 and notes include certutil command.",
       "evidence": null
     },
     {
