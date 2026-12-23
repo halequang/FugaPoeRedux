@@ -184,6 +184,32 @@ public partial class MainWindowViewModel : ObservableObject
 
     public int SelectedCount => Items.Count(i => i.IsSelected);
 
+    // Files of the install that the game replaced, from the check when it opens. Every applied patch then waits (AS-4).
+    private int _replaced;
+    private bool _knowsApplied;
+
+    /// <summary>
+    /// Whether the Apply button stands out: something waits, or nothing is known about this install. It always works,
+    /// because applying again is how patches return after a game update (AS-3).
+    /// </summary>
+    public bool ApplyHighlighted => !_knowsApplied || Items.Any(i => i.Waits);
+
+    /// <summary>Marks the rows whose choices are not in the game yet, by what the last Apply to this install put there.</summary>
+    private void RefreshWaiting()
+    {
+        var applied = PathProblem is null && GamePath.Trim() is { Length: > 0 } path ? _settings.For(Game).Applied : null;
+        _knowsApplied = false;
+        foreach (var item in Items)
+        {
+            bool? waits = null;
+            try { waits = applied?.Waits(item.Patch, item.IsSelected, GamePath.Trim(), _replaced > 0); }
+            catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException) { } // a path being typed
+            _knowsApplied |= waits is not null;
+            item.Waits = waits ?? false;
+        }
+        OnPropertyChanged(nameof(ApplyHighlighted));
+    }
+
     public string ApplyText => SelectedCount switch
     {
         0 => "Apply",
@@ -410,6 +436,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(SelectedCount));
         OnPropertyChanged(nameof(ApplyText));
+        RefreshWaiting();
         ApplyCommand.NotifyCanExecuteChanged();
     }
 
@@ -446,6 +473,8 @@ public partial class MainWindowViewModel : ObservableObject
             Notice = null;
         FileGame = null;
         State = InstallState.Known;
+        _replaced = 0;
+        RefreshWaiting();
         if (PathProblem is null)
             _replacedCheck = CheckReplacedAsync(_replacedCheck, GamePath.Trim(), Game, _backup);
     }
@@ -470,6 +499,8 @@ public partial class MainWindowViewModel : ObservableObject
             }
             FileGame = fileGame;
             (_lookedAt, State) = (changed, state);
+            _replaced = state == InstallState.Known ? count : 0;
+            RefreshWaiting();
             if (WrongGameText is null)
                 _ownPath = path;
             else if (_ownPath == path)
@@ -492,7 +523,11 @@ public partial class MainWindowViewModel : ObservableObject
         bool CanReplaceNotice() => Notice is null || Notice == _foundNotice;
     }
 
-    private void ChoiceChanged(object? sender, EventArgs e) => SaveSoon();
+    private void ChoiceChanged(object? sender, EventArgs e)
+    {
+        RefreshWaiting();
+        SaveSoon();
+    }
 
     /// <summary>Saves the choices once no change came for <see cref="SaveDelay"/>, so a crash does not cost them (SC-1).</summary>
     public void SaveSoon()
@@ -646,6 +681,11 @@ public partial class MainWindowViewModel : ObservableObject
                 log.Line("unique-items: not available: " + string.Join(", ", missing));
             foreach (var patch in patches.OfType<IGameChoices>().Where(p => p.Memory.JustGone.Count > 0))
                 log.Line($"{((IPatch)patch).Id}: no longer in the game: {string.Join(", ", patch.Memory.JustGone)}");
+            // Only what was written: a patch that found nothing or failed is not in the game (AS-1, AS-6).
+            var failed = (result.Failed ?? []).Select(f => f.Patch).ToHashSet();
+            _settings.For(game).Applied = AppliedState.Of(path, patches.Where(p => !failed.Contains(p) && !result.PatchesThatFoundNothing.Contains(p)));
+            _replaced = 0;
+            SaveSettings();
             return AppliedNotice(patches, result);
         });
     }
@@ -788,6 +828,10 @@ public partial class MainWindowViewModel : ObservableObject
             });
             log.Line($"result: restored {result.FilesRestored}, replaced by game {result.FilesReplacedByGame}, damaged in the backup {result.FilesDamaged}");
             LogUnknown(log, result.UnknownFiles ?? []);
+            // Restore clears what was remembered (AS-5). With files left patched, nothing is claimed until the next Apply.
+            var clean = result.UnknownFiles is not { Count: > 0 } && (BackupStore.Find(game, path)?.LostCount ?? 0) == 0;
+            _settings.For(game).Applied = clean ? AppliedState.Of(path, []) : null;
+            SaveSettings();
             var text = $"Restored {Files(result.FilesRestored)}";
             if (result.FilesReplacedByGame > 0)
                 text += $", {result.FilesReplacedByGame:N0} skipped (updated by the game)";
@@ -883,6 +927,7 @@ public partial class MainWindowViewModel : ObservableObject
             IsBusy = false;
             Stage = "";
             RefreshBackup();
+            RefreshWaiting();
         }
     }
 

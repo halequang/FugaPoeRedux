@@ -265,7 +265,7 @@
             <TextBlock Text="Restore original" />
           </StackPanel>
         </Button>
-        <Button Grid.Column="5" Classes="primary" Margin="6,0,0,0" VerticalAlignment="Center"
+        <Button Grid.Column="5" Classes.primary="{Binding ApplyHighlighted}" Margin="6,0,0,0" VerticalAlignment="Center"
                 Content="{Binding ApplyText}" Command="{Binding ApplyCommand}"
                 HotKey="Ctrl+Enter" ToolTip.Tip="{Binding ApplyProblem}" />
       </Grid>
