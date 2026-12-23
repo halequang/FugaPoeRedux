@@ -1,6 +1,6 @@
 # Requirements
 
-Features that close gaps in how the app works today: six about backups and runs, six about [choosing, a new league and leaving](#part-2-choosing-patches-a-new-league-and-leaving), six about [patches that cannot do their job](#part-3-when-a-patch-cannot-do-its-job), six [around the game file](#part-4-around-the-game-file), and five about [getting the app and understanding it](#part-5-getting-the-app-and-understanding-it). A [last part](#part-6-the-roadmaps-next-features-in-detail) gives rules to four features of the roadmap. What players asked for is in [Part 7](#part-7-what-players-asked-for), and four gaps in the window and its options are in [Part 8](#part-8-seeing-it-reaching-it-and-doing-it-once). [Part 9](#part-9-after-an-update-and-when-something-goes-wrong) is about game updates and finding faults, and [Part 10](#part-10-originals-that-can-be-trusted) about two ways to lose originals without a word. [Part 11](#part-11-the-routine-after-each-update) is about the routine after each update. [Part 13](#part-13-a-kept-effect-that-is-still-hidden) is about kept effects that stay half hidden. What to build first, from all of them, is in [Build order](#build-order). The [roadmap](roadmap.md) starts from what users ask for; this starts from what the app does, checked on 2026-12-22 by running the real code on generated installs or by reading it. Nobody has reported these gaps in the upstream issues that were read, so how often they happen is unknown. [Part 12](#part-12-when-writing-the-game-stops-half-way) has two about a run that stops while the game is written, and [Part 14](#part-14-what-a-real-install-showed) has four from reading a real PoE 2 install. [Part 15](#part-15-knowing-before-it-matters) has five about finding a problem before it costs something. [Part 16](#part-16-what-players-see-in-the-game) has three about what players see in the game. [Part 17](#part-17-what-players-look-for-and-proof-that-it-works) has two: what they look for, and one session to prove the patches. [Part 18](#part-18-more-speed-with-a-number) has two about the frame rate.
+Features that close gaps in how the app works today: six about backups and runs, six about [choosing, a new league and leaving](#part-2-choosing-patches-a-new-league-and-leaving), six about [patches that cannot do their job](#part-3-when-a-patch-cannot-do-its-job), six [around the game file](#part-4-around-the-game-file), and five about [getting the app and understanding it](#part-5-getting-the-app-and-understanding-it). A [last part](#part-6-the-roadmaps-next-features-in-detail) gives rules to four features of the roadmap. What players asked for is in [Part 7](#part-7-what-players-asked-for), and four gaps in the window and its options are in [Part 8](#part-8-seeing-it-reaching-it-and-doing-it-once). [Part 9](#part-9-after-an-update-and-when-something-goes-wrong) is about game updates and finding faults, and [Part 10](#part-10-originals-that-can-be-trusted) about two ways to lose originals without a word. [Part 11](#part-11-the-routine-after-each-update) is about the routine after each update. [Part 13](#part-13-a-kept-effect-that-is-still-hidden) is about kept effects that stay half hidden. What to build first, from all of them, is in [Build order](#build-order). The [roadmap](roadmap.md) starts from what users ask for; this starts from what the app does, checked on 2026-12-22 by running the real code on generated installs or by reading it. Nobody has reported these gaps in the upstream issues that were read, so how often they happen is unknown. [Part 12](#part-12-when-writing-the-game-stops-half-way) has two about a run that stops while the game is written, and [Part 14](#part-14-what-a-real-install-showed) has four from reading a real PoE 2 install. [Part 15](#part-15-knowing-before-it-matters) has five about finding a problem before it costs something. [Part 16](#part-16-what-players-see-in-the-game) has three about what players see in the game. [Part 17](#part-17-what-players-look-for-and-proof-that-it-works) has two: what they look for, and one session to prove the patches. [Part 18](#part-18-more-speed-with-a-number) has two about the frame rate. [Part 19](#part-19-names-instead-of-paths-and-less-in-each-others-way) has three: names for kept folders, fewer merge conflicts, and less waiting.
 
 Rules are numbered so that tests can name them. "Install" means one game file: a `Content.ggpk` or an `_.index.bin`.
 
@@ -2017,6 +2017,94 @@ Two features about the frame rate, from the upstream issues, the patched files a
 **Relation.** The opposite, hiding skills and showing monsters, is close to the Safe choice of `effect-presets`. Technically this is a list of `hide-only`, so build it after both.
 
 **Recommendation.** Wait for `speed-check`. If hiding effects of monsters gains little, this takes away warnings for nothing, and it should be dropped.
+
+---
+
+## Part 19: names instead of paths, and less in each other's way
+
+Three features from looking at the window with one real PoE 2 file, and from the history of this repository, both on 2026-12-23.
+
+| Moment | What happens today | How it was found | Feature |
+|---|---|---|---|
+| The player opens Effects or Particles | A list of 169 or 123 paths, such as `metadata/effects/environment/act5/entrance_portal`. It does not say what a player would see | Seen; #75 asks which folder keeps an effect | `folder-names` |
+| Two sessions finish a feature on the same day | Both change the same few files. Of the last 40 commits, 35 changed `feature_list.json` and 34 `requirements.md`. Merging two branches gave conflicts in three files, none of them in code | Measured | `one-file-each` |
+| The player chooses the game file, or has just applied | Mod lines, unique items and icons are each read again, about 2 seconds each. Until the icons are there, Monster Icons shows names such as `LootFilterMediumOrangeCircle` | Measured | `open-once` |
+
+| | Feature | Can lose data | Size |
+|---|---|---|---|
+| **Next** | `one-file-each` | No | S |
+| **Next** | `folder-names` | No | M |
+| **Later** | `open-once` | No | S |
+
+### `folder-names`: what a kept folder is
+
+**As** a player, **I want** kept folders by what they show, **so that** I can keep or hide one without knowing the files.
+
+**Rules**
+- **FN-1** The list has groups, in this order: Bosses, Monsters, Ground, Portals and waypoints, Leagues, Skills, Surroundings, Other. Each shows how many of its folders are kept, and opens with a click.
+- **FN-2** A row shows a plain name, with the path below it in small letters.
+- **FN-3** Names and groups are a table in the code. A folder that is not in it shows its path only, under Other. The app never makes up a name from a path.
+- **FN-4** A name is entered only by someone who saw the effect in the game, or when the folder name leaves no doubt. A comment says which of the two.
+- **FN-5** Search finds the name and the path.
+- **FN-6** Only the display changes. The saved settings hold the same paths, and Apply gives the same bytes.
+- **FN-7** `scripts/check.cs` fails when the table names a folder that is in no built-in list.
+
+**Accepted when**
+- *Given* the built-in lists of both games, *when* the panel opens, *then* every folder is in exactly one group.
+- *Given* a folder that the player added, *then* it is under Other with its path, and can be removed as today.
+
+**Relation.** `folder-search` finds folders of the game that are not kept yet, and can use the same names. `lists-that-fit` leaves out folders this game does not have. `ground-dangers` and `things-to-find` take their folders out of the list, so build them first.
+
+**Recommendation.** Start with the groups, which can be done from the paths. Names can follow a few at a time.
+
+### `one-file-each`: features that do not share a file
+
+**As** a developer with several sessions at work, **I want** each feature in its own file, **so that** merging does not mean solving the same conflict each time.
+
+**Rules**
+- **SF-1** Each entry of `feature_list.json` becomes `docs/features/<id>.json`, with the same fields but the id.
+- **SF-2** Each part of `requirements.md` becomes `docs/product/parts/NN-name.md`. Build order, rules for every feature and questions stay where they are, and link to them.
+- **SF-3** An unreleased change is one file in `docs/changes`, and `scripts/release.cs` puts them together. `CHANGELOG.md` changes only for a release.
+- **SF-4** The handoff says what is in progress and what comes next. What is built is in the feature files, not told again.
+- **SF-5** `scripts/check.cs` checks the same as today, and that every rule code belongs to one feature only.
+- **SF-6** `AGENTS.md`, the clean-state checklist and the rubric name the new places in the same commit.
+
+**Accepted when**
+- *Given* two branches that each finish a different planned feature, *when* both are merged, *then* there is no conflict outside the code.
+- *Given* the move, *then* no feature, rule or evidence is missing: a script compares the entries before and after.
+
+**When.** Only while no other branch is open, or each of them gets a conflict in every file that moved.
+
+**Known.** The code `SC` is used by two features today. One of them gets a new code with the move.
+
+### `open-once`: read the game file once
+
+**As** a player, **I want** the lists to be there when I open a panel, **so that** I do not wait three times.
+
+**Measured** on a `Content.ggpk` of 155 GB, on one PC, in milliseconds, three rounds:
+
+| Read | Time |
+|---|---|
+| Opening the file, without reading a list | 1,241 to 1,684 |
+| Mod lines | 1,817 to 2,492 |
+| Unique items | 1,295 to 1,741 |
+| Icon pictures | 1,632 to 1,871 |
+| All three at once | 5,049 |
+
+Most of each time is the opening, which is done anew for every list.
+
+**Rules**
+- **OO-1** Lists that are needed at the same time are read with one opening.
+- **OO-2** After that the file is closed. The app never keeps the game file open while nothing runs.
+- **OO-3** A list that fails does not stop the others, and says so as today.
+- **OO-4** Until the pictures are there, an icon button shows an empty frame and not a name. Names stay where a picture could not be read.
+- **OO-5** After an Apply, the old lists stay visible until the new ones are read.
+
+**Accepted when**
+- *Given* the same file and PC, *when* all three are read, *then* it takes less than 3 seconds.
+- *Given* an Apply, *when* it ends, *then* Color Mods shows its lines the whole time.
+
+**Limit.** This saves seconds, and nobody has complained. Build it when one of these panels is changed anyway.
 
 ---
 

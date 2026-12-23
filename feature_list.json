@@ -1384,6 +1384,57 @@
       "spec": "docs/product/requirements.md",
       "verify": "After speed-check shows a gain: tests for ME-1 to ME-5, then a crowded map in the game.",
       "evidence": null
+    },
+    {
+      "id": "one-file-each",
+      "area": "harness",
+      "name": "Features that do not share a file",
+      "files": [
+        "feature_list.json",
+        "docs/product/requirements.md",
+        "scripts/check.cs",
+        "scripts/release.cs"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "35 of the last 40 commits changed the same file, 2026-12-23",
+      "spec": "docs/product/requirements.md",
+      "verify": "A script finds every feature, rule and evidence again after the move. Two test branches that each finish a feature merge without a conflict.",
+      "evidence": null
+    },
+    {
+      "id": "folder-names",
+      "area": "ui",
+      "name": "Kept folders by what they show",
+      "files": [
+        "PoeRedux.Shell/Views/FoldersView.axaml",
+        "PoeRedux.Shell/ViewModels/SettingsViewModels.cs",
+        "PoeRedux.Core/Patches/Effects.cs",
+        "PoeRedux.Core/Patches/Particles.cs"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "#75, and the window with a real PoE 2 file, 2026-12-23",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for FN-1 to FN-7. Then the panels of both games in --render.",
+      "evidence": null
+    },
+    {
+      "id": "open-once",
+      "area": "core",
+      "name": "Read the game file once",
+      "files": [
+        "PoeRedux.Core/Services/GameIndex.cs",
+        "PoeRedux.Shell/ViewModels/ColorModsViewModel.cs",
+        "PoeRedux.Shell/ViewModels/UniqueItemsViewModel.cs",
+        "PoeRedux.Shell/ViewModels/IconPickerViewModel.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "Measured on a real PoE 2 install, 2026-12-23",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for OO-1 to OO-5. Then the time for all three lists on the same PC and file.",
+      "evidence": null
     }
   ]
 }
