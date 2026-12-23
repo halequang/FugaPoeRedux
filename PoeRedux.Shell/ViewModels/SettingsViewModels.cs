@@ -350,7 +350,58 @@ public sealed partial class FoldersViewModel : SettingsViewModel
     public ObservableCollection<KeptFolderViewModel> Kept { get; } = [];
     public int KeptCount => Patch.Kept.Count;
     public string Root => Patch.Root + "/";
-    public override string Summary => $"{Patch.Kept.Count} kept";
+    public override string Summary => !HasChoices ? $"{Patch.Kept.Count} kept"
+        : Patch.Choice == KeptChoice.Custom ? $"Custom, {Patch.Kept.Count} kept"
+        : Patch.Choice.ToString();
+
+    /// <summary>Whether the patch offers Clean, Safe and Custom.</summary>
+    public bool HasChoices => Patch.SafeKept.Count > 0;
+
+    // The player's own list, so that a click on Custom brings it back after Clean, Safe or Reset (EP-7).
+    // It lives as long as the panel, like the undo of a Reset.
+    private string[]? _custom;
+
+    public bool IsClean { get => Patch.Choice == KeptChoice.Clean; set => Choose(value, KeptChoice.Clean); }
+    public bool IsSafe { get => Patch.Choice == KeptChoice.Safe; set => Choose(value, KeptChoice.Safe); }
+    public bool IsCustom { get => Patch.Choice == KeptChoice.Custom; set => Choose(value, KeptChoice.Custom); }
+
+    /// <summary>Custom needs a list: the one in use, or the last one before another choice.</summary>
+    public bool CanCustom => _custom is not null;
+
+    public string ChoiceText => Patch.Choice switch
+    {
+        KeptChoice.Clean => "Hides the most. The folders below are left as they are.",
+        KeptChoice.Safe => "Also shows attacks and modifiers of monsters. This can cost frames per second.",
+        _ => "Your own list. After Clean or Safe, Custom brings it back until you close PoE Redux.",
+    };
+
+    /// <summary>With Safe here and Clean in the other patch, half of what monsters cast is still hidden.</summary>
+    public string? SafeNote => Patch.Choice == KeptChoice.Safe && OtherIsClean ? $"{_other!.Name} is on Clean and still hides part of them." : null;
+    public string SafeAction => $"Use Safe in {_other?.Name} too";
+
+    private bool OtherIsClean => _other is { IsOn: true, Patch.Choice: KeptChoice.Clean };
+
+    [RelayCommand]
+    private void SafeInOther() => _other?.Choose(true, KeptChoice.Safe);
+
+    private void Choose(bool chosen, KeptChoice choice)
+    {
+        // A radio button also reports that it was switched off.
+        if (!chosen || choice == Patch.Choice)
+            return;
+        if (choice != KeptChoice.Custom)
+        {
+            Patch.Choice = choice;
+        }
+        else if (_custom is not null)
+        {
+            Patch.Kept.Clear();
+            Patch.Kept.UnionWith(_custom);
+        }
+        _removed.Clear();
+        Refresh();
+        NotifyChanged();
+    }
 
     /// <summary>Lets the panels of two patches that draw the same effects keep a folder in both.</summary>
     public static void Pair(IEnumerable<SettingsViewModel> panels)
@@ -389,7 +440,8 @@ public sealed partial class FoldersViewModel : SettingsViewModel
         ? $"{Name} has no files there. Add it in {_other.Name}."
         : null;
 
-    private string Typed => NewFolder.Trim().TrimEnd('/');
+    // The game's paths are in lowercase with '/'; a pasted one may not be.
+    private string Typed => NewFolder.Trim().Replace('\\', '/').TrimEnd('/').ToLowerInvariant();
 
     private bool CanAdd() => Typed.Length > Root.Length && Patch.CanHaveFilesIn(Typed) && !Patch.Kept.Contains(Typed);
 
@@ -460,6 +512,8 @@ public sealed partial class FoldersViewModel : SettingsViewModel
     // Changes only the rows that differ, so that the list stays where the player scrolled it.
     private void Refresh()
     {
+        if (Patch.Choice == KeptChoice.Custom)
+            _custom = [.. Patch.Kept];
         _removed.RemoveWhere(f => Patch.Kept.Contains(f) || _other?.Patch.Kept.Contains(f) != true);
         // Folders that are gone come first: they need a decision.
         var folders = Patch.Kept.Concat(_removed).OrderByDescending(IsGone).ThenBy(f => f, StringComparer.Ordinal).ToList();
@@ -482,6 +536,8 @@ public sealed partial class FoldersViewModel : SettingsViewModel
         }
         OnPropertyChanged(nameof(KeptCount));
         OnPropertyChanged(nameof(GoneText));
+        foreach (var name in (string[])[nameof(IsClean), nameof(IsSafe), nameof(IsCustom), nameof(CanCustom), nameof(ChoiceText), nameof(SafeNote)])
+            OnPropertyChanged(name);
     }
 
     private bool IsGone(string folder) => Patch.Kept.Contains(folder) && Patch.Memory.IsGone(folder);
@@ -496,8 +552,8 @@ public sealed partial class FoldersViewModel : SettingsViewModel
             : (null, null);
     }
 
-    // Only for folders the player added: the built-in lists differ in places on purpose.
+    // Only for folders the player added: the built-in lists differ in places on purpose, and SafeNote speaks for Safe.
     private bool HiddenByOther(string folder) =>
         _other is { IsOn: true } && _other.Patch.CanHaveFilesIn(folder) && !_other.Patch.LeavesAlone(folder)
-        && !Patch.DefaultKept.Contains(folder);
+        && !Patch.DefaultKept.Contains(folder) && !(SafeNote is not null && Patch.SafeKept.Contains(folder));
 }

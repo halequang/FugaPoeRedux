@@ -36,8 +36,10 @@ public readonly record struct PatchProgress(PatchStage Stage, int Done, int Tota
 /// Selected patches that failed while they planned. Nothing of them is in the game: what they had changed before was restored.
 /// They are not among <paramref name="PatchesThatFoundNothing"/>.
 /// </param>
+/// <param name="Planned">For each selected patch, in their order, how many files it wanted to change or add.</param>
 public sealed record PatchResult(int FilesChecked, int FilesWritten, int FilesRestored, int FilesBackedUp,
-    int FilesReplacedByGame, IReadOnlyList<IPatch> PatchesThatFoundNothing, int FilesDamaged = 0, IReadOnlyList<string>? UnknownFiles = null, IReadOnlyList<FailedPatch>? Failed = null);
+    int FilesReplacedByGame, IReadOnlyList<IPatch> PatchesThatFoundNothing, int FilesDamaged = 0, IReadOnlyList<string>? UnknownFiles = null, IReadOnlyList<FailedPatch>? Failed = null,
+    IReadOnlyList<int>? Planned = null);
 
 /// <summary>A patch that was left out of a run, and why.</summary>
 public sealed record FailedPatch(IPatch Patch, Exception Error);
@@ -265,7 +267,8 @@ public static class PatchRunner
                 PatchesThatFoundNothing: patches.Where((p, i) => !changed[i] && !p.NothingChosen && !failed.Exists(f => f.Patch == p)).ToList(),
                 FilesDamaged: damaged.Count,
                 UnknownFiles: unknown,
-                Failed: failed);
+                Failed: failed,
+                Planned: plan.CountByPatch(patches.Count));
         }
         finally
         {

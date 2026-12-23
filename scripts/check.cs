@@ -65,6 +65,8 @@ static IEnumerable<string> SettingsRoundTrip()
         ["minimap"] = """{"edgeOpacity":0.35}""",
         ["environment"] = """{"off":["fog"]}""",
         ["unique-items"] = """{"items":["Mageblood"]}""",
+        ["effects"] = """{"keep":["metadata/harness_check"]}""",
+        ["particles"] = """{"choice":"safe","keep":["metadata/effects/spells/monsters_effects","metadata/monsters/monstermods","metadata/particles/monster_effects"]}""",
         ["mtx"] = """{"keep":["metadata/effects/microtransactions/harness_check"]}""",
     };
     foreach (var game in Enum.GetValues<PoeGame>())

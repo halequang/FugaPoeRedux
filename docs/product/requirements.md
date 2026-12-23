@@ -13,7 +13,7 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 | 1 | **Test the branch on Windows** with copies of real installs, with the list of `play-check` | Only the tests have run there, on GitHub. Start with `wrong-game`: with a real file of each game, Apply must be available |
 | 2 | `trusted-download`, `game-check` | Before the next release. `start-check` is built and needs a try on a clean Windows, `small-screens` on a small one, and `safe-release` in a test repository |
 | 3 | `find-game`: built, needs a look on a PC with each launcher | The most reported problem: #10, #14, #32, #42 |
-| 4 | `keep-together`: built, needs the count for PoE 1 and a look in the game. `delirium-own-switch`: built, needs a look in the game. Then `effect-presets`, `corpse-boss-revive`. `gone-choices`: built, needs a real game update | Players die to what they cannot see: #71, #74. The first three change the same lists. `effect-presets` and `corpse-boss-revive` need the owner to play: the test for `corpse-boss-revive` is in its section |
+| 4 | `keep-together`: built, needs the count for PoE 1 and a look in the game. `delirium-own-switch`: built, needs a look in the game. `effect-presets`: built, needs a look in the game. Then `corpse-boss-revive`. `gone-choices`: built, needs a real game update | Players die to what they cannot see: #71, #74. The first three change the same lists. `effect-presets` and `corpse-boss-revive` need the owner to play: the test for `corpse-boss-revive` is in its section |
 | 5 | `right-advice` and `security-block`: built. Then `apply-preflight` | Errors that do not say what to do. They share their texts, and a rule with `one-bad-patch` |
 | 6 | `undo-reset`, then `save-choices` | In this order: once choices are saved at once, a wrong Reset is too |
 | 7 | `one-window`: built | Small, and `quick-apply` needs it |
@@ -790,6 +790,13 @@ Choices made while building it:
 
 **Found while writing this.** The two folders reported in #71 are not enough. In a run with both of them kept, Particles still emptied a file under `metadata/particles/monster_effects`, where the default itself keeps 19 folders in PoE 1 and 24 in PoE 2.
 
+**Built** on 2026-12-23, with Clean for everyone. Not yet tried in a game. Choices made while building it:
+- EP-7: there is no question. Custom brings the last own list back, also after a Reset, until the app is closed.
+- Safe is saved by name and with its folders. A version that does not know the name reads the folders.
+- With Safe in one patch and Clean in the other, a line says that half is still hidden, with a button for Safe in both. The player's own list in the other patch is never replaced this way.
+- EP-6 is known from file names only. In the list of files that Effects changed in one PoE 2 install, 74 with "volatile" and 24 with "stormcall" in the path are in the folders of Safe. Most others are skills of players; three are in `metadata/monsters/leaguedelirium`.
+- A folder can be typed with capitals or `\`.
+
 **Open.** Should new users start on Safe? Recommended, if the owner finds it still clearly faster than no patch.
 
 **Relation.** `folder-search` helps with Custom. Until then, a folder typed with capitals or `\` leaves Add off without a reason, as a run showed. Accept both forms as part of this feature: it is one line.
@@ -1146,7 +1153,7 @@ Five more gaps, found on 2026-12-23, and rules for three features of the roadmap
 - *Given* app version 1.2.5, *when* a log is written by the released exe, *then* its first line says 1.2.5.
 - *Given* an unexpected error made on purpose, *when* the app starts again, *then* the log has the error and TL-5 shows once.
 
-**TL-1 is built,** on 2026-12-23: `RunLog` asked the library for its version instead of the app. The other rules are still planned.
+**Built** on 2026-12-23. For TL-1: `RunLog` asked the library for its version instead of the app. For TL-5: if a notice about the game goes first, the crash is told at the next start instead.
 
 ### `fresh-icons`: the icon list follows the game
 

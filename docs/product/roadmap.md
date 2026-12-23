@@ -23,7 +23,7 @@ The source is the public issue list of the upstream project, `Gineticus/PoeRedux
 
 | | Feature | Problem | Size |
 |---|---|---|---|
-| **Now** | `effect-presets` | Dangerous effects are hidden | S |
+| **Built** | `effect-presets` | Dangerous effects are hidden | S |
 | **Built** | `reapply-notice` | An update undoes patches without a word | M |
 | **Built** | `find-game` | The game file is hard to find | M |
 | **Now** | `corpse-boss-revive` | A boss can be invisible | S |

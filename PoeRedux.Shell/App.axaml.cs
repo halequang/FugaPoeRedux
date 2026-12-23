@@ -17,6 +17,11 @@ public partial class App : Application
         {
             var window = new MainWindow { DataContext = new MainWindowViewModel() };
             desktop.MainWindow = window;
+#if DEBUG
+            // With --data, to try what a crash leaves behind (TL-4).
+            if (desktop.Args is ["--data", _, "--crash", ..])
+                window.Opened += (_, _) => Dispatcher.UIThread.Post(() => throw new InvalidOperationException("A crash on purpose."));
+#endif
             window.Opened += (_, _) => Program.Window?.Listen(() => Dispatcher.UIThread.InvokeAsync(window.BringToFront).GetTask());
         }
         base.OnFrameworkInitializationCompleted();
