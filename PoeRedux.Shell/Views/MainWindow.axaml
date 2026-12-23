@@ -269,6 +269,8 @@
           <Button Classes="update" Content="Apply again" Command="{Binding ApplyCommand}" ToolTip.Tip="{Binding ApplyProblem}" />
           <Button Content="Leave it" Command="{Binding LeaveItCommand}"
                   ToolTip.Tip="Leaves the game without the patches and stops asking. Your choices stay." />
+          <Button Content="Releases" Command="{Binding OpenReleasesCommand}" IsVisible="{Binding OffersReleases}"
+                  ToolTip.Tip="Opens the page with the versions of PoeRedux" />
         </StackPanel>
         <Button Grid.Column="3" Margin="16,0,6,0" VerticalAlignment="Center" Padding="0" Width="34"
                 HorizontalContentAlignment="Center" VerticalContentAlignment="Center"

@@ -149,6 +149,9 @@ public static class PatchRunner
                 throw new LostBackupException((lost == 1 ? "1 file is still patched and has" : $"{lost:N0} files are still patched and have")
                     + " no backup. Verify the game files in your launcher, then apply again.");
 
+            // Before the run changes what it is judged by.
+            ReplacedBy? replacedBy = patches.Count > 0 && GameIndex.CountReplaced(index, store) > 0 ? store.WhoReplaced(index) : null;
+
             var plan = new PatchPlan
             {
                 ReadOriginal = file =>
@@ -248,6 +251,13 @@ public static class PatchRunner
                     if (item.Outcome == Outcome.Restore)
                         store.RecordOriginal(item.Path, item.RestoredHash!);
                 store.KeepLatestWrites();
+                store.Save();
+            }
+
+            // Only now: an Apply that did not finish is not one that the launcher undid (LL-4).
+            if (patches.Count > 0)
+            {
+                store.RecordApply(index, replacedBy);
                 store.Save();
             }
 

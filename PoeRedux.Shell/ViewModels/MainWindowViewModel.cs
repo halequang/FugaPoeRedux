@@ -26,6 +26,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     // From the last check: patched files that the game still loads.
     private int _stillPatched;
+    private bool _applyingWillNotHelp;
     private Task _replacedCheck = Task.CompletedTask;
 
     private readonly GameFinder? _finder;
@@ -135,7 +136,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(BrowseCommand))]
-    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(HasDetails), nameof(AsksAboutReplaced))]
+    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(HasDetails), nameof(AsksAboutReplaced), nameof(OffersReleases))]
     public partial bool IsBusy { get; set; }
 
     public bool IsIdle => !IsBusy;
@@ -144,7 +145,7 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty] public partial double Progress { get; set; }
     [ObservableProperty] public partial double ProgressMax { get; set; } = 1;
     [ObservableProperty] public partial bool ProgressIsIndeterminate { get; set; }
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(HasDetails), nameof(AsksAboutReplaced), nameof(DetailsText))] public partial Notice? Notice { get; set; }
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(HasDetails), nameof(AsksAboutReplaced), nameof(OffersReleases), nameof(DetailsText))] public partial Notice? Notice { get; set; }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand))]
@@ -158,6 +159,9 @@ public partial class MainWindowViewModel : ObservableObject
 
     [ObservableProperty] public partial string? UpdateText { get; set; }
     private string? _updateUrl;
+
+    private const string Owner = "Gineticus", Repository = "PoeRedux";
+    public const string ReleasesPage = $"https://github.com/{Owner}/{Repository}/releases";
 
     public bool HasBackup => PatchedFiles > 0;
 
@@ -201,6 +205,9 @@ public partial class MainWindowViewModel : ObservableObject
 
     /// <summary>Whether the notice about replaced files shows, with its buttons Apply again and Leave it (UP-1).</summary>
     public bool AsksAboutReplaced => !IsBusy && _replaced > 0 && Notice is not null && ReferenceEquals(Notice, _replacedNotice);
+
+    /// <summary>Whether that notice also links to the releases, because only a new version can help (LL-4).</summary>
+    public bool OffersReleases => AsksAboutReplaced && _applyingWillNotHelp;
 
     public int SelectedCount => Items.Count(i => i.IsSelected);
 
@@ -536,7 +543,7 @@ public partial class MainWindowViewModel : ObservableObject
             if (state != InstallState.Known && CanReplaceNotice())
                 Notice = null;
             if (count > 0 && state == InstallState.Known && CanReplaceNotice())
-                ShowReplaced(count, check.StillPatched);
+                ShowReplaced(count, check.StillPatched, check.ReplacedBy);
         }
         catch (Exception)
         {
@@ -547,12 +554,20 @@ public partial class MainWindowViewModel : ObservableObject
         bool CanReplaceNotice() => Notice is null || Notice == _foundNotice || Notice == _returnedNotice;
     }
 
-    internal void ShowReplaced(int count, int stillPatched)
+    internal void ShowReplaced(int count, int stillPatched, ReplacedBy by)
     {
-        (_replaced, _stillPatched) = (count, stillPatched);
-        Notice = _replacedNotice = new Notice(NoticeKind.Warning,
-            $"{(count == 1 ? "1 patched file was" : $"{count:N0} patched files were")} replaced, probably by a game update. Apply again.");
+        (_replaced, _stillPatched, _applyingWillNotHelp) = (count, stillPatched, by == ReplacedBy.LauncherAgain);
+        Notice = _replacedNotice = new Notice(NoticeKind.Warning, ReplacedText(count, by));
+        OnPropertyChanged(nameof(OffersReleases));
     }
+
+    /// <summary>What the notice says about files that the game replaced (LL-2 to LL-4).</summary>
+    public static string ReplacedText(int count, ReplacedBy by) => by switch
+    {
+        ReplacedBy.Launcher => "Your launcher put its own files back, or they were verified.",
+        ReplacedBy.LauncherAgain => "Your launcher undoes the patches each time. Applying again will not help until there is a new PoeRedux.",
+        _ => $"{(count == 1 ? "1 patched file was" : $"{count:N0} patched files were")} replaced{(by == ReplacedBy.Unknown ? ", probably" : "")} by a game update. Apply again.",
+    };
 
     private void ChoiceChanged(object? sender, EventArgs e)
     {
@@ -685,6 +700,8 @@ public partial class MainWindowViewModel : ObservableObject
                 result = await Run(notPatched: true);
             }
             State = InstallState.Known;
+            if (BackupStore.Find(game, path) is { GameBundles: { } bundles } applied)
+                log.Line($"game bundles: {bundles[..Math.Min(12, bundles.Length)]}, put back without an update: {applied.PutBack}");
             ChoiceMemory.Remember(patches, result);
             PartReport.Show(patches, result);
             SaveSettings();
@@ -830,6 +847,8 @@ public partial class MainWindowViewModel : ObservableObject
         var backup = BackupStore.Open(game, path, index);
         if (backup.Entries.Values.Count(e => e.Legacy) is > 0 and var old)
             log.Line($"backup: {old} originals from an old version have no hash and are not checked");
+        if (backup.GameBundles is { } bundles)
+            log.Line($"game bundles at the last apply: {bundles[..Math.Min(12, bundles.Length)]}, put back without an update: {backup.PutBack}");
         return backup;
     }
 
@@ -941,6 +960,9 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void OpenReleases() => Window?.Open(ReleasesPage);
+
+    [RelayCommand]
     private void OpenUpdate()
     {
         if (_updateUrl is not null)
@@ -1025,7 +1047,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         try
         {
-            var update = await GitHubUpdateChecker.CheckForUpdatesAsync("Gineticus", "PoeRedux");
+            var update = await GitHubUpdateChecker.CheckForUpdatesAsync(Owner, Repository);
             if (update?.IsUpdateAvailable == true)
             {
                 _updateUrl = update.DownloadUrl;

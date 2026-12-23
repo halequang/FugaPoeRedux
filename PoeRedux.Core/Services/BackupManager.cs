@@ -136,6 +136,29 @@ public sealed class BackupStore
 
     internal string EnsureId() => Id ??= Guid.NewGuid().ToString("N");
 
+    /// <summary>The <see cref="BundleList.Fingerprint"/> of the game at the last Apply, or null when that version did not keep it (LL-1).</summary>
+    public string? GameBundles { get; private set; }
+
+    /// <summary>How many times in a row an Apply had to repeat the one before, without an update of the game in between.</summary>
+    public int PutBack { get; private set; }
+
+    /// <summary>Why files that this backup lists as patched are the game's own again.</summary>
+    internal ReplacedBy WhoReplaced(LibBundle3.Index index) =>
+        GameBundles is null ? ReplacedBy.Unknown
+        : GameBundles != BundleList.Fingerprint(index) ? ReplacedBy.Update
+        : PutBack > 0 ? ReplacedBy.LauncherAgain : ReplacedBy.Launcher;
+
+    /// <summary>Remembers the game of an Apply that is done. <paramref name="replacedBy"/> is null when it found no replaced files.</summary>
+    internal void RecordApply(LibBundle3.Index index, ReplacedBy? replacedBy)
+    {
+        var bundles = BundleList.Fingerprint(index);
+        if (GameBundles != bundles)
+            PutBack = 0;
+        else if (replacedBy is ReplacedBy.Launcher or ReplacedBy.LauncherAgain)
+            PutBack++;
+        GameBundles = bundles;
+    }
+
     /// <summary>Archive paths, oldest first.</summary>
     public List<string> Archives { get; }
 
@@ -392,7 +415,7 @@ public sealed class BackupStore
             if (repair == BackupRepair.Previous)
                 RebuildFromArchives(entries, archives);
             return new BackupStore(game, folder, manifest.Install, entries, archives)
-                { Id = manifest.Id, Repair = repair, _listIsGood = repair == BackupRepair.None };
+                { Id = manifest.Id, GameBundles = manifest.GameBundles, PutBack = Math.Max(0, manifest.PutBack), Repair = repair, _listIsGood = repair == BackupRepair.None };
         }
 
         if (repair == BackupRepair.Rebuilt)
@@ -709,6 +732,8 @@ public sealed class BackupStore
             Version = ManifestVersion,
             Install = Install,
             Id = Id,
+            GameBundles = GameBundles,
+            PutBack = PutBack,
             Files = new SortedDictionary<string, BackupEntry>(_entries, StringComparer.Ordinal),
         };
         // Only for version 1.2.4, which then removes the mark when it restores. This version finds it by itself.
@@ -830,6 +855,8 @@ internal sealed class BackupManifest
     public int Version { get; set; }
     public string? Install { get; set; }
     public string? Id { get; set; }
+    public string? GameBundles { get; set; }
+    public int PutBack { get; set; }
     public SortedDictionary<string, BackupEntry> Files { get; set; } = new(StringComparer.Ordinal);
 }
 

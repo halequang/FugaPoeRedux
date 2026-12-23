@@ -147,3 +147,9 @@ public sealed class UndoneOnPurposeTestsInGgpk : UndoneOnPurposeTests, IDisposab
     public UndoneOnPurposeTestsInGgpk() => AsArchive = true;
     public void Dispose() => AsArchive = false;
 }
+
+public sealed class LauncherLoopTestsInGgpk : LauncherLoopTests, IDisposable
+{
+    public LauncherLoopTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}
