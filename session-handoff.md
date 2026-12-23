@@ -47,7 +47,7 @@ Nothing.
 
 ## Known faults
 
-- Two tests failed once each on Windows in nine full runs on 2026-12-23, because a file just written was in use: `An_archive_in_use_is_not_taken_for_damaged` (`BackupStore.Save`, the rename of the list) and `Nothing_opens_the_game_until_it_works` (`settings.json.tmp`). The cause is not known; a virus scanner is a guess. A player could meet it too: neither place tries again.
+- A file just written was sometimes in use on Windows: the backup list, and `settings.json.tmp`, each stopped a test once on 2026-12-23. `BusyFile` now tries again: 2 s in a run, 0.3 s for the settings and for deleting. The cause is still not known; a virus scanner is a guess. If a file of a run stays in use for longer, the run stops as before, and the error names it.
 - After a version without `patched-elsewhere` patched a restored game, another Windows account is not warned.
 
 ## Not checked
