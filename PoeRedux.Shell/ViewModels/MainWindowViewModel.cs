@@ -783,12 +783,28 @@ public partial class MainWindowViewModel : ObservableObject
         log.Line("patches: " + string.Join(", ", patches.Select(p => p.Id)));
         await RunAsync(log, async progress =>
         {
-            var result = await Task.Run(() => GameIndex.Use(path, parsePaths: true,
-                index => PatchRunner.Try(index, patches, BackupStore.OpenToTry(game, path, index), progress, stop: Stopping)));
-            log.Line($"would: write {result.FilesWritten}, restore {result.FilesRestored}, back up {result.FilesBackedUp} ({result.OriginalBytes} bytes)");
-            return TriedNotice(patches, result);
-        }, stoppable: true);
+            var preflight = new Preflight(path, game, restoring: false, log.Line);
+            try
+            {
+                var result = await Task.Run(() =>
+                {
+                    preflight.BeforeOpening(trying: true);
+                    return GameIndex.Use(path, parsePaths: true,
+                        index => PatchRunner.Try(index, patches, BackupStore.OpenToTry(game, path, index), progress, stop: Stopping, preflight: preflight));
+                });
+                log.Line($"would: write {result.FilesWritten}, restore {result.FilesRestored}, back up {result.FilesBackedUp} ({result.OriginalBytes} bytes)");
+                return TriedNotice(patches, result);
+            }
+            catch (MaybePatchedException e)
+            {
+                // Try does not lead into that decision: it says that Apply would ask (TF-5).
+                log.Line("would ask: " + e.Message);
+                return new Notice(NoticeKind.Warning, TriedAskText);
+            }
+        }, stoppable: true, keepFound: true);
     }
+
+    public const string TriedAskText = "Tried, nothing was changed. " + MaybePatchedException.Text + " Apply would ask you about it first.";
 
     /// <summary>What Try says: per patch how many files it would change, then the whole run (TF-2, TF-3).</summary>
     public static Notice TriedNotice(IReadOnlyList<IPatch> patches, PatchResult result)
@@ -1385,18 +1401,29 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     /// <param name="stoppable">Whether <paramref name="work"/> uses <see cref="Stopping"/>.</param>
-    private async Task RunAsync(RunLog log, Func<IProgress<PatchProgress>, Task<Notice>> work, bool stoppable = false)
+    /// <param name="keepFound">For Try: what the last Apply found stays, since nothing is changed.</param>
+    private async Task RunAsync(RunLog log, Func<IProgress<PatchProgress>, Task<Notice>> work, bool stoppable = false, bool keepFound = false)
     {
         BeginRun(stoppable);
         IsBusy = true;
         var game = Game;
-        _results.Remove(game);
+        var lastResult = _results.GetValueOrDefault(game);
+        if (!keepFound)
+            _results.Remove(game);
         Notice = _returnedNotice = null;
         // What the last Apply found is no longer true, whatever comes of this run.
+        var found = new Dictionary<IPatchParts, PartReport>();
         foreach (var item in Items)
         {
-            (item.Patch as IPatchParts)?.Parts.Clear();
-            item.Settings.ShowParts();
+            if (item.Patch is not IPatchParts parts)
+                continue;
+            if (keepFound)
+                found[parts] = parts.Parts.Copy();
+            else
+            {
+                parts.Parts.Clear();
+                item.Settings.ShowParts();
+            }
         }
         Stage = "Reading index…";
         ProgressIsIndeterminate = true;
@@ -1434,7 +1461,21 @@ public partial class MainWindowViewModel : ObservableObject
         }
         finally
         {
-            if (Notice is { } ended)
+            if (keepFound)
+            {
+                // Try changed nothing, so the result of the last Apply is still the one to come back to, and its parts hold.
+                if (lastResult is not null)
+                    _results[game] = lastResult;
+                foreach (var item in Items)
+                {
+                    if (item.Patch is IPatchParts parts && found.TryGetValue(parts, out var before))
+                    {
+                        parts.Parts.SetFrom(before);
+                        item.Settings.ShowParts();
+                    }
+                }
+            }
+            else if (Notice is { } ended)
                 _results[game] = ended;
             IsBusy = false;
             Stage = "";

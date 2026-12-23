@@ -201,4 +201,95 @@ public class TryFirstTests
         Assert.Equal(before.Game, State(game).Game);
         Assert.False(window.IsBusy);
     }
+
+    [Fact]
+    public async Task A_running_game_stops_the_try_as_it_stops_Apply() // TF-5, AP-2
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows refuses a file that is open.");
+        using var game = CameraGame();
+        var window = Window(game);
+        await window.InstallCheck;
+
+        using (new FileStream(game.IndexPath, FileMode.Open, FileAccess.Read, FileShare.Read))
+            await window.TryCommand.ExecuteAsync(null);
+
+        Assert.Equal("error", window.StatusKind);
+        Assert.Contains("Close Path of Exile", window.StatusText);
+    }
+
+    [Fact]
+    public void Too_little_room_stops_the_try_as_it_stops_Apply() // TF-5, AP-3
+    {
+        using var game = new TestGame(Files());
+        var preflight = new Preflight(game.IndexPath, Models.PoeGame.PoE1, restoring: false) { FreeSpace = _ => 0 };
+        var before = State(game);
+
+        Assert.Throws<PreflightException>(() => GameIndex.Use(game.IndexPath, parsePaths: true, index =>
+            PatchRunner.Try(index, [Append("1", A)], BackupStore.OpenToTry(Models.PoeGame.PoE1, game.IndexPath, index), preflight: preflight)));
+        Assert.Equal(before.Game, State(game).Game);
+        Assert.Equal(before.Backups, State(game).Backups);
+    }
+
+    [Fact]
+    public async Task A_game_that_may_be_patched_says_Apply_would_ask() // TF-5, PE-6
+    {
+        var own = BackupStore.BackupDirectory;
+        try
+        {
+            using var game = CameraGame();
+            game.Apply(Append("1", Character));
+            game.Restore();
+            game.RemoveMark();
+            BackupStore.BackupDirectory = own + " of another account";
+            var window = Window(game);
+            await window.InstallCheck;
+
+            await window.TryCommand.ExecuteAsync(null);
+
+            Assert.Equal(("warning", MainWindowViewModel.TriedAskText), (window.StatusKind, window.StatusText));
+        }
+        finally
+        {
+            BackupStore.BackupDirectory = own;
+        }
+    }
+
+    [Fact]
+    public async Task What_the_last_Apply_found_stays_after_a_try() // TF-1, in the window
+    {
+        using var game = CameraGame();
+        var window = Window(game);
+        await window.InstallCheck;
+        await window.ApplyCommand.ExecuteAsync(null);
+        var minimap = (MinimapViewModel)window.Groups.SelectMany(g => g.Items).Single(i => i.Id == "minimap").Settings;
+        var note = minimap.RevealNote;
+        var settings = File.ReadAllBytes(AppSettings.FilePath);
+        Assert.NotNull(note); // the test game has no minimap files
+
+        await window.TryCommand.ExecuteAsync(null);
+
+        Assert.Equal(note, minimap.RevealNote);
+        Assert.Equal(settings, File.ReadAllBytes(AppSettings.FilePath));
+    }
+
+    [Fact]
+    public void A_try_stopped_part_way_changes_nothing() // TF-6
+    {
+        using var game = new TestGame(Files());
+        game.Apply(Append("1", A));
+        var before = State(game);
+        using var stop = new CancellationTokenSource();
+        var progress = new SyncProgress(p => { if (p.Stage != PatchStage.Preparing) stop.Cancel(); });
+
+        Assert.ThrowsAny<OperationCanceledException>(() => GameIndex.Use(game.IndexPath, parsePaths: true, index =>
+            PatchRunner.Try(index, [Append("2", A, B)], BackupStore.OpenToTry(Models.PoeGame.PoE1, game.IndexPath, index), progress, stop: stop.Token)));
+        Assert.Equal(before.Game, State(game).Game);
+        Assert.Equal(before.Backups, State(game).Backups);
+    }
+
+    // Reports at once, on the thread of the run.
+    private sealed class SyncProgress(Action<PatchProgress> report) : IProgress<PatchProgress>
+    {
+        public void Report(PatchProgress value) => report(value);
+    }
 }
