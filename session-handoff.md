@@ -24,6 +24,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `true-log`: a log names the version of the app and of Windows, each stage when it starts (`RunLog.Stages`, flushed to the drive) and the files each patch planned (`PatchResult.Planned`). An error that ends the app gets its own log (`RunLog.Crash`, from `Program`), and the next start says so once. `--data <folder> --crash` tries it in a Debug build. On branch `feature/true-log`.
 - App code, `undone-on-purpose`: the notice about replaced files has the buttons "Apply again" and "Leave it" (`AsksAboutReplaced`). "Leave it" is Restore, and asks first when files are still patched (`InstallCheck.StillPatched`). The render id is `@replaced`.
 - App code, `launcher-loop`: Apply keeps a hash of the names and sizes of the game's bundles in the backup list (`BundleList`, `BackupStore.RecordApply`), and the check at the start says who replaced the files (`InstallCheck.ReplacedBy`). The render ids are `@putback` and `@loop`.
+- App code, `leave-clean`: `Removal` restores every install and deletes the app's files; `RemoveFilesAsync` asks, and `Program.Main` deletes the lock file last. A new kind of file in the app's folder must be added to `Removal.DeleteFiles`. The render id is `@remove`.
 - App code, `checked-originals`: an original is compared with its hash before it is used (`BackupStore.ReadOriginal`), and a new archive is read back before the game changes (`BackupSession.Commit`). Apply stops on damage; Restore puts back the rest and lists the damaged files as lost.
 - App code, `patched-elsewhere`: Apply adds a small file to the game's index that names the backup (`InstallMark`), and Restore changes it to "restored". `BackupStore.CheckMark` refuses a game whose backup is not in this Windows account, and asks when an older version left no mark.
 - App code, `unknown-bytes`: bytes in PoE Redux's bundles that it did not write are damage, not a game update (`PatchRunner.Decide`). Apply stops; Restore puts the originals back and keeps the backup, and `BackupStore.IsDone` ends that.
@@ -44,6 +45,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `one-bad-patch`: a patch that throws in `Collect` is taken out of the plan (`PatchPlan.Drop`) and reported in `PatchResult.Failed`; the others are applied. `ErrorAdvice.IsOfPatch` decides which errors stop the run instead.
 - App code, `full-result`: `Notice` holds the paragraph, a short text and the details (`Notice.Of`). `MainWindow.FitStatus` measures if the paragraph fits. New results should give their warnings as things to `Notice.Of`, not in one string.
 - App code, `backup-check`: `BackupStore.MissingCount` tells at the start that archives are not there, and `BackupCheck.Run` compares every original. `BackupEntry.Missing` counts as lost, but the list keeps the name of the archive.
+- App code, `find-bad-patch`: `PatchSearch` decides what to try next and is saved in `GameSettings.Search`; `MainWindowViewModel.Search.cs` runs the rounds as ordinary Apply and Restore, and `SearchBar` asks. The `--render` id `@find` draws it.
 - App code, `patient-files`: PoeRedux's own files are tried again while another program holds them (`BusyFile`): 2 s for the backup list and a new archive, 0.3 s for the settings and for deleting. Two sessions built this at the same time; `BusyFile` was kept and `PatientFile` dropped. Merged into `main`.
 - App code, `backup-repair`: a damaged `poeN.backup.json` is kept as `.damaged`; the store uses `.previous` (written by each save) or rebuilds entries from the archives with the hashes of their originals (`BackupEntry.Rebuilt`), which `BackupStore.ResolveRebuilt` checks against the game at the start of each run. The window asks before a Restore from a rebuilt list.
 - App code, `partial-result`: Apply and the panels name the parts of a patch that found nothing (`PartReport`, `IPatchParts`, `SwitchPatch.LookForParts`). `game-check` fails for such a part. The `--render` id `@parts` draws it. Merged into `main`.
@@ -68,6 +70,8 @@ Nothing.
 
 ## Not checked
 
+- `leave-clean` with a copy of a real install, and with the release exe.
+- `find-bad-patch` in a real game: play one search to the end, with any patch as the "bad" one.
 - `hide-only` in a game: hide one skill in Effects and Particles, such as `metadata/effects/spells/shock_nova`, and look that it is gone and nothing else is. Only then can it become a ready-made entry (HO-6).
 - `clear-colors` in a game, and by a player with color blindness.
 - `launcher-loop` on a copy of a real install: apply and verify twice, and once with a real game update in between. Not known: whether a launcher that repairs the game always leaves the names and sizes of the bundles alone.

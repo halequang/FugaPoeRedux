@@ -91,7 +91,7 @@
         </Border>
 
         <TextBox Grid.Column="1" Classes="path" Text="{Binding GamePath}" VerticalAlignment="Center"
-                 VerticalContentAlignment="Center" IsEnabled="{Binding IsIdle}"
+                 VerticalContentAlignment="Center" IsEnabled="{Binding CanChoose}"
                  PlaceholderText="Content.ggpk or Bundles2\_.index.bin"
                  ToolTip.Tip="{Binding PathProblem}" />
         <Button Grid.Column="2" Margin="10,0,0,0" VerticalAlignment="Center" Command="{Binding BrowseCommand}">
@@ -118,6 +118,14 @@
         </Button>
 
         <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="2" Margin="10,0,0,0" VerticalAlignment="Center">
+          <Button x:Name="MoreButton" Classes="caption" ToolTip.Tip="More" AutomationProperties.Name="More">
+            <Path Data="M1,5.5 H2.2 M5,5.5 H6.2 M9,5.5 H10.2" />
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedRight">
+                <MenuItem Header="Remove PoeRedux's files…" Command="{Binding RemoveFilesCommand}" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
           <Button Classes="caption" Click="OnMinimizeClick" ToolTip.Tip="Minimize">
             <Path Data="M0,0.5 H11" />
           </Button>
@@ -156,10 +164,13 @@
       </StackPanel>
     </Border>
 
+    <views:SearchBar Grid.Row="1" IsVisible="{Binding IsSearching}" />
+
     <!-- Patch tiles in three category columns on the left, the chosen patch's settings on the right. -->
     <Grid Grid.Row="2" ColumnDefinitions="*,360" Margin="16,0,16,16">
       <ScrollViewer Grid.Column="0" Margin="0,0,8,0" IsEnabled="{Binding IsIdle}">
-        <ItemsControl ItemsSource="{Binding Groups}">
+        <!-- Off while a search runs, but it can still be scrolled. -->
+        <ItemsControl ItemsSource="{Binding Groups}" IsEnabled="{Binding !IsSearching}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
           </ItemsControl.ItemsPanel>
@@ -204,7 +215,7 @@
         </ItemsControl>
       </ScrollViewer>
 
-      <Border Grid.Column="1" Classes="panel" Padding="16,12,16,16" IsEnabled="{Binding IsIdle}">
+      <Border Grid.Column="1" Classes="panel" Padding="16,12,16,16" IsEnabled="{Binding CanChoose}">
         <Grid RowDefinitions="Auto,Auto,*">
           <Grid ColumnDefinitions="*,Auto,Auto" MinHeight="30">
             <TextBlock Classes="title" Text="{Binding Current.Name, FallbackValue=''}" VerticalAlignment="Center"
@@ -274,6 +285,8 @@
                   ToolTip.Tip="Opens Microsoft's page. Install the X64 version." />
           <Button Content="Try again" Command="{Binding RetryOodleCommand}" IsVisible="{Binding CanRetryOodle}" />
         </StackPanel>
+        <Button Grid.Column="2" Classes="text link" Content="Problem in the game?" Margin="12,0,0,0" VerticalAlignment="Center"
+                Command="{Binding StartSearchCommand}" IsVisible="{Binding OffersSearch}" ToolTip.Tip="Finds the patch that causes it" />
         <!-- The game replaced patched files: patch them again, or accept that the patches are out. -->
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0" VerticalAlignment="Center"
                     IsVisible="{Binding AsksAboutReplaced}">

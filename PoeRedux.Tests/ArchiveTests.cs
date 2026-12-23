@@ -86,6 +86,12 @@ public sealed class BackupCheckTestsInGgpk : BackupCheckTests, IDisposable
     public void Dispose() => AsArchive = false;
 }
 
+public sealed class FindBadPatchTestsInGgpk : FindBadPatchTests, IDisposable
+{
+    public FindBadPatchTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}
+
 /// <summary>What only an archive can get wrong.</summary>
 public sealed class ArchiveTests : IDisposable
 {
@@ -157,5 +163,11 @@ public sealed class UndoneOnPurposeTestsInGgpk : UndoneOnPurposeTests, IDisposab
 public sealed class LauncherLoopTestsInGgpk : LauncherLoopTests, IDisposable
 {
     public LauncherLoopTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}
+
+public sealed class RemovalTestsInGgpk : RemovalTests, IDisposable
+{
+    public RemovalTestsInGgpk() => AsArchive = true;
     public void Dispose() => AsArchive = false;
 }

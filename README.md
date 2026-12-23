@@ -78,6 +78,17 @@ The backup is in your Windows account, and the game is not. Click **Restore orig
 
 The trash button next to Restore original deletes the backup after asking. Do not delete it while patches are applied: without it, Restore original cannot undo them, and Apply stops until the game files are verified, so that patches do not stack. On Steam, *Properties > Installed Files > Verify integrity of game files* replaces changed files with Steam's copies. In the standalone client, `PackCheck.exe` does the same.
 
+## Removing PoeRedux
+
+Deleting `PoeRedux.exe` alone leaves the game patched and the backups on the disk. Do this instead:
+
+1. Close the game, open the menu **…** at the top right and choose **Remove PoeRedux's files…**. PoeRedux restores every install it has a backup of, one after the other. Then it asks before it deletes `%LOCALAPPDATA%\PoeRedux` with your choices, settings and logs, and closes.
+2. Delete `PoeRedux.exe`.
+
+If an install cannot be restored, PoeRedux says why and deletes nothing more: its backup may still be needed.
+
+To do it by hand, click **Restore original** for each game and each install first. Only then delete `%LOCALAPPDATA%\PoeRedux` and the exe.
+
 ## System requirements
 
 - Windows 10 version 2004 or later, or Windows 11.

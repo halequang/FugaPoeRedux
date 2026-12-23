@@ -190,7 +190,7 @@ Six more gaps, found on 2026-12-22 by following a player from the first start to
 | **Built** | `all-on-safe` | S |
 | **Built** | `nothing-chosen` | S |
 | **Built** | `bulk-select` | M |
-| **Next** | `leave-clean` | S |
+| **Built** | `leave-clean` | S |
 | **Later** | `new-lines` | M |
 | **Later** | `starter-set` | S |
 
@@ -261,6 +261,8 @@ The first two are small, need no game to test, and occur together: "All on" for 
 **Accepted when**
 - *Given* two patched installs, *when* both restore, *then* both hold their originals and the folder is gone.
 - *Given* one install that is open in the game, *when* the user removes, *then* the other is restored and nothing of the open one is deleted.
+
+**Built** on 2026-12-23, in the menu "…" beside Minimize. Only files that PoeRedux makes are deleted: with a file of the player in it, the folder stays. A game whose file is not found counts as not restored, so after deleting a game its backup has to be deleted by hand. The lock file of the running app and the empty folder go when the window has closed.
 
 **Depends on** `backup-per-install` for LC-2 and LC-3.
 
@@ -1282,6 +1284,14 @@ From the [roadmap](roadmap.md), where the steps are described. #48, #59 and #68 
 - *Given* a stop or a closed app in any round, *then* the choices are those from before.
 
 **Relation.** Each round is an ordinary Apply, so the backup rules hold. `apply-preflight` tells the player to close the game in each round.
+
+**Built** on 2026-12-23, and not yet tried in a real game. Choices made while building it:
+- One more kind of round than in the rules. When the last patch is left only because the other half was fine, it is tried alone first. Without that, a problem that needs two patches would be blamed on one of them, because leaving out either makes it go away.
+- An answer writes the next round at once. If that fails, as when the game is still open, the panel offers the round again.
+- Before each answer counts, the app looks at the game. After an update the search starts over (FB-9). When the launcher put its own files back, the same round is applied again.
+- A patch that finds nothing in the game or fails in the first round is no suspect.
+- Delete backup is off during a search, because the rounds need the backup.
+- The link shows only while the game is patched and no error or question is in the status bar.
 
 ---
 

@@ -470,13 +470,13 @@
       "id": "find-bad-patch",
       "area": "ui",
       "name": "Find the patch that breaks the game",
-      "files": ["PoeRedux.Shell/ViewModels/MainWindowViewModel.cs", "PoeRedux.Core/Services/PatchRunner.cs"],
-      "status": "planned",
+      "files": ["PoeRedux.Core/Services/PatchSearch.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.Search.cs", "PoeRedux.Shell/Views/SearchBar.axaml"],
+      "status": "passing",
       "priority": "next",
       "source": "#48 #59 #68",
       "spec": "docs/product/requirements.md",
       "verify": "With one bad test patch in each of 18 places, it is named after at most 5 rounds. Tests for FB-2, FB-5, FB-6 and FB-9.",
-      "evidence": null
+      "evidence": "2026-12-23, Windows 11, ./init.sh --all: PatchSearchTests name one bad patch in each of 18 places after at most 5 rounds of halves. FindBadPatchTests run the search in the window on a generated _.index.bin and Content.ggpk for FB-1 to FB-10. The panel was looked at with --render @find at 1000x540. Not tried in a real game."
     },
     {
       "id": "quick-apply",
@@ -530,13 +530,13 @@
       "id": "leave-clean",
       "area": "core",
       "name": "Remove PoeRedux cleanly",
-      "files": ["README.md", "PoeRedux.Core/Services/BackupManager.cs"],
-      "status": "planned",
+      "files": ["README.md", "PoeRedux.Core/Services/BackupManager.cs", "PoeRedux.Core/Services/Removal.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
+      "status": "unverified",
       "priority": "next",
       "source": "Gap analysis 2026-12-22, from the code",
       "spec": "docs/product/requirements.md",
       "verify": "LC-1 is in the README. Tests for LC-2 to LC-4 with two installs, one of which cannot be restored.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-23, Windows 11: RemovalTests passed for LC-2 to LC-5 with an index and with a generated Content.ggpk: two installs, one of them open in another program, a moved and a missing game, a backup that cannot be read, a file of the player in the folder. LC-1 is in the README. The menu and both questions were looked at in a drawn window. The Debug app with --data and no game was clicked through: it closed and the folder was gone. Not tried on a real install."
     },
     {
       "id": "new-lines",
