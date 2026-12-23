@@ -50,6 +50,8 @@ public sealed class MonsterIconsViewModel : SettingsViewModel
     public override string Summary => $"{Switches.Count(s => s.IsOn)} of {Switches.Count}";
     public override Task LoadAsync(string? path) => _icons.LoadAsync(path);
 
+    public override void ShowParts() => Reload();
+
     private void RefreshIcons()
     {
         foreach (var item in Switches)

@@ -221,6 +221,7 @@ public sealed partial class MonsterIcons(PoeGame game) : SwitchPatch
     public override void Collect(DirectoryNode root, PatchPlan plan)
     {
         _notes.Clear();
+        BeginParts();
         var on = OnSwitches.Select(s => s.Id).ToHashSet(StringComparer.Ordinal);
         if (on.Count == 0)
             return;
@@ -240,7 +241,10 @@ public sealed partial class MonsterIcons(PoeGame game) : SwitchPatch
             if (iconRows.ContainsKey(picked))
                 return picked;
             if (picked != fallback)
+            {
                 _notes.Add($"no minimap icon {picked}, {fallback} used");
+                Parts.Detail(id, "The icon you chose is no longer in the game. The default one is used.");
+            }
             if (iconRows.ContainsKey(fallback))
                 return fallback;
             _notes.Add($"no minimap icon {fallback}");
@@ -269,6 +273,9 @@ public sealed partial class MonsterIcons(PoeGame game) : SwitchPatch
                 var monsterScript = MonsterScript(farIcon);
                 plan.Add(GameTree.FindFile(root, MonsterFile)!, Utf16.Edit(text => AddClientScript(text, monsterScript)));
                 monsterScriptAdded = true;
+                foreach (var (id, icon) in Rarities.Zip(rarityIcons).Append(("distant", farIcon)))
+                    if (icon is not null)
+                        Parts.Found(id);
                 needsMarker = true;
                 var characterScript = CharacterScript(trackers);
                 plan.Add(GameTree.FindFile(root, CharacterFile)!, Utf16.Edit(text => AddClientScript(text, characterScript)));
@@ -287,11 +294,18 @@ public sealed partial class MonsterIcons(PoeGame game) : SwitchPatch
             foreach (var path in game == PoeGame.PoE2 ? Poe2BossBases : Poe1BossBases)
             {
                 if (GameTree.FindFile(root, path) is { } file)
+                {
                     plan.Add(file, Utf16.Edit(text => AddStat(text, line)));
+                    plan.Look(file, bytes => AddStat(Encoding.Unicode.GetString(bytes), line) is null ? [] : ["bosses"], Parts.Search);
+                }
             }
             if (game == PoeGame.PoE1 && GameTree.FindFile(root, LifeBarFile) is { } lifeBar)
             {
                 var blockKeepsOrder = LifeBarBlockKeepsOrder(root);
+                if (blockKeepsOrder)
+                    Parts.Found("bosses");
+                else
+                    Parts.Detail("bosses", "Some bosses may get no icon.");
                 if (!blockKeepsOrder)
                     _notes.Add("bosses: bosslifebar.ot left as it is, a Stats block there would change a monster's component order");
                 plan.Add(lifeBar, Utf16.Edit(text =>

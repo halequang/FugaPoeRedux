@@ -599,16 +599,17 @@
       "name": "Say which parts found nothing",
       "files": [
         "PoeRedux.Core/Patches/Infrastructure/SwitchPatch.cs",
+        "PoeRedux.Core/Patches/Infrastructure/PartReport.cs",
         "PoeRedux.Core/Patches/Minimap.cs",
         "PoeRedux.Core/Patches/MonsterIcons.cs",
         "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
       ],
-      "status": "planned",
+      "status": "passing",
       "priority": "next",
       "source": "Gap analysis 2026-12-22, confirmed by a run",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for PR-1 to PR-5. Then the defaults on real files of both games report nothing.",
-      "evidence": null
+      "evidence": "2026-12-23, Windows 11: PartialResultTests passed. ./init.sh --publish passed with 548 tests. game-check, which now fails when a part finds nothing with every option on, passed read-only on PoE 1 and PoE 2. No Apply was run on a real install."
     },
     {
       "id": "undo-reset",

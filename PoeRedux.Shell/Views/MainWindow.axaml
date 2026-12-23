@@ -16,17 +16,19 @@
     <!-- One switch row: name, icon picker, toggle. -->
     <DataTemplate DataType="vm:IIconRow" x:DataType="vm:IIconRow">
       <Border Classes="iconrow">
-        <Grid>
+        <Grid RowDefinitions="Auto,Auto">
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="Auto" MinWidth="60" SharedSizeGroup="IconColumn" />
             <ColumnDefinition Width="Auto" SharedSizeGroup="ToggleColumn" />
           </Grid.ColumnDefinitions>
           <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="12.5" Margin="0,0,12,0" />
+          <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Classes="small" Text="{Binding Note}" Foreground="{StaticResource WarningBrush}"
+                     TextWrapping="Wrap" Margin="0,0,0,4" IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <ContentControl Grid.Column="1" Content="{Binding Icon}"
                           HorizontalAlignment="Center" VerticalAlignment="Center" />
           <ToggleSwitch Grid.Column="2" IsChecked="{Binding IsOn}"
-                        AutomationProperties.Name="{Binding Name}" />
+                        AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{Binding Note}" />
         </Grid>
       </Border>
     </DataTemplate>

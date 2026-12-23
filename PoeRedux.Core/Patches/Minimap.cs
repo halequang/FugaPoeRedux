@@ -12,7 +12,7 @@ namespace PoeRedux.Patches;
 /// Reveals the minimap and sets its colors by editing two shaders. Each edit matches a whole statement
 /// rather than the shipped numbers, so it also matches a file that an earlier apply already changed.
 /// </summary>
-public class Minimap : IPatch, IPatchSettings
+public class Minimap : IPatch, IPatchSettings, IPatchParts
 {
     public static readonly Rgb DefaultBoundaryColor = new(0, 128, 255);
     private const double ShaderBoundaryAlpha = 0.5;
@@ -55,10 +55,24 @@ public class Minimap : IPatch, IPatchSettings
         WalkableColor == DefaultWalkableColor && WalkableOpacity == DefaultWalkableOpacity &&
         EdgeColor == DefaultEdgeColor && EdgeOpacity == DefaultEdgeOpacity;
 
+    // Ids of the parts. The panel has a row for each but the first.
+    public const string RevealPart = "reveal", BoundaryPart = "boundary", FloorPart = "floor", EdgesPart = "edges";
+
+    public PartReport Parts { get; } = new();
+
+    // Recolor writes nothing without both the floor and the edges, so then all three found nothing.
+    private static IEnumerable<string> ColorParts(string text) =>
+        !WalkableColorStatement.IsMatch(text) || !EdgeLerpStatement.IsMatch(text) ? []
+        : BoundaryTint.IsMatch(text) ? [FloorPart, EdgesPart, BoundaryPart] : [FloorPart, EdgesPart];
+
     public void Collect(DirectoryNode root, PatchPlan plan)
     {
+        Parts.Begin([(RevealPart, "Whole minimap"), (BoundaryPart, "Boundary and tint"), (FloorPart, "Floor"), (EdgesPart, "Edges")]);
         if (GameTree.FindFile(root, "shaders/minimap_visibility_pixel.hlsl") is { } visibility)
+        {
             plan.Add(visibility, Ascii(RevealFloor));
+            plan.Look(visibility, bytes => RevealFloor(Encoding.ASCII.GetString(bytes)) is null ? [] : [RevealPart], Parts.Search);
+        }
 
         if (GameTree.FindFile(root, "shaders/minimap_blending_pixel.hlsl") is not { } blending)
             return;
@@ -74,6 +88,7 @@ public class Minimap : IPatch, IPatchSettings
             : Color(BoundaryColor, 1, alpha);
 
         plan.Add(blending, Ascii(text => Recolor(text, fill, edge, tint, weight)));
+        plan.Look(blending, bytes => ColorParts(Encoding.ASCII.GetString(bytes)), Parts.Search);
     }
 
     /// <summary>
