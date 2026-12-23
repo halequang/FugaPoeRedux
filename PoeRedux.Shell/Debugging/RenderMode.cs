@@ -155,11 +155,18 @@ internal static class RenderMode
                                 await Task.Delay(500);
                             colors.Filter = LineFilter.Colored;
                             colors.IsClear = true;
+                            await Task.Delay(300);
+                            Console.WriteLine($"{width}x{height}: room for mod lines {window.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "LineList").Bounds.Height:0}");
                             await Task.Delay(500);
                             Save(window, Path.Combine(outDir, $"{game}-colors-clear-{width}x{height}.png"));
                             colors.Groups[1].Color = Avalonia.Media.Color.Parse("#C8F0A0");
                             await Task.Delay(500);
                             Save(window, Path.Combine(outDir, $"{game}-colors-close-{width}x{height}.png"));
+                            var sets = window.GetVisualDescendants().OfType<Button>().Single(b => b.Flyout is not null && b.DataContext == colors && b.Classes.Contains("modchip"));
+                            sets.Flyout!.ShowAt(sets);
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-colors-sets-{width}x{height}.png"));
+                            sets.Flyout.Hide();
                             colors.IsStandard = true;
                             colors.Filter = LineFilter.All;
                             continue;
@@ -196,6 +203,29 @@ internal static class RenderMode
                                 vm.Current.Settings.ShowGone();
                                 await Task.Delay(500);
                                 Save(window, Path.Combine(outDir, $"{game}-gone-{patchId}-{width}x{height}.png"));
+                            }
+                            continue;
+                        case "@hideonly":
+                            // Effects hides one folder, first with Particles on Clean and then on the same list. With a game file also a search.
+                            var pair = vm.Groups.SelectMany(g => g.Items).Where(i => i.Id is "effects" or "particles").ToList();
+                            pair.ForEach(i => i.IsSelected = true);
+                            vm.Current = pair.Find(i => i.Id == "effects");
+                            var only = (FoldersViewModel)vm.Current!.Settings;
+                            only.IsOnly = true;
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-hideonly-empty-{width}x{height}.png"));
+                            only.OnlyInOtherCommand.Execute(null);
+                            only.AddToBoth = false;
+                            only.Keep("metadata/effects/spells/shock_nova");
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-hideonly-{width}x{height}.png"));
+                            if (path.Length > 0)
+                            {
+                                only.NewFolder = "nova";
+                                await only.Reading;
+                                await Task.Delay(500);
+                                Save(window, Path.Combine(outDir, $"{game}-hideonly-search-{width}x{height}.png"));
+                                only.NewFolder = "";
                             }
                             continue;
                         case "@bulk":

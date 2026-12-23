@@ -858,21 +858,30 @@ public partial class MainWindowViewModel : ObservableObject
         }
         var missing = worked.OfType<UniqueItems>().SelectMany(p => p.Missing).ToList();
         // Unique Items with only missing items had nothing to look for; the line below says why.
-        var foundNothing = result.PatchesThatFoundNothing.Where(p => p is not UniqueItems { Missing.Count: > 0 }).ToList();
+        var foundNothing = result.PatchesThatFoundNothing.Where(p => p is not (UniqueItems { Missing.Count: > 0 } or FolderSweepPatch { HidesOnly: true })).ToList();
         if (foundNothing.Count > 0)
             Warn($"Nothing found for {string.Join(", ", foundNothing.Select(p => p.Name))}: wrong game or outdated PoE Redux");
+        foreach (var patch in result.PatchesThatFoundNothing.OfType<FolderSweepPatch>().Where(p => p.HidesOnly))
+            Warn($"{patch.Name}: none of the folders to hide has files in this game");
         if (missing.Count > 0)
         {
             var many = missing.Count == 1 ? "1 selected unique is" : $"{missing.Count} selected uniques are";
             Warn($"{many} not available in this game version: {FirstOf(missing)}", $"{many} not available in this game version: {string.Join(", ", missing)}");
         }
         // Effects and Particles often keep the same folder.
-        var folders = patches.OfType<FolderSweepPatch>().SelectMany(p => p.Memory.JustGone).Distinct(StringComparer.Ordinal).ToList();
+        var folders = patches.OfType<FolderSweepPatch>().Where(p => !p.HidesOnly).SelectMany(p => p.Memory.JustGone).Distinct(StringComparer.Ordinal).ToList();
         if (folders.Count > 0)
         {
             string Gone(string names) => folders.Count == 1 ? $"1 folder you kept is no longer in the game: {names}. Its effects may be hidden"
                 : $"{folders.Count} folders you kept are no longer in the game: {names}. Their effects may be hidden";
             Warn(Gone(FirstOf(folders)), Gone(string.Join(", ", folders)));
+        }
+        var shown = patches.OfType<FolderSweepPatch>().Where(p => p.HidesOnly).SelectMany(p => p.Memory.JustGone).Distinct(StringComparer.Ordinal).ToList();
+        if (shown.Count > 0)
+        {
+            string Gone(string names) => shown.Count == 1 ? $"1 folder you hide is no longer in the game: {names}. Its effects may show again"
+                : $"{shown.Count} folders you hide are no longer in the game: {names}. Their effects may show again";
+            Warn(Gone(FirstOf(shown)), Gone(string.Join(", ", shown)));
         }
         var lines = patches.OfType<ColorMods>().SelectMany(p => p.Memory.JustGone).ToList();
         if (lines.Count > 0)
