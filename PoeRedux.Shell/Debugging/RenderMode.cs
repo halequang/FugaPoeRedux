@@ -226,7 +226,15 @@ internal static class RenderMode
                         case "@replaced":
                             // An update replaced most of the patched files.
                             vm.PatchedFiles = 50732;
-                            vm.ShowReplaced(48210, 2522);
+                            vm.ShowReplaced(48210, 2522, ReplacedBy.Update);
+                            break;
+                        case "@putback":
+                            vm.PatchedFiles = 50732;
+                            vm.ShowReplaced(50732, 0, ReplacedBy.Launcher);
+                            break;
+                        case "@loop":
+                            vm.PatchedFiles = 50732;
+                            vm.ShowReplaced(50732, 0, ReplacedBy.LauncherAgain);
                             break;
                         case "@busy":
                             vm.Notice = null;

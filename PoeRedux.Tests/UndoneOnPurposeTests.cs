@@ -103,7 +103,7 @@ public class UndoneOnPurposeTests
         {
             var (window, _) = await Open(game);
             Assert.True(window.AsksAboutReplaced);
-            Assert.StartsWith("2 patched files were replaced", window.StatusText);
+            Assert.Equal(MainWindowViewModel.ReplacedText(2, ReplacedBy.Launcher), window.StatusText);
         }
     }
 

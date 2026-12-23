@@ -1937,6 +1937,8 @@ Three features from the upstream issues, compared with one real PoE 2 install on
 - *Given* a patched install whose index was put back to the one before, *when* the app opens, *then* LL-3 shows, and after another round LL-4.
 - *Given* an index with a new or changed bundle, *then* the notice says that the game was updated, and the count starts again.
 
+**Built** on 2026-12-23. The fingerprint and the count are in the backup list of the install, so "Leave it" and Restore start the count again. After an Apply by an older version nothing is known, and the notice keeps its "probably". An update that changes no size of a bundle passes for the launcher's work. The report of LL-6 gets both from the log.
+
 **Relation.** `undone-on-purpose` adds the buttons to the same notice. A player who verifies twice on purpose sees LL-4 too, so "Leave it" must be there first.
 
 ### `louder-icons`: a clearer icon for what the game already marks

@@ -23,6 +23,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `small-screens`: the window opens no larger than the free part of the screen, can be 540 high, and its size is saved once the user changes it (`WindowSize`, `MainWindow.FitToScreen`).
 - App code, `true-log`: a log names the version of the app and of Windows, each stage when it starts (`RunLog.Stages`, flushed to the drive) and the files each patch planned (`PatchResult.Planned`). An error that ends the app gets its own log (`RunLog.Crash`, from `Program`), and the next start says so once. `--data <folder> --crash` tries it in a Debug build. On branch `feature/true-log`.
 - App code, `undone-on-purpose`: the notice about replaced files has the buttons "Apply again" and "Leave it" (`AsksAboutReplaced`). "Leave it" is Restore, and asks first when files are still patched (`InstallCheck.StillPatched`). The render id is `@replaced`.
+- App code, `launcher-loop`: Apply keeps a hash of the names and sizes of the game's bundles in the backup list (`BundleList`, `BackupStore.RecordApply`), and the check at the start says who replaced the files (`InstallCheck.ReplacedBy`). The render ids are `@putback` and `@loop`.
 - App code, `checked-originals`: an original is compared with its hash before it is used (`BackupStore.ReadOriginal`), and a new archive is read back before the game changes (`BackupSession.Commit`). Apply stops on damage; Restore puts back the rest and lists the damaged files as lost.
 - App code, `patched-elsewhere`: Apply adds a small file to the game's index that names the backup (`InstallMark`), and Restore changes it to "restored". `BackupStore.CheckMark` refuses a game whose backup is not in this Windows account, and asks when an older version left no mark.
 - App code, `unknown-bytes`: bytes in PoE Redux's bundles that it did not write are damage, not a game update (`PatchRunner.Decide`). Apply stops; Restore puts the originals back and keeps the backup, and `BackupStore.IsDone` ends that.
@@ -64,6 +65,7 @@ Nothing.
 
 ## Not checked
 
+- `launcher-loop` on a copy of a real install: apply and verify twice, and once with a real game update in between. Not known: whether a launcher that repairs the game always leaves the names and sizes of the bundles alone.
 - `problem-report` by hand: Copy, and the button that opens the issue page.
 - `backup-check` with a copy of a real backup: how long it takes, and that Stop answers at once.
 - `bulk-select` in the real window: click "Move to…" and choose a group. The menu must close.

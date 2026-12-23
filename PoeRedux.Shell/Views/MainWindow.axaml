@@ -275,6 +275,8 @@
                   ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding ApplyTip}" />
           <Button Content="Leave it" Command="{Binding LeaveItCommand}"
                   ToolTip.Tip="Leaves the game without the patches and stops asking. Your choices stay." />
+          <Button Content="Releases" Command="{Binding OpenReleasesCommand}" IsVisible="{Binding OffersReleases}"
+                  ToolTip.Tip="Opens the page with the versions of PoeRedux" />
         </StackPanel>
         <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" Margin="16,0,6,0" VerticalAlignment="Center">
           <Button Content="Stop" Command="{Binding StopCheckCommand}" IsVisible="{Binding IsChecking}" />
