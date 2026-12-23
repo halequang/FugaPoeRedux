@@ -14,6 +14,10 @@ public interface IWindowServices
     Task<string?> PickGameFileAsync(string? startFolder);
     Task<bool> ConfirmAsync(string title, string message, string confirm, string cancel);
     void Open(string pathOrUrl);
+
+    /// <summary>Shows the text of a report, to read and to copy.</summary>
+    /// <param name="issuePage">The page for a new issue.</param>
+    Task ShowReportAsync(string report, string issuePage) => Task.CompletedTask;
 }
 
 public partial class MainWindowViewModel : ObservableObject
@@ -84,7 +88,7 @@ public partial class MainWindowViewModel : ObservableObject
         await _replacedCheck;
         if (IsBusy || OodleProblem is not null || (Notice is not null && Notice != _foundNotice))
             return;
-        Notice = new Notice(NoticeKind.Warning, text);
+        Notice = _crashNotice = new Notice(NoticeKind.Warning, text);
         RunLog.CrashWasRead();
     }
 
@@ -136,7 +140,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand), nameof(BrowseCommand))]
-    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(HasDetails), nameof(AsksAboutReplaced), nameof(OffersReleases))]
+    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(HasDetails), nameof(CanReport), nameof(AsksAboutReplaced), nameof(OffersReleases))]
     public partial bool IsBusy { get; set; }
 
     public bool IsIdle => !IsBusy;
@@ -145,7 +149,7 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty] public partial double Progress { get; set; }
     [ObservableProperty] public partial double ProgressMax { get; set; } = 1;
     [ObservableProperty] public partial bool ProgressIsIndeterminate { get; set; }
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(HasDetails), nameof(AsksAboutReplaced), nameof(OffersReleases), nameof(DetailsText))] public partial Notice? Notice { get; set; }
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(CanReport), nameof(ShownStatus), nameof(HasDetails), nameof(AsksAboutReplaced), nameof(OffersReleases), nameof(DetailsText))] public partial Notice? Notice { get; set; }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand))]
@@ -165,8 +169,7 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty] public partial string? UpdateText { get; set; }
     private string? _updateUrl;
 
-    private const string Owner = "Gineticus", Repository = "PoeRedux";
-    public const string ReleasesPage = $"https://github.com/{Owner}/{Repository}/releases";
+    public const string ReleasesPage = $"https://github.com/{ProjectOwner}/{ProjectName}/releases";
 
     public bool HasBackup => PatchedFiles > 0;
 
@@ -208,6 +211,18 @@ public partial class MainWindowViewModel : ObservableObject
         : OodleProblem is not null ? "error"
         : Notice is { } n ? n.Kind switch { NoticeKind.Warning => "warning", NoticeKind.Error => "error", _ => "success" }
         : LostFiles > 0 || MissingFiles > 0 || State != InstallState.Known ? "warning" : HasBackup ? "success" : "idle";
+
+    private Notice? _crashNotice;
+
+    /// <summary>Whether the status bar offers a report: after an error or a crash (RP-1). Details always does.</summary>
+    public bool CanReport => StatusKind == "error" || (!IsBusy && Notice is not null && Notice == _crashNotice);
+
+    /// <summary>What the player can add to an issue. Nothing is sent (RP-4).</summary>
+    public string MakeReport() => new ProblemReport(Game, GamePath.Trim(), [.. Items.Where(i => i.IsSelected).Select(i => i.Patch)],
+        PatchedFiles, LostFiles, OodleProblem is { } problem ? $"{DetailsText}{Environment.NewLine}{problem.Error}" : DetailsText).ToString();
+
+    [RelayCommand]
+    private Task Report() => Window?.ShowReportAsync(MakeReport(), $"https://github.com/{ProjectOwner}/{ProjectName}/issues/new") ?? Task.CompletedTask;
 
     /// <summary>Whether the notice about replaced files shows, with its buttons Apply again and Leave it (UP-1).</summary>
     public bool AsksAboutReplaced => !IsBusy && _replaced > 0 && Notice is not null && ReferenceEquals(Notice, _replacedNotice);
@@ -252,7 +267,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     /// <summary>Why no game file can be opened on this PC, or null when it can. Apply and Restore are off until then.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(HasDetails), nameof(DetailsText), nameof(PathProblem), nameof(ApplyProblem), nameof(NeedsRuntime), nameof(CanRetryOodle))]
+    [NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(CanReport), nameof(ShownStatus), nameof(HasDetails), nameof(DetailsText), nameof(PathProblem), nameof(ApplyProblem), nameof(NeedsRuntime), nameof(CanRetryOodle))]
     [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand))]
     public partial OodleProblem? OodleProblem { get; set; }
 
@@ -1136,11 +1151,15 @@ public partial class MainWindowViewModel : ObservableObject
 
     private static string Patches(int count) => count == 1 ? "1 patch" : $"{count} patches";
 
+    // Where updates come from, and where a report goes.
+    private const string ProjectOwner = "Gineticus";
+    private const string ProjectName = "PoeRedux";
+
     private async Task CheckForUpdateAsync()
     {
         try
         {
-            var update = await GitHubUpdateChecker.CheckForUpdatesAsync(Owner, Repository);
+            var update = await GitHubUpdateChecker.CheckForUpdatesAsync(ProjectOwner, ProjectName);
             if (update?.IsUpdateAvailable == true)
             {
                 _updateUrl = update.DownloadUrl;
