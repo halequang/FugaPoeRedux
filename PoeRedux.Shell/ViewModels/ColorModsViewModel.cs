@@ -57,6 +57,10 @@ public sealed partial class ModLineViewModel : ObservableObject
     public string Key => Line.Key;
     public string Text => Line.Text;
     public string Category => Line.Category;
+    public bool IsNew => _owner.Patch.Listed.IsNew(Key);
+
+    /// <summary>For a screen reader, which does not read the mark beside the text.</summary>
+    public string SpokenText => IsNew ? "New: " + Text : Text;
 
     private ModLineChoice Choice => _owner.Patch.ChoiceFor(Line.Key);
 
@@ -100,6 +104,8 @@ public sealed partial class ModLineViewModel : ObservableObject
         OnPropertyChanged(nameof(IsOn));
         OnPropertyChanged(nameof(Group));
         OnPropertyChanged(nameof(Brush));
+        OnPropertyChanged(nameof(IsNew));
+        OnPropertyChanged(nameof(SpokenText));
     }
 }
 
@@ -124,6 +130,7 @@ public enum LineFilter
     All,
     Colored,
     NotColored,
+    New,
 }
 
 public sealed partial class ColorModsViewModel : BulkViewModel
@@ -236,9 +243,32 @@ public sealed partial class ColorModsViewModel : BulkViewModel
     /// <summary>Fills the list; tests do it without a game.</summary>
     public void ShowLines(IEnumerable<ModLine> lines) => SetLines(lines.Select(l => new ModLineViewModel(l, this)).ToArray());
 
+    public int NewLines => Lines.Count(l => l.IsNew);
+    public bool HasNewLines => NewLines > 0;
+    public string NewLinesText => NewLines == 1 ? "1 NEW LINE" : $"{NewLines} NEW LINES";
+
+    private void ShowNew()
+    {
+        foreach (var name in (string[])[nameof(NewLines), nameof(HasNewLines), nameof(NewLinesText)])
+            OnPropertyChanged(name);
+    }
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void MarkAsSeen()
+    {
+        Patch.Listed.MarkSeen();
+        ShowNew();
+        // Its rows are gone now, and an empty list would look like a fault.
+        if (Filter == LineFilter.New)
+            Filter = LineFilter.All;
+        LinesChanged();
+    }
+
     private void SetLines(IReadOnlyList<ModLineViewModel> lines)
     {
         Lines = lines;
+        Patch.Listed.Look([.. lines.Select(l => l.Key)]);
+        ShowNew();
         SelectedLine = null;
         OnPropertyChanged(nameof(Lines));
         OnPropertyChanged(nameof(ColoredLines));
@@ -368,7 +398,13 @@ public sealed partial class ColorModsViewModel : BulkViewModel
     {
         var words = Search.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         var shown = Lines.Where(l =>
-            (Filter == LineFilter.All || l.IsOn == (Filter == LineFilter.Colored))
+            Filter switch
+            {
+                LineFilter.Colored => l.IsOn,
+                LineFilter.NotColored => !l.IsOn,
+                LineFilter.New => l.IsNew,
+                _ => true,
+            }
             && words.All(w => l.Text.Contains(w, StringComparison.OrdinalIgnoreCase) || l.Key.Contains(w, StringComparison.OrdinalIgnoreCase)));
         Categories.Clear();
         foreach (var category in shown.GroupBy(l => l.Category))

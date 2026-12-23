@@ -171,6 +171,9 @@ public sealed class GameSettings
     /// <summary>Which choices of a patch the game had, per patch id, as <see cref="ChoiceMemory"/> wrote them.</summary>
     private readonly Dictionary<string, JsonObject> _memories = new(StringComparer.Ordinal);
 
+    // The mod lines this game was seen with, as LineMemory wrote them.
+    private JsonObject? _lines;
+
     /// <summary>Copies the saved options into <paramref name="patches"/>.</summary>
     public void ApplyTo(IEnumerable<IPatch> patches)
     {
@@ -186,6 +189,8 @@ public sealed class GameSettings
         {
             if (patch is IGameChoices choices)
                 choices.Memory.Load(_memories.GetValueOrDefault(patch.Id));
+            if (patch is ColorMods mods)
+                mods.Listed.Load(_lines);
         }
     }
 
@@ -200,6 +205,8 @@ public sealed class GameSettings
                 PatchSettings[patch.Id] = saved;
             if (patch is IGameChoices choices && choices.Memory.ToJson() is { } memory)
                 _memories[patch.Id] = memory;
+            if (patch is ColorMods mods)
+                _lines = mods.Listed.ToJson();
         }
         Selected = selectedIds.ToHashSet(StringComparer.Ordinal);
     }
@@ -215,6 +222,8 @@ public sealed class GameSettings
             json["patches"] = ById(PatchSettings);
         if (_memories.Count > 0)
             json["found"] = ById(_memories);
+        if (_lines is not null)
+            json["lines"] = _lines.DeepClone();
         if (Applied is not null)
             json["applied"] = Applied.ToJson();
         if (Search is not null)
@@ -242,6 +251,7 @@ public sealed class GameSettings
             settings.Selected = selected.OfType<JsonValue>().Select(v => v.TryGetValue<string>(out var s) ? s : null).OfType<string>().ToHashSet(StringComparer.Ordinal);
         Read(settings.PatchSettings, json["patches"]);
         Read(settings._memories, json["found"]);
+        settings._lines = (json["lines"] as JsonObject)?.DeepClone().AsObject();
         settings.Applied = AppliedState.FromJson(json["applied"]);
         settings.Search = PatchSearch.FromJson(json["search"]);
         return settings;

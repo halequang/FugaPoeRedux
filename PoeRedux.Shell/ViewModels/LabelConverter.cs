@@ -13,6 +13,7 @@ public sealed class LabelConverter : IValueConverter
         LineFilter.All => "All lines",
         LineFilter.Colored => "Colored",
         LineFilter.NotColored => "Not colored",
+        LineFilter.New => "New",
         UniqueFilter.All => "All items",
         UniqueFilter.Selected => "Selected",
         UniqueFilter.Unselected => "Unselected",

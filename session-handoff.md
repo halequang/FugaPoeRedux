@@ -28,6 +28,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - Patches, `corpse-boss-revive`: Corpses and Black Screen draw a monster again in `on_revive`, not only in the action Revive, which Kulemak never starts.
 - Core, `whole-index`: `SwapStream` swaps `_.index.bin` in one step, `HeldStream` and `UnfinishedRun` keep a journal for `Content.ggpk`. A finished run deletes unused `Folders/PoeRedux_N` files.
 - App code, `known-outdated`: `AppliedNotice` takes the answer of the version check, and `Notice.NeedsUpdate` shows the button "Update".
+- Color Mods, `new-lines`: `LineMemory` keeps the keys of all lines a game was seen with, per game under `lines` in the settings.
 - App code, `checked-originals`: an original is compared with its hash before it is used (`BackupStore.ReadOriginal`), and a new archive is read back before the game changes (`BackupSession.Commit`). Apply stops on damage; Restore puts back the rest and lists the damaged files as lost.
 - App code, `patched-elsewhere`: Apply adds a small file to the game's index that names the backup (`InstallMark`), and Restore changes it to "restored". `BackupStore.CheckMark` refuses a game whose backup is not in this Windows account, and asks when an older version left no mark.
 - App code, `unknown-bytes`: bytes in PoE Redux's bundles that it did not write are damage, not a game update (`PatchRunner.Decide`). Apply stops; Restore puts the originals back and keeps the backup, and `BackupStore.IsDone` ends that.
@@ -82,6 +83,7 @@ Nothing.
 
 ## Not checked
 
+- `new-lines`: a real league update. Open Color Mods before it and again after it; only the added lines should be marked "New".
 - `recent-installs` by hand: switch between two real installs with the list.
 - `spoken-status` with Narrator: does it read each name, and the result of an Apply on a copy?
 - `whole-index` on a copy of a real install of each kind: Apply and Restore, then end the process during "Saving index…" and look for **Repair the game**. Then start the game. No real power cut was tried.

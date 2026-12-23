@@ -288,6 +288,10 @@ The first two are small, need no game to test, and occur together: "All on" for 
 - *Given* a remembered list, *when* the game adds three lines, *then* exactly three are marked, and still are after a restart.
 - *Given* a line that was removed and comes back, *then* it is not new.
 
+**Built** on 2026-12-23. The list is read when Color Mods is opened, so that is when the marks appear. Read from the real games that day: 456 lines in PoE 1, 68 in PoE 2.
+
+**Limit.** A version of PoeRedux that lists more lines than the one before marks those too, although the game had them.
+
 **Open.** Should Unique Items do the same? Only if players ask.
 
 ### `starter-set`: a first choice for new users
