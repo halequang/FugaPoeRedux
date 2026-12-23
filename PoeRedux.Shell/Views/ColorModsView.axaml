@@ -90,7 +90,17 @@
     </Border>
 
     <!-- Groups: a swatch, the name and how many lines it colors. Click one to change its color. -->
-    <ItemsControl Grid.Row="1" ItemsSource="{Binding Groups}" Margin="0,0,0,4">
+    <StackPanel Grid.Row="1">
+    <Border CornerRadius="7" Padding="2" Background="{StaticResource StageBrush}" HorizontalAlignment="Left" Margin="0,0,0,8">
+      <StackPanel Orientation="Horizontal" Spacing="2">
+        <RadioButton Classes="segment" Content="Standard" IsChecked="{Binding IsStandard}" />
+        <RadioButton Classes="segment" Content="Easy to tell apart" IsChecked="{Binding IsClear}"
+                     ToolTip.Tip="Five colors that also differ with color blindness" />
+        <RadioButton Classes="segment" Content="Custom" IsChecked="{Binding IsOwn}" IsEnabled="{Binding CanOwn}"
+                     ToolTip.Tip="Change the color of a group to make your own set" ToolTip.ShowOnDisabled="True" />
+      </StackPanel>
+    </Border>
+    <ItemsControl ItemsSource="{Binding Groups}" Margin="0,0,0,4">
       <ItemsControl.ItemsPanel>
         <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
       </ItemsControl.ItemsPanel>
@@ -115,6 +125,9 @@
         </DataTemplate>
       </ItemsControl.ItemTemplate>
     </ItemsControl>
+    <TextBlock Classes="small" Text="{Binding CloseColors}" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap" Margin="0,0,0,8"
+               IsVisible="{Binding CloseColors, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    </StackPanel>
 
     <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
       <TextBox Text="{Binding Search}" PlaceholderText="Find a mod line" AutomationProperties.Name="Find a mod line" />

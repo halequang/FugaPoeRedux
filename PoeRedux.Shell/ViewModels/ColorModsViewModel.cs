@@ -137,6 +137,7 @@ public sealed partial class ColorModsViewModel : SettingsViewModel
         Groups = patch.Groups.Select(g => new ModGroupViewModel(g, GroupChanged)).ToList();
         ItemName = patch.Game == PoeGame.PoE2 ? "Waystone (Tier 15)" : "Cemetery Map";
         TierLine = patch.Game == PoeGame.PoE2 ? "Waystone Tier: 15" : "Map Tier: 16";
+        ShowColors();
         Rebuild();
     }
 
@@ -245,11 +246,58 @@ public sealed partial class ColorModsViewModel : SettingsViewModel
     partial void OnFilterChanged(LineFilter value) => Rebuild();
     partial void OnSelectedLineChanged(ModLineViewModel? value) => RebuildPreview();
 
+    // The player's own colors, so that a click on Custom brings them back after another set or a Reset (CC-5).
+    // They live as long as the panel, like the undo of a Reset.
+    private Rgb[]? _ownColors;
+    private bool _settingColors;
+
+    private bool Uses(Func<ModColorGroup, Rgb> set) => Patch.Groups.TrueForAll(g => g.Color == set(g));
+
+    public bool IsStandard { get => Uses(g => g.DefaultColor); set => UseColors(value, [.. Patch.Groups.Select(g => g.DefaultColor)]); }
+    public bool IsClear { get => Uses(g => g.ClearColor); set => UseColors(value, [.. Patch.Groups.Select(g => g.ClearColor)]); }
+    public bool IsOwn { get => !IsStandard && !IsClear; set => UseColors(value, _ownColors); }
+    public bool CanOwn => _ownColors is not null;
+
+    /// <summary>The groups whose colors are easy to mix up, or null (CC-4).</summary>
+    public string? CloseColors
+    {
+        get
+        {
+            var colors = Patch.Groups.Select(g => (Name: g.Id, g.Color)).Append((Name: "the game's own blue", Color: ColorSight.GameBlue)).ToList();
+            var pairs = colors.SelectMany((a, i) => colors.Skip(i + 1).Where(b => ColorSight.Difference(a.Color, b.Color) < ColorSight.Close)
+                .Select(b => $"{a.Name} and {b.Name}")).ToList();
+            return pairs.Count == 0 ? null : $"Hard to tell apart: {string.Join(", ", pairs)}.";
+        }
+    }
+
+    private void UseColors(bool chosen, Rgb[]? colors)
+    {
+        // A radio button also reports that it was switched off.
+        if (!chosen || colors is null || Patch.Groups.Select(g => g.Color).SequenceEqual(colors))
+            return;
+        _settingColors = true;
+        foreach (var (group, color) in Patch.Groups.Zip(colors))
+            group.Color = color;
+        foreach (var group in Groups)
+            group.Reload();
+        _settingColors = false;
+        GroupChanged();
+    }
+
+    private void ShowColors()
+    {
+        if (IsOwn)
+            _ownColors = [.. Patch.Groups.Select(g => g.Color)];
+        foreach (var name in (string[])[nameof(IsStandard), nameof(IsClear), nameof(IsOwn), nameof(CanOwn), nameof(CloseColors)])
+            OnPropertyChanged(name);
+    }
+
     private void GroupChanged()
     {
         // Groups set their color while this view model is still being built.
-        if (Groups is null)
+        if (Groups is null || _settingColors)
             return;
+        ShowColors();
         foreach (var line in Lines)
             line.Refresh();
         RebuildPreview();
@@ -295,8 +343,12 @@ public sealed partial class ColorModsViewModel : SettingsViewModel
 
     public override void Reload()
     {
+        // All at once: half of a set is not the player's own.
+        _settingColors = true;
         foreach (var group in Groups)
             group.Reload();
+        _settingColors = false;
+        ShowColors();
         foreach (var line in Lines)
             line.Refresh();
         OnPropertyChanged(nameof(ColoredLines));

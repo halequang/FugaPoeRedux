@@ -677,6 +677,12 @@ Five more gaps, found on 2026-12-22 by following a release from the tag to a pla
 
 **Checked.** A search found five colors whose smallest difference is 38, so CC-2 is possible. The set still has to be chosen by eye, with Dangerous as a red.
 
+**Built** on 2026-12-23. Choices made while building it:
+- Each color of the second set is of the same kind as today: red, yellow, a pale green, cyan and a dark purple. The smallest difference is 34 with any sight, and the lowest contrast 4.7 to 1. Neutral is the darkest, because it matters least.
+- CC-4 compares with the game's own blue too.
+- CC-5: Custom brings the last own colors back until the app is closed, also after a Reset.
+- The standard set stays as it is, and stays the default. Nobody with color blindness has looked at the second one yet.
+
 **Open.** Dangerous has the lowest contrast of the five today, 4.1 to 1, though it matters most. Should the default become lighter? It would change the look for everyone who never set a color.
 
 ### `own-language`: names as the player's game shows them
