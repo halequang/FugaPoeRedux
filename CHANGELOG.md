@@ -27,6 +27,7 @@ One section per version, newest first. The release takes the text of its version
 - **Only what your game has**: Built-in folders that your game does not have move to the end of the list, under "Not in this game". This happens after an Apply or a search, or with a click on Check.
 - **Copy to the other game**: The menu beside Minimize copies which patches are on, and the options of Camera, Minimap, Environment, Light and Screen Filters, to the other game. One click brings the old choices back.
 - **Switch between installs**: The arrow beside the game file lists the installs you used, those that are patched and those found on this PC. One click chooses another.
+- **One icon for all uniques**: "Icon for all" in Unique Items sets the icon of every unique without one of its own. "Use for all" makes them all the same, and can be undone.
 - **Moved by an update**: Apply says when a folder you kept, or a mod line you colored, is no longer in the game. The panel shows them first, with a button to remove them.
 - **One window**: Starting PoeRedux again brings the open window to the front, so two copies no longer overwrite each other's choices.
 - **Undo reset**: After Reset, the button takes it back until you change something else. Reset is off when nothing differs from the defaults.

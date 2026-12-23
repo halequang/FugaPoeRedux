@@ -30,9 +30,16 @@ public sealed partial class IconPickerViewModel : ObservableObject
     private readonly IconCatalog _catalog;
     private readonly Func<string> _read;
     private readonly Action<string> _write;
+    private readonly Func<bool>? _isOwn;
+    private readonly Action? _follow;
 
-    public IconPickerViewModel(IconCatalog catalog, string title, Func<string> read, Action<string> write)
+    /// <param name="isOwn">For an icon that can follow a shared one: whether it is set by itself now.</param>
+    /// <param name="follow">Makes it follow the shared one again.</param>
+    public IconPickerViewModel(IconCatalog catalog, string title, Func<string> read, Action<string> write,
+        Func<bool>? isOwn = null, Action? follow = null)
     {
+        _isOwn = isOwn;
+        _follow = follow;
         _catalog = catalog;
         _read = read;
         _write = write;
@@ -43,6 +50,9 @@ public sealed partial class IconPickerViewModel : ObservableObject
     public string Name => _read();
     public Bitmap? Picture => _catalog.Find(Name)?.Picture;
     public bool HasPicture => Picture is not null;
+
+    /// <summary>Whether it can be made to follow the shared icon again.</summary>
+    public bool CanFollow => _isOwn?.Invoke() == true;
 
     /// <summary>Loading, a missing game file or a read error, as the picker shows it.</summary>
     public string? Note => _catalog.IconsNote;
@@ -77,8 +87,16 @@ public sealed partial class IconPickerViewModel : ObservableObject
         Refresh();
     }
 
+    [RelayCommand]
+    private void Follow()
+    {
+        _follow?.Invoke();
+        Refresh();
+    }
+
     public void Refresh()
     {
+        OnPropertyChanged(nameof(CanFollow));
         OnPropertyChanged(nameof(Name));
         OnPropertyChanged(nameof(Picture));
         OnPropertyChanged(nameof(HasPicture));

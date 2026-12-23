@@ -22,11 +22,54 @@ public sealed partial class UniqueItemsViewModel : BulkViewModel
     {
         _items = items;
         _icons = icons;
+        SharedIcon = new IconPickerViewModel(icons, "Icon for all uniques", () => items.Icon, icon =>
+        {
+            items.Icon = icon;
+            IconsChanged();
+        });
         _icons.Changed += Reload;
         CountShown();
     }
 
     public override string Summary => $"{_items.Selected.Count} selected";
+
+    /// <summary>The icon of every unique without one of its own (OI-1).</summary>
+    public IconPickerViewModel SharedIcon { get; }
+
+    public bool HasOwnIcons => _items.OwnIcons.Count > 0;
+
+    /// <summary>How many uniques the icon for all does not change.</summary>
+    public string OwnIconsText => _items.OwnIcons.Count == 1 ? "1 has its own" : $"{_items.OwnIcons.Count:N0} have their own";
+
+    /// <summary>Takes the uniques' own icons away, so that all look the same (OI-2).</summary>
+    [RelayCommand]
+    private void UseForAll() => Bulk(() =>
+    {
+        var before = _items.OwnIcons.ToList();
+        _items.RemoveOwnIcons();
+        IconsChanged();
+        return () =>
+        {
+            foreach (var (name, icon) in before)
+                _items.SetIcon(name, icon);
+            IconsChanged();
+        };
+    });
+
+    private void IconsChanged()
+    {
+        RefreshIcons();
+        NotifyChanged();
+    }
+
+    private void RefreshIcons()
+    {
+        foreach (var row in _missing.Concat(_rows))
+            row.RefreshIcon();
+        SharedIcon.Refresh();
+        OnPropertyChanged(nameof(HasOwnIcons));
+        OnPropertyChanged(nameof(OwnIconsText));
+    }
 
     private UniqueCatalog? _catalog;
     private UniqueRow[] _missing = [];
@@ -108,7 +151,7 @@ public sealed partial class UniqueItemsViewModel : BulkViewModel
         ChoicesChanged();
     }
 
-    private UniqueRow Row(UniqueChoice choice, string note) => new(choice, note, _items, _icons, SelectionChanged, NotifyChanged);
+    private UniqueRow Row(UniqueChoice choice, string note) => new(choice, note, _items, _icons, SelectionChanged, IconsChanged);
 
     [RelayCommand]
     private void RemoveMissing()
@@ -123,6 +166,7 @@ public sealed partial class UniqueItemsViewModel : BulkViewModel
         foreach (var row in _rows)
             row.Refresh();
         FindMissing();
+        RefreshIcons();
     }
 
     public override async Task LoadAsync(string? path)
@@ -175,13 +219,17 @@ public sealed class UniqueRow(UniqueChoice choice, string note, UniqueItems patc
     internal void Refresh()
     {
         OnPropertyChanged(nameof(IsOn));
-        _icon?.Refresh();
+        RefreshIcon();
     }
+
+    internal void RefreshIcon() => _icon?.Refresh();
 
     private IconPickerViewModel? _icon;
     public IconPickerViewModel Icon => _icon ??= new IconPickerViewModel(
         icons, "Icon for " + choice.Name, () => patch.IconOf(choice.Name),
-        icon => { patch.SetIcon(choice.Name, icon); iconChanged(); });
+        icon => { patch.SetIcon(choice.Name, icon); iconChanged(); },
+        () => patch.OwnIcons.ContainsKey(choice.Name),
+        () => { patch.RemoveOwnIcon(choice.Name); iconChanged(); });
 
     public bool IsOn
     {
