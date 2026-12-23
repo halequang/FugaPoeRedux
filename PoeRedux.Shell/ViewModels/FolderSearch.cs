@@ -72,15 +72,18 @@ public sealed partial class FoundFolderViewModel(GameFolder folder, FoldersViewM
 {
     public string Folder => folder.Path;
 
-    /// <summary>What keeping it keeps, here and in the other patch.</summary>
+    // The list the panel shows when the row is made; a change of the choice searches again.
+    private readonly bool _hides = list.Patch.HidesOnly;
+
+    /// <summary>What the folder holds, here and in the other patch.</summary>
     public string Count { get; } = Files(folder.Files) + list.CountInOther(folder.Path);
 
     /// <summary>A kept path also covers longer names (FS-3).</summary>
     public string? More { get; } = folder.More.Count switch
     {
         0 => null,
-        1 => $"Also keeps {folder.More[0]}, {Files(folder.MoreFiles)}",
-        var count => $"Also keeps {count} others that start the same, such as {folder.More[0]}, {Files(folder.MoreFiles)}",
+        1 => $"Also {Verb(list)} {folder.More[0]}, {Files(folder.MoreFiles)}",
+        var count => $"Also {Verb(list)} {count} others that start the same, such as {folder.More[0]}, {Files(folder.MoreFiles)}",
     };
 
     /// <summary>The kept entry that covers this folder, or null (FS-4).</summary>
@@ -88,7 +91,10 @@ public sealed partial class FoundFolderViewModel(GameFolder folder, FoldersViewM
     [NotifyPropertyChangedFor(nameof(KeptText), nameof(CanKeep), nameof(CanStop))]
     public partial string? KeptBy { get; set; }
 
-    public string? KeptText => KeptBy is null ? null : KeptBy == Folder ? "Kept" : $"Kept with {KeptBy}";
+    public string? KeptText => KeptBy is null ? null : (_hides ? "Hidden" : "Kept") + (KeptBy == Folder ? "" : $" with {KeptBy}");
+    public string KeepLabel => _hides ? "Hide" : "Keep";
+    public string StopLabel => _hides ? "Stop hiding" : "Stop keeping";
+    private static string Verb(FoldersViewModel list) => list.Patch.HidesOnly ? "hides" : "keeps";
     public bool CanKeep => KeptBy is null;
     public bool CanStop => KeptBy == Folder;
 

@@ -38,7 +38,7 @@ This round hides no effects, so it is also the picture to compare with later. Lo
 
 | For | Look | Write down |
 |---|---|---|
-| `clear-colors` | In Color Mods choose "Easy to tell apart", apply, and hover a waystone with lines of several groups | Can you name the group of each line? Is the dark purple of Neutral easy to read? |
+| `clear-colors` | In Color Mods, under "Colors", choose "Easy to tell apart", apply, and hover a waystone with lines of several groups | Can you name the group of each line? Is the dark purple of Neutral easy to read? |
 | `louder-icons` | The minimap near a strongbox, a shrine and league encounters | Which have an icon from the game, and whether it is easy to see |
 
 ## Round 2: surroundings

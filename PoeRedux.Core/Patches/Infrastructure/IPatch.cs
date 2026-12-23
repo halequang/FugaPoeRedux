@@ -31,6 +31,9 @@ public interface IPatchSettings
     /// <summary>The options that differ from the defaults, or null when none do.</summary>
     JsonObject? SaveSettings();
 
+    /// <summary>The options that make a difference in the game, for telling whether they are applied.</summary>
+    JsonObject? SettingsInUse() => SaveSettings();
+
     /// <summary>Applies options saved by <see cref="SaveSettings"/>. Unknown or invalid values are ignored.</summary>
     void LoadSettings(JsonObject settings);
 

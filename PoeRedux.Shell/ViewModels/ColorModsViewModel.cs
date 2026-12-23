@@ -144,6 +144,10 @@ public sealed partial class ColorModsViewModel : BulkViewModel
     public new ColorMods Patch { get; }
     public IReadOnlyList<ModLineViewModel> Lines { get; private set; } = [];
     public IReadOnlyList<ModGroupViewModel> Groups { get; }
+
+    /// <summary>What the row of chips shows: each group, then this panel for the color sets.</summary>
+    public IReadOnlyList<object> Chips => [.. Groups, this];
+
     public ObservableCollection<ModCategoryViewModel> Categories { get; } = [];
     public ObservableCollection<ModLineViewModel> PreviewLines { get; } = [];
 
