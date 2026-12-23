@@ -23,7 +23,10 @@ public partial class MainWindowViewModel
     [ObservableProperty]
     public partial string ErrorText { get; set; } = "";
 
-    /// <summary>Whether the status bar offers "Problem in the game?".</summary>
+    /// <summary>Whether the search for a bad patch can start.</summary>
+    public bool OffersSearch => Offer == StatusOffer.Search;
+
+    /// <summary>Whether the status bar shows "Problem in the game?": not while its panel is open.</summary>
     public bool OffersHelp => OffersSearch && !AsksForError;
 
     public bool HasErrorAnswer => _error is not null;
