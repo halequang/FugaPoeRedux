@@ -90,6 +90,7 @@ public partial class MainWindowViewModel
         if (Search is { } s && !(s.IsFor(GamePath.Trim()) && s.Chosen.All(id => Items.Any(i => i.IsSelected && i.Id == id))))
             _settings.For(Game).Search = null;
         _notSure = false;
+        ForgetError(); // of the game file from before
         RefreshSearch();
     }
 
@@ -99,6 +100,7 @@ public partial class MainWindowViewModel
         if (!OffersSearch)
             return;
         _playerChanged = true;
+        AsksForError = false;
         _notSure = false;
         _settings.For(Game).Search = PatchSearch.Start(GamePath.Trim(), Suspicious.Select(i => i.Id));
         Notice = null;

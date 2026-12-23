@@ -165,7 +165,7 @@
       </StackPanel>
     </Border>
 
-    <views:SearchBar Grid.Row="1" IsVisible="{Binding IsSearching}" />
+    <views:SearchBar Grid.Row="1" />
 
     <!-- Patch tiles in three category columns on the left, the chosen patch's settings on the right. -->
     <Grid Grid.Row="2" ColumnDefinitions="*,360" Margin="16,0,16,16">
@@ -287,7 +287,7 @@
           <Button Content="Try again" Command="{Binding RetryOodleCommand}" IsVisible="{Binding CanRetryOodle}" />
         </StackPanel>
         <Button Grid.Column="2" Classes="text link" Content="Problem in the game?" Margin="12,0,0,0" VerticalAlignment="Center"
-                Command="{Binding StartSearchCommand}" IsVisible="{Binding OffersSearch}" ToolTip.Tip="Finds the patch that causes it" />
+                Command="{Binding AskForErrorCommand}" IsVisible="{Binding OffersHelp}" ToolTip.Tip="Finds the patch that causes it" />
         <!-- The game replaced patched files: patch them again, or accept that the patches are out. -->
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0" VerticalAlignment="Center"
                     IsVisible="{Binding AsksAboutReplaced}">

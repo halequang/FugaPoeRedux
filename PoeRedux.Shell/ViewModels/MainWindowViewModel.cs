@@ -237,7 +237,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     /// <summary>What the player can add to an issue. Nothing is sent (RP-4).</summary>
     public string MakeReport() => new ProblemReport(Game, GamePath.Trim(), [.. Items.Where(i => i.IsSelected).Select(i => i.Patch)],
-        PatchedFiles, LostFiles, OodleProblem is { } problem ? $"{DetailsText}{Environment.NewLine}{problem.Error}" : DetailsText).ToString();
+        PatchedFiles, LostFiles, OodleProblem is { } problem ? $"{DetailsText}{Environment.NewLine}{problem.Error}" : DetailsText,
+        ErrorText, _error is null ? null : ErrorAnswer(_error)).ToString();
 
     // The fork takes no issues, so a report goes to the original project.
     [RelayCommand]
@@ -374,12 +375,13 @@ public partial class MainWindowViewModel : ObservableObject
     protected override void OnPropertyChanged(System.ComponentModel.PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
-        if (e.PropertyName is not (nameof(ApplyTip) or nameof(RestoreTip) or nameof(DeleteTip) or nameof(OffersSearch)))
+        if (e.PropertyName is not (nameof(ApplyTip) or nameof(RestoreTip) or nameof(DeleteTip) or nameof(OffersSearch) or nameof(OffersHelp)))
         {
             base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(ApplyTip)));
             base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(RestoreTip)));
             base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(DeleteTip)));
             base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(OffersSearch)));
+            base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(OffersHelp)));
         }
     }
 
@@ -542,6 +544,7 @@ public partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(SelectedCount));
         OnPropertyChanged(nameof(ApplyText));
         RefreshWaiting();
+        OnPropertyChanged(nameof(LeaveErrorText));
         ApplyCommand.NotifyCanExecuteChanged();
     }
 
@@ -1340,6 +1343,7 @@ public partial class MainWindowViewModel : ObservableObject
     private async Task RunAsync(RunLog log, Func<IProgress<PatchProgress>, Task<Notice>> work)
     {
         IsBusy = true;
+        AsksForError = false; // its answer is about the files from before this run
         var game = Game;
         _results.Remove(game);
         Notice = _returnedNotice = null;
