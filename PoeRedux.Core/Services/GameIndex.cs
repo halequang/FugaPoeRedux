@@ -14,6 +14,9 @@ public sealed record InstallCheck(BackupStore Backup, int Replaced, PoeGame? Fil
 
     /// <summary>Why files were replaced. It means nothing when none were.</summary>
     public ReplacedBy ReplacedBy { get; init; }
+
+    /// <summary>A hash of the game's own bundles, which only an update changes.</summary>
+    public string? GameBundles { get; init; }
 }
 
 public static class GameIndex
@@ -116,6 +119,7 @@ public static class GameIndex
         {
             StillPatched = backup.Entries.Count(e => e.Value.IsPatched && !e.Value.Lost && index.TryGetFile(e.Key, out var record) && PatchIndex.IsPatchedFile(record)),
             ReplacedBy = backup.WhoReplaced(index),
+            GameBundles = BundleList.Fingerprint(index),
         };
     });
 

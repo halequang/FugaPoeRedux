@@ -1276,6 +1276,14 @@ From the [roadmap](roadmap.md), where the steps are described. #48, #59 and #68 
 
 **Relation.** Each round is an ordinary Apply, so the backup rules hold. `apply-preflight` tells the player to close the game in each round.
 
+**Built** on 2026-12-23, and not yet tried in a real game. Choices made while building it:
+- One more kind of round than in the rules. When the last patch is left only because the other half was fine, it is tried alone first. Without that, a problem that needs two patches would be blamed on one of them, because leaving out either makes it go away.
+- An answer writes the next round at once. If that fails, as when the game is still open, the panel offers the round again.
+- Before each answer counts, the app looks at the game. After an update the search starts over (FB-9). When the launcher put its own files back, the same round is applied again.
+- A patch that finds nothing in the game or fails in the first round is no suspect.
+- Delete backup is off during a search, because the rounds need the backup.
+- The link shows only while the game is patched and no error or question is in the status bar.
+
 ---
 
 ## Part 10: originals that can be trusted
