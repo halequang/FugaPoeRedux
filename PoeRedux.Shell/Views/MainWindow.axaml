@@ -118,6 +118,14 @@
         </Button>
 
         <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="2" Margin="10,0,0,0" VerticalAlignment="Center">
+          <Button x:Name="MoreButton" Classes="caption" ToolTip.Tip="More" AutomationProperties.Name="More">
+            <Path Data="M1,5.5 H2.2 M5,5.5 H6.2 M9,5.5 H10.2" />
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedRight">
+                <MenuItem Header="Remove PoeRedux's files…" Command="{Binding RemoveFilesCommand}" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
           <Button Classes="caption" Click="OnMinimizeClick" ToolTip.Tip="Minimize">
             <Path Data="M0,0.5 H11" />
           </Button>

@@ -9,6 +9,9 @@ namespace PoeRedux;
 
 public partial class App : Application
 {
+    /// <summary>The player removed PoeRedux's files: only the file that the running app held open is left.</summary>
+    internal static bool WasRemoved { get; private set; }
+
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
     public override void OnFrameworkInitializationCompleted()
@@ -17,6 +20,7 @@ public partial class App : Application
         {
             var window = new MainWindow { DataContext = new MainWindowViewModel() };
             desktop.MainWindow = window;
+            window.Closed += (_, _) => WasRemoved = window.DataContext is MainWindowViewModel { IsRemoved: true };
 #if DEBUG
             // With --data, to try what a crash leaves behind (TL-4).
             if (desktop.Args is ["--data", _, "--crash", ..])

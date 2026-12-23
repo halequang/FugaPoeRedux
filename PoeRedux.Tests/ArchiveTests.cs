@@ -165,3 +165,9 @@ public sealed class LauncherLoopTestsInGgpk : LauncherLoopTests, IDisposable
     public LauncherLoopTestsInGgpk() => AsArchive = true;
     public void Dispose() => AsArchive = false;
 }
+
+public sealed class RemovalTestsInGgpk : RemovalTests, IDisposable
+{
+    public RemovalTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}
