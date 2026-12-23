@@ -308,6 +308,11 @@ internal static class RenderMode
                             vm.PatchedFiles = 50732;
                             vm.ShowReplaced(50732, 0, ReplacedBy.LauncherAgain);
                             break;
+                        case "@unfinished":
+                            vm.PatchedFiles = 50732;
+                            vm.Notice = null;
+                            vm.State = InstallState.Unfinished;
+                            break;
                         case "@busy":
                             vm.Notice = null;
                             vm.IsBusy = true;

@@ -288,6 +288,8 @@
         </StackPanel>
         <Button Grid.Column="2" Classes="text link" Content="Problem in the game?" Margin="12,0,0,0" VerticalAlignment="Center"
                 Command="{Binding StartSearchCommand}" IsVisible="{Binding OffersSearch}" ToolTip.Tip="Finds the patch that causes it" />
+        <Button Grid.Column="2" Classes="update" Content="Repair the game" Margin="12,0,0,0" VerticalAlignment="Center"
+                Command="{Binding RepairCommand}" IsVisible="{Binding OffersRepair}" ToolTip.Tip="Finishes what the last run was writing" />
         <!-- The game replaced patched files: patch them again, or accept that the patches are out. -->
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0" VerticalAlignment="Center"
                     IsVisible="{Binding AsksAboutReplaced}">
