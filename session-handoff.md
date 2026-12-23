@@ -50,6 +50,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `effect-presets`: Effects and Particles offer Clean, Safe and Custom (`FolderSweepPatch.Choice`, `SafeKept`, `FoldersViewModel.Choose`). Safe is saved by name and with its folders. The `--render` id `@safe` draws it.
 - App code, `applied-state`: `AppliedState` (in `GameSettings.Applied`, saved as "applied") remembers per install what the last Apply wrote; `PatchItemViewModel.Waits` and `MainWindowViewModel.ApplyHighlighted` show what waits. Restore clears it; files left patched clear it to null (no claim).
 - App code, `folder-search`: the box of Effects, Particles and Microtransactions finds folders of the game (`GameFolders`, `FolderSource`, `FoldersViewModel.Search`). `RunAsync` waits for its read. The `--render` id `@search` draws it, and with a real game file prints how long the read took.
+- App code, `clear-colors`: Color Mods has a second color set (`ModColorGroup.ClearColor`, `ColorSight`, `ColorModsViewModel.UseColors`). The `--render` id `@colors` draws it.
 - App code, `bulk-select`: Color Mods and Unique Items switch all shown rows at once, with an undo (`BulkViewModel`, `BulkBar`). The `--render` id `@bulk` draws it and needs a real game file, which it only reads. Merged into `main`.
 - App code, `why-off`: `ApplyTip`, `RestoreTip` and `DeleteTip` in `MainWindowViewModel` give the first reason a button is off; `OnPropertyChanged` raises them on every change. The buttons use `ToolTip.ShowOnDisabled` and `AutomationProperties.HelpText`.
 - App code, `problem-report`: "Copy report" shows a text for an issue (`ProblemReport`, `RunLog.ForReport`, `ReportDialog`). The `--render` id `@report` draws it.
@@ -65,6 +66,7 @@ Nothing.
 
 ## Not checked
 
+- `clear-colors` in a game, and by a player with color blindness.
 - `launcher-loop` on a copy of a real install: apply and verify twice, and once with a real game update in between. Not known: whether a launcher that repairs the game always leaves the names and sizes of the bundles alone.
 - `problem-report` by hand: Copy, and the button that opens the issue page.
 - `backup-check` with a copy of a real backup: how long it takes, and that Stop answers at once.

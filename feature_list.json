@@ -780,15 +780,16 @@
       "area": "ui",
       "name": "Colors that everyone can tell apart",
       "files": [
+        "PoeRedux.Core/Patches/ModColors/ColorSight.cs",
         "PoeRedux.Core/Patches/ModColors/ModColorGroup.cs",
         "PoeRedux.Shell/ViewModels/ColorModsViewModel.cs"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "next",
       "source": "Gap analysis 2026-12-22, computed from the default colors",
       "spec": "docs/product/requirements.md",
       "verify": "Tests that compute CC-2 and CC-3. Then a screenshot from the game, read by a color-blind player.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-23, Windows: ClearColorsTests passed for CC-1 to CC-5; they compute CC-2 and CC-3 with the published simulation. The panel was drawn with the lines of a real PoE 2. No color-blind player has looked, and nobody has seen the set in the game."
     },
     {
       "id": "own-language",
