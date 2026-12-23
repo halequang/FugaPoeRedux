@@ -29,7 +29,7 @@ Click a patch to see its settings in the panel on the right; the switch turns it
 
 ## Installation
 
-1. Go to the [Releases page](https://github.com/halequang/FugaPoeRedux/releases). Take this version from nowhere else; a copy from another place can be changed.
+1. Go to the [Releases page](https://github.com/runninghorseq/FugaPoeRedux/releases). Take this version from nowhere else; a copy from another place can be changed.
 2. Download the latest `PoeRedux-vX.Y.Z-win-x64.exe`.
 3. Check the file. Each release lists the SHA-256 of its exe under **SHA-256**. In PowerShell, in the folder of the download, run this with your file's name:
 
@@ -88,7 +88,7 @@ The trash button next to Restore original deletes the backup after asking. Do no
 
 **Will it work in a new league?** Nobody can know before the update is out. Apply again after it: patches that still fit are applied, and PoeRedux names those that fail or find nothing.
 
-**PoeRedux says "Nothing found" for a patch. What now?** The other patches are applied, and this one changes nothing. Usually a game update moved its files: get the newest version from the [Releases page](https://github.com/halequang/FugaPoeRedux/releases), or open an issue if you have it.
+**PoeRedux says "Nothing found" for a patch. What now?** The other patches are applied, and this one changes nothing. Usually a game update moved its files: get the newest version from the [Releases page](https://github.com/runninghorseq/FugaPoeRedux/releases), or open an issue if you have it.
 
 **The game does not start, crashes or looks wrong. What now?** Close it, verify its files in your launcher (see [Backups](#backups) for how) and apply again. If the problem is still there, click **Problem in the game?** at the bottom of the window: PoeRedux finds the patch that causes it, or shows that no patch does. That link is there while the game is patched.
 
