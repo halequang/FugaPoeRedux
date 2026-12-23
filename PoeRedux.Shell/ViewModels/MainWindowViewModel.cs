@@ -602,6 +602,10 @@ public partial class MainWindowViewModel : ObservableObject
                 result = await Run(notPatched: true);
             }
             State = InstallState.Known;
+            ChoiceMemory.Remember(patches);
+            SaveSettings();
+            foreach (var item in Items)
+                item.Settings.ShowGone();
             log.Line($"result: checked {result.FilesChecked}, written {result.FilesWritten}, restored {result.FilesRestored}, backed up {result.FilesBackedUp}, replaced by game {result.FilesReplacedByGame}");
             foreach (var note in patches.OfType<MonsterIcons>().SelectMany(p => p.Notes))
                 log.Line("monster-icons: " + note);
@@ -612,6 +616,8 @@ public partial class MainWindowViewModel : ObservableObject
                 log.Line("found nothing: " + string.Join(", ", result.PatchesThatFoundNothing.Select(p => p.Id)));
             if (patches.OfType<UniqueItems>().SelectMany(p => p.Missing).ToList() is { Count: > 0 } missing)
                 log.Line("unique-items: not available: " + string.Join(", ", missing));
+            foreach (var patch in patches.OfType<IGameChoices>().Where(p => p.Memory.JustGone.Count > 0))
+                log.Line($"{((IPatch)patch).Id}: no longer in the game: {string.Join(", ", patch.Memory.JustGone)}");
             return AppliedNotice(patches, result);
         });
     }
@@ -645,11 +651,25 @@ public partial class MainWindowViewModel : ObservableObject
         }
         if (missing.Count > 0)
         {
-            const int named = 3;
             kind = NoticeKind.Warning;
-            text += $". {(missing.Count == 1 ? "1 selected unique is" : $"{missing.Count} selected uniques are")} not available in this game version: "
-                + string.Join(", ", missing.Take(named)) + (missing.Count > named ? $" and {missing.Count - named} more" : "");
+            text += $". {(missing.Count == 1 ? "1 selected unique is" : $"{missing.Count} selected uniques are")} not available in this game version: {FirstOf(missing)}";
         }
+        // Effects and Particles often keep the same folder.
+        var folders = patches.OfType<FolderSweepPatch>().SelectMany(p => p.Memory.JustGone).Distinct(StringComparer.Ordinal).ToList();
+        if (folders.Count > 0)
+        {
+            kind = NoticeKind.Warning;
+            text += folders.Count == 1 ? $". 1 folder you kept is no longer in the game: {folders[0]}. Its effects may be hidden"
+                : $". {folders.Count} folders you kept are no longer in the game: {FirstOf(folders)}. Their effects may be hidden";
+        }
+        var lines = patches.OfType<ColorMods>().Sum(p => p.Memory.JustGone.Count);
+        if (lines > 0)
+        {
+            kind = NoticeKind.Warning;
+            text += lines == 1 ? ". 1 colored line is no longer in the game" : $". {lines} colored lines are no longer in the game";
+        }
+        if (patches.OfType<IGameChoices>().Any(p => p.Memory.JustGone.Any(p.IsDefaultChoice)))
+            text += ". A newer PoeRedux may know the new place";
         if (empty.Count > 0)
         {
             // Turning off the last option is a way to take a patch out, so this is a warning only when nothing happened.
@@ -660,6 +680,12 @@ public partial class MainWindowViewModel : ObservableObject
                 : $". {string.Join(", ", empty.SkipLast(1).Select(p => p.Name))} and {last} have nothing chosen";
         }
         return new Notice(kind, text);
+
+        static string FirstOf(List<string> names)
+        {
+            const int named = 3;
+            return string.Join(", ", names.Take(named)) + (names.Count > named ? $" and {names.Count - named} more" : "");
+        }
     }
 
     private static BackupStore OpenBackup(RunLog log, PoeGame game, string path, LibBundle3.Index index)

@@ -83,7 +83,16 @@ public sealed class PatchPlan
 
     public void Add(FileNode file, FileTransform transform) => Add(file.Record, transform);
 
-    public void Add(FileRecord record, FileTransform transform)
+    public void Add(FileRecord record, FileTransform transform) => For(record).Transforms.Add((transform, Patch));
+
+    /// <summary>
+    /// Notes in <paramref name="search"/> what <paramref name="namesIn"/> finds in the original of a file, when the run
+    /// reads it anyway. Transforms cannot do this, as they must not change shared state.
+    /// </summary>
+    internal void Look(FileNode file, Func<byte[], IEnumerable<string>> namesIn, ChoiceSearch search) =>
+        For(file.Record).Looks.Add((namesIn, search));
+
+    private PlannedFile For(FileRecord record)
     {
         if (!_byRecord.TryGetValue(record, out var planned))
         {
@@ -91,7 +100,7 @@ public sealed class PatchPlan
             _byRecord.Add(record, planned);
             _files.Add(planned);
         }
-        planned.Transforms.Add((transform, Patch));
+        return planned;
     }
 }
 
@@ -101,6 +110,8 @@ public sealed class PlannedFile(FileRecord record)
     /// <summary>The transforms in order, each with the patch that added it.</summary>
     public List<(FileTransform Transform, int Patch)> Transforms { get; } = [];
 
+    internal List<(Func<byte[], IEnumerable<string>> NamesIn, ChoiceSearch Search)> Looks { get; } = [];
+
     /// <summary>
     /// Runs the transforms in order, each on the output of the previous one, and marks in <paramref name="changed"/>
     /// every patch whose transform changed the content. Runs on several threads at once: it only ever sets entries.
@@ -108,6 +119,11 @@ public sealed class PlannedFile(FileRecord record)
     /// <returns>The final content, or <see langword="null"/> if it is byte-for-byte the same as <paramref name="original"/>.</returns>
     public byte[]? Apply(byte[] original, bool[]? changed = null)
     {
+        foreach (var (namesIn, search) in Looks)
+        {
+            foreach (var name in namesIn(original))
+                search.Add(name);
+        }
         var current = original;
         foreach (var (transform, patch) in Transforms)
         {

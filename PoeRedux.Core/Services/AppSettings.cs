@@ -141,6 +141,9 @@ public sealed class GameSettings
     /// <summary>Options per patch id, as <see cref="IPatchSettings.SaveSettings"/> wrote them.</summary>
     public Dictionary<string, JsonObject> PatchSettings { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>Which choices of a patch the game had, per patch id, as <see cref="ChoiceMemory"/> wrote them.</summary>
+    private readonly Dictionary<string, JsonObject> _memories = new(StringComparer.Ordinal);
+
     /// <summary>Copies the saved options into <paramref name="patches"/>.</summary>
     public void ApplyTo(IEnumerable<IPatch> patches)
     {
@@ -152,16 +155,24 @@ public sealed class GameSettings
             else
                 patch.ResetSettings();
         }
+        foreach (var patch in patches)
+        {
+            if (patch is IGameChoices choices)
+                choices.Memory.Load(_memories.GetValueOrDefault(patch.Id));
+        }
     }
 
     /// <summary>Takes the options and selection from <paramref name="patches"/>.</summary>
     public void CaptureFrom(IEnumerable<IPatch> patches, IEnumerable<string> selectedIds)
     {
         PatchSettings.Clear();
+        _memories.Clear();
         foreach (var patch in patches)
         {
             if (patch is IPatchSettings settings && settings.SaveSettings() is { } saved)
                 PatchSettings[patch.Id] = saved;
+            if (patch is IGameChoices choices && choices.Memory.ToJson() is { } memory)
+                _memories[patch.Id] = memory;
         }
         Selected = selectedIds.ToHashSet(StringComparer.Ordinal);
     }
@@ -172,13 +183,18 @@ public sealed class GameSettings
         if (Selected is not null)
             json["selected"] = new JsonArray(Selected.Order(StringComparer.Ordinal).Select(s => (JsonNode?)s).ToArray());
         if (PatchSettings.Count > 0)
-        {
-            var patches = new JsonObject();
-            foreach (var (id, settings) in PatchSettings.OrderBy(p => p.Key, StringComparer.Ordinal))
-                patches[id] = settings.DeepClone();
-            json["patches"] = patches;
-        }
+            json["patches"] = ById(PatchSettings);
+        if (_memories.Count > 0)
+            json["found"] = ById(_memories);
         return json;
+
+        static JsonObject ById(Dictionary<string, JsonObject> values)
+        {
+            var result = new JsonObject();
+            foreach (var (id, value) in values.OrderBy(p => p.Key, StringComparer.Ordinal))
+                result[id] = value.DeepClone();
+            return result;
+        }
     }
 
     internal static GameSettings FromJson(JsonObject json)
@@ -188,14 +204,19 @@ public sealed class GameSettings
             settings.Path = path;
         if (json["selected"] is JsonArray selected)
             settings.Selected = selected.OfType<JsonValue>().Select(v => v.TryGetValue<string>(out var s) ? s : null).OfType<string>().ToHashSet(StringComparer.Ordinal);
-        if (json["patches"] is JsonObject patches)
+        Read(settings.PatchSettings, json["patches"]);
+        Read(settings._memories, json["found"]);
+        return settings;
+
+        static void Read(Dictionary<string, JsonObject> values, JsonNode? node)
         {
-            foreach (var (id, node) in patches)
+            if (node is not JsonObject byId)
+                return;
+            foreach (var (id, value) in byId)
             {
-                if (node is JsonObject o)
-                    settings.PatchSettings[id] = o.DeepClone().AsObject();
+                if (value is JsonObject o)
+                    values[id] = o.DeepClone().AsObject();
             }
         }
-        return settings;
     }
 }

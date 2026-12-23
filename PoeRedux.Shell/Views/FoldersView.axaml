@@ -4,9 +4,16 @@
              x:Class="PoeRedux.Views.FoldersView"
              x:DataType="vm:FoldersViewModel">
   <Grid RowDefinitions="Auto,*,Auto">
-    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,0,0,8">
       <TextBlock Classes="group" Text="KEPT FOLDERS" VerticalAlignment="Center" />
       <TextBlock Grid.Column="1" Classes="mono secondary" Text="{Binding KeptCount}" VerticalAlignment="Center" />
+      <Grid Grid.Row="1" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto" Margin="0,8,0,0"
+            IsVisible="{Binding GoneText, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <TextBlock Classes="small" Text="{Binding GoneText}" Foreground="{StaticResource WarningBrush}"
+                   TextWrapping="Wrap" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Classes="text link" Padding="0" Margin="8,0,0,0" Content="Stop keeping" Command="{Binding RemoveGoneCommand}"
+                VerticalAlignment="Center" />
+      </Grid>
     </Grid>
 
     <!-- Every kept folder, by its full path. -->
@@ -36,7 +43,8 @@
                   <WrapPanel Grid.Row="1" Grid.ColumnSpan="2" IsVisible="{Binding HasNote}">
                     <TextBlock Classes="small" Text="{Binding Note}" Foreground="{StaticResource WarningBrush}"
                                VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" />
-                    <Button Classes="text link" Padding="0" Content="{Binding NoteAction}" Command="{Binding FollowInOtherCommand}" />
+                    <Button Classes="text link" Padding="0" Content="{Binding NoteAction}" Command="{Binding FollowInOtherCommand}"
+                            IsVisible="{Binding NoteAction, Converter={x:Static ObjectConverters.IsNotNull}}" />
                   </WrapPanel>
                 </Grid>
               </Border>
