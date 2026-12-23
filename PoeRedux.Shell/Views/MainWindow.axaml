@@ -263,6 +263,13 @@
                   ToolTip.Tip="Opens Microsoft's page. Install the X64 version." />
           <Button Content="Try again" Command="{Binding RetryOodleCommand}" />
         </StackPanel>
+        <!-- The game replaced patched files: patch them again, or accept that the patches are out. -->
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0" VerticalAlignment="Center"
+                    IsVisible="{Binding AsksAboutReplaced}">
+          <Button Classes="update" Content="Apply again" Command="{Binding ApplyCommand}" ToolTip.Tip="{Binding ApplyProblem}" />
+          <Button Content="Leave it" Command="{Binding LeaveItCommand}"
+                  ToolTip.Tip="Leaves the game without the patches and stops asking. Your choices stay." />
+        </StackPanel>
         <Button Grid.Column="3" Margin="16,0,6,0" VerticalAlignment="Center" Padding="0" Width="34"
                 HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                 Command="{Binding DeleteBackupCommand}" ToolTip.Tip="Delete the backup"

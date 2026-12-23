@@ -1405,6 +1405,8 @@ Two more gaps, and rules for two features of the roadmap, written on 2026-12-23.
 - *Given* a patched game whose files were all verified, *when* "Leave it" is clicked, *then* the notice is gone, also after a restart, and no file of the game changed.
 - *Given* a game update that replaced half of the patched files, *when* "Leave it" is clicked, *then* the other half holds its originals, and the updated files are as the update made them.
 
+**Built** on 2026-12-23. The result of UP-4 also shows after Restore original, when nothing had to be put back or the game replaced files.
+
 **Relation.** Restore already does the work for UP-2. `reapply-notice` made the notice.
 
 ### `quick-apply`: apply again with one click
