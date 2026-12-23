@@ -10,6 +10,7 @@ using PoeRedux.Services;
 using PoeRedux.ViewModels;
 using System.ComponentModel;
 using System.Diagnostics;
+using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.Views;
 
@@ -25,8 +26,10 @@ public partial class MainWindow : Window, IWindowServices
             vm.Window = this;
             vm.PropertyChanged += (_, e) =>
             {
-                if (e.PropertyName is nameof(MainWindowViewModel.StatusText) or nameof(MainWindowViewModel.HasDetails))
+                if (e.PropertyName is nameof(MainWindowViewModel.StatusText) or nameof(MainWindowViewModel.HasDetails) or "")
                     FitStatus();
+                if (e.PropertyName == "") // the language
+                    ShowWindowState();
                 if (e.PropertyName == nameof(MainWindowViewModel.IsBusy) && vm.IsBusy)
                     DetailsButton.Flyout?.Hide();
             };
@@ -149,7 +152,7 @@ public partial class MainWindow : Window, IWindowServices
     {
         var maximized = WindowState == WindowState.Maximized;
         MaximizeIcon.Data = Geometry.Parse(maximized ? "M2.5,0.5 H9.5 V7.5 M0.5,2.5 H7.5 V9.5 H0.5 Z" : "M0.5,0.5 H9.5 V9.5 H0.5 Z");
-        ToolTip.SetTip(MaximizeButton, maximized ? "Restore" : "Maximize");
+        ToolTip.SetTip(MaximizeButton, (maximized ? T("Restore") : T("Maximize")).ToString());
     }
 
     /// <summary>The pointer is on a button, a text box or another control of the title bar, not on its empty part.</summary>
@@ -192,12 +195,12 @@ public partial class MainWindow : Window, IWindowServices
 
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Choose the game file",
+            Title = T("Choose the game file"),
             AllowMultiple = false,
             SuggestedStartLocation = start,
             FileTypeFilter =
             [
-                new FilePickerFileType("Content.ggpk or _.index.bin") { Patterns = ["*.ggpk", "*.bin"] },
+                new FilePickerFileType(T("Content.ggpk or _.index.bin")) { Patterns = ["*.ggpk", "*.bin"] },
             ],
         });
         return files.Count > 0 ? files[0].TryGetLocalPath() : null;

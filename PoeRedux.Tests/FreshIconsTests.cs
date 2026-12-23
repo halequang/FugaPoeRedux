@@ -78,6 +78,15 @@ public sealed class FreshIconsTests
 
         Assert.Equal(Chosen, patch.IconOf("rare"));
         Assert.Equal(Chosen + " (no longer in the game)", picker.InUse);
+        Phrase.Language = Language.Vietnamese;
+        try
+        {
+            Assert.Equal($"Đang dùng: {Chosen} (không còn trong game)", picker.InUseText);
+        }
+        finally
+        {
+            Phrase.Language = Language.English;
+        }
 
         Update(game, Always, Chosen);
         File.SetLastWriteTimeUtc(game.IndexPath, DateTime.UtcNow.AddMinutes(2));

@@ -1,12 +1,13 @@
 using CommunityToolkit.Mvvm.Input;
 using PoeRedux.Services;
+using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.ViewModels;
 
 // The search for the patch that breaks the game. The FB rules are in docs/product/requirements.md.
 public partial class MainWindowViewModel
 {
-    public const string SearchingText = "Stop the search first. Your choices are kept.";
+    public static readonly Phrase SearchingText = T("Stop the search first. Your choices are kept.");
 
     private bool _notSure;
 
@@ -20,8 +21,8 @@ public partial class MainWindowViewModel
 
     private IEnumerable<PatchItemViewModel> Suspicious => Items.Where(i => i.IsSelected && !i.Patch.NothingChosen);
 
-    /// <summary>Whether the status bar offers the search: the game is patched, and nothing else asks for attention.</summary>
-    public bool OffersSearch => CanChoose && HasBackup && !AsksAboutReplaced && StatusKind != "error" && ApplyProblem is null && Suspicious.Any();
+    // The game is patched and a patch is on (ST-6). Whether something else asks for attention is up to Offer.
+    private bool CanSearch => CanChoose && HasBackup && ApplyProblem is null && Suspicious.Any();
 
     /// <summary>Whether the panel asks about the game.</summary>
     public bool SearchAsks => Search is { InGame: true, Step: not SearchStep.Found };
@@ -32,17 +33,17 @@ public partial class MainWindowViewModel
     public string? SearchApplyText => Search switch
     {
         null or { InGame: true } or { Step: SearchStep.Found } => null,
-        { Step: SearchStep.Again } => "Apply again",
-        { Testing.Count: 0 } => "Take the patches out",
-        _ => "Apply this round",
+        { Step: SearchStep.Again } => T("Apply again"),
+        { Testing.Count: 0 } => T("Take the patches out"),
+        _ => T("Apply this round"),
     };
 
     public string SearchTitle => Search switch
     {
         null => "",
-        { Step: SearchStep.Found } => "Found it",
-        { Step: SearchStep.Again } => "Problem in the game?",
-        var s => $"Finding the patch: round {s.Round}",
+        { Step: SearchStep.Found } => T("Found it"),
+        { Step: SearchStep.Again } => T("Problem in the game?"),
+        var s => T($"Finding the patch: round {s.Round}"),
     };
 
     public string SearchText
@@ -53,21 +54,22 @@ public partial class MainWindowViewModel
                 return "";
             var suspect = s.Suspects.Count == 1 ? NameOf(s.Suspects[0]) : "";
             if (s.Step == SearchStep.Found)
-                return $"The problem comes with {suspect} and is gone without it.";
+                return T($"The problem comes with {suspect} and is gone without it.");
             if (!s.InGame)
                 return s.Step == SearchStep.Again
-                    ? "Close the game and verify its files in your launcher. Then click Apply again. Often that is enough. If not, PoeRedux finds the patch in a few rounds."
-                    : "Close the game. Then write this round into the game. Your choices are kept.";
+                    ? T("Close the game and verify its files in your launcher. Then click Apply again. Often that is enough. If not, PoeRedux finds the patch in a few rounds.")
+                    : T("Close the game. Then write this round into the game. Your choices are kept.");
             var what = s.Step switch
             {
-                SearchStep.Again => "Your patches are in the game again.",
-                SearchStep.Without => "No patch is in the game now.",
-                SearchStep.Alone => $"Only {suspect} is in the game now.",
-                SearchStep.Others => $"All patches but {suspect} are in the game now.",
-                _ => $"{s.Testing.Count} of {s.Suspects.Count} suspected patches {(s.Testing.Count == 1 ? "is" : "are")} in the game now.",
+                SearchStep.Again => T("Your patches are in the game again."),
+                SearchStep.Without => T("No patch is in the game now."),
+                SearchStep.Alone => T($"Only {suspect} is in the game now."),
+                SearchStep.Others => T($"All patches but {suspect} are in the game now."),
+                _ => s.Testing.Count == 1 ? T($"1 of {s.Suspects.Count} suspected patches is in the game now.")
+                    : T($"{s.Testing.Count} of {s.Suspects.Count} suspected patches are in the game now."),
             };
-            return what + (_notSure ? " Play a little longer, where you saw the problem. Is it still there?" : " Start the game. Is the problem still there?")
-                + " Close the game before you answer.";
+            return what + " " + (_notSure ? T("Play a little longer, where you saw the problem. Is it still there?") : T("Start the game. Is the problem still there?"))
+                + " " + T("Close the game before you answer.");
         }
     }
 
@@ -81,6 +83,8 @@ public partial class MainWindowViewModel
         ApplyCommand.NotifyCanExecuteChanged();
         RestoreCommand.NotifyCanExecuteChanged();
         DeleteBackupCommand.NotifyCanExecuteChanged();
+        CheckBackupCommand.NotifyCanExecuteChanged();
+        RemoveFilesCommand.NotifyCanExecuteChanged();
         BrowseCommand.NotifyCanExecuteChanged();
     }
 
@@ -96,7 +100,7 @@ public partial class MainWindowViewModel
     [RelayCommand]
     private void StartSearch()
     {
-        if (!OffersSearch)
+        if (Offer != StatusOffer.Search)
             return;
         _playerChanged = true;
         _notSure = false;
@@ -142,13 +146,13 @@ public partial class MainWindowViewModel
         switch (end)
         {
             case SearchEnd.Fixed:
-                EndSearch(new Notice(NoticeKind.Success, "Good. Verifying the game files and applying again was enough."));
+                EndSearch(new Notice(NoticeKind.Success, T("Good. Verifying the game files and applying again was enough.")));
                 break;
             case SearchEnd.NotPatches:
-                EndSearch(new Notice(NoticeKind.Warning, "The problem does not come from PoeRedux: it is there without patches too." + ToApply()));
+                EndSearch(new Notice(NoticeKind.Warning, T("The problem does not come from PoeRedux: it is there without patches too.") + ToApply()));
                 break;
             case SearchEnd.Several:
-                EndSearch(new Notice(NoticeKind.Warning, "More than one patch is involved, so none can be named." + ToApply()));
+                EndSearch(new Notice(NoticeKind.Warning, T("More than one patch is involved, so none can be named.") + ToApply()));
                 break;
             case null when !SearchFound:
                 await WriteRoundAsync(s);
@@ -185,7 +189,7 @@ public partial class MainWindowViewModel
     private async Task<bool> IsSameGameAsync(PatchSearch s)
     {
         IsBusy = true;
-        Stage = "Looking at the game…";
+        Stage = T("Looking at the game…");
         ProgressIsIndeterminate = true;
         var (path, game) = (GamePath.Trim(), Game);
         try
@@ -204,7 +208,7 @@ public partial class MainWindowViewModel
         finally
         {
             IsBusy = false;
-            Stage = "";
+            Stage = Phrase.Empty;
             RefreshSearch();
         }
     }
@@ -218,12 +222,12 @@ public partial class MainWindowViewModel
         if (s.GameBundles is { } bundles && bundles != check.GameBundles)
         {
             s.Restart();
-            Notice = new Notice(NoticeKind.Warning, "The game was updated, so the search starts over.");
+            Notice = new Notice(NoticeKind.Warning, T("The game was updated, so the search starts over."));
         }
         else if (s.InGame && check.Replaced > 0)
         {
             s.Repeat();
-            Notice = new Notice(NoticeKind.Warning, "Your launcher put its own files back. This round has to be applied again.");
+            Notice = new Notice(NoticeKind.Warning, T("Your launcher put its own files back. This round has to be applied again."));
         }
         else
         {
@@ -239,7 +243,7 @@ public partial class MainWindowViewModel
     private void StopSearch()
     {
         if (!IsBusy && IsSearching)
-            EndSearch(new Notice(NoticeKind.Success, "The search was stopped." + ToApply()));
+            EndSearch(new Notice(NoticeKind.Success, T("The search was stopped.") + ToApply()));
     }
 
     /// <summary>Turns the found patch off and ends the search.</summary>
@@ -249,13 +253,13 @@ public partial class MainWindowViewModel
         if (IsBusy || !SearchFound || Items.FirstOrDefault(i => i.Id == Search!.Suspects[0]) is not { } found)
             return;
         found.IsSelected = false;
-        EndSearch(new Notice(NoticeKind.Success, $"{found.Name} is off." + ToApply()));
+        EndSearch(new Notice(NoticeKind.Success, T($"{NameOf(found.Patch)} is off.") + ToApply()));
     }
 
-    private string ToApply()
+    private Phrase ToApply()
     {
         RefreshWaiting();
-        return SelectedCount > 0 && ApplyHighlighted ? " Click Apply to put your choices into the game." : "";
+        return SelectedCount > 0 && ApplyHighlighted ? " " + T("Click Apply to put your choices into the game.") : Phrase.Empty;
     }
 
     private void EndSearch(Notice? notice)

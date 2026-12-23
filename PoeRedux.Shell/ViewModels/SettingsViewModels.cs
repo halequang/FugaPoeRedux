@@ -7,6 +7,7 @@ using PoeRedux.Services;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text.Json.Nodes;
+using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.ViewModels;
 
@@ -16,8 +17,13 @@ public abstract partial class SettingsViewModel : ObservableObject
     protected SettingsViewModel(IPatch patch) => Patch = patch;
 
     public IPatch Patch { get; }
-    public string Name => Patch.Name;
-    public string Description => Patch.Description;
+    public string Name => NameOf(Patch);
+    public string Description => Known(Patch.Description);
+
+    private protected static Phrase NameOf(IPatch patch) => Known(patch.Name);
+
+    /// <summary>Shows every text again after the language changed. Panels with rows or stored texts do those too.</summary>
+    public virtual void Retranslate() => OnPropertyChanged("");
 
     public virtual string Summary => "";
 
@@ -33,7 +39,7 @@ public abstract partial class SettingsViewModel : ObservableObject
     public bool CanReset => Patch is IPatchSettings settings && (_beforeReset is not null || settings.SaveSettings() is not null);
 
     /// <summary>The button says what a click does: there is no question before a Reset, because it can be undone (UR-4).</summary>
-    public string ResetText => _beforeReset is null ? "Reset" : "Undo reset";
+    public string ResetText => _beforeReset is null ? T("Reset") : T("Undo reset");
 
     /// <summary>A read of the game file that this panel started. Apply and Restore wait for it.</summary>
     public virtual Task Reading => Task.CompletedTask;
@@ -135,7 +141,7 @@ public sealed partial class CameraViewModel : SettingsViewModel
 
     public double Min => Camera.MinZoom;
     public double Max => Camera.MaxZoom;
-    public override string Summary => $"zoom {_camera.ZoomLevel.ToString("0.0", CultureInfo.InvariantCulture)}";
+    public override string Summary => T($"zoom {_camera.ZoomLevel.ToString("0.0", CultureInfo.InvariantCulture)}");
 
     [ObservableProperty]
     public partial double Zoom { get; set; }
@@ -177,7 +183,7 @@ public sealed partial class MinimapViewModel : SettingsViewModel
         Reload();
     }
 
-    public override string Summary => _minimap.IsDefault ? "Default" : "Custom";
+    public override string Summary => _minimap.IsDefault ? T("Default") : T("Custom");
 
     [ObservableProperty, NotifyPropertyChangedFor(nameof(BoundaryBrush))]
     public partial Color BoundaryColor { get; set; }
@@ -192,7 +198,8 @@ public sealed partial class MinimapViewModel : SettingsViewModel
     [ObservableProperty, NotifyPropertyChangedFor(nameof(EdgeBrush))]
     public partial double EdgeOpacityPercent { get; set; }
 
-    public string? RevealNote => _minimap.Parts.NoteOf(Minimap.RevealPart) is { } note ? "Whole minimap: " + char.ToLowerInvariant(note[0]) + note[1..] : null;
+    public string? RevealNote => _minimap.Parts.NoteOf(Minimap.RevealPart) is { } note
+        ? T($"Whole minimap: {note.Edit(text => char.ToLowerInvariant(text[0]) + text[1..])}") : null;
     public string? BoundaryNote => _minimap.Parts.NoteOf(Minimap.BoundaryPart);
     public string? FloorNote => _minimap.Parts.NoteOf(Minimap.FloorPart);
     public string? EdgesNote => _minimap.Parts.NoteOf(Minimap.EdgesPart);
@@ -258,7 +265,7 @@ public sealed partial class MinimapViewModel : SettingsViewModel
 /// <param name="changed">Called after the switch was turned on or off.</param>
 public sealed partial class SwitchItemViewModel(PatchSwitch patchSwitch, SwitchPatch patch, Action changed) : ObservableObject, IIconRow
 {
-    public string Name => patchSwitch.Name;
+    public string Name => Known(patchSwitch.Name);
     public string Id => patchSwitch.Id;
 
     public bool IsOn
@@ -282,6 +289,12 @@ public sealed partial class SwitchItemViewModel(PatchSwitch patchSwitch, SwitchP
     /// <summary>The icon this switch shows, for Monster Icons; null for switches without one.</summary>
     public IconPickerViewModel? Icon { get; init; }
 
+    public void Retranslate()
+    {
+        OnPropertyChanged("");
+        Icon?.Retranslate();
+    }
+
     public void Refresh()
     {
         OnPropertyChanged(nameof(IsOn));
@@ -300,9 +313,16 @@ public sealed class SwitchesViewModel : SettingsViewModel
 
     public new SwitchPatch Patch { get; }
     /// <summary>Set in capitals, as section headings are.</summary>
-    public string Header => Patch.SwitchHeader.ToUpperInvariant();
+    public string Header => Known(Patch.SwitchHeader).Edit(text => text.ToUpperInvariant());
     public IReadOnlyList<SwitchItemViewModel> Switches { get; }
-    public override string Summary => $"{Patch.OnSwitches.Count()} of {Patch.Switches.Count}";
+    public override string Summary => T($"{Patch.OnSwitches.Count()} of {Patch.Switches.Count}");
+
+    public override void Retranslate()
+    {
+        base.Retranslate();
+        foreach (var s in Switches)
+            s.Retranslate();
+    }
 
     public override void ShowParts() => Reload();
 
@@ -323,14 +343,20 @@ public sealed partial class KeptFolderViewModel(string folder, FoldersViewModel 
     public partial bool IsKept { get; set; }
 
     /// <summary>What the player should know: the folder is gone, or what the other patch does with it.</summary>
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasNote))]
-    public partial string? Note { get; set; }
+    public string? Note => Said;
+
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasNote), nameof(Note))]
+    internal partial Phrase? Said { get; set; }
 
     /// <summary>The button next to the note, or null for none.</summary>
-    [ObservableProperty]
-    public partial string? NoteAction { get; set; }
+    public string? NoteAction => Action;
 
-    public bool HasNote => Note is not null;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(NoteAction))]
+    internal partial Phrase? Action { get; set; }
+
+    public bool HasNote => Said is not null;
+
+    public void Retranslate() => OnPropertyChanged("");
 
     [RelayCommand]
     private void Remove() => list.Remove(folder);
@@ -357,10 +383,10 @@ public sealed partial class FoldersViewModel : SettingsViewModel
     public ObservableCollection<KeptFolderViewModel> Kept { get; } = [];
     public int KeptCount => Patch.Listed.Count;
     public string Root => Patch.Root + "/";
-    public override string Summary => !HasChoices ? $"{Patch.Kept.Count} kept"
-        : Patch.HidesOnly ? Patch.Hidden.Count switch { 0 => "hides nothing", 1 => "hides 1 folder", var count => $"hides {count} folders" }
-        : Patch.Choice == KeptChoice.Custom ? $"Custom, {Patch.Kept.Count} kept"
-        : Patch.Choice.ToString();
+    public override string Summary => !HasChoices ? T($"{Patch.Kept.Count} kept")
+        : Patch.HidesOnly ? Patch.Hidden.Count switch { 0 => T("hides nothing"), 1 => T("hides 1 folder"), var count => T($"hides {count} folders") }
+        : Patch.Choice == KeptChoice.Custom ? T($"Custom, {Patch.Kept.Count} kept")
+        : Patch.Choice == KeptChoice.Safe ? T("Safe") : T("Clean");
 
     /// <summary>Whether the patch offers Clean, Safe and Custom.</summary>
     public bool HasChoices => Patch.SafeKept.Count > 0;
@@ -380,25 +406,25 @@ public sealed partial class FoldersViewModel : SettingsViewModel
 
     public string ChoiceText => Patch.Choice switch
     {
-        KeptChoice.Clean => "Hides the most. The folders below are left as they are.",
-        KeptChoice.Safe => "Also shows attacks and modifiers of monsters. This can cost frames per second.",
-        KeptChoice.Only when Patch.NothingChosen => "Nothing is hidden yet. Find a folder below and hide it.",
-        KeptChoice.Only => "Hides only the folders below. Everything else stays as it is.",
-        _ => "Your own list. After Clean or Safe, Custom brings it back until you close PoE Redux.",
+        KeptChoice.Clean => T("Hides the most. The folders below are left as they are."),
+        KeptChoice.Safe => T("Also shows attacks and modifiers of monsters. This can cost frames per second."),
+        KeptChoice.Only when Patch.NothingChosen => T("Nothing is hidden yet. Find a folder below and hide it."),
+        KeptChoice.Only => T("Hides only the folders below. Everything else stays as it is."),
+        _ => T("Your own list. After Clean or Safe, Custom brings it back until you close PoE Redux."),
     };
 
     /// <summary>With Safe here and Clean in the other patch, half of what monsters cast is still hidden.</summary>
-    public string? SafeNote => Patch.Choice == KeptChoice.Safe && OtherIsClean ? $"{_other!.Name} is on Clean and still hides part of them." : null;
-    public string SafeAction => $"Use Safe in {_other?.Name} too";
+    public string? SafeNote => Patch.Choice == KeptChoice.Safe && OtherIsClean ? T($"{_other!.Name} is on Clean and still hides part of them.") : null;
+    public string SafeAction => T($"Use Safe in {_other?.Name} too");
 
     private bool OtherIsClean => _other is { IsOn: true, Patch.Choice: KeptChoice.Clean };
 
     /// <summary>The game draws one effect from the files of both patches, so one alone hides half of it.</summary>
     public string? OnlyNote => !Patch.HidesOnly || _other is null ? null
-        : !_other.IsOn ? $"{_other.Name} is off, so its part of these effects stays."
-        : !_other.Patch.HidesOnly ? $"{_other.Name} still hides everything except its own list."
+        : !_other.IsOn ? T($"{_other.Name} is off, so its part of these effects stays.")
+        : !_other.Patch.HidesOnly ? T($"{_other.Name} still hides everything except its own list.")
         : null;
-    public string? OnlyAction => OnlyNote is null || _other!.Patch.HidesOnly ? null : $"Hide only these in {_other.Name} too";
+    public string? OnlyAction => OnlyNote is null || _other!.Patch.HidesOnly ? null : T($"Hide only these in {_other.Name} too");
 
     /// <summary>Adds the folders to the other list and uses it. What was on that list stays (HO-2).</summary>
     [RelayCommand]
@@ -475,8 +501,8 @@ public sealed partial class FoldersViewModel : SettingsViewModel
     /// <summary>Whether the panel shows what the search found instead of the kept folders.</summary>
     public bool IsSearching => _source is not null && Typed.Length > 0;
 
-    public string ListTitle => IsSearching ? "FOLDERS IN THE GAME" : Patch.HidesOnly ? "HIDDEN FOLDERS" : "KEPT FOLDERS";
-    public string ListCount => !IsSearching ? $"{KeptCount}" : _source!.For(Patch) is null ? "" : $"{_matches.Count:N0}";
+    public string ListTitle => IsSearching ? T("FOLDERS IN THE GAME") : Patch.HidesOnly ? T("HIDDEN FOLDERS") : T("KEPT FOLDERS");
+    public string ListCount => !IsSearching ? $"{KeptCount}" : _source!.For(Patch) is null ? "" : T($"{_matches.Count:N0}");
 
     private IReadOnlyList<GameFolder> _matches = [];
 
@@ -485,8 +511,10 @@ public sealed partial class FoldersViewModel : SettingsViewModel
     public partial IReadOnlyList<FoundFolderViewModel> Found { get; set; } = [];
 
     /// <summary>Why the list is empty, or how many it leaves out.</summary>
-    [ObservableProperty]
-    public partial string? SearchNote { get; set; }
+    public string? SearchNote => Searched;
+
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(SearchNote))]
+    private partial Phrase? Searched { get; set; }
 
     partial void OnNewFolderChanged(string value) => Search();
 
@@ -498,25 +526,25 @@ public sealed partial class FoldersViewModel : SettingsViewModel
         var folders = IsSearching ? _source!.For(Patch) : null;
         _matches = folders is null ? [] : GameFolders.Find(folders, Typed);
         Found = _matches.Take(GameFolders.MaxShown).Select(f => new FoundFolderViewModel(f, this) { KeptBy = Patch.ListedBy(f.Path) }).ToArray();
-        SearchNote = !IsSearching ? null
-            : _source!.Path is null ? "Choose the game file to search its folders. A full path can be added without it."
-            : _source.Error is { } error ? "Cannot read the folders of the game: " + error
-            : folders is null ? "Reading the folders of the game. This takes a few seconds…"
-            : _matches.Count == 0 ? $"{Name} has no files in a folder like this.{MatchesInOther()}"
-            : _matches.Count > Found.Count ? $"And {_matches.Count - Found.Count:N0} more. Another word makes the list shorter."
+        Searched = !IsSearching ? null
+            : _source!.Path is null ? T("Choose the game file to search its folders. A full path can be added without it.")
+            : _source.Error is { } error ? T($"Cannot read the folders of the game: {error}")
+            : folders is null ? T("Reading the folders of the game. This takes a few seconds…")
+            : _matches.Count == 0 ? T($"{NameOf(Patch)} has no files in a folder like this.") + MatchesInOther()
+            : _matches.Count > Found.Count ? T($"And {_matches.Count - Found.Count:N0} more. Another word makes the list shorter.")
             : null;
         foreach (var name in (string[])[nameof(IsSearching), nameof(ListTitle), nameof(ListCount)])
             OnPropertyChanged(name);
     }
 
-    private string MatchesInOther() =>
+    private Phrase MatchesInOther() =>
         _other is not null && _source!.For(_other.Patch) is { } folders && GameFolders.Find(folders, Typed).Count is > 0 and var count
-            ? $" {_other.Name} has {(count == 1 ? "1" : $"{count:N0}")}." : "";
+            ? " " + T($"{NameOf(_other.Patch)} has {count:N0}.") : Phrase.Empty;
 
     /// <summary>The files of the same folder in the other patch, as text to add to the own number.</summary>
-    internal string CountInOther(string folder) =>
+    internal Phrase CountInOther(string folder) =>
         _other is not null && _source?.For(_other.Patch)?.FirstOrDefault(f => f.Path == folder) is { } same
-            ? $", {same.Files:N0} in {_other.Name}" : "";
+            ? T($", {same.Files:N0} in {NameOf(_other.Patch)}") : Phrase.Empty;
 
     public override Task LoadAsync(string? path)
     {
@@ -533,13 +561,13 @@ public sealed partial class FoldersViewModel : SettingsViewModel
     [ObservableProperty]
     public partial bool AddToBoth { get; set; } = true;
 
-    public string AlsoText => $"Also in {_other?.Name}";
+    public string AlsoText => T($"Also in {_other?.Name}");
     public bool ShowAlso => Peer is not null && WrongList is null;
     public bool CanAlso => !Typed.StartsWith(Root, StringComparison.Ordinal) || _other?.Patch.CanHaveFilesIn(Typed) == true;
 
     /// <summary>Says so when the typed folder has files of the other patch only.</summary>
     public string? WrongList => _other is not null && !Patch.CanHaveFilesIn(Typed) && _other.Patch.CanHaveFilesIn(Typed)
-        ? $"{Name} has no files there. Add it in {_other.Name}."
+        ? T($"{Name} has no files there. Add it in {_other.Name}.")
         : null;
 
     // The game's paths are in lowercase with '/'; a pasted one may not be.
@@ -590,19 +618,19 @@ public sealed partial class FoldersViewModel : SettingsViewModel
     public string? GoneText => Patch.HidesOnly ? GoneFolders.Count() switch
     {
         0 => null,
-        1 => "1 hidden folder is no longer in the game",
-        var count => $"{count} hidden folders are no longer in the game",
+        1 => T("1 hidden folder is no longer in the game"),
+        var count => T($"{count} hidden folders are no longer in the game"),
     } : GoneFolders.Count() switch
     {
         0 => null,
-        1 => "1 kept folder is no longer in the game",
-        var count => $"{count} kept folders are no longer in the game",
+        1 => T("1 kept folder is no longer in the game"),
+        var count => T($"{count} kept folders are no longer in the game"),
     };
 
     private IEnumerable<string> GoneFolders => Patch.Listed.Where(Patch.Memory.IsGone);
 
     /// <summary>What taking a folder off the list means.</summary>
-    public string StopText => Patch.HidesOnly ? "Stop hiding" : "Stop keeping";
+    public string StopText => Patch.HidesOnly ? T("Stop hiding") : T("Stop keeping");
 
     [RelayCommand]
     private void RemoveGone()
@@ -612,6 +640,17 @@ public sealed partial class FoldersViewModel : SettingsViewModel
     }
 
     public override void ShowGone() => Refresh();
+
+    /// <summary>What a search can look for, with the folder that all of them are in.</summary>
+    public string FindTip => T($"Words from the path, or a full path that starts with {Root}");
+
+    public override void Retranslate()
+    {
+        base.Retranslate();
+        foreach (var row in Kept)
+            row.Retranslate();
+        Search();
+    }
 
     public override void Close()
     {
@@ -665,12 +704,26 @@ public sealed partial class FoldersViewModel : SettingsViewModel
     private void Describe(KeptFolderViewModel row)
     {
         row.IsKept = Patch.Listed.Contains(row.Folder);
-        (row.Note, row.NoteAction) = IsGone(row.Folder) ? ("No longer in the game.", null)
-            : Peer is not { } other ? (null, null)
-            : !row.IsKept ? ($"Still {(Patch.HidesOnly ? "hidden" : "kept")} in {other.Name}.", $"Also stop in {other.Name}")
-            : Patch.HidesOnly ? (ShownByOther(row.Folder) ? ($"{other.Name} still shows its {other.Name.ToLowerInvariant()}.", $"Hide in {other.Name}") : (null, null))
-            : HiddenByOther(row.Folder) ? ($"{other.Name} still hides its {other.Name.ToLowerInvariant()}.", $"Keep in {other.Name}")
-            : (null, null);
+        (row.Said, row.Action) = (null, null);
+        if (IsGone(row.Folder))
+        {
+            row.Said = T("No longer in the game.");
+            return;
+        }
+        if (Peer is not { } other)
+            return;
+        var name = NameOf(other.Patch);
+        // Both are named after what they hide, so the name is also the word for it.
+        var things = name.Edit(text => text.ToLowerInvariant());
+        if (!row.IsKept)
+            (row.Said, row.Action) = (Patch.HidesOnly ? T($"Still hidden in {name}.") : T($"Still kept in {name}."), T($"Also stop in {name}"));
+        else if (Patch.HidesOnly)
+        {
+            if (ShownByOther(row.Folder))
+                (row.Said, row.Action) = (T($"{name} still shows its {things}."), T($"Hide in {name}"));
+        }
+        else if (HiddenByOther(row.Folder))
+            (row.Said, row.Action) = (T($"{name} still hides its {things}."), T($"Keep in {name}"));
     }
 
     private bool ShownByOther(string folder) =>

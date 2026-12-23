@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.Input;
 using PoeRedux.Patches;
+using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.ViewModels;
 
@@ -15,10 +16,10 @@ public abstract partial class BulkViewModel : SettingsViewModel
         // Every other change ends the undo: it would take that change back too (BS-4).
         Changed += (_, _) => { if (!_working) SetUndo(null); };
 
-    public string TurnOnText => _shown == 0 ? "Turn on shown" : $"Turn on {_shown:N0} shown";
+    public string TurnOnText => _shown == 0 ? T("Turn on shown") : T($"Turn on {_shown:N0} shown");
 
     /// <summary>For a screen reader; the button itself stands next to <see cref="TurnOnText"/>.</summary>
-    public string TurnOffName => $"Turn off {_shown:N0} shown";
+    public string TurnOffName => T($"Turn off {_shown:N0} shown");
 
     public bool HasShown => _shown > 0;
     public bool CanUndoBulk => _undo is not null;

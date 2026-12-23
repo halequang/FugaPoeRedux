@@ -9,14 +9,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --obs-950: #070709;
-    --obs-900: #0C0D12;
-    --obs-800: #13151F;
-    --obs-700: #1C1F2E;
+    --obs-950: #06070A;
+    --obs-900: #0C0E14;
+    --obs-800: #12151F;
+    --obs-700: #191D2B;
     --gold-500: #EAB308;
     --gold-400: #FACC15;
-    --gold-300: #FCD34D;
-    --gold-200: #FDE68A;
+    --gold-300: #FDE047;
+    --gold-200: #FEF08A;
     --gold-border: rgba(234, 179, 8, 0.22);
     --gold-border-hover: rgba(234, 179, 8, 0.48);
     --gold-glow: 0 0 24px rgba(234, 179, 8, 0.22);
@@ -698,6 +698,14 @@
   .menu hr { border: 0; border-top: 1px solid var(--gold-border); margin: 4px 6px; }
   .header { position: relative; z-index: 5; }
   #reader { width: 660px; max-width: 92vw; } #reader pre { max-height: 300px; overflow: auto; white-space: pre-wrap; font: 11.5px/1.5 var(--font-mono); background: var(--obs-950); padding: 10px; border-radius: 8px; margin-bottom: 14px; }
+  .preset-desc span { display: block; }
+  .cam-layout { display: flex; gap: 14px; align-items: center; }
+  .cam-controls { flex: 1; min-width: 0; }
+  .cam-slider { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .cam-slider input { flex: 1; min-width: 0; accent-color: var(--gold-500); }
+  .cam-slider output { font: 700 13px var(--font-mono); color: var(--gold-400); min-width: 42px; text-align: right; }
+  .sketch { flex: none; text-align: center; font-size: 10.5px; color: var(--secondary); }
+  .sketch svg { display: block; border: 1.4px solid var(--gold-500); border-radius: 6px; background: var(--obs-950); margin-bottom: 3px; }
   .btn.danger { border-color: var(--danger); color: var(--danger); }
 </style>
 </head>
@@ -715,19 +723,37 @@
 <div class="window">
   <!-- Header -->
   <div class="header">
-    <!-- FunGaming VN Pixel Crown Mark -->
+    <!-- FunGaming pixel gamepad -->
     <div class="brand">
       <div class="brand-icon">
-        <svg width="20" height="20" viewBox="0 0 20 20" shape-rendering="crispEdges">
-          <rect x="9" y="3" width="2" height="3" fill="#eab308"></rect>
-          <rect x="4" y="6" width="12" height="1" fill="#000"></rect>
-          <rect x="3" y="7" width="1" height="6" fill="#000"></rect>
-          <rect x="16" y="7" width="1" height="6" fill="#000"></rect>
-          <rect x="4" y="7" width="12" height="6" fill="#f1c40f"></rect>
-          <rect x="6" y="9" width="1" height="2" fill="#000"></rect>
-          <rect x="13" y="9" width="1" height="2" fill="#000"></rect>
-          <rect x="7" y="13" width="6" height="1" fill="#000"></rect>
-        </svg>
+        <svg width="24" height="18" viewBox="0 0 24 18" shape-rendering="crispEdges">
+            <!-- Top cord stub -->
+            <rect x="11" y="0" width="2" height="3" fill="#000000" />
+            <!-- Black outer border -->
+            <rect x="4" y="3" width="16" height="2" fill="#000000" />
+            <rect x="2" y="5" width="2" height="2" fill="#000000" />
+            <rect x="20" y="5" width="2" height="2" fill="#000000" />
+            <rect x="1" y="7" width="2" height="7" fill="#000000" />
+            <rect x="21" y="7" width="2" height="7" fill="#000000" />
+            <rect x="2" y="14" width="3" height="2" fill="#000000" />
+            <rect x="19" y="14" width="3" height="2" fill="#000000" />
+            <rect x="5" y="13" width="14" height="2" fill="#000000" />
+            <!-- Yellow gamepad body -->
+            <rect x="4" y="5" width="16" height="8" fill="#FACC15" />
+            <rect x="3" y="7" width="18" height="6" fill="#FACC15" />
+            <rect x="3" y="13" width="2" height="1" fill="#FACC15" />
+            <rect x="19" y="13" width="2" height="1" fill="#FACC15" />
+            <!-- D-pad (left) -->
+            <rect x="6" y="7" width="1.5" height="4.5" fill="#000000" />
+            <rect x="4.5" y="8.5" width="4.5" height="1.5" fill="#000000" />
+            <!-- 4-dot buttons (right) -->
+            <rect x="17" y="7" width="1.5" height="1.5" fill="#000000" />
+            <rect x="17" y="10" width="1.5" height="1.5" fill="#000000" />
+            <rect x="15.5" y="8.5" width="1.5" height="1.5" fill="#000000" />
+            <rect x="18.5" y="8.5" width="1.5" height="1.5" fill="#000000" />
+            <!-- Center-bottom horizontal bar -->
+            <rect x="10" y="11" width="4" height="1.4" fill="#000000" />
+          </svg>
       </div>
       <div>
         <div class="brand-title">FUN<span>GAMING</span></div>
@@ -863,7 +889,19 @@
             </div>
             <span id="sw-basic-cam"></span>
           </div>
-          <div class="zoom-pills" id="zoom-pills"></div>
+          <div class="cam-layout">
+            <div class="cam-controls">
+              <div class="cam-slider"><input type="range" id="zoom-slider" min="1.2" max="3" step="0.1" oninput="setZoom(+this.value)"><output id="zoom-value" for="zoom-slider"></output></div>
+              <div class="zoom-pills" id="zoom-pills"></div>
+            </div>
+            <!-- The frame is the screen and stays. The world in it shrinks as the zoom goes up. -->
+            <div class="sketch" aria-hidden="true">
+              <svg width="112" height="66" viewBox="-56 -33 112 66">
+                <defs><pattern id="ground" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M14 0H0V14" fill="none" stroke="#94A3B8" stroke-opacity="0.45" stroke-width="0.8"/></pattern></defs>
+                <g id="world"><rect x="-210" y="-140" width="420" height="280" fill="url(#ground)"/><path d="M-60 -34h22v16h-22zM36 14h28v18h-28zM-20 34h16v12h-16zM22 -48h18v14h-18z" fill="#94A3B8" fill-opacity="0.35"/><circle r="6" fill="#FACC15"/></g>
+              </svg><span data-i18n="sketch">Sketch</span>
+            </div>
+          </div>
         </div>
 
         <div class="basic-card">
@@ -1189,6 +1227,7 @@ const NEW = {
     "action.apply1": "Apply 1 patch", "action.undo": "Undo", "action.delete": "Delete the backup",
     "status.wizard": "Choose the game and its file",
     "status.presetDone": "{name} turned on. Click Apply to put it into the game.",
+    "sketch": "Sketch", "shows": "Shows: ", "hides": "Hides: ", "nothing": "nothing", "custom.n": "{n} patches on, {h} of them hide something", "custom.1": "1 patch on", "custom.none": "Your own choice", "copied": "Copied",
     "waits": "not applied yet", "more": "More", "close": "Close", "details": "Details", "copy": "Copy", "issue": "Open issue page",
     "menu.check": "Check the backup", "menu.delete": "Delete the backup…", "menu.report": "Copy report", "menu.questions": "Questions and answers", "menu.remove": "Remove PoeRedux's files…",
     "problem": "Problem in the game?", "update": "Update 1.2.5", "report.title": "Problem report",
@@ -1232,6 +1271,7 @@ const NEW = {
     "action.apply1": "Áp dụng 1 mục", "action.undo": "Hoàn tác", "action.delete": "Xóa bản sao lưu",
     "status.wizard": "Hãy chọn game và tệp game",
     "status.presetDone": "Đã bật {name}. Hãy bấm Áp dụng để đưa vào game.",
+    "sketch": "Hình minh họa", "shows": "Hiện: ", "hides": "Ẩn: ", "nothing": "không có gì", "custom.n": "Đang bật {n} mục, trong đó {h} mục ẩn hình ảnh", "custom.1": "Đang bật 1 mục", "custom.none": "Lựa chọn của riêng bạn", "copied": "Đã sao chép",
     "waits": "chưa áp dụng", "more": "Thêm", "close": "Đóng", "details": "Chi tiết", "copy": "Sao chép", "issue": "Mở trang báo lỗi",
     "menu.check": "Kiểm tra bản sao lưu", "menu.delete": "Xóa bản sao lưu…", "menu.report": "Sao chép báo cáo", "menu.questions": "Hỏi và đáp", "menu.remove": "Gỡ các tệp của PoeRedux…",
     "problem": "Game bị lỗi?", "update": "Cập nhật 1.2.5", "report.title": "Báo cáo lỗi",
@@ -1290,12 +1330,25 @@ const HIDING = ["environment", "light", "shadow", "post-process", "delirium", "c
 const RISK = ["corpse", "particles", "effects"];
 const IN_BASIC = [...INFO, "monster-hp", ...CLEAR];
 const MATCH = { balanced: [...INFO, ...CLEAR], info: INFO };
+// What a preset card says comes from its patches (PB-2). A preset must not get a patch without a word here.
+const WORDS = {
+  camera: { en: "camera", vi: "camera" }, minimap: { en: "map", vi: "bản đồ" }, "monster-icons": { en: "icons", vi: "biểu tượng" }, "color-mods": { en: "mod colors", vi: "màu mod" },
+  shadow: { en: "shadows", vi: "đổ bóng" }, delirium: { en: "Delirium fog", vi: "sương Delirium" }
+};
+function presetText(id) {
+  if (id !== "custom") {
+    const list = hides => MATCH[id].filter(i => HIDING.includes(i) === hides).map(i => L(WORDS[i])).join(", ") || t("nothing");
+    return `<span>${t("shows")}${list(false)}</span><span>${t("hides")}${list(true)}</span>`;
+  }
+  const own = g().custom;
+  return !own?.size ? t("custom.none") : `<span>${t(own.size === 1 ? "custom.1" : "custom.n").replace("{n}", own.size).replace("{h}", HIDING.filter(i => own.has(i)).length)}</span>` + (RISK.some(i => own.has(i)) ? `<span style="color:var(--warning)">${t("insp.risk")}</span>` : "");
+}
 const same = (set, ids) => set.size === ids.length && ids.every(i => set.has(i));
 
 PRESETS.splice(0, PRESETS.length,
-  { id: "balanced", en: "Balanced", vi: "Cân bằng", rec: true, enDesc: "Camera, minimap, mod colors and icons. No shadows or Delirium fog.", viDesc: "Camera, bản đồ nhỏ, màu mod và biểu tượng. Tắt đổ bóng và sương Delirium." },
-  { id: "info", en: "Info Only", vi: "Chỉ thông tin", enDesc: "Camera, minimap, mod colors and icons. No visuals are hidden.", viDesc: "Camera, bản đồ nhỏ, màu mod và biểu tượng. Không ẩn hình ảnh nào." },
-  { id: "custom", en: "Custom", vi: "Tùy chỉnh", enDesc: "Your own choice. It comes back when you click here.", viDesc: "Lựa chọn của riêng bạn. Bấm vào đây để lấy lại." });
+  { id: "balanced", en: "Balanced", vi: "Cân bằng", rec: true },
+  { id: "info", en: "Info Only", vi: "Chỉ thông tin" },
+  { id: "custom", en: "Custom", vi: "Tùy chỉnh" });
 
 const fix = (id, o) => Object.assign(PATCHES.find(p => p.id === id), o);
 fix("mtx", { vi: "Hiệu ứng MTX", viDesc: "Tắt hiệu ứng đồ trong shop" });
@@ -1403,7 +1456,7 @@ function read(title, hint, text, buttons) {
 // English in both languages, like the log: whoever helps must be able to read it.
 function readReport() {
   read(t("report.title"), t("report.hint"), `PoE Redux 1.2.4, Microsoft Windows NT 10.0.26100.0\nGame: ${state.game === "poe1" ? "PoE1" : "PoE2"}, Steam, …\\${activePath().split("\\").slice(-3).join("\\")}\nThe app says: ${status().en}\n\nPatches that are on:\n${[...g().on].map(i => "- " + i).join("\n") || "none"}`,
-    button(t("issue"), "") + button(t("copy"), "$('reader').close()", "primary"));
+    button(t("issue"), "") + button(t("copy"), "this.textContent = t('copied')", "primary"));
 }
 function readDetails() {
   read(t("details"), "", L({
@@ -1449,11 +1502,14 @@ function render() {
   $("install-list").innerHTML = rows.map(([l, p, s, f], i) => `<button class="install-row ${s ? "selected" : ""}" aria-pressed="${s}" data-k="in${i}" onclick="${f}"><span class="install-left"><span class="install-launcher">${l}</span><span class="install-path">${p}</span></span><span>${s ? "✓" : ""}</span></button>`).join("") || t("wiz.none");
   $("btn-wiz-finish").disabled = !activePath();
 
-  $("preset-grid").innerHTML = PRESETS.map(p => `<button class="preset-card ${preset() === p.id ? "active" : ""}" aria-pressed="${preset() === p.id}" data-k="pr-${p.id}" ${p.id === "custom" && !g().custom ? "disabled" : ""} onclick="applyPreset('${p.id}')"><span class="preset-top"><span class="preset-title">${L(p)}</span>${p.rec ? `<span class="badge">${state.lang === "vi" ? "Khuyên dùng" : "Recommended"}</span>` : ""}</span><span class="preset-desc">${p[state.lang + "Desc"]}</span></button>`).join("");
+  $("preset-grid").innerHTML = PRESETS.map(p => `<button class="preset-card ${preset() === p.id ? "active" : ""}" aria-pressed="${preset() === p.id}" data-k="pr-${p.id}" ${p.id === "custom" && !g().custom ? "disabled" : ""} onclick="applyPreset('${p.id}')"><span class="preset-top"><span class="preset-title">${L(p)}</span>${p.rec ? `<span class="badge">${state.lang === "vi" ? "Khuyên dùng" : "Recommended"}</span>` : ""}</span><span class="preset-desc">${presetText(p.id)}</span></button>`).join("");
   for (const [slot, id, key] of [["cam", "camera", "camTitle"], ["minimap", "minimap", "minimap"], ["icons", "monster-icons", "icons"], ["hp", "monster-hp", "hp"], ["mods", "color-mods", "modsTitle"]])
     $("sw-basic-" + slot).innerHTML = waitMark(id) + sw(id, t("basic." + key));
   const zooms = [1.2, 1.5, 1.8, 2.1, 2.4];
   $("zoom-pills").innerHTML = zooms.map(z => `<button class="pill-btn ${g().zoom === z ? "active" : ""}" aria-pressed="${g().zoom === z}" data-k="z${z}" onclick="setZoom(${z})">${z.toFixed(1)}×</button>`).join("");
+  // A higher zoom from Advanced only shows: nothing but the player's hand changes it (ZP-4).
+  $("zoom-slider").value = g().zoom; $("zoom-slider").setAttribute("aria-label", t("basic.camTitle")); $("zoom-slider").setAttribute("aria-valuetext", g().zoom.toFixed(1)); $("zoom-value").textContent = g().zoom.toFixed(1) + "×";
+  $("world").setAttribute("transform", `scale(${(1.8 / g().zoom).toFixed(3)})`);
   $("perf-levels").innerHTML = ["off", "clear", "custom"].map(l => `<button class="perf-btn ${level() === l ? "active" : ""}" aria-pressed="${level() === l}" data-k="l${l}" ${l === "custom" ? "disabled" : ""} onclick="setLevel('${l}')"><span class="p-name">${t("level." + l)}</span><span class="p-desc">${t("level." + l + ".d")}</span></button>`).join("");
   $("wait-perf").innerHTML = CLEAR.map(waitMark).find(Boolean) ?? "";
   const more = on.filter(p => !IN_BASIC.includes(p.id));
@@ -1491,6 +1547,7 @@ function render() {
         : button(t("find.apply"), "g().search.inGame = true; render()", "upd")) + button(t("find.stop"), "endSearch()");
   }
   // Looking around stays possible: rows, links and the mode.
+  $("zoom-slider").disabled = locked;
   if (locked) document.querySelectorAll("#basic-view button:not(.link-btn), #adv-view .switch, #adv-view .col-head button").forEach(e => e.disabled = true);
   $("header-path-pill").disabled = locked; ["btn-poe1", "btn-poe2"].forEach(i => $(i).disabled = isBusy());
 

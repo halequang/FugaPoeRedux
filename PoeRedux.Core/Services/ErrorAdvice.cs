@@ -1,4 +1,5 @@
 using LibGGPK3;
+using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.Services;
 
@@ -8,23 +9,23 @@ namespace PoeRedux.Services;
 /// </summary>
 public static class ErrorAdvice
 {
-    public const string InUse = "Another program is using a file that PoeRedux needs. Close the game and retry.";
-    public const string NoRight = "Windows does not let PoeRedux change this folder. Check that it is not read-only.";
-    public const string Damaged = "A game file is missing or damaged. Verify the game files in your launcher, then retry.";
+    public static readonly Phrase InUse = T("Another program is using a file that PoeRedux needs. Close the game and retry.");
+    public static readonly Phrase NoRight = T("Windows does not let PoeRedux change this folder. Check that it is not read-only.");
+    public static readonly Phrase Damaged = T("A game file is missing or damaged. Verify the game files in your launcher, then retry.");
 
     // The app never says to turn protection off.
-    private const string BeforeAllowing = " Before you allow a file, compare the checksum as the README says.";
-    public const string Blocked = "A security program blocked PoeRedux. Look at its list of blocked files." + BeforeAllowing;
+    private static readonly Phrase BeforeAllowing = " " + T("Before you allow a file, compare the checksum as the README says.");
+    public static readonly Phrase Blocked = T("A security program blocked PoeRedux. Look at its list of blocked files.") + BeforeAllowing;
 
     /// <summary>For access that is denied without a reason the app can see. It cannot know that a security program did it.</summary>
-    public static string MayBeBlocked(string file) =>
-        $"Windows denied access to {file}. A security program may be the cause: look at its list of blocked files." + BeforeAllowing;
+    public static Phrase MayBeBlocked(string file) =>
+        T($"Windows denied access to {file}. A security program may be the cause: look at its list of blocked files.") + BeforeAllowing;
 
-    public static string DriveFull(string drive) => $"Free some space on drive {drive}, then retry.";
+    public static Phrase DriveFull(string drive) => T($"Free some space on drive {drive}, then retry.");
 
     /// <summary>The next step for <paramref name="error"/>, or null when the cause is not known.</summary>
     /// <param name="gamePath">The game file of the run.</param>
-    public static string? For(Exception error, string gamePath)
+    public static Phrase? For(Exception error, string gamePath)
     {
         while (error is AggregateException { InnerException: { } inner })
             error = inner;

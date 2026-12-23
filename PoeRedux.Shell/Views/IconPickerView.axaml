@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:PoeRedux.Views"
              xmlns:vm="using:PoeRedux.ViewModels"
              x:Class="PoeRedux.Views.IconPickerView"
              x:DataType="vm:IconPickerViewModel">
@@ -45,10 +46,10 @@
     <Button.Flyout>
       <Flyout Placement="BottomEdgeAlignedRight">
         <StackPanel Spacing="8" Width="306">
-          <TextBox Text="{Binding Search}" PlaceholderText="Search icons by name" />
+          <TextBox Text="{Binding Search}" PlaceholderText="{l:T 'Search icons by name'}" />
           <TextBlock Classes="muted" Text="{Binding Note}" TextWrapping="Wrap"
                      IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}" />
-          <TextBlock Classes="muted" Text="No icon names match." IsVisible="{Binding HasNoMatches}" />
+          <TextBlock Classes="muted" Text="{l:T 'No icon names match.'}" IsVisible="{Binding HasNoMatches}" />
           <ScrollViewer MaxHeight="216">
             <ItemsControl ItemsSource="{Binding Matches}">
               <ItemsControl.ItemsPanel>
@@ -73,7 +74,7 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </ScrollViewer>
-          <TextBlock Classes="secondary" Text="{Binding InUse, StringFormat='In use: {0}'}" TextWrapping="Wrap" />
+          <TextBlock Classes="secondary" Text="{Binding InUseText}" TextWrapping="Wrap" />
         </StackPanel>
       </Flyout>
     </Button.Flyout>

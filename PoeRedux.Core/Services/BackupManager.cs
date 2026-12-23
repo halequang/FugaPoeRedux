@@ -6,6 +6,7 @@ using System.Runtime.ExceptionServices;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.Services;
 
@@ -66,21 +67,21 @@ public sealed class BackupEntry
 }
 
 /// <summary>The game holds patched files whose originals are gone, so nothing can be patched before they are replaced.</summary>
-public sealed class LostBackupException(string message) : InvalidOperationException(message);
+public sealed class LostBackupException(Phrase said) : SaidException(said);
 
 /// <summary>The game was patched under another path, and the backup belongs to that one. Nothing was written.</summary>
-public sealed class OtherPathException(string message) : InvalidOperationException(message);
+public sealed class OtherPathException(Phrase said) : SaidException(said);
 
 /// <summary>Originals in the backup are damaged, so nothing was patched. Restore puts the others back.</summary>
-public sealed class DamagedBackupException(int files) : InvalidOperationException(
-    (files == 1 ? "1 original in the backup is damaged." : $"{files:N0} originals in the backup are damaged.")
-    + " Click Restore original, then verify the game files in your launcher.");
+public sealed class DamagedBackupException(int files) : SaidException(
+    (files == 1 ? T("1 original in the backup is damaged.") : T($"{files:N0} originals in the backup are damaged."))
+    + " " + T("Click Restore original, then verify the game files in your launcher."));
 
 /// <summary>
 /// The game loads bytes from PoE Redux's own bundles that PoE Redux did not write, as after a power cut, so nothing was patched.
 /// </summary>
-public sealed class DamagedGameException(IReadOnlyList<string> files) : InvalidOperationException(
-    "The game's files are damaged. Verify the game files in your launcher, then apply again.")
+public sealed class DamagedGameException(IReadOnlyList<string> files) : SaidException(
+    T("The game's files are damaged. Verify the game files in your launcher, then apply again."))
 {
     public IReadOnlyList<string> Files { get; } = files;
 }
@@ -248,7 +249,7 @@ public sealed class BackupStore
                 return only;
             }
             if (held.Count > 0 && held.TrueForAll(s => s.LostCount > 0))
-                throw new LostBackupException("This game holds patched files that have no backup. Verify the game files in your launcher, then apply again.");
+                throw new LostBackupException(T("This game holds patched files that have no backup. Verify the game files in your launcher, then apply again."));
             if (held.Count > 0)
                 throw new OtherPathException(PatchedAs(held.Find(s => !IsUnclaimed(s))?.Install ?? held[0].Install));
         }
@@ -331,8 +332,8 @@ public sealed class BackupStore
             throw new OtherPathException(PatchedAs(install));
     }
 
-    private static string PatchedAs(string? install) =>
-        $"This game was patched as {install}, and its originals are kept there. Choose that file, or verify the game files in your launcher first.";
+    private static Phrase PatchedAs(string? install) =>
+        T($"This game was patched as {install}, and its originals are kept there. Choose that file, or verify the game files in your launcher first.");
 
     /// <summary>
     /// Refuses work on an install that is patched under the other game. Patching over that takes patched files for
@@ -366,9 +367,9 @@ public sealed class BackupStore
             if (foreign == 0)
                 continue;
             if (other.PatchedCount == 0)
-                throw new LostBackupException("This game holds patched files that have no backup. Verify the game files in your launcher, then apply again.");
+                throw new LostBackupException(T("This game holds patched files that have no backup. Verify the game files in your launcher, then apply again."));
             var name = WrongGameException.ShortName(otherGame);
-            throw new WrongGameException($"This install is patched as {name}. Choose {name} and click Restore original first.");
+            throw new WrongGameException(T($"This install is patched as {name}. Choose {name} and click Restore original first."));
         }
     }
 

@@ -1489,14 +1489,19 @@
         "PoeRedux.Shell/Views/MainWindow.axaml",
         "PoeRedux.Shell/Program.cs",
         "PoeRedux.Shell/ViewModels/PatchNotes.cs",
-        "PoeRedux.Core/Services/AppSettings.cs"
+        "PoeRedux.Core/Services/AppSettings.cs",
+        "PoeRedux.Core/Services/Phrase.cs",
+        "PoeRedux.Core/Services/Vietnamese.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.Language.cs",
+        "PoeRedux.Shell/Views/TExtension.cs",
+        "PoeRedux.Tests/TwoLanguagesTests.cs"
       ],
-      "status": "planned",
+      "status": "in_progress",
       "priority": "next",
       "source": "docs/design/ui-ux-design.md",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for LG-1 to LG-7: each state of the status bar in both languages, and the same bytes from an Apply in each. A trimmed build. A Vietnamese speaker reads every text.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-23, macOS: ./init.sh passes with 911 tests, 0 failed, 34 skipped, with TwoLanguagesTests for LG-1 to LG-7 (the same game files, settings and log after an Apply in each language). The trimmed Windows exe builds. Most --render states were looked at in Vietnamese at 1100x720 and 1000x540, drawn with Tahoma because Segoe UI is not on a Mac. Open: a Vietnamese speaker reads every text, and the exe starts in Vietnamese on a Vietnamese Windows."
     },
     {
       "id": "quiet-status",
@@ -1506,12 +1511,12 @@
         "PoeRedux.Shell/Views/MainWindow.axaml",
         "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
       ],
-      "status": "planned",
+      "status": "passing",
       "priority": "next",
       "source": "docs/design/ui-ux-design.md",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for MN-1 to MN-5, ST-5 to ST-8 and QS-1 to QS-4. Each state of the design drawn at 1000 by 540.",
-      "evidence": null
+      "evidence": "2026-12-23, macOS: all tests pass, QuietStatusTests and WhyOffTests cover MN-1, MN-2, ST-5 to ST-7 and QS-2 to QS-4, and FullResultTests covers ST-8. The states with buttons were drawn at 1000 by 540 and looked at, after the merge with two-languages also in Vietnamese, with the longest text. --render @menu opens the menu with Enter: Check the backup has the focus, and Escape gives it back to the button. Not tried on Windows or with a screen reader."
     },
     {
       "id": "quick-presets",
@@ -1635,6 +1640,51 @@
       "source": "docs/design/ui-ux-design.md, and #28, #59 and #68",
       "spec": "docs/product/logs-and-crashes.md",
       "verify": "First the kinds of lines in a real Client.txt of each game. Then tests for GL-1 to GL-6: no chat, no names, and unknown lines left out.",
+      "evidence": null
+    },
+    {
+      "id": "preset-summary",
+      "area": "ui",
+      "name": "What a preset shows and hides",
+      "files": [
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
+        "PoeRedux.Shell/Views/MainWindow.axaml"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "docs/product/redesign-additions.md",
+      "spec": "docs/product/redesign-additions.md",
+      "verify": "Tests for PB-1 to PB-5 in both languages. Drawn at 1000x540 in Vietnamese.",
+      "evidence": null
+    },
+    {
+      "id": "zoom-preview",
+      "area": "ui",
+      "name": "See what a zoom means",
+      "files": [
+        "PoeRedux.Shell/ViewModels/SettingsViewModels.cs",
+        "PoeRedux.Shell/Views/CameraView.axaml"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "docs/product/redesign-additions.md",
+      "spec": "docs/product/redesign-additions.md",
+      "verify": "Tests for ZP-3 to ZP-6, with a zoom of 5.0. The sketch is compared with screenshots at 1.2 and 2.4 in each game.",
+      "evidence": null
+    },
+    {
+      "id": "patch-filter",
+      "area": "ui",
+      "name": "Only the patches that matter now",
+      "files": [
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
+        "PoeRedux.Shell/Views/MainWindow.axaml"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/redesign-additions.md",
+      "spec": "docs/product/redesign-additions.md",
+      "verify": "Tests for FT-1 to FT-6.",
       "evidence": null
     }
   ]

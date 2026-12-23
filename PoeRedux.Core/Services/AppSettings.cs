@@ -15,6 +15,9 @@ public sealed class AppSettings
     /// <summary>The window as the user left it, or null when its size was never changed.</summary>
     public WindowSize? Window { get; set; }
 
+    /// <summary>The language the player chose, or null while it follows Windows (LG-2).</summary>
+    public Language? Language { get; set; }
+
     private const int Version = 1;
 
     public static string FilePath { get; set; } = Path.Combine(
@@ -52,6 +55,7 @@ public sealed class AppSettings
                 return settings;
             if (root["game"] is JsonValue g && g.TryGetValue<string>(out var game) && Enum.TryParse<PoeGame>(game, out var parsed))
                 settings.Game = parsed;
+            settings.Language = ReadLanguage(root);
             settings.Window = WindowSize.FromJson(root["window"] as JsonObject);
             if (root["games"] is JsonObject games)
             {
@@ -72,6 +76,19 @@ public sealed class AppSettings
         settings._written = settings.ToJsonText();
         return settings;
     }
+
+    /// <summary>The language alone, for a message before the window exists. It changes nothing, whatever the file holds.</summary>
+    public static Language? SavedLanguage()
+    {
+        try { return File.Exists(FilePath) && JsonNode.Parse(File.ReadAllText(FilePath)) is JsonObject root ? ReadLanguage(root) : null; }
+        catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException) { return null; }
+    }
+
+    // The usual codes of the languages, so that the file reads well by hand.
+    private static Language? ReadLanguage(JsonObject root) =>
+        root["language"] is JsonValue value && value.TryGetValue<string>(out var code)
+            ? code switch { "en" => Services.Language.English, "vi" => Services.Language.Vietnamese, _ => null }
+            : null;
 
     private static string UnreadableCopy => FilePath + ".unreadable";
 
@@ -104,6 +121,8 @@ public sealed class AppSettings
             ["game"] = Game.ToString(),
             ["games"] = games,
         };
+        if (Language is { } language)
+            root["language"] = language == Services.Language.Vietnamese ? "vi" : "en";
         if (Window is { } window)
             root["window"] = window.ToJson();
         return root.ToJsonString(new JsonSerializerOptions { WriteIndented = true });

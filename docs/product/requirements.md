@@ -2289,6 +2289,8 @@ Seven features that turn the [design](../design/ui-ux-design.md) of 2026-12-23 i
 
 **Hard part.** Results and errors are finished English sentences today, some of them made in `PoeRedux.Core`. They must become a key with values first. That step changes nothing the player sees, so do it as a commit of its own.
 
+**Built (2026-12-23).** A text is a `Phrase`: the English words are the key, and the values stay apart from it. `Vietnamese.cs` has the other language. Zoom and other values that the player sets keep the point in both languages, as the box shows them. Texts that only a Debug build draws are not checked by the test.
+
 **Check first.** Whether the trimmed exe can read the language of Windows. `Program.cs` sets English for the whole program, so that the patches write numbers with a point: LG-5 depends on that staying so.
 
 ### `quiet-status`: one place for what helps now

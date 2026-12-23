@@ -1,5 +1,6 @@
 using PoeRedux.Models;
 using PoeRedux.Patches;
+using PoeRedux.Services;
 using PoeRedux.ViewModels;
 using System.Text;
 using Xunit;
@@ -82,7 +83,7 @@ public sealed class NothingChosenTests
 
         var notice = Apply(game, Append("1", A), new UniqueItems(PoeGame.PoE1));
 
-        Assert.Equal(new Notice(NoticeKind.Success, "Applied 1 patch, 1 file changed. Unique Items has nothing chosen"), notice);
+        Assert.Equal(new Notice(NoticeKind.Success, Phrase.Raw("Applied 1 patch, 1 file changed. Unique Items has nothing chosen")), notice);
         Assert.Equal("a1", game.ReadText(A));
     }
 
@@ -108,7 +109,7 @@ public sealed class NothingChosenTests
 
         var notice = Apply(game, With(patch, chosen: false));
 
-        Assert.Equal(new Notice(NoticeKind.Success, "Applied 0 patches, 1 file changed, 1 restored. Environment has nothing chosen"), notice);
+        Assert.Equal(new Notice(NoticeKind.Success, Phrase.Raw("Applied 0 patches, 1 file changed, 1 restored. Environment has nothing chosen")), notice);
         Assert.Equal(before, game.Read(Env));
     }
 
@@ -120,7 +121,7 @@ public sealed class NothingChosenTests
 
         var notice = Apply(game, new UniqueItems(PoeGame.PoE1));
 
-        Assert.Equal(new Notice(NoticeKind.Warning, "Applied 0 patches, 0 files changed. Unique Items has nothing chosen"), notice);
+        Assert.Equal(new Notice(NoticeKind.Warning, Phrase.Raw("Applied 0 patches, 0 files changed. Unique Items has nothing chosen")), notice);
         Assert.Equal(before, game.Snapshot());
     }
 
@@ -131,7 +132,7 @@ public sealed class NothingChosenTests
 
         var notice = Apply(game, Append("1", A), new EnvironmentLayers(), new UniqueItems(PoeGame.PoE1));
 
-        Assert.Equal(new Notice(NoticeKind.Warning, "Applied 1 of 2 patches, 1 file changed"
+        Assert.Equal(new Notice(NoticeKind.Warning, Phrase.Raw("Applied 1 of 2 patches, 1 file changed")
             + ". Nothing found for Environment: wrong game or outdated PoE Redux. Unique Items has nothing chosen"), notice);
     }
 }

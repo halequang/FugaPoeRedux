@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:PoeRedux.Views"
              x:Class="PoeRedux.Views.Stepper">
   <UserControl.Styles>
     <Style Selector="Border#Field:pointerover">
@@ -18,13 +19,13 @@
           BorderThickness="1">
     <Grid ColumnDefinitions="Auto,*,Auto">
       <Button Name="Down" Grid.Column="0" Classes="text step" Width="28" MinHeight="28" Height="28" Padding="0"
-              HorizontalContentAlignment="Center" AutomationProperties.Name="Less">
+              HorizontalContentAlignment="Center" AutomationProperties.Name="{l:T 'Less'}">
         <Path Data="M0,0 H8" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.4" StrokeLineCap="Round" />
       </Button>
       <TextBlock Name="ValueText" Grid.Column="1" Classes="mono" FontSize="12" MinWidth="38" TextAlignment="Center"
                  VerticalAlignment="Center" />
       <Button Name="Up" Grid.Column="2" Classes="text step" Width="28" MinHeight="28" Height="28" Padding="0"
-              HorizontalContentAlignment="Center" AutomationProperties.Name="More">
+              HorizontalContentAlignment="Center" AutomationProperties.Name="{l:T 'More'}">
         <Path Data="M0,4 H8 M4,0 V8" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.4" StrokeLineCap="Round" />
       </Button>
     </Grid>

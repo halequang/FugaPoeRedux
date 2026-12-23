@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
+using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.Views;
 
@@ -24,12 +25,12 @@ public partial class ReportDialog : Window
         try
         {
             await Clipboard!.SetTextAsync(ReportText.Text);
-            CopyButton.Content = "Copied";
+            CopyButton.Content = T("Copied").ToString();
         }
         catch (Exception)
         {
             // Another program can hold the clipboard.
-            Hint.Text = "The text could not be copied. Click into it, then press Ctrl+A and Ctrl+C.";
+            Hint.Text = T("The text could not be copied. Click into it, then press Ctrl+A and Ctrl+C.");
         }
     }
 

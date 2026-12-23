@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PoeRedux.Patches;
 using PoeRedux.Services;
+using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.ViewModels;
 
@@ -67,7 +68,7 @@ public sealed class FolderSource(IReadOnlyList<FolderSweepPatch> patches)
     }
 }
 
-/// <summary>One folder that a search found.</summary>
+/// <summary>One folder that a search found. A change of the language searches again, so its texts are strings.</summary>
 public sealed partial class FoundFolderViewModel(GameFolder folder, FoldersViewModel list) : ObservableObject
 {
     public string Folder => folder.Path;
@@ -82,8 +83,10 @@ public sealed partial class FoundFolderViewModel(GameFolder folder, FoldersViewM
     public string? More { get; } = folder.More.Count switch
     {
         0 => null,
-        1 => $"Also {Verb(list)} {folder.More[0]}, {Files(folder.MoreFiles)}",
-        var count => $"Also {Verb(list)} {count} others that start the same, such as {folder.More[0]}, {Files(folder.MoreFiles)}",
+        1 => list.Patch.HidesOnly ? T($"Also hides {folder.More[0]}, {Files(folder.MoreFiles)}") : T($"Also keeps {folder.More[0]}, {Files(folder.MoreFiles)}"),
+        var count => list.Patch.HidesOnly
+            ? T($"Also hides {count} others that start the same, such as {folder.More[0]}, {Files(folder.MoreFiles)}")
+            : T($"Also keeps {count} others that start the same, such as {folder.More[0]}, {Files(folder.MoreFiles)}"),
     };
 
     /// <summary>The kept entry that covers this folder, or null (FS-4).</summary>
@@ -91,10 +94,11 @@ public sealed partial class FoundFolderViewModel(GameFolder folder, FoldersViewM
     [NotifyPropertyChangedFor(nameof(KeptText), nameof(CanKeep), nameof(CanStop))]
     public partial string? KeptBy { get; set; }
 
-    public string? KeptText => KeptBy is null ? null : (_hides ? "Hidden" : "Kept") + (KeptBy == Folder ? "" : $" with {KeptBy}");
-    public string KeepLabel => _hides ? "Hide" : "Keep";
-    public string StopLabel => _hides ? "Stop hiding" : "Stop keeping";
-    private static string Verb(FoldersViewModel list) => list.Patch.HidesOnly ? "hides" : "keeps";
+    public string? KeptText => KeptBy is null ? null
+        : KeptBy == Folder ? (_hides ? T("Hidden") : T("Kept"))
+        : _hides ? T($"Hidden with {KeptBy}") : T($"Kept with {KeptBy}");
+    public string KeepLabel => _hides ? T("Hide") : T("Keep");
+    public string StopLabel => _hides ? T("Stop hiding") : T("Stop keeping");
     public bool CanKeep => KeptBy is null;
     public bool CanStop => KeptBy == Folder;
 
@@ -104,5 +108,5 @@ public sealed partial class FoundFolderViewModel(GameFolder folder, FoldersViewM
     [RelayCommand]
     private void Stop() => list.Remove(Folder);
 
-    internal static string Files(int count) => count == 1 ? "1 file" : $"{count:N0} files";
+    internal static Phrase Files(int count) => count == 1 ? T("1 file") : T($"{count:N0} files");
 }

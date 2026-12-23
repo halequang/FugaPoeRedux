@@ -72,6 +72,7 @@ It has what is needed rarely, so that the status bar has room for what fits the 
 - **PR-5** Nothing is turned on without a click. A new player starts with no preset and no patch.
 - **PR-6** There is no "Max FPS". Players report dangers that Effects and Particles hide (#71), and Corpses may hide a boss (#74). A preset with them waits until Safe of `effect-presets`, which is built, was seen in both games, for `corpse-boss-revive`, and for a measured gain.
 - **PR-7** Presets never turn on an experimental patch.
+- **PR-8** A card says what its preset shows and hides, in words made from its patches. No bars and no percentages: see `preset-summary` in [redesign-additions.md](../product/redesign-additions.md).
 
 ## Basic mode
 
@@ -81,7 +82,7 @@ Four cards: the zoom with its five presets, the map (Minimap, Monster Icons, Mon
 - **MO-2** If patches are on that Basic has no switch for, a line names them: "Also on in Advanced: Unique Items, Black Screen (Experimental)". With an experimental patch, the line is in the warning color.
 - **MO-3** "Clearer screen" has three levels: Show all, Clearer (Shadows and Delirium), and Custom. The level is worked out from the ten patches that hide something. Custom cannot be clicked: it shows that Advanced was used.
 - **MO-4** The switch for Monster Icons is called "Monster & object icons". The patch also marks normal and magic monsters and many objects.
-- **MO-5** A zoom that is not one of the five shows its number beside them. The app allows 1.2 to 10.
+- **MO-5** The zoom has a slider from 1.2 to 3.0, the five buttons, its number and a small sketch. The app allows up to 10: a higher zoom set in Advanced shows its number and stays. The rules are at `zoom-preview` in [redesign-additions.md](../product/redesign-additions.md).
 - **MO-6** The example lines of Color Mods use the player's own colors. By default Dangerous is red and Good is green.
 - **MO-7** The card says: "Hiding skill effects or particles can also hide dangers. Those patches are only in Advanced."
 - **MO-8** The line about backups says: "Originals are backed up before patching. Restore original works as long as that backup exists." It is gone when there is no usable backup.
@@ -180,10 +181,12 @@ This table has the main states. The full list for translation is every text in `
 
 | Token | Value | Use |
 |---|---|---|
-| Obsidian 950, 900, 800 | `#070709`, `#0C0D12`, `#13151F` | Window, cards, raised parts |
-| Gold 500, 400, 300 | `#EAB308`, `#FACC15`, `#FCD34D` | Active parts, links, labels |
+| Obsidian 950, 900, 800, 700 | `#06070A`, `#0C0E14`, `#12151F`, `#191D2B` | Window, cards, raised parts, controls |
+| Gold 500, 400, 300 | `#EAB308`, `#FACC15`, `#FDE047` | Active parts, links, labels |
 | Text, secondary, muted | `#F8FAFC`, `#94A3B8`, `#8390A5` | |
 | Success, warning, danger | `#34D399`, `#FB923C`, `#F87171` | Status only |
+
+The mark is the pixel gamepad, if the owner agrees to the name.
 
 - **SY-1** The warning is orange. The yellow of the first draft (`#FBBF24`) looked the same as the brand gold.
 - **SY-2** Text has a contrast of at least 4.5 to 1. The gold button goes from `#FEF08A` to `#CA8A04`, no darker, so that its text can be read over the whole width.
