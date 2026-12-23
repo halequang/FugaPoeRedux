@@ -171,6 +171,17 @@ Evidence is thin: #55 asked to remember the selection so that applying again is 
 
 **Do not start yet.** A contributor said in #76 that they will open a pull request upstream. Wait for it, and review that instead.
 
+### Ideas that need an owner first
+
+They came up on 2026-12-23. Nobody has asked for them in the issues that were read, and they have no rules yet.
+
+| Idea | What to settle first |
+|---|---|
+| Backups on another drive | What happens when that drive is away, or the folder changes while a game is patched. `backup-size` first shows how much room it is about |
+| Data beside the exe, for a portable copy | The same game could then have two backups that do not know each other. `InstallMark` must cover that |
+| Delete backups of games that are gone | A drive that is away looks the same as a deleted game. Deleting would then lose the only originals |
+| The whole app by keyboard | Goes with `spoken-status`: one order of the focus, and a focus that can be seen |
+
 ## Not planned
 
 | Request | Why |

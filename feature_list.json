@@ -1498,6 +1498,21 @@
       "evidence": null
     },
     {
+      "id": "quiet-status",
+      "area": "ui",
+      "name": "One place for what helps now",
+      "files": [
+        "PoeRedux.Shell/Views/MainWindow.axaml",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "docs/design/ui-ux-design.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for MN-1 to MN-5, ST-5 to ST-8 and QS-1 to QS-4. Each state of the design drawn at 1000 by 540.",
+      "evidence": null
+    },
+    {
       "id": "quick-presets",
       "area": "ui",
       "name": "A good start with one click",
@@ -1526,7 +1541,7 @@
       "priority": "next",
       "source": "docs/design/ui-ux-design.md",
       "spec": "docs/product/requirements.md",
-      "verify": "Tests for MO-1 to MO-9 and BM-1 to BM-6. The window drawn at 1000 by 540 in both languages.",
+      "verify": "Tests for MO-1 to MO-10, FD-1 to FD-3 and BM-1 to BM-6. The window drawn at 1000 by 540 in both languages.",
       "evidence": null
     },
     {

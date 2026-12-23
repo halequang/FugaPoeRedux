@@ -2236,7 +2236,7 @@ Most of each time is the opening, which is done anew for every list.
 
 ## Part 21: the new design
 
-Six features that turn the [design](../design/ui-ux-design.md) of 2026-12-23 into steps that can be built one by one: English and Vietnamese, a Basic and an Advanced mode, a setup in two steps, and a black and gold look. Nothing of it is built. Rules such as PR-1 are in the design. They hold here and are not repeated; the rules below add what is needed to build, test and release each step.
+Seven features that turn the [design](../design/ui-ux-design.md) of 2026-12-23 into steps that can be built one by one: English and Vietnamese, a Basic and an Advanced mode, a setup in two steps, and a black and gold look. Nothing of it is built. Rules such as PR-1 are in the design. They hold here and are not repeated; the rules below add what is needed to build, test and release each step.
 
 **The problem.** A new player sees 17 or 18 patches and an empty path box, all in English. Where new players give up was not measured.
 
@@ -2253,10 +2253,11 @@ Six features that turn the [design](../design/ui-ux-design.md) of 2026-12-23 int
 | | Feature | Size | Needs first |
 |---|---|---|---|
 | **1** | `two-languages` | L | Nothing |
-| **2** | `quick-presets` | S | The owner's word on Balanced |
-| **3** | `basic-mode` | M | `quick-presets` |
-| **4** | `first-setup` | M | Nothing |
-| **5** | `gold-style` | M | The owner's word on the name |
+| **2** | `quiet-status` | S | Nothing |
+| **3** | `quick-presets` | S | The owner's word on Balanced |
+| **4** | `basic-mode` | M | `quick-presets`, `quiet-status` |
+| **5** | `first-setup` | M | Nothing |
+| **6** | `gold-style` | M | The owner's word on the name |
 | **Later** | `max-fps` | S | A look at `effect-presets` in the game, `corpse-boss-revive`, and a number from `speed-check` |
 
 `two-languages` comes first because every later text is then written once, in both languages. It is also the largest: a rough count finds about 350 texts in the code and the views, with the notes, the details, the questions and the reports.
@@ -2285,6 +2286,25 @@ Six features that turn the [design](../design/ui-ux-design.md) of 2026-12-23 int
 
 **Check first.** Whether the trimmed exe can read the language of Windows. `Program.cs` sets English for the whole program, so that the patches write numbers with a point: LG-5 depends on that staying so.
 
+### `quiet-status`: one place for what helps now
+
+**As** a player, **I want** the status bar to offer only what fits the moment, **so that** I see the right button and do not delete my backup by mistake.
+
+**From the design:** MN-1 to MN-5 and ST-5 to ST-8.
+
+**Rules**
+- **QS-1** It is built in the window of today, before Basic, so that both modes get the same status bar.
+- **QS-2** Every action that the status bar has today stays reachable by mouse and keyboard. None is lost in the move.
+- **QS-3** Delete the backup asks first, as today, and is never the item that has the focus when the menu opens.
+- **QS-4** After an error, Copy report shows in the place of ST-5, not only in the menu.
+
+**Accepted when**
+- *Given* each state in the design's table, *then* the buttons are the ones in brackets there, and only of one kind.
+- *Given* a patched game and nothing that waits, *then* Apply is quiet, still works, and "Problem in the game?" shows.
+- *Given* 1000 by 540 in Vietnamese and the longest text, *then* no button is cut off.
+
+**Relation.** It moves the buttons of `backup-check`, `leave-clean`, `problem-report` and `undone-on-purpose`. Their rules stay.
+
 ### `quick-presets`: a good start with one click
 
 **As** a new player, **I want** a sensible set of patches, **so that** I see a result before I learn each one.
@@ -2309,14 +2329,14 @@ Six features that turn the [design](../design/ui-ux-design.md) of 2026-12-23 int
 
 **As** a player who wants a clearer game, **I want** to see only what most people need, **so that** I am done in a minute.
 
-**From the design:** MO-1 to MO-9, AD-1 to AD-4 and SZ-1.
+**From the design:** MO-1 to MO-10, AD-1 to AD-6, FD-1 to FD-3 and SZ-1.
 
 **Rules**
 - **BM-1** The names in the line of MO-2 are links: a click opens Advanced with that patch selected.
 - **BM-2** Every control in Basic uses the same choice as its row in Advanced. There is no second copy that could differ.
 - **BM-3** "Show all" turns off all ten patches of MO-3. If patches other than Shadows and Delirium go off with it, the status bar names how many and offers Undo.
 - **BM-4** The number of patches in "Advanced: all 17 patches" comes from the catalog of the chosen game.
-- **BM-5** Problem in the game?, Check backup, Details and the menu can be reached in both modes.
+- **BM-5** The status bar and the menu are those of `quiet-status`, the same in both modes.
 - **BM-6** What needs Advanced, such as a warning about a kept folder, says so in Basic with a link.
 
 **Accepted when**
@@ -2342,8 +2362,6 @@ Six features that turn the [design](../design/ui-ux-design.md) of 2026-12-23 int
 - *Given* one Steam install and no settings, *when* the app starts, *then* two clicks lead to the patches with the right file.
 - *Given* settings from 1.2.4 with a file, *when* the app starts, *then* there is no setup.
 - *Given* the other game's file in step 2, *then* one click switches to that game and keeps the file.
-
-**To agree.** SW-1 differs from the approved design. WZ-1 opens the setup for a file that is gone, too. SW-1 is suggested instead, because the player has used the app before.
 
 ### `gold-style`: the look of FunGaming VN
 
