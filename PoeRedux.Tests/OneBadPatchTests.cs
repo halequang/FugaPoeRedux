@@ -139,6 +139,41 @@ public class OneBadPatchTests
         Assert.Equal("b", game.ReadText(B));
     }
 
+    /// <summary>Hides files in a folder, and fails at the first one if told to.</summary>
+    private sealed class Sweep : FolderSweepPatch
+    {
+        public bool Fails;
+        public override string Id => "sweep";
+        public override string Name => "Sweep";
+        public override string Description => Id;
+        public override string Root => "metadata/fx";
+        public override IReadOnlyList<string> Extensions => [".ot"];
+        public override IReadOnlyList<string> DefaultKept => ["metadata/fx/z"];
+        protected override FileTransform TransformFor(FileNode file) => Fails ? throw Unsupported : bytes => [.. bytes, (byte)'-'];
+    }
+
+    [Fact]
+    public void Its_kept_folders_do_not_count_as_gone() // OB-4: it failed before it had looked for them all
+    {
+        using var game = new TestGame(new Dictionary<string, byte[]> { ["metadata/fx/a/x.ot"] = Text("x"), ["metadata/fx/z/y.ot"] = Text("y") });
+        var sweep = new Sweep();
+        ChoiceMemory.Remember([sweep], game.Apply(sweep));
+
+        sweep.Fails = true;
+        var result = game.Apply(sweep);
+        Assert.False(sweep.Search!.Found("metadata/fx/z"));
+        ChoiceMemory.Remember([sweep], result);
+
+        Assert.False(sweep.Memory.IsGone("metadata/fx/z"));
+        Assert.DoesNotContain("no longer in the game", MainWindowViewModel.AppliedNotice([sweep], result).Text);
+
+        // It still remembers that the folder was there.
+        game.Install(new Dictionary<string, byte[]> { ["metadata/fx/a/x.ot"] = Text("x") });
+        sweep.Fails = false;
+        ChoiceMemory.Remember([sweep], game.Apply(sweep));
+        Assert.True(sweep.Memory.IsGone("metadata/fx/z"));
+    }
+
     public static TheoryData<Exception> StopsTheRun =>
     [
         new IOException("disk"), new FileNotFoundException("bundle"), new EndOfStreamException(), new UnauthorizedAccessException(),

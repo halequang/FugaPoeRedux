@@ -682,13 +682,13 @@
       "id": "one-window",
       "area": "ui",
       "name": "One window at a time",
-      "files": ["PoeRedux.Shell/Program.cs"],
-      "status": "planned",
+      "files": ["PoeRedux.Shell/OneWindow.cs", "PoeRedux.Shell/Program.cs", "PoeRedux.Shell/App.axaml.cs", "PoeRedux.Shell/Views/MainWindow.axaml.cs"],
+      "status": "unverified",
       "priority": "next",
       "source": "Gap analysis 2026-12-22, confirmed by a run",
       "spec": "docs/product/requirements.md",
       "verify": "On Windows: OW-1 to OW-4, with the window minimized, during a run and after ending the process.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-23, Windows 11: OneWindowTests (8) pass, among 421 tests. With the real window of a Debug build and --data: a second start ended within 0.5 s and showed the first, also from minimized and from maximized then minimized; with the first suspended, the message came after 3.2 s; after killing it, a new window opened. Not done: a second start during an Apply, and the release exe, which would use the real %LOCALAPPDATA%\\PoeRedux."
     },
     {
       "id": "save-choices",
@@ -944,15 +944,16 @@
       "area": "core",
       "name": "Kept folders and colored lines that are gone",
       "files": [
+        "PoeRedux.Core/Patches/Infrastructure/ChoiceMemory.cs",
         "PoeRedux.Core/Patches/Infrastructure/FolderSweepPatch.cs",
         "PoeRedux.Core/Patches/ColorMods.cs",
         "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "now",
       "spec": "docs/product/requirements.md",
       "verify": "A test for each GC rule: a kept folder renamed by an update is named once, and a default that never matched is not.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-23, Windows: ./init.sh --publish passes with 351 tests. GoneChoicesTests covers GC-1 to GC-6 and GC-8 on a generated install; two planted bugs each failed a test. The panels were drawn with @gone and looked at. Not tried with a real game update, and the cost on a real install was not measured."
     },
     {
       "id": "true-log",

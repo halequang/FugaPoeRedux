@@ -2,6 +2,7 @@ using LibBundle3.Nodes;
 using PoeRedux.Helpers;
 using PoeRedux.Models;
 using PoeRedux.Patches.ModColors;
+using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
@@ -11,7 +12,7 @@ namespace PoeRedux.Patches;
 /// Colors the text of chosen mod lines in the stat description files. Each line belongs to a group, and the
 /// group's color is the one written.
 /// </summary>
-public class ColorMods : IPatch, IPatchSettings
+public class ColorMods : IPatch, IPatchSettings, IGameChoices
 {
     private static readonly Regex OurMarkup = new(@"<rgb\(\d+,\d+,\d+\)>\{\{(.*?)\}\}", RegexOptions.Compiled);
 
@@ -48,6 +49,7 @@ public class ColorMods : IPatch, IPatchSettings
 
     public void Collect(DirectoryNode root, PatchPlan plan)
     {
+        Search = null;
         var colors = Groups.ToDictionary(g => g.Id, g => g.Color.Markup, StringComparer.Ordinal);
         var chosen = Choices
             .Where(c => colors.ContainsKey(c.Value.Group))
@@ -56,8 +58,54 @@ public class ColorMods : IPatch, IPatchSettings
             return;
 
         var transform = Utf16.Edit(text => Recolor(text, chosen));
+        var search = new ChoiceSearch(chosen.Where(c => c.Value is not null).Select(c => c.Key));
         foreach (var file in GameTree.FindFiles(GameTree.FindDirectory(root, _directory), ".csd"))
+        {
             plan.Add(file, transform);
+            plan.Look(file, KeysIn, search);
+            Search = search;
+        }
+    }
+
+    /// <summary>The colored lines of the last run. Null when nothing is colored, or the game has no descriptions where they should be.</summary>
+    public ChoiceSearch? Search { get; private set; }
+    public ChoiceMemory Memory { get; } = new();
+    public bool IsDefaultChoice(string choice) => _defaults.ContainsKey(choice);
+
+    /// <summary>Colored lines that the game no longer has.</summary>
+    public IEnumerable<string> GoneLines => Memory.Gone.Where(k => ChoiceFor(k).Enabled);
+
+    /// <summary>Stops coloring a line that is gone.</summary>
+    public void Remove(string key)
+    {
+        if (_defaults.ContainsKey(key))
+            Choices[key] = ChoiceFor(key) with { Enabled = false };
+        else
+            Choices.Remove(key);
+    }
+
+    // The keys of a file's descriptions, found as Recolor finds them.
+    private static List<string> KeysIn(byte[] content)
+    {
+        var keys = new List<string>();
+        var text = Encoding.Unicode.GetString(content).AsSpan();
+        var isStats = false;
+        foreach (var range in text.Split("\r\n"))
+        {
+            var line = text[range];
+            if (line.StartsWith("description", StringComparison.Ordinal))
+            {
+                isStats = true;
+                continue;
+            }
+            if (isStats && line.IndexOf(' ') is >= 0 and var space)
+            {
+                var rest = line[(space + 1)..];
+                keys.Add((rest.IndexOf(' ') is >= 0 and var end ? rest[..end] : rest).ToString());
+            }
+            isStats = false;
+        }
+        return keys;
     }
 
     private enum ReadState

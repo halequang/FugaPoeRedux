@@ -5,6 +5,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using PoeRedux.Patches;
 using PoeRedux.Services;
 using PoeRedux.ViewModels;
 using PoeRedux.Views;
@@ -99,6 +100,22 @@ internal static class RenderMode
                             kept.NewFolder = "metadata/particles/a_boss";
                             await Task.Delay(500);
                             Save(window, Path.Combine(outDir, $"{game}-kept-wrong-list-{width}x{height}.png"));
+                            continue;
+                        case "@gone":
+                            // Choices that an update removed, in the panels of Effects and Color Mods.
+                            foreach (var (patchId, gone) in new[] { ("effects", "metadata/effects/environment/act8"), ("color-mods", "") })
+                            {
+                                vm.Current = vm.Groups.SelectMany(g => g.Items).Single(i => i.Id == patchId);
+                                var choices = (IGameChoices)vm.Current.Patch;
+                                var names = choices is ColorMods mods ? mods.Choices.Keys.Take(2).ToArray() : [gone];
+                                choices.Memory.Load(new System.Text.Json.Nodes.JsonObject
+                                {
+                                    ["gone"] = new System.Text.Json.Nodes.JsonArray([.. names.Select(n => (System.Text.Json.Nodes.JsonNode?)n)]),
+                                });
+                                vm.Current.Settings.ShowGone();
+                                await Task.Delay(500);
+                                Save(window, Path.Combine(outDir, $"{game}-gone-{patchId}-{width}x{height}.png"));
+                            }
                             continue;
                         case "@blocked":
                             vm.OodleProblem = new OodleProblem(ErrorAdvice.MayBeBlocked("oo2core.dll"), false, new DllNotFoundException(), Denied: true);
