@@ -16,15 +16,6 @@ public interface IWindowServices
     void Open(string pathOrUrl);
 }
 
-public enum NoticeKind
-{
-    Success,
-    Warning,
-    Error,
-}
-
-public sealed record Notice(NoticeKind Kind, string Text);
-
 public partial class MainWindowViewModel : ObservableObject
 {
     private readonly AppSettings _settings = AppSettings.Load();
@@ -39,6 +30,10 @@ public partial class MainWindowViewModel : ObservableObject
 
     private readonly GameFinder? _finder;
     private Notice? _foundNotice;
+
+    // The last Apply or Restore of each game (FR-4), and the one that a switch of game brought back.
+    private readonly Dictionary<PoeGame, Notice> _results = [];
+    private Notice? _returnedNotice;
     private string? _likelyFolder;
     private bool _searchLogged;
 
@@ -140,25 +135,25 @@ public partial class MainWindowViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(BrowseCommand))]
-    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(StatusText), nameof(StatusKind), nameof(AsksAboutReplaced))]
+    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(HasDetails), nameof(AsksAboutReplaced))]
     public partial bool IsBusy { get; set; }
 
     public bool IsIdle => !IsBusy;
 
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(StatusText))] public partial string Stage { get; set; } = "";
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(StatusText), nameof(ShownStatus))] public partial string Stage { get; set; } = "";
     [ObservableProperty] public partial double Progress { get; set; }
     [ObservableProperty] public partial double ProgressMax { get; set; } = 1;
     [ObservableProperty] public partial bool ProgressIsIndeterminate { get; set; }
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(AsksAboutReplaced))] public partial Notice? Notice { get; set; }
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(HasDetails), nameof(AsksAboutReplaced), nameof(DetailsText))] public partial Notice? Notice { get; set; }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand))]
-    [NotifyPropertyChangedFor(nameof(BackupText), nameof(HasBackup), nameof(StatusText), nameof(StatusKind), nameof(WrongGameText), nameof(SwitchText), nameof(ApplyProblem))]
+    [NotifyPropertyChangedFor(nameof(BackupText), nameof(HasBackup), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(DetailsText), nameof(WrongGameText), nameof(SwitchText), nameof(ApplyProblem))]
     public partial int PatchedFiles { get; set; }
 
     /// <summary>Patched files whose originals are gone, after Delete backup.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(BackupText), nameof(StatusText), nameof(StatusKind))]
+    [NotifyPropertyChangedFor(nameof(BackupText), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(DetailsText))]
     public partial int LostFiles { get; set; }
 
     [ObservableProperty] public partial string? UpdateText { get; set; }
@@ -178,6 +173,25 @@ public partial class MainWindowViewModel : ObservableObject
 
     /// <summary>The status bar line: the running stage, else what keeps the app from working, else the last result, else the backup state.</summary>
     public string StatusText => IsBusy ? Stage : OodleProblem?.Text ?? Notice?.Text ?? BackupText;
+
+    /// <summary>Whether <see cref="StatusText"/> fits into the status bar. The window measures it.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShownStatus), nameof(HasDetails))]
+    public partial bool StatusFits { get; set; } = true;
+
+    private Notice? ShownNotice => OodleProblem is null ? Notice : null;
+
+    /// <summary>What the status bar shows: all of <see cref="StatusText"/>, or its start when it does not fit (FR-1).</summary>
+    public string ShownStatus => IsBusy || StatusFits ? StatusText : ShownNotice?.Short ?? Notice.FirstSentence(StatusText);
+
+    // Another notice, such as one about replaced files, may stand in the place of the last result.
+    private Notice? HiddenResult => _results.GetValueOrDefault(Game) is { } result && result != ShownNotice ? result : null;
+
+    public bool HasDetails => !IsBusy && (!StatusFits || HiddenResult is not null);
+
+    /// <summary>Everything there is to read, with the last result of this game (FR-1, FR-4).</summary>
+    public string DetailsText => (ShownNotice?.Details ?? StatusText)
+        + (HiddenResult is { } result ? $"{Environment.NewLine}{Environment.NewLine}Last result: {result.Details}" : "");
 
     /// <summary>The color of the status dot: busy, success, warning, error or idle.</summary>
     public string StatusKind => IsBusy ? "busy"
@@ -199,7 +213,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     /// <summary>Why no game file can be opened on this PC, or null when it can. Apply and Restore are off until then.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(PathProblem), nameof(ApplyProblem), nameof(NeedsRuntime), nameof(CanRetryOodle))]
+    [NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(HasDetails), nameof(DetailsText), nameof(PathProblem), nameof(ApplyProblem), nameof(NeedsRuntime), nameof(CanRetryOodle))]
     [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand))]
     public partial OodleProblem? OodleProblem { get; set; }
 
@@ -267,7 +281,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     /// <summary>Whether the game is patched without a backup in this Windows account, once it was looked at.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(BackupText), nameof(StatusText), nameof(StatusKind), nameof(ApplyProblem))]
+    [NotifyPropertyChangedFor(nameof(BackupText), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(DetailsText), nameof(ApplyProblem))]
     [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand))]
     public partial InstallState State { get; set; }
 
@@ -336,7 +350,10 @@ public partial class MainWindowViewModel : ObservableObject
 
         GamePath = _ownPath = saved.Path;
         Current = Items.FirstOrDefault();
-        Notice = null;
+        Notice = _returnedNotice = _results.GetValueOrDefault(game);
+        // Notice does not change when neither game has one, but Game did.
+        OnPropertyChanged(nameof(HasDetails));
+        OnPropertyChanged(nameof(DetailsText));
         OnPropertyChanged(nameof(IsPoe1));
         OnPropertyChanged(nameof(IsPoe2));
         OnSelectionChanged();
@@ -485,7 +502,7 @@ public partial class MainWindowViewModel : ObservableObject
             if (WrongGameText is { } wrong && CanReplaceNotice())
                 Notice = _replacedNotice = new Notice(NoticeKind.Warning, wrong);
             // The status bar says it below any notice.
-            if (state != InstallState.Known && Notice is not null && Notice == _foundNotice)
+            if (state != InstallState.Known && CanReplaceNotice())
                 Notice = null;
             if (count > 0 && state == InstallState.Known && CanReplaceNotice())
                 ShowReplaced(count, check.StillPatched);
@@ -495,8 +512,8 @@ public partial class MainWindowViewModel : ObservableObject
             // The check is only a convenience: Apply reports what is wrong with the game file.
         }
 
-        // What is wrong with a file matters more than that it was found.
-        bool CanReplaceNotice() => Notice is null || Notice == _foundNotice;
+        // What is wrong with a file matters more than that it was found, or than a result from before a switch of game.
+        bool CanReplaceNotice() => Notice is null || Notice == _foundNotice || Notice == _returnedNotice;
     }
 
     internal void ShowReplaced(int count, int stillPatched)
@@ -676,72 +693,82 @@ public partial class MainWindowViewModel : ObservableObject
         var empty = worked.Where(p => p.NothingChosen).ToList();
         var used = patches.Count - empty.Count;
         var applied = used - result.PatchesThatFoundNothing.Count - failed.Count;
-        var text = applied == used
-            ? $"Applied {Patches(applied)}, {Files(result.FilesWritten)} changed"
-            : $"Applied {applied} of {Patches(used)}, {Files(result.FilesWritten)} changed";
+        var done = applied == used ? $"Applied {Patches(applied)}" : $"Applied {applied} of {Patches(used)}";
+        var text = $"{done}, {Files(result.FilesWritten)} changed";
         if (result.FilesRestored > 0)
             text += $", {result.FilesRestored:N0} restored";
         if (result.FilesReplacedByGame > 0)
             text += $", {result.FilesReplacedByGame:N0} re-patched after a game update";
 
         var kind = NoticeKind.Success;
-        if (failed.Count > 0)
+        // Each as the paragraph says it, with long lists cut, and whole for Details.
+        var things = new List<(string Text, string Whole)>();
+        void Add(string thing, string? whole = null) => things.Add((thing, whole ?? thing));
+        void Warn(string thing, string? whole = null)
         {
-            const int explained = 2;
             kind = NoticeKind.Warning;
-            foreach (var (patch, error) in failed.Take(explained))
-                // The app's own readers say what they miss. The text of any other error helps only a developer.
-                text += $". {patch.Name} failed: " + (error is InvalidDataException ? error.Message.TrimEnd().TrimEnd('.') : "the log has the details");
-            if (failed.Count > explained)
-                text += $". {Patches(failed.Count - explained)} more failed: the log has the details";
-            text += failed.Count == 1 ? ". Its changes are not in the game" : ". Their changes are not in the game";
+            Add(thing, whole);
+        }
+
+        const int explained = 2;
+        for (var i = 0; i < failed.Count; i++)
+        {
+            var (patch, error) = failed[i];
+            // The app's own readers say what they miss. The text of any other error helps only a developer.
+            var why = $"{patch.Name} failed: " + (error is InvalidDataException ? error.Message.TrimEnd().TrimEnd('.') : "the log has the details");
+            var left = i < explained ? why : "";
+            if (i == failed.Count - 1)
+            {
+                if (failed.Count > explained)
+                    left = $"{Patches(failed.Count - explained)} more failed: the log has the details";
+                left += failed.Count == 1 ? ". Its changes are not in the game" : ". Their changes are not in the game";
+            }
+            Warn(left, why + ". Its changes are not in the game");
         }
         var missing = worked.OfType<UniqueItems>().SelectMany(p => p.Missing).ToList();
         // Unique Items with only missing items had nothing to look for; the line below says why.
         var foundNothing = result.PatchesThatFoundNothing.Where(p => p is not UniqueItems { Missing.Count: > 0 }).ToList();
         if (foundNothing.Count > 0)
-        {
-            kind = NoticeKind.Warning;
-            text += $". Nothing found for {string.Join(", ", foundNothing.Select(p => p.Name))}: wrong game or outdated PoE Redux";
-        }
+            Warn($"Nothing found for {string.Join(", ", foundNothing.Select(p => p.Name))}: wrong game or outdated PoE Redux");
         if (missing.Count > 0)
         {
-            kind = NoticeKind.Warning;
-            text += $". {(missing.Count == 1 ? "1 selected unique is" : $"{missing.Count} selected uniques are")} not available in this game version: {FirstOf(missing)}";
+            var many = missing.Count == 1 ? "1 selected unique is" : $"{missing.Count} selected uniques are";
+            Warn($"{many} not available in this game version: {FirstOf(missing)}", $"{many} not available in this game version: {string.Join(", ", missing)}");
         }
         // Effects and Particles often keep the same folder.
         var folders = patches.OfType<FolderSweepPatch>().SelectMany(p => p.Memory.JustGone).Distinct(StringComparer.Ordinal).ToList();
         if (folders.Count > 0)
         {
-            kind = NoticeKind.Warning;
-            text += folders.Count == 1 ? $". 1 folder you kept is no longer in the game: {folders[0]}. Its effects may be hidden"
-                : $". {folders.Count} folders you kept are no longer in the game: {FirstOf(folders)}. Their effects may be hidden";
+            string Gone(string names) => folders.Count == 1 ? $"1 folder you kept is no longer in the game: {names}. Its effects may be hidden"
+                : $"{folders.Count} folders you kept are no longer in the game: {names}. Their effects may be hidden";
+            Warn(Gone(FirstOf(folders)), Gone(string.Join(", ", folders)));
         }
-        var lines = patches.OfType<ColorMods>().Sum(p => p.Memory.JustGone.Count);
-        if (lines > 0)
-        {
-            kind = NoticeKind.Warning;
-            text += lines == 1 ? ". 1 colored line is no longer in the game" : $". {lines} colored lines are no longer in the game";
-        }
+        var lines = patches.OfType<ColorMods>().SelectMany(p => p.Memory.JustGone).ToList();
+        if (lines.Count > 0)
+            Warn(lines.Count == 1 ? "1 colored line is no longer in the game" : $"{lines.Count} colored lines are no longer in the game");
+        // A part of the last of the two, not a thing of its own.
         if (patches.OfType<IGameChoices>().Any(p => p.Memory.JustGone.Any(p.IsDefaultChoice)))
-            text += ". A newer PoeRedux may know the new place";
+        {
+            const string hint = ". A newer PoeRedux may know the new place";
+            things[^1] = (things[^1].Text + hint, things[^1].Whole + hint);
+        }
         // The rest of the patch works, so this alone is no warning.
         foreach (var (patch, parts) in MissingParts(patches, result))
         {
             const int named = 6;
-            text += $". {patch.Name}: " + (parts.Count > named ? $"{string.Join(", ", parts.Take(named))} and {parts.Count - named} more"
-                : parts.Count == 1 ? parts[0] : $"{string.Join(", ", parts.SkipLast(1))} and {parts[^1]}") + " found nothing";
+            var whole = $"{patch.Name}: {(parts.Count == 1 ? parts[0] : $"{string.Join(", ", parts.SkipLast(1))} and {parts[^1]}")} found nothing";
+            Add(parts.Count > named ? $"{patch.Name}: {string.Join(", ", parts.Take(named))} and {parts.Count - named} more found nothing" : whole, whole);
         }
         if (empty.Count > 0)
         {
+            var last = empty[^1].Name;
+            Add(empty.Count == 1 ? $"{last} has nothing chosen"
+                : $"{string.Join(", ", empty.SkipLast(1).Select(p => p.Name))} and {last} have nothing chosen");
             // Turning off the last option is a way to take a patch out, so this is a warning only when nothing happened.
             if (used == 0 && result.FilesRestored == 0)
                 kind = NoticeKind.Warning;
-            var last = empty[^1].Name;
-            text += empty.Count == 1 ? $". {last} has nothing chosen"
-                : $". {string.Join(", ", empty.SkipLast(1).Select(p => p.Name))} and {last} have nothing chosen";
         }
-        return new Notice(kind, text);
+        return Notice.Of(kind, done, text, [.. things]);
 
         static string FirstOf(List<string> names)
         {
@@ -802,14 +829,16 @@ public partial class MainWindowViewModel : ObservableObject
             });
             log.Line($"result: restored {result.FilesRestored}, replaced by game {result.FilesReplacedByGame}, damaged in the backup {result.FilesDamaged}");
             LogUnknown(log, result.UnknownFiles ?? []);
-            var text = $"Restored {Files(result.FilesRestored)}";
+            var done = $"Restored {Files(result.FilesRestored)}";
+            var text = done;
+            Notice Warning(string thing) => Notice.Of(NoticeKind.Warning, done, text, [(thing, thing)]);
             if (result.FilesReplacedByGame > 0)
                 text += $", {result.FilesReplacedByGame:N0} skipped (updated by the game)";
             if (result.UnknownFiles is { Count: > 0 })
-                return new Notice(NoticeKind.Warning, $"{text}. The game's files were damaged: verify them in your launcher. The backup is kept");
+                return Warning("The game's files were damaged: verify them in your launcher. The backup is kept");
             var lost = BackupStore.Find(game, path)?.LostCount ?? 0;
             if (lost > 0)
-                return new Notice(NoticeKind.Warning, $"{text}. {Files(lost)} still patched {(result.FilesDamaged > 0 ? "because the backup is damaged" : "without a backup")}: verify the game files in your launcher");
+                return Warning($"{Files(lost)} still patched {(result.FilesDamaged > 0 ? "because the backup is damaged" : "without a backup")}: verify the game files in your launcher");
             // "Skipped" and "0 files" would sound as if something was left to do (UP-4). Verified files count as neither.
             if (result.FilesReplacedByGame > 0 || result.FilesRestored == 0)
                 text = "The patches are out of the game" + (result.FilesRestored > 0 ? $". Restored {Files(result.FilesRestored)}" : "");
@@ -877,7 +906,9 @@ public partial class MainWindowViewModel : ObservableObject
     private async Task RunAsync(RunLog log, Func<IProgress<PatchProgress>, Task<Notice>> work)
     {
         IsBusy = true;
-        Notice = null;
+        var game = Game;
+        _results.Remove(game);
+        Notice = _returnedNotice = null;
         // What the last Apply found is no longer true, whatever comes of this run.
         foreach (var item in Items)
         {
@@ -914,6 +945,8 @@ public partial class MainWindowViewModel : ObservableObject
         }
         finally
         {
+            if (Notice is { } ended)
+                _results[game] = ended;
             IsBusy = false;
             Stage = "";
             RefreshBackup();

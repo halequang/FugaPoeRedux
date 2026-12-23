@@ -230,14 +230,25 @@
     <Border Grid.Row="3" Background="{StaticResource DeepBrush}" Padding="16,0">
       <Grid ColumnDefinitions="200,*,Auto,Auto,Auto,Auto">
         <!-- Status: a dot colored by state, then the running stage, the last result or the backup state. -->
-        <Grid Grid.Column="0" Grid.ColumnSpan="2" ColumnDefinitions="Auto,*" VerticalAlignment="Center">
+        <Grid x:Name="StatusArea" Grid.Column="0" Grid.ColumnSpan="2" ColumnDefinitions="Auto,Auto,Auto" VerticalAlignment="Center">
           <Ellipse Grid.Column="0" Classes="status" Classes.busy="{Binding IsBusy}"
                    Classes.success="{Binding StatusKind, Converter={x:Static vm:EqualsConverter.Instance}, ConverterParameter=success}"
                    Classes.warning="{Binding StatusKind, Converter={x:Static vm:EqualsConverter.Instance}, ConverterParameter=warning}"
                    Classes.error="{Binding StatusKind, Converter={x:Static vm:EqualsConverter.Instance}, ConverterParameter=error}" />
-          <TextBlock Grid.Column="1" Text="{Binding StatusText}" Classes="number secondary" Margin="10,0,0,0"
+          <TextBlock x:Name="StatusLine" Grid.Column="1" Text="{Binding ShownStatus}" Classes="number secondary" Margin="10,0,0,0"
                      VerticalAlignment="Center" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
                      ToolTip.Tip="{Binding StatusText}" />
+          <!-- It opens upward, so that it never covers Apply or Restore. -->
+          <Button x:Name="DetailsButton" Grid.Column="2" Classes="text link" Content="Details" Margin="8,0,0,0" VerticalAlignment="Center"
+                  IsVisible="{Binding HasDetails}">
+            <Button.Flyout>
+              <Flyout Placement="TopEdgeAlignedLeft">
+                <ScrollViewer MaxHeight="300" MaxWidth="430" HorizontalScrollBarVisibility="Disabled">
+                  <SelectableTextBlock Text="{Binding DetailsText}" TextWrapping="Wrap" LineHeight="20" Margin="0,0,12,0" />
+                </ScrollViewer>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
         </Grid>
         <!-- The bar starts at a fixed place, past the longest stage text, so the text never resizes it. -->
         <ProgressBar Grid.Column="1" Margin="0,0,8,0" VerticalAlignment="Center" IsVisible="{Binding IsBusy}"
