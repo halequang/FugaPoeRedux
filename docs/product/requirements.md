@@ -1,6 +1,6 @@
 # Requirements
 
-Features that close gaps in how the app works today: six about backups and runs, six about [choosing, a new league and leaving](#part-2-choosing-patches-a-new-league-and-leaving), six about [patches that cannot do their job](#part-3-when-a-patch-cannot-do-its-job), six [around the game file](#part-4-around-the-game-file), and five about [getting the app and understanding it](#part-5-getting-the-app-and-understanding-it). A [last part](#part-6-the-roadmaps-next-features-in-detail) gives rules to four features of the roadmap. What players asked for is in [Part 7](#part-7-what-players-asked-for), and four gaps in the window and its options are in [Part 8](#part-8-seeing-it-reaching-it-and-doing-it-once). [Part 9](#part-9-after-an-update-and-when-something-goes-wrong) is about game updates and finding faults, and [Part 10](#part-10-originals-that-can-be-trusted) about two ways to lose originals without a word. [Part 11](#part-11-the-routine-after-each-update) is about the routine after each update. [Part 13](#part-13-a-kept-effect-that-is-still-hidden) is about kept effects that stay half hidden. What to build first, from all of them, is in [Build order](#build-order). The [roadmap](roadmap.md) starts from what users ask for; this starts from what the app does, checked on 2026-12-22 by running the real code on generated installs or by reading it. Nobody has reported these gaps in the upstream issues that were read, so how often they happen is unknown. [Part 12](#part-12-when-writing-the-game-stops-half-way) has two about a run that stops while the game is written, and [Part 14](#part-14-what-a-real-install-showed) has four from reading a real PoE 2 install.
+Features that close gaps in how the app works today: six about backups and runs, six about [choosing, a new league and leaving](#part-2-choosing-patches-a-new-league-and-leaving), six about [patches that cannot do their job](#part-3-when-a-patch-cannot-do-its-job), six [around the game file](#part-4-around-the-game-file), and five about [getting the app and understanding it](#part-5-getting-the-app-and-understanding-it). A [last part](#part-6-the-roadmaps-next-features-in-detail) gives rules to four features of the roadmap. What players asked for is in [Part 7](#part-7-what-players-asked-for), and four gaps in the window and its options are in [Part 8](#part-8-seeing-it-reaching-it-and-doing-it-once). [Part 9](#part-9-after-an-update-and-when-something-goes-wrong) is about game updates and finding faults, and [Part 10](#part-10-originals-that-can-be-trusted) about two ways to lose originals without a word. [Part 11](#part-11-the-routine-after-each-update) is about the routine after each update. [Part 13](#part-13-a-kept-effect-that-is-still-hidden) is about kept effects that stay half hidden. What to build first, from all of them, is in [Build order](#build-order). The [roadmap](roadmap.md) starts from what users ask for; this starts from what the app does, checked on 2026-12-22 by running the real code on generated installs or by reading it. Nobody has reported these gaps in the upstream issues that were read, so how often they happen is unknown. [Part 12](#part-12-when-writing-the-game-stops-half-way) has two about a run that stops while the game is written, and [Part 14](#part-14-what-a-real-install-showed) has four from reading a real PoE 2 install. [Part 15](#part-15-knowing-before-it-matters) has five about finding a problem before it costs something.
 
 Rules are numbered so that tests can name them. "Install" means one game file: a `Content.ggpk` or an `_.index.bin`.
 
@@ -11,7 +11,7 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 | | What | Why now |
 |---|---|---|
 | 1 | **Test the branch on Windows** with copies of real installs | Only the tests have run there, on GitHub. Start with `wrong-game`: with a real file of each game, Apply must be available |
-| 2 | `trusted-download` | Before the next release. `start-check` is built and needs a try on a clean Windows, `small-screens` on a small one, and `safe-release` in a test repository |
+| 2 | `trusted-download`, `game-check` | Before the next release. `start-check` is built and needs a try on a clean Windows, `small-screens` on a small one, and `safe-release` in a test repository |
 | 3 | `find-game`: built, needs a look on a PC with each launcher | The most reported problem: #10, #14, #32, #42 |
 | 4 | `keep-together` and `delirium-own-switch`, then `effect-presets`, `corpse-boss-revive`, `gone-choices` | Players die to what they cannot see: #71, #74. The first three change the same lists. `effect-presets` and `corpse-boss-revive` need the owner to play: the test for `corpse-boss-revive` is in its section |
 | 5 | `right-advice` with `security-block`, then `apply-preflight` | Errors that do not say what to do. They share their texts, and a rule with `one-bad-patch` |
@@ -1517,6 +1517,18 @@ Microtransactions does not have this gap: one patch and one list cover all four 
 
 **Check first.** On a copy of each real game, count the `.pet` and `.trl` files in each built-in folder that only Effects keeps. A folder with none needs nothing. For the others the owner decides in the game whether the warning is still clear without its particles. Some may be left out on purpose: `poison_cloud.ao` is kept in Effects, and its particles by their own names in Particles.
 
+**Counted for PoE 2** on 2026-12-23, on one real install; PoE 1 is still open. Of the 96 folders that only Effects keeps, 5 hold particles that Particles empties, 704 files in all:
+
+| Folder | Files |
+|---|---|
+| `metadata/terrain` | 605 |
+| `metadata/effects/quest` | 49 |
+| `metadata/effects/environment/maps` | 34 |
+| `metadata/effects/spells/monsters_effects/league_abyss/farudincorpsestrider` | 15 |
+| `metadata/effects/spells/monsters_effects/league_blight/blight_paths` | 1 |
+
+So the built-in lists for PoE 2 have a much smaller gap than 96 folders suggest. The owner should look at `farudincorpsestrider` first, because it is a monster. The rules above are still needed for folders that players add.
+
 **Relation.** `effect-presets` changes the same lists, so make this check before writing its Safe list. `folder-search` shows numbers per patch and should show both. In "Hide only these" of `hide-only`, the box means that both patches hide the folder.
 
 ### `keep-parts`: keep what a kept effect uses
@@ -1653,6 +1665,125 @@ Four features from one real PoE 2 install, patched by an older version and read 
 **Check first, before any code.** Compare the 13,404 matches with the hashes in that install's backup list. One wrong match is enough not to build this.
 
 **Recommendation: do not build it yet.** A third of the files, among them all 3,856 emptied effect packs, would still need the launcher, and verifying there brings back the others too. It is worth building only if nearly all files can be recovered with certainty, or if verifying turns out to be a real burden for players.
+
+---
+
+## Part 15: knowing before it matters
+
+Five features about finding a problem before it costs something: before a release, before an Apply, and before the backup is needed. Written on 2026-12-23. "Measured" means that every patch except Black Screen was run in memory on one real PoE 2 install, without writing to it. PoE 1 was not checked.
+
+| Moment | What happens today | How it was found | Feature |
+|---|---|---|---|
+| A game update changes something a patch needs | Players find out, and report it. The tests use generated files and cannot see it | Read; #41, #61 and #65 are such reports | `game-check` |
+| Open the app with a backup that is gone or damaged | The app reads only the list. It shows the files as patched and offers Restore, and the fault shows when an original is needed | Read | `backup-check` |
+| Install Windows again, or move to another PC | The README says to restore first. Who forgets has to verify the game files | Read | `backup-to-go` |
+| Choose patches | What they will change is known only after Apply has written it | Read | `try-first` |
+| Open the kept folders for PoE 2 | 51 of the 169 built-in folders in Effects and 30 of the 123 in Particles are not in the game: both games share the lists | Measured | `lists-that-fit` |
+
+| | Feature | Size |
+|---|---|---|
+| **Next** | `game-check` | S |
+| **Next** | `backup-check` | S |
+| **Later** | `backup-to-go` | M |
+| **Later** | `try-first` | M |
+| **Later** | `lists-that-fit` | S |
+
+**Checked, and no gap.** On that install, each patch that was not applied still found its target: Color Mods, Monster Life Bars, Monster Icons, Atlas Fog, Light, Shadows, Screen Filters and Corpses, with each switch of Light and Screen Filters by itself. This shows that the files are changed, not that the game looks right. Unique Items had nothing selected, and for Particles and Microtransactions only the files were counted.
+
+### `game-check`: test the patches on the real game before a release
+
+**As** the developer, **I want** one command that runs every patch on a real game file without writing, **so that** I find a broken patch before the players do.
+
+**Rules**
+- **GK-1** `dotnet run scripts/game-check.cs -- <game file>` opens the file for reading only and shared, so the game may be running. It has no option that writes.
+- **GK-2** For each patch, and for each switch by itself, it prints how many files are planned and how many would change. A patch or switch that would change nothing is an error, unless nothing is chosen in it.
+- **GK-3** On a patched install it reads the originals from the backup, for reading only. Without a backup it says which patches it could not check, because their files are patched already.
+- **GK-4** It lists the built-in folders that are not in the game, and those that are new since the last saved run.
+- **GK-5** It lists the files that two patches change, so that an overlap like the one of `delirium-own-switch` is seen.
+- **GK-6** `--save` keeps the numbers in `artifacts/`, and the next run shows what changed. The numbers hold no path of the PC.
+- **GK-7** The exit code is 1 when there is an error. It is not part of `init.sh`, which must work without a game.
+- **GK-8** `clean-state-checklist.md` asks for a run on both games before a release.
+
+**Accepted when**
+- *Given* a generated install without the line that a Screen Filters switch looks for, *then* the command names that switch and fails.
+- *Given* any run, *then* the game file and the backup folder are the same byte for byte.
+
+**Known.** A trial of this took 23 seconds on the real PoE 2 file.
+
+**Relation.** `partial-result` tells the player the same after an Apply. This tells the developer before.
+
+### `backup-check`: know that the way back works
+
+**As** a player with thousands of patched files, **I want** to know that my backup is whole, **so that** I do not find out on the day I need it.
+
+**Rules**
+- **BC-1** When the app opens, it looks whether every archive that the list names is there and not empty. This opens no archive and takes no time that a player would notice.
+- **BC-2** If one is missing, the status bar says: "Part of the backup is missing: 4,210 files cannot be restored. Verify the game files in your launcher."
+- **BC-3** BC-1 only reports. It changes neither the list nor the archives, because a drive may just not be connected.
+- **BC-4** "Check backup" reads every original that a patched file needs and compares it with its hash, with progress. It can be stopped.
+- **BC-5** The result is "All 20,248 originals are good", or the number of missing and damaged ones, with what to do. The log names the first ten.
+- **BC-6** Originals without a hash, from old versions, are counted as "cannot be checked", never as good.
+- **BC-7** An archive that another program holds open is not damaged. The app says to try again.
+
+**Accepted when**
+- *Given* a backup with one archive removed, *when* the app opens, *then* BC-2 shows with the right number, and the backup folder is unchanged.
+- *Given* one changed byte in an original, *when* checked, *then* one file is reported and nothing is changed.
+
+**Relation.** `checked-originals` compares an original when it is used, and says that other damage is found later. This finds it. `backup-repair` is for a damaged list.
+
+### `backup-to-go`: take the backup along
+
+**As** a player who installs Windows again, **I want** to keep my backup, **so that** Restore works afterwards.
+
+**Rules**
+- **BG-1** "Save a copy" writes the backup of this install to one file in a folder the player chooses. Each original is checked first, and the file is read back.
+- **BG-2** "Use a copy" is offered where the app says that the backup is not in this Windows account.
+- **BG-3** A copy is accepted only if its number is the one in the mark of the game. For a game without a mark, the patched files must hold bytes that the list knows. Otherwise it says that the copy is from another install.
+- **BG-4** A copy never replaces a backup that is there.
+- **BG-5** An older copy may lack files that were patched later. Those are listed as lost, as in `lost-backup-guard`, and the app says how many.
+- **BG-6** Names in the copy are checked before anything is written: no file lands outside the backup folder.
+- **BG-7** The copy has no name of a person or PC. The path of the game is left out.
+- **BG-8** The app says once that the copy is only good for this install and only while it is patched.
+
+**Accepted when**
+- *Given* a patched game and an empty backup folder, *when* the copy is used, *then* Restore returns every original.
+- *Given* the copy of another install, *then* it is refused and nothing changes.
+- *Given* a copy with a name such as `..\x`, *then* it is refused.
+
+**Relation.** It is another answer to the open question in `patched-elsewhere`, whether the backup should be in the game folder. Most players should simply restore first, so build it only if they report being stuck.
+
+### `try-first`: see what Apply would do
+
+**As** a careful player, **I want** to see what Apply will change, **so that** I can decide before my game is touched.
+
+**Rules**
+- **TF-1** "Try" runs the chosen patches on the originals in memory. It writes nothing to the game or to the backup.
+- **TF-2** The result has one line per patch: how many files it would change, or that it finds nothing.
+- **TF-3** Below it: how many files in all, how many go back to their originals, and how much room the originals need at most.
+- **TF-4** It uses the same code as Apply for finding and changing files, so that the two cannot differ.
+- **TF-5** What would stop an Apply, such as damaged originals, is shown the same way here.
+- **TF-6** It can be stopped at any time, and the window stays usable.
+
+**Accepted when**
+- *Given* any choice of patches on a generated install, *then* the numbers are those of the Apply that follows, and the files are unchanged in between.
+
+**Relation.** `apply-preflight` checks if a run can work, this says what it will do. `game-check` needs the same code, so build that first. Nobody has asked for this one yet.
+
+### `lists-that-fit`: only folders that this game has
+
+**As** a player who looks through the kept folders, **I want** to see only what is in my game, **so that** the list is short enough to read.
+
+**Rules**
+- **LF-1** Built-in folders that match no file of the patch in this game are not in the list. A line below says "51 are not in this game", and shows them on a click.
+- **LF-2** Folders that the player added are always shown, with the mark of `gone-choices` if they match nothing.
+- **LF-3** The number in the header counts what is shown.
+- **LF-4** Nothing is removed from the settings or from the built-in lists: a folder that comes back with a league works again.
+- **LF-5** Without a game file, or until it is read, the whole list is shown as today.
+
+**Accepted when**
+- *Given* a generated install with two of the built-in folders, *then* two are shown and the others are behind the line, and Apply gives the same bytes as before.
+
+**Relation.** `folder-search` reads the same paths and shows numbers per folder. Build this with it.
 
 ---
 

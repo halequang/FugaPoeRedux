@@ -1197,6 +1197,81 @@
       "spec": "docs/product/requirements.md",
       "verify": "First compare the matches with the hashes in a real backup list. Then tests for RO-1 to RO-7, with crash tests.",
       "evidence": null
+    },
+    {
+      "id": "game-check",
+      "area": "harness",
+      "name": "Test the patches on a real game before a release",
+      "files": [
+        "PoeRedux.Core/Services/GameIndex.cs",
+        "clean-state-checklist.md"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "Analysis of a real PoE 2 install, 2026-12-23",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for GK-1 to GK-7 on generated installs. Then a run on a real file of each game, with a comparison of the files before and after.",
+      "evidence": null
+    },
+    {
+      "id": "backup-check",
+      "area": "core",
+      "name": "Know that the backup is whole",
+      "files": [
+        "PoeRedux.Core/Services/BackupManager.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "Gap analysis 2026-12-23, read in the code",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for BC-1 to BC-7 with a missing, a damaged and a locked archive. Then on a copy of a real backup.",
+      "evidence": null
+    },
+    {
+      "id": "backup-to-go",
+      "area": "core",
+      "name": "Take the backup along",
+      "files": [
+        "PoeRedux.Core/Services/BackupManager.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "Gap analysis 2026-12-23, read in the code",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for BG-1 to BG-7. Then with two Windows accounts on a copy of a game.",
+      "evidence": null
+    },
+    {
+      "id": "try-first",
+      "area": "core",
+      "name": "See what Apply would do",
+      "files": [
+        "PoeRedux.Core/Services/PatchRunner.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "Gap analysis 2026-12-23, read in the code",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for TF-1 to TF-6 that compare the numbers with those of the Apply that follows.",
+      "evidence": null
+    },
+    {
+      "id": "lists-that-fit",
+      "area": "ui",
+      "name": "Only folders that this game has",
+      "files": [
+        "PoeRedux.Shell/ViewModels/SettingsViewModels.cs",
+        "PoeRedux.Shell/Views/FoldersView.axaml"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "Analysis of a real PoE 2 install, 2026-12-23",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for LF-1 to LF-5. Then look at the list with a real file of each game.",
+      "evidence": null
     }
   ]
 }
