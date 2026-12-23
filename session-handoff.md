@@ -29,10 +29,11 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `right-advice`: the status bar gives the next step that fits an error (`ErrorAdvice`, `MainWindowViewModel.ErrorNotice`). `apply-preflight` should use the same texts. Merged into `main`.
 - App code, `delirium-own-switch`: only the Delirium patch changes its fog files (`Delirium.Files`, in `Excluded` of Effects and Particles). Merged into `main`.
 - App code, `security-block`: errors 225 and 226, and access denied without a visible reason, name a security program as the cause or the possible cause (`ErrorAdvice`, `OodleCheck`). The `--render` id `@blocked` draws it. Merged into `main`.
-- App code, `gone-choices`: Apply says when a kept folder or a colored line that was in the game is gone (`ChoiceMemory`, `IGameChoices`, `PatchPlan.Look`), and the panels show them first. The `--render` id `@gone` draws it. On branch `feature/gone-choices`.
+- App code, `gone-choices`: Apply says when a kept folder or a colored line that was in the game is gone (`ChoiceMemory`, `IGameChoices`, `PatchPlan.Look`), and the panels show them first. The `--render` id `@gone` draws it. Merged into `main`.
 - Everything before that is committed and pushed on branch `feature/backup-per-install`.
 - App code, `undo-reset`: after Reset the button says "Undo reset" until another change (`SettingsViewModel.ResetText`, `CanReset`). Reset is off at the defaults.
 - App code, `save-choices`: choices are saved 1.5 s after the last change (`MainWindowViewModel.SaveSoon`), `AppSettings.Save` writes only a change, and an unreadable settings file is kept until the player changes something (`AppSettings.WasUnreadable`).
+- App code, `one-window`: a second start shows the open window and ends (`OneWindow`, `MainWindow.BringToFront`). The Debug option `--data <folder>` opens the app without the user's own settings (`Debugging/DataFolder.cs`). Merged into `main`.
 - Release, `trusted-download`: the release lists the SHA-256 of its exe, and the README says how to check it.
 - App code, `apply-preflight`: before Apply and Restore, `Preflight` checks that the game file is free and the folder can be written (`BeforeOpening`), then in `PatchRunner.Run` that the bundles exist and there is room. Its errors keep Windows' error for the log.
 - Harness, `play-check`: `docs/harness/play-check.md` is the list for one session in the game, in seven rounds. `scripts/check.cs` fails for a patch that is not in it.
@@ -48,6 +49,7 @@ Nothing.
 ## Not checked
 
 - `gone-choices` with a real update: apply, let the game update, apply again. Also whether Apply takes noticeably longer: it now looks into the kept folders and at the keys of all stat descriptions.
+- `one-window` with the release exe: start it twice, also during an Apply on a copy of a game. The run must go on.
 - `delirium-own-switch` in a game: with only Effects on, enter a Delirium mirror. The fog must be there. With Delirium on too, it must be gone.
 - `security-block` with a real security program. The tests deny access with file permissions.
 - `keep-together` in a game: keep a boss folder in Effects with the box on, then look at the boss. The count of particles in the built-in folders is done for PoE 2 and open for PoE 1.

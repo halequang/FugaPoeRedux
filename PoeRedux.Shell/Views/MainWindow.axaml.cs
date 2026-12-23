@@ -29,9 +29,23 @@ public partial class MainWindow : Window, IWindowServices
         Activated += (_, _) => ViewModel?.LookAgain();
         PropertyChanged += (_, e) =>
         {
-            if (e.Property == WindowStateProperty)
-                ShowWindowState();
+            if (e.Property != WindowStateProperty)
+                return;
+            if (WindowState == WindowState.Minimized)
+                _beforeMinimized = e.GetOldValue<WindowState>();
+            ShowWindowState();
         };
+    }
+
+    private WindowState _beforeMinimized;
+
+    /// <summary>Shows the window again as it was, in front of the others. The user started PoeRedux a second time.</summary>
+    public void BringToFront()
+    {
+        if (WindowState == WindowState.Minimized)
+            WindowState = _beforeMinimized;
+        // An open question blocks the window, so that comes to the front with it.
+        (OwnedWindows.LastOrDefault(w => w.IsVisible) ?? this).Activate();
     }
 
     // The size the window opened with, and the one it had before it was maximized.
