@@ -2482,6 +2482,13 @@ Seven features that turn the [design](../design/ui-ux-design.md) of 2026-12-23 i
 
 **Check first.** How much the fonts add to the exe of 23 MB. Without a clear gain, Segoe UI stays.
 
+**Built on 2026-12-24.** How it differs from the plan:
+- No font was added: Segoe UI and Consolas have the Vietnamese letters, and the exe stays at 23.6 MB.
+- The credit and the license are in "About PoeRedux…" in the menu. The mark's tooltip has the credit too.
+- In a window narrower than 1100 with a button for an update, only the mark shows, without the name. Otherwise the path of the game file would be cut to a few letters (HD-2).
+- The button that says yes in a question is orange. Red is only for what went wrong.
+- The icon of the exe is still the one of the original project.
+
 ### `max-fps`: hide more, knowing what it costs
 
 **As** a player with a slow PC, **I want** one click for the most frames, **so that** I do not choose among effects I do not know.

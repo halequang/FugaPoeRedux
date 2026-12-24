@@ -25,6 +25,12 @@ public interface IWindowServices
     /// <summary>Shows the text of a report, to read and to copy.</summary>
     /// <param name="issuePage">The page for a new issue.</param>
     Task ShowReportAsync(string report, string issuePage) => Task.CompletedTask;
+
+    /// <summary>Shows who made this version, what it is based on, and the license (GS-4).</summary>
+    Task ShowAboutAsync() => Task.CompletedTask;
+
+    /// <summary>Shows what ran, with the log of each run.</summary>
+    Task ShowLogsAsync(LogsViewModel logs) => Task.CompletedTask;
 }
 
 /// <summary>The kinds of buttons that the status bar can offer beside Restore original.</summary>
@@ -127,7 +133,7 @@ public partial class MainWindowViewModel : ObservableObject
     public Task CrashCheck { get; }
 
     // Once, and after the checks of the game: what they found goes first, and then the crash is told at the next start (TL-5).
-    private async Task ShowCrashAsync()
+    internal async Task ShowCrashAsync()
     {
         if (RunLog.UnreadCrash() is not { } text)
             return;
@@ -186,7 +192,7 @@ public partial class MainWindowViewModel : ObservableObject
     public partial PatchItemViewModel? Current { get; set; }
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand), nameof(BrowseCommand), nameof(RemoveFilesCommand), nameof(ReportCommand), nameof(UpdateCommand), nameof(CheckVersionCommand), nameof(CopyChoicesCommand), nameof(UndoCopyCommand), nameof(RepairCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand), nameof(BrowseCommand), nameof(RemoveFilesCommand), nameof(ReportCommand), nameof(UpdateCommand), nameof(CheckVersionCommand), nameof(ShowLogsCommand), nameof(CopyChoicesCommand), nameof(UndoCopyCommand), nameof(RepairCommand))]
     [NotifyPropertyChangedFor(nameof(IsIdle), nameof(CanChoose), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(HasDetails), nameof(CanReport), nameof(AsksAboutReplaced), nameof(OffersReleases), nameof(OffersUpdate), nameof(OffersCopyUndo), nameof(OffersRepair))]
     public partial bool IsBusy { get; set; }
 
@@ -316,9 +322,10 @@ public partial class MainWindowViewModel : ObservableObject
     public bool CanReport => StatusKind == "error" || (!IsBusy && Notice is not null && Notice == _crashNotice);
 
     /// <summary>What the player can add to an issue, in English for those who read it (LG-6). Nothing is sent (RP-4).</summary>
-    public string MakeReport() => new ProblemReport(Game, GamePath.Trim(), [.. Items.Where(i => i.IsSelected).Select(i => i.Patch)],
+    /// <param name="log">The name of the log to add in place of the newest, or null (LW-5).</param>
+    public string MakeReport(string? log = null) => new ProblemReport(Game, GamePath.Trim(), [.. Items.Where(i => i.IsSelected).Select(i => i.Patch)],
         PatchedFiles, LostFiles, OodleProblem is { } problem ? $"{Everything.English}{Environment.NewLine}{problem.Error}" : Everything.English,
-        ErrorText, _error is null ? null : ErrorAnswer(_error).English).ToString();
+        ErrorText, _error is null ? null : ErrorAnswer(_error).English, log).ToString();
 
     [RelayCommand(CanExecute = nameof(IsIdle))]
     private Task Report() => Window?.ShowReportAsync(MakeReport(), IssuePage) ?? Task.CompletedTask;
@@ -478,6 +485,9 @@ public partial class MainWindowViewModel : ObservableObject
     /// <summary>The tooltip of Copy report: what it does, or while it is off, why (MN-2).</summary>
     public string ReportTip => IsBusy ? BusyText : T("Shows a text for a bug report first");
 
+    /// <summary>The tooltip of Logs: what it does, or while it is off, why (MN-2).</summary>
+    public string LogsTip => IsBusy ? BusyText : T("Shows what PoeRedux did and how it ended");
+
     /// <summary>The tooltip of Remove PoeRedux's files: what it does, or while it is off, why (MN-2).</summary>
     public string RemoveTip => MenuTip(T("Restores the originals and deletes PoeRedux's files. It asks first."), needsBackup: false);
 
@@ -489,7 +499,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     // They depend on most of the window's state.
     private static readonly string[] FollowEveryChange =
-        [nameof(ApplyTip), nameof(RestoreTip), nameof(DeleteTip), nameof(CheckTip), nameof(ReportTip), nameof(RemoveTip), nameof(VersionTip), nameof(Offer),
+        [nameof(ApplyTip), nameof(RestoreTip), nameof(DeleteTip), nameof(CheckTip), nameof(ReportTip), nameof(RemoveTip), nameof(VersionTip), nameof(LogsTip), nameof(OffersCrashLog), nameof(Offer),
             nameof(OffersSearch), nameof(OffersHelp), nameof(SpokenStatus),
             nameof(ShowsSetup), nameof(ShowsSetupProblem), nameof(ShowsGameStep), nameof(ShowsFileStep), nameof(ShowsGameSwitch), nameof(OffersLookAround),
             nameof(FileStepText), nameof(SetupFoundText), nameof(SetupProblem), nameof(SetupSwitchText), nameof(LauncherText), nameof(PathText), nameof(PathTip)];
@@ -1443,7 +1453,10 @@ public partial class MainWindowViewModel : ObservableObject
         {
             await _replacedCheck; // it may save the backup list
             if (_backup is not { } backup)
+            {
+                log.End(RunEnd.Stopped);
                 return;
+            }
             var before = LastBackupCheck.Of(backup, path, DateTime.UtcNow);
             var check = await Task.Run(() => BackupCheck.Run(backup, progress, stop.Token));
             good = check.Good == check.Total ? before : null;
@@ -1452,15 +1465,18 @@ public partial class MainWindowViewModel : ObservableObject
             LogFirst(log, "damaged", check.Damaged);
             LogFirst(log, "cannot be checked", check.Unknown);
             notice = CheckedNotice(check);
+            log.End(EndOf(notice));
         }
         catch (OperationCanceledException)
         {
             log.Line("stopped");
+            log.End(RunEnd.Stopped);
             notice = new Notice(NoticeKind.Success, T("The check was stopped. Nothing was changed."));
         }
         catch (Exception e)
         {
             log.Line($"error: 0x{e.HResult:X8} {e}");
+            log.End(RunEnd.Failed);
             // Only a file that is in use is sure to be fine later (BC-7).
             notice = new Notice(NoticeKind.Error, e is IOException && (e.HResult & 0xFFFF) is 32 or 33
                 ? T("Another program is using the backup. Close it and check again.")
@@ -1601,8 +1617,23 @@ public partial class MainWindowViewModel : ObservableObject
     /// <summary>The answers to common questions (PQ-1).</summary>
     public const string QuestionsPage = $"https://github.com/{GitHubUpdateChecker.Owner}/{GitHubUpdateChecker.Repository}#questions";
 
+    /// <summary>Whether the notice about a crash shows, with its link to that log (LW-6).</summary>
+    public bool OffersCrashLog => !IsBusy && Notice is not null && Notice == _crashNotice;
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private Task ShowLogs() => ShowLogsAsync(null);
+
+    [RelayCommand]
+    private Task ShowCrashLog() => ShowLogsAsync("crash");
+
+    private Task ShowLogsAsync(string? action) => Window?.ShowLogsAsync(new LogsViewModel(RunLog.Recent(),
+        [.. Enum.GetValues<PoeGame>().Select(g => _settings.For(g).Path)], MakeReport, action)) ?? Task.CompletedTask;
+
     [RelayCommand]
     private void OpenQuestions() => Window?.Open(QuestionsPage);
+
+    [RelayCommand]
+    private Task AboutAsync() => Window?.ShowAboutAsync() ?? Task.CompletedTask;
 
     /// <summary>Shows the button for a new version.</summary>
     public void OfferUpdate(GitHubUpdateChecker.UpdateInfo update)
@@ -1649,12 +1680,14 @@ public partial class MainWindowViewModel : ObservableObject
             window.SaveState();
             _updater.ReplaceAndStart();
             log.Line("started the new version");
+            log.End(RunEnd.Done);
             IsBusy = false;
             window.Close();
         }
         catch (Exception e)
         {
             log.Line("error: " + e);
+            log.End(RunEnd.Failed);
             var reason = e switch
             {
                 InvalidDataException => T("The download was damaged"),
@@ -1718,6 +1751,7 @@ public partial class MainWindowViewModel : ObservableObject
         catch (OperationCanceledException) when (Stopping.IsCancellationRequested)
         {
             log.Line("stopped");
+            log.End(RunEnd.Stopped);
             Notice = new Notice(NoticeKind.Success, StoppedText);
         }
         catch (SaidException e)
@@ -1743,6 +1777,7 @@ public partial class MainWindowViewModel : ObservableObject
         }
         finally
         {
+            log.End(EndOf(Notice));
             if (keepFound)
             {
                 // Try changed nothing, so the result of the last Apply is still the one to come back to, and its parts hold.
@@ -1767,6 +1802,13 @@ public partial class MainWindowViewModel : ObservableObject
             EndRun();
         }
     }
+
+    private static RunEnd EndOf(Notice? notice) => notice?.Kind switch
+    {
+        NoticeKind.Success => RunEnd.Done,
+        NoticeKind.Warning => RunEnd.Warnings,
+        _ => RunEnd.Failed,
+    };
 
     // A run can also stop with an error while it writes.
     private void ShowUnfinished()

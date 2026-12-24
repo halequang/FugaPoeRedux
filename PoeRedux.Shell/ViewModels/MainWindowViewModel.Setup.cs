@@ -17,6 +17,14 @@ public sealed partial class SetupInstall(FoundInstall install, Action<FoundInsta
     [ObservableProperty]
     public partial bool IsChosen { get; set; }
 
+    /// <summary>PoeRedux has a backup of it with patched files. False also means that nothing is known (SW-7).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Mark))]
+    public partial bool IsPatched { get; set; }
+
+    /// <summary>What a screen reader adds to the path (SW-6).</summary>
+    public string? Mark => IsPatched ? T("Patched with PoeRedux") : null;
+
     partial void OnIsChosenChanged(bool value)
     {
         if (value)
@@ -58,6 +66,9 @@ public partial class MainWindowViewModel
     /// <summary>Whether the launchers are still being read.</summary>
     [ObservableProperty]
     public partial bool SetupLooks { get; set; }
+
+    /// <summary>The running or last look for which of <see cref="SetupInstalls"/> are patched.</summary>
+    public Task SetupMarks { get; private set; } = Task.CompletedTask;
 
     /// <summary>The running or last look at the file in step 2.</summary>
     public Task SetupCheck { get; private set; } = Task.CompletedTask;
@@ -146,9 +157,25 @@ public partial class MainWindowViewModel
     private void ListInSetup(List<FoundInstall> installs)
     {
         SetupInstalls = [.. installs.Select(i => new SetupInstall(i, chosen => SetupPath = chosen.Path) { IsChosen = i.Path == SetupPath.Trim() })];
+        SetupMarks = MarkPatchedAsync(SetupInstalls, Game);
         // Several: none is chosen for the player. A path that is there already is the player's.
         if (installs.Count == 1 && SetupPath.Trim().Length == 0)
             SetupPath = installs[0].Path;
+    }
+
+    // After the list is shown, so that it does not wait for the drive of the backups (SW-8).
+    private static async Task MarkPatchedAsync(IReadOnlyList<SetupInstall> installs, PoeGame game)
+    {
+        try
+        {
+            var patched = await Task.Run(() => BackupStore.PatchedAmong(game, installs.Select(i => i.Install.Path)));
+            foreach (var install in installs)
+                install.IsPatched = patched.Contains(install.Install.Path);
+        }
+        catch (Exception)
+        {
+            // The mark is only a help: without it the list works as before.
+        }
     }
 
     partial void OnSetupPathChanged(string value)

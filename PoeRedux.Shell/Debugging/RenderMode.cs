@@ -156,6 +156,36 @@ internal static class RenderMode
                             report.Close();
                             vm.Notice = null;
                             continue;
+                        case "@logs":
+                            // The notice about a crash with its link, then the window with each kind of result, and without any log.
+                            Directory.CreateDirectory(RunLog.LogDirectory);
+                            foreach (var old in Directory.GetFiles(RunLog.LogDirectory, "*.log"))
+                                File.Delete(old);
+                            string[] Lines(string action, string? end) =>
+                            [
+                                $"14:05:01.000 PoE Redux v1.2.5, Microsoft Windows NT 10.0.26100.0, {action}, PoE1", "14:05:01.001 The last line says how this ended.",
+                                @"14:05:01.002 file: C:\Users\Ann\Games\Path of Exile\Content.ggpk", "14:05:01.003 patches: camera, minimap, color-mods",
+                                "14:05:01.100 stage: opening the game file", "14:05:03.000 stage: checking 21504 files", .. end is null ? [] : new[] { "14:05:09.000 ended: " + end },
+                            ];
+                            foreach (var (when, what, end) in new[] { ("2026-12-24_14-05-01", "apply PoE1", "Done"), ("2026-12-24_13-40-12", "restore PoE2", "Warnings"),
+                                ("2026-12-23_22-10-45", "try PoE1", "Stopped"), ("2026-12-23_21-00-00", "apply PoE1", "Failed"), ("2026-12-22_09-15-30", "apply PoE2", null),
+                                ("2026-12-21_08-00-00", "check PoE1", "Done"), ("2026-12-20_08-00-00", "update 1.2.5", "Done"), ("2026-12-19_08-00-00", "remove all", "Done") })
+                                File.WriteAllLines(Path.Combine(RunLog.LogDirectory, $"{when} {what}.log"), Lines(what.Split(' ')[0], end));
+                            File.WriteAllLines(Path.Combine(RunLog.LogDirectory, "2026-12-18_08-00-00 restore PoE1.log"), Lines("restore", null).Where((_, i) => i != 1));
+                            RunLog.Crash(new InvalidOperationException("Made up for the picture."));
+                            await vm.ShowCrashAsync();
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-logs-offer-{width}x{height}.png"));
+                            foreach (var (name, runs, action) in new[] { ("logs", RunLog.Recent(), (string?)null), ("logs-crash", RunLog.Recent(), "crash"), ("logs-none", [], null) })
+                            {
+                                var logs = new LogsDialog(new LogsViewModel(runs, [], vm.MakeReport, action), _ => { });
+                                logs.Show(window);
+                                await Task.Delay(500);
+                                Save(logs, Path.Combine(outDir, $"{game}-{name}-{width}x{height}.png"));
+                                logs.Close();
+                            }
+                            vm.Notice = null;
+                            continue;
                         case "@runtime":
                             vm.OodleProblem = new OodleProblem(T("The Visual C++ runtime that PoeRedux needs is missing."), true, new DllNotFoundException());
                             break;
@@ -543,7 +573,7 @@ internal static class RenderMode
                             {
                                 ("game", () => { }),
                                 ("none", () => vm.ChooseGameCommand.Execute(vm.Game)),
-                                ("several", () => vm.SetupInstalls = [.. installs.Select(i => new SetupInstall(i, _ => { }))]),
+                                ("several", () => vm.SetupInstalls = [.. installs.Select(i => new SetupInstall(i, _ => { }) { IsPatched = i.Launcher == "Steam" })]),
                                 ("missing", () => vm.SetupPath = installs[0].Path),
                                 ("othergame", () => { vm.SetupPath = gameFile; vm.SetupFileGame = vm.Game == PoeGame.PoE1 ? PoeGame.PoE2 : PoeGame.PoE1; }),
                                 ("one", () => { vm.SetupInstalls = [new SetupInstall(new FoundInstall(vm.Game, "Steam", gameFile), _ => { }) { IsChosen = true }]; vm.SetupFileGame = null; }),
@@ -609,6 +639,19 @@ internal static class RenderMode
                             await Task.Delay(700);
                             Save(dialog, Path.Combine(outDir, $"{game}-confirm.png"));
                             dialog.Close();
+                            continue;
+                        case "@about":
+                            var languageBefore = Phrase.Language;
+                            foreach (var language in Enum.GetValues<Services.Language>())
+                            {
+                                Phrase.Language = language;
+                                var about = new AboutDialog();
+                                about.Show(window);
+                                await Task.Delay(700);
+                                Save(about, Path.Combine(outDir, $"{game}-about-{language}.png"));
+                                about.Close();
+                            }
+                            Phrase.Language = languageBefore;
                             continue;
                         case "@copy":
                             // The menu, the question before a copy to the other game, and the status bar and menu after it.

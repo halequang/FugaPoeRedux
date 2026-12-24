@@ -1580,14 +1580,17 @@
       "name": "The look of FunGaming VN",
       "files": [
         "PoeRedux.Shell/App.axaml",
-        "PoeRedux.Shell/Views/MainWindow.axaml"
+        "PoeRedux.Shell/Styles/Theme.axaml",
+        "PoeRedux.Shell/Views/MainWindow.axaml",
+        "PoeRedux.Shell/Views/AboutDialog.axaml",
+        "PoeRedux.Tests/GoldStyleTests.cs"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "next",
       "source": "docs/design/ui-ux-design.md",
       "spec": "docs/product/requirements.md",
       "verify": "A test for the contrast in GS-2. All states drawn in both languages and both sizes, then seen by the owner on Windows.",
-      "evidence": null
+      "evidence": "2026-12-24, macOS: 1307 tests, none failed (39 skipped), and scripts/check.cs passed. GoldStyleTests cover GS-1, GS-2, GS-4 and GS-5: the contrast of each pair, over the whole gold button, and every visible text of the window, the setup and the dialogs. GS-3: no font was added, Segoe UI and Consolas stay. The release exe builds without warnings and has 23.6 MB. --render drew the states in both languages at 1100 by 720 and 1000 by 540; most were looked at. Open: the owner has to look at it on Windows."
     },
     {
       "id": "max-fps",
@@ -1631,12 +1634,12 @@
         "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
         "PoeRedux.Shell/Views/MainWindow.axaml"
       ],
-      "status": "planned",
+      "status": "passing",
       "priority": "later",
       "source": "docs/design/ui-ux-design.md, and #28, #59 and #68",
       "spec": "docs/product/logs-and-crashes.md",
       "verify": "Tests for LW-1 to LW-7: a run that was cut off, a log of an older version, and a user name in a log.",
-      "evidence": null
+      "evidence": "2026-12-24, macOS: ./init.sh --all passes. RecentLogsTests has LW-1 to LW-6: how each run ends, a run cut off by a crash, a log of an older version, and a user name in a log. The window was looked at in English and Vietnamese (LW-7), with every result and without logs."
     },
     {
       "id": "game-log",
@@ -1714,7 +1717,7 @@
       "source": "docs/product/window-additions.md",
       "spec": "docs/product/window-additions.md",
       "verify": "On Windows with the release exe: TK-1 to TK-4 with a minimized window, on a copy of a game.",
-      "evidence": "Partial. 2026-12-24, macOS: all tests and scripts/check.cs passed. SeeProgressTests cover TK-1 to TK-3 with a button that writes down what it is told, and the real window tells its own. The release exe was built without a trimming warning and still has the code for the taskbar. Not seen on a real taskbar, and the test that asks the taskbar of Windows has not run yet."
+      "evidence": "Partial. 2026-12-24, macOS: all tests and scripts/check.cs passed. SeeProgressTests cover TK-1 to TK-3 with a button that writes down what it is told, and the real window tells its own. The release exe was built without a trimming warning and still has the code for the taskbar. check.yml on Windows passed too, with the test that asks the taskbar of Windows for an answer. Not seen on a real taskbar."
     },
     {
       "id": "paste-uniques",
@@ -1751,15 +1754,16 @@
       "area": "ui",
       "name": "Say which install is patched already",
       "files": [
-        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
-        "PoeRedux.Core/Services/BackupManager.cs"
+        "PoeRedux.Core/Services/BackupManager.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.Setup.cs",
+        "PoeRedux.Shell/Views/SetupView.axaml"
       ],
-      "status": "planned",
+      "status": "passing",
       "priority": "later",
       "source": "docs/product/window-additions.md",
       "spec": "docs/product/window-additions.md",
       "verify": "Tests for SW-6 to SW-8 with two installs of one game.",
-      "evidence": null
+      "evidence": "2026-12-24, macOS: 1301 tests, none failed (39 skipped), and scripts/check.cs passed. FirstSetupTests cover SW-6 to SW-8 with two installs of one game: before an Apply, after it, after a Restore and after the next Apply; a backup without a patched file; a game file that cannot be read; a damaged backup beside a good one. --render @setup was looked at in both languages at 1000 by 540, with made-up installs. Not tried on a real install. In the run before, FindGameTests.A_found_file_of_the_other_game_is_offered_for_that_game failed once: a race of two notices without a UI thread, older than this feature and still there."
     },
     {
       "id": "check-now",

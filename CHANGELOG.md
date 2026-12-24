@@ -4,6 +4,7 @@ One section per version, newest first. The release takes the text of its version
 
 ## Unreleased
 
+- **New look**: PoeRedux now has the colors and the mark of FunGaming VN. "About PoeRedux…" in the menu names the original by Gineticus and shows its license. The program, your settings and your backups keep their names and places.
 - **Updates**: PoeRedux can install a new version by itself. It asks first. New versions now come from runninghorseq/FugaPoeRedux. **Check for a new version** in the menu "…" looks for one without a restart.
 - **Find the game**: Without a game file, PoeRedux looks for the installs of Steam, Epic and the standalone client.
 - **Setup**: At the first start PoeRedux asks for the game and then for its file, and shows the installs it found. "Look around first" skips it, and **Change** at the top chooses another file later.
@@ -32,6 +33,7 @@ One section per version, newest first. The release takes the text of its version
 - **One icon for all uniques**: "Icon for all" in Unique Items sets the icon of every unique without one of its own. "Use for all" makes them all the same, and can be undone.
 - **Paste a list of uniques**: "Paste list" in Unique Items turns on every unique named in the clipboard, and says which names it did not find. Undo takes it back. "Copy list" copies yours for others.
 - **When the backup was last good**: "Check the backup" in the menu "…" shows the day of the last check that found every original good. The date goes away when an Apply adds originals, or when a check finds a problem or is stopped.
+- **Which install is patched**: when you choose the game file, an install that is patched already says "Patched with PoeRedux".
 - **Moved by an update**: Apply says when a folder you kept, or a mod line you colored, is no longer in the game. The panel shows them first, with a button to remove them.
 - **One window**: Starting PoeRedux again brings the open window to the front, so two copies no longer overwrite each other's choices.
 - **Quieter status bar**: Beside Restore original there is only the button that helps now, such as "Switch to PoE 2" or "Problem in the game?". Check the backup, Delete the backup and Copy report are in the menu "…", and say why when they are off.
@@ -76,6 +78,7 @@ One section per version, newest first. The release takes the text of its version
 - **Bosses that return**: With Corpses or Black Screen on, a boss that came back to life could stay invisible, such as Kulemak in PoE 2 (#74). Apply again to get the fix.
 - **Power cuts**: If the PC goes off during an Apply or Restore, the game keeps its old files or gets all the new ones. With `Content.ggpk`, PoeRedux may ask you to click **Repair the game** first.
 - **Outdated patches**: When a patch finds nothing in the game, PoeRedux says if a newer version is out, with a link, or that there is none yet.
+- **Logs**: "Logs" in the menu "…" lists what ran and how it ended, shows each log, and makes a report from the one you choose. After a crash of the app, "Show the log" opens it.
 
 ## 1.2.4
 

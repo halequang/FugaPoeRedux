@@ -8,7 +8,7 @@ using Xunit;
 namespace PoeRedux.Tests;
 
 /// <summary>Progress on the taskbar. The TK rules are in docs/product/window-additions.md.</summary>
-[Collection(nameof(WindowTests))]
+[Collection(SpokenTests.Window)]
 public sealed class SeeProgressTests(SpokenTests.Session session)
 {
     /// <summary>Writes down what the button is told.</summary>

@@ -31,15 +31,19 @@ public partial class MainWindow : Window, IWindowServices
                     FitStatus();
                 if (e.PropertyName == "") // the language
                     ShowWindowState();
+                if (e.PropertyName is nameof(MainWindowViewModel.UpdateText) or nameof(MainWindowViewModel.ShowsSetup) or "")
+                    FitBrand();
                 if (e.PropertyName == nameof(MainWindowViewModel.IsBusy) && vm.IsBusy)
                     DetailsButton.Flyout?.Hide();
             };
             Taskbar = new TaskbarProgress(vm, new WindowsTaskbarButton(() => TryGetPlatformHandle()?.Handle ?? 0),
                 () => (IsActive && WindowState != WindowState.Minimized) || OwnedWindows.Any(w => w.IsActive));
             FitToScreen(vm.WindowSize);
+            FitBrand();
         };
         AddHandler(KeyDownEvent, OnAreaKey, RoutingStrategies.Tunnel);
         StatusArea.SizeChanged += (_, _) => FitStatus();
+        SizeChanged += (_, _) => FitBrand();
         Closing += OnClosing;
         Opened += (_, _) => MatchTitleBar();
         Activated += (_, _) =>
@@ -70,6 +74,12 @@ public partial class MainWindow : Window, IWindowServices
             e.Handled = true;
         }
     }
+
+    /// <summary>From this width on, the name, the path and the button for an update fit side by side.</summary>
+    private const double RoomForAll = 1100;
+
+    // In a narrow window with an update, the name beside the mark would leave no room for the path of the game file.
+    private void FitBrand() => BrandName.IsVisible = Bounds.Width >= RoomForAll || ViewModel is not { UpdateText: not null, ShowsSetup: false };
 
     // Measures the whole text against the room without the Details button, so that the button cannot change the answer.
     private void FitStatus()
@@ -172,11 +182,14 @@ public partial class MainWindow : Window, IWindowServices
     {
         if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000) || TryGetPlatformHandle()?.Handle is not { } hwnd)
             return;
-        var caption = 0x001C1918; // COLORREF of #18191C
-        var text = 0x00F2EEEC;
+        var caption = ColorRef("StageColor");
+        var text = ColorRef("TextColor");
         DwmSetWindowAttribute(hwnd, 35, ref caption, sizeof(int)); // DWMWA_CAPTION_COLOR
         DwmSetWindowAttribute(hwnd, 36, ref text, sizeof(int)); // DWMWA_TEXT_COLOR
     }
+
+    // Windows wants 0x00BBGGRR.
+    private int ColorRef(string key) => this.FindResource(key) is Color c ? c.B << 16 | c.G << 8 | c.R : 0;
 
     // The window draws its own title bar (WindowDecorations="BorderOnly"): Avalonia's drawn title printed over the
     // window's name and its full screen button over Browse.
@@ -318,6 +331,11 @@ public partial class MainWindow : Window, IWindowServices
         dialog.Activated += (_, _) => Taskbar?.Seen();
         return dialog;
     }
+
+    public Task ShowAboutAsync() => new AboutDialog().ShowDialog(this);
+
+    public Task ShowLogsAsync(LogsViewModel logs) =>
+        new LogsDialog(logs, Open).ShowDialog(this);
 
     public void Open(string pathOrUrl)
     {

@@ -1,15 +1,35 @@
 using PoeRedux.Models;
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.Services;
+
+/// <summary>How a run ended, as its log says.</summary>
+public enum RunEnd
+{
+    Done,
+    Warnings,
+    Failed,
+    /// <summary>The player stopped it.</summary>
+    Stopped,
+    /// <summary>The log ends in the middle: the app or the PC went off.</summary>
+    NotFinished,
+}
+
+/// <summary>One log in the list of what ran. The LW rules are in docs/product/logs-and-crashes.md.</summary>
+/// <param name="Name">The name of the file.</param>
+/// <param name="Action">What ran, such as "apply", or "crash" for an error that closed the app.</param>
+/// <param name="About">The game, or for an update the version.</param>
+/// <param name="End">How it ended, or null when the log does not say, as one from an older version (LW-3).</param>
+public sealed record LoggedRun(string Name, DateTime When, string Action, string About, RunEnd? End);
 
 /// <summary>
 /// A plain-text record of one apply or restore, in %LOCALAPPDATA%\PoeRedux\Logs. Attach it to a bug report.
 /// The newest <see cref="Keep"/> logs of runs are kept, and as many others. The TL rules are in docs/product/requirements.md.
 /// </summary>
-public sealed class RunLog : IDisposable
+public sealed partial class RunLog : IDisposable
 {
     private const int Keep = 20;
 
@@ -49,7 +69,71 @@ public sealed class RunLog : IDisposable
         if (IsRun(name))
             _run = log;
         log.Line($"PoE Redux {GitHubUpdateChecker.GetCurrentVersion()}, {System.Environment.OSVersion.VersionString}, {action}, {game}");
+        if (Ending.Contains(action))
+            log.Line(Promise);
         return log;
+    }
+
+    // What the player starts. Each of these must call End: a log with the promise and without the end counts as cut off.
+    private static readonly string[] Ending = ["apply", "restore", "try", "repair", "check", "remove", "update"];
+    private const string Promise = "The last line says how this ended.";
+    private bool _ended;
+
+    [GeneratedRegex(@"^(\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d) (\S+) (.+)\.log$")]
+    private static partial Regex NameParts();
+
+    [GeneratedRegex(@"^\d\d:\d\d:\d\d\.\d{3} ended: (\w+)$")]
+    private static partial Regex EndLine();
+
+    /// <summary>Notes how the run ended (LW-3). Only the first call counts.</summary>
+    public void End(RunEnd end)
+    {
+        if (_ended)
+            return;
+        _ended = true;
+        Write($"ended: {end}", toDisk: true);
+    }
+
+    /// <summary>What ran, the newest first (LW-2). Logs that cannot be read are left out.</summary>
+    public static IReadOnlyList<LoggedRun> Recent()
+    {
+        var runs = new List<LoggedRun>();
+        try
+        {
+            // The names start with the time.
+            foreach (var name in Directory.GetFiles(LogDirectory, "*.log").Select(l => Path.GetFileName(l)).OrderDescending(StringComparer.Ordinal))
+            {
+                if (NameParts().Match(name) is not { Success: true, Groups: var parts } || !(parts[2].Value == "crash" || Ending.Contains(parts[2].Value))
+                    || !DateTime.TryParseExact(parts[1].Value, "yyyy-MM-dd_HH-mm-ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var when)
+                    || Read(name) is not { } lines)
+                    continue;
+                runs.Add(new LoggedRun(name, when, parts[2].Value, parts[3].Value, parts[2].Value == "crash" ? RunEnd.Failed : EndOf(lines)));
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        return runs;
+    }
+
+    private static RunEnd? EndOf(IReadOnlyList<string> lines)
+    {
+        if (!lines.Take(2).Any(l => l.EndsWith(" " + Promise, StringComparison.Ordinal)))
+            return null;
+        foreach (var line in lines.Reverse())
+            if (EndLine().Match(line) is { Success: true } said && Enum.TryParse<RunEnd>(said.Groups[1].Value, out var end))
+                return end;
+        return RunEnd.NotFinished;
+    }
+
+    /// <summary>The lines of the log with this name, or null when it cannot be read.</summary>
+    public static IReadOnlyList<string>? Read(string name)
+    {
+        try
+        {
+            using var file = new FileStream(Path.Combine(LogDirectory, name), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            using var reader = new StreamReader(file);
+            return reader.ReadToEnd().TrimEnd().Split(["\r\n", "\n"], StringSplitOptions.None);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
     }
 
     private static bool IsRun(string name) =>
@@ -72,9 +156,8 @@ public sealed class RunLog : IDisposable
                 crash = null;
             foreach (var name in new[] { run, crash }.OfType<string>())
             {
-                using var file = new FileStream(Path.Combine(LogDirectory, name), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-                using var reader = new StreamReader(file);
-                logs.Add((name, reader.ReadToEnd().TrimEnd().Split(["\r\n", "\n"], StringSplitOptions.None)));
+                if (Read(name) is { } lines)
+                    logs.Add((name, lines));
             }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }

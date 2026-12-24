@@ -16,21 +16,23 @@ using Xunit;
 
 namespace PoeRedux.Tests;
 
-/// <summary>The classes that open the real window. They share one Avalonia: the window does not open in a second one of the same process.</summary>
-[CollectionDefinition(nameof(WindowTests))]
-public sealed class WindowTests : ICollectionFixture<SpokenTests.Session>;
-
 /// <summary>What a screen reader is told, and moving with the keyboard, in the real window without a screen. The SP rules are in docs/product/requirements.md.</summary>
-[Collection(nameof(WindowTests))]
+[Collection(Window)]
 public sealed class SpokenTests(SpokenTests.Session session)
 {
+    /// <summary>The collection of all tests that open the real window. A second session in the same process overflows the stack.</summary>
+    public const string Window = "window";
+
+    [CollectionDefinition(Window)]
+    public sealed class WindowTests : ICollectionFixture<Session>;
+
     public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions());
 
-    /// <summary>One for all classes of <see cref="WindowTests"/>: it starts the whole of Avalonia.</summary>
+    /// <summary>One for all of these tests: it starts the whole of Avalonia.</summary>
     public sealed class Session : IAsyncDisposable
     {
         // The texts of the windows listen for the language until the memory is cleaned. A later test changes it on another
-        // thread, which they would not survive, so what this class added is taken away with it.
+        // thread, which they would not survive, so what these tests added is taken away with it.
         private static readonly FieldInfo Listeners = typeof(Phrase).GetField(nameof(Phrase.LanguageChanged), BindingFlags.Static | BindingFlags.NonPublic)!;
         private readonly object? _listenedBefore = Listeners.GetValue(null);
         private readonly HeadlessUnitTestSession _session = HeadlessUnitTestSession.StartNew(typeof(SpokenTests));
@@ -171,7 +173,7 @@ public sealed class SpokenTests(SpokenTests.Session session)
     [Fact]
     public Task Dialogs_and_the_search_have_names() => session.Run((window, vm) => // SP-5
     {
-        foreach (var dialog in (Window[])[new ConfirmDialog("Title", "Message", "Yes", "No"), new ReportDialog("Report", () => { })])
+        foreach (var dialog in (Window[])[new ConfirmDialog("Title", "Message", "Yes", "No"), new ReportDialog("Report", () => { }), new AboutDialog()])
         {
             dialog.Show();
             AssertNamed(dialog, dialog.GetType().Name);

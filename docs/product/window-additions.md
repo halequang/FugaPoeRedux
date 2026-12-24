@@ -85,6 +85,8 @@ A warning for dark mod colors is one more rule for `clear-colors`, below. Every 
 
 **Check first.** After a Restore a backup can still exist. The mark needs files that are patched, not just a backup.
 
+**Built** 2026-12-24. `BackupStore.PatchedAmong` reads the backup lists after the installs are shown. A backup without a patched file gives no mark, and one that cannot be read says nothing about its install. The mark also shows with "Change", which opens the same step.
+
 ### `check-now`: look for a new version now
 
 **As** a player whose game was just updated, **I want** to look for a new PoeRedux, **so that** I do not have to restart the app.

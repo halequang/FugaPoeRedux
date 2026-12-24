@@ -39,6 +39,8 @@
       <CopyToPublishDirectory>Always</CopyToPublishDirectory>
     </None>
     <AvaloniaResource Include="..\icon.ico" Link="Assets\icon.ico" />
+    <!-- Shown under "About": the license asks that its text comes with every copy. -->
+    <AvaloniaResource Include="..\LICENSE" Link="Assets\LICENSE.txt" />
   </ItemGroup>
 
   <ItemGroup>

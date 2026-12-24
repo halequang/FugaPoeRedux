@@ -27,6 +27,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `leave-clean`: `Removal` restores every install and deletes the app's files; `RemoveFilesAsync` asks, and `Program.Main` deletes the lock file last. A new kind of file in the app's folder must be added to `Removal.DeleteFiles`. The render id is `@remove`.
 - Patches, `corpse-boss-revive`: Corpses and Black Screen draw a monster again in `on_revive`, not only in the action Revive, which Kulemak never starts.
 - Core, `whole-index`: `SwapStream` swaps `_.index.bin` in one step, `HeldStream` and `UnfinishedRun` keep a journal for `Content.ggpk`. A finished run deletes unused `Folders/PoeRedux_N` files.
+- App code, `recent-logs`: "Logs" in the menu (`LogsDialog`, `LogsViewModel`, `RunLog.Recent`). An action in `RunLog.Ending` promises to say how it ended, so every way out of it must call `RunLog.End`; without that it shows as "Not finished". The render id is `@logs`.
 - App code, `check-now`: the menu "…" asks for a new version (`MainWindowViewModel.CheckVersionAsync`). `AnswerVersion` puts the answer before the question about replaced files, so that its buttons stay. On 2026-12-24 the project on GitHub had no release, so the app says that GitHub gave no answer.
 - App code, `known-outdated`: `AppliedNotice` takes the answer of the version check, and `Notice.NeedsUpdate` shows the button "Update".
 - App code, `checked-originals`: an original is compared with its hash before it is used (`BackupStore.ReadOriginal`), and a new archive is read back before the game changes (`BackupSession.Commit`). Apply stops on damage; Restore puts back the rest and lists the damaged files as lost.
@@ -38,8 +39,10 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `quick-presets`: Balanced, Info Only and Custom above the patches (`MainWindowViewModel.Presets.cs`). `GameSettings.Own` keeps the patches for Custom. The render id is `@presets`. It closed `starter-set`.
 - App code, `preset-summary`: each preset says what it shows and hides (`PresetCard`, made from the patch ids). A new patch needs its word in `PresetCard.Word`. The row of presets is now over the whole width.
 - App code, `basic-mode`: Basic and Advanced (`MainWindowViewModel.Basic.cs`, `BasicView.axaml`, `ZoomSketch.cs`; `AppSettings.Mode`, saved as `uiMode`). A panel names what needs the player with `SettingsViewModel.Attention`. The render ids are `@basic` and `@basic-level`.
+- App code, `known-installs`: step 2 of the setup marks installs that PoeRedux patched (`BackupStore.PatchedAmong`, `SetupInstall.IsPatched`, `SetupMarks`). The list beside the path keeps its own word "patched", which counts any backup.
 - App code, `last-backup-check`: the menu says when the backup was last good (`LastBackupCheck`, `GameSettings.CheckOf`, saved as "checks"; `MainWindowViewModel.LastGood`). `Covers` compares the archives, so an Apply does not have to clear it.
 - App code, `paste-uniques`: Unique Items reads and writes a list of names (`NameList`, `UniqueItemsViewModel.Paste`, `NamesToCopy`). Only the view touches the clipboard, on a click. The render id is `@pastelist`.
+- App code, `gold-style`: all colors are in `App.axaml`; `GoldStyleTests` fails for a color anywhere else and for text below 4.5 to 1. Add a new pair of text and ground to its table. "About PoeRedux…" (`AboutDialog`) has the credit and the license, and must stay. `MainWindow.FitBrand` hides the name beside the mark in a narrow window with an update. The render id is `@about`. Tests that open the window join the collection `SpokenTests.Window`: a second session of Avalonia in the process ends it. The owner still has to look at it on Windows.
 - App code, `zoom-preview`: `ZoomSketch` is drawn in Basic and in the panel of Camera. The render id is `@zoom`; it also moves the slider with the arrow keys. The owner still has to compare it with the game at 1.2 and 2.4.
 - App code, `see-progress`: `TaskbarProgress` in `Taskbar.cs` follows the progress of the view model, and `WindowsTaskbarButton` tells Windows. It uses generated COM code, because a trimmed build has none of .NET's own. The owner still has to look at it on Windows with the release exe: minimize during an Apply on a copy, then make one fail.
 - App code, `first-setup`: a game that never had a file gets the setup, the game and then its file (`MainWindowViewModel.Setup.cs`, `SetupView`). `SetupPath` is only a candidate until Continue sets `GamePath`. The header shows the path with "Change" in place of the box and Browse. The render id is `@setup`, with an empty path; the other ids close the setup first.
@@ -104,6 +107,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 
 ## Not checked
 
+- `gold-style`: the owner looks at the window on Windows, in both languages. Then take a new `Images/window.png` for the README there: it still shows the old look, and needs a real game file.
 - `read-only-file-guard` on Windows with a copy of a real install: the attribute on `_.index.bin`, then on a `PoeRedux_N.bundle.bin`.
 - `quick-presets`: the owner applies Balanced and looks at it in the game.
 - `basic-mode` on Windows: the slider with the mouse and the arrow keys, and the cards with a screen reader.
