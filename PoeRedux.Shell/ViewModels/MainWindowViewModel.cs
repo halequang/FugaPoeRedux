@@ -130,6 +130,8 @@ public partial class MainWindowViewModel : ObservableObject
         _updater = updater;
         _catalog = catalog ?? PatchCatalog.Create;
         _finder = finder;
+        // Try works whenever Apply does, so it follows every change of it.
+        ApplyCommand.CanExecuteChanged += (_, _) => TryCommand.NotifyCanExecuteChanged();
         _saveTimer = new Timer(_ => { if (_ui is null) SavePendingNow(); else _ui.Post(_ => SavePendingNow(), null); });
         Phrase.Language = _settings.Language ?? Phrase.SystemLanguage;
         // Before anything opens a game file.
