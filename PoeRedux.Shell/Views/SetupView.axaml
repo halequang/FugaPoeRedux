@@ -82,16 +82,19 @@
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:SetupInstall">
                 <RadioButton Classes="tile" GroupName="install" IsChecked="{Binding IsChosen}" Margin="0,0,0,6" ToolTip.Tip="{Binding Install.Path}"
-                             AutomationProperties.Name="{Binding Install.Path}">
+                             AutomationProperties.Name="{Binding Install.Path}" AutomationProperties.HelpText="{Binding Mark}">
                   <StackPanel Spacing="4" VerticalAlignment="Center">
-                    <TextBlock FontWeight="Medium">
-                      <TextBlock.Text>
-                        <MultiBinding Converter="{x:Static vm:LabelConverter.Instance}">
-                          <Binding Path="Install" />
-                          <l:T Text="Standalone" />
-                        </MultiBinding>
-                      </TextBlock.Text>
-                    </TextBlock>
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                      <TextBlock FontWeight="Medium">
+                        <TextBlock.Text>
+                          <MultiBinding Converter="{x:Static vm:LabelConverter.Instance}">
+                            <Binding Path="Install" />
+                            <l:T Text="Standalone" />
+                          </MultiBinding>
+                        </TextBlock.Text>
+                      </TextBlock>
+                      <TextBlock Text="{l:T 'Patched with PoeRedux'}" Foreground="{StaticResource AccentBrush}" IsVisible="{Binding IsPatched}" />
+                    </StackPanel>
                     <TextBlock Classes="secondary" Text="{Binding Install.Folder}" TextTrimming="CharacterEllipsis" />
                   </StackPanel>
                 </RadioButton>

@@ -402,6 +402,16 @@ public sealed class BackupStore
         return stores;
     }
 
+    /// <summary>
+    /// The game files among <paramref name="installs"/> that PoeRedux patched, from the backup lists alone (SW-8). A backup
+    /// without a patched file does not count, and one that cannot be read is left out: nothing is said about its install (SW-7).
+    /// </summary>
+    public static IReadOnlySet<string> PatchedAmong(PoeGame game, IEnumerable<string> installs)
+    {
+        var patched = ReadAll(game, out _, readOnly: true).Where(s => s._entries.Values.Any(e => e.IsPatched)).Select(s => s.Install).OfType<string>().ToList();
+        return installs.Where(i => patched.Exists(p => SameFile(p, i))).ToHashSet(StringComparer.Ordinal);
+    }
+
     /// <summary>Every backup of <paramref name="game"/> that holds something. <paramref name="error"/> is the first read error.</summary>
     private static List<BackupStore> ReadAll(PoeGame game, out Exception? error, bool readOnly = false)
     {
