@@ -63,7 +63,7 @@ internal static class RenderMode
                 var vm = (MainWindowViewModel)window.DataContext!;
                 await Task.Delay(800);
                 // Without a path the setup would cover what the other pictures are of.
-                if (vm.ShowsSetup && !ids.Contains("@setup"))
+                if (vm.ShowsSetup && !ids.Contains("@setup") && !ids.Contains("@windows"))
                     vm.LookAroundCommand.Execute(null);
                 foreach (var id in ids.Count > 0 ? ids : ["first"])
                 {
@@ -572,6 +572,35 @@ internal static class RenderMode
                                 vm.ChangeFileCommand.Execute(null);
                             }
                             vm.OodleProblem = null;
+                            continue;
+                        case "@windows":
+                            // What every player sees, in both languages and at the smallest and the usual size, for init.sh. Needs an empty path.
+                            foreach (var (name, show) in new (string, Action)[]
+                            {
+                                ("setup-game", () => { }),
+                                ("setup-file", () => vm.ChooseGameCommand.Execute(vm.Game)),
+                                ("basic", () => { vm.LookAroundCommand.Execute(null); vm.IsBasic = true; }),
+                                ("advanced", () => vm.IsAdvanced = true),
+                            })
+                            {
+                                show();
+                                foreach (var (w, h) in new[] { (1000, 540), (1120, 740) })
+                                {
+                                    window.Width = w;
+                                    window.Height = h;
+                                    foreach (var language in new[] { "en", "vi" })
+                                    {
+                                        vm.IsVietnamese = language == "vi";
+                                        vm.IsEnglish = language == "en";
+                                        await Task.Delay(300);
+                                        Save(window, Path.Combine(outDir, $"{game}-{name}-{language}-{w}x{h}.png"));
+                                    }
+                                }
+                            }
+                            vm.IsEnglish = true;
+                            window.Width = width;
+                            window.Height = height;
+                            await Task.Delay(300);
                             continue;
                         case "@confirm":
                             vm.IsBusy = false;
