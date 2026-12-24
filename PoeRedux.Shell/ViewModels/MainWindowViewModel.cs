@@ -182,6 +182,13 @@ public partial class MainWindowViewModel : ObservableObject
         set => _settings.Window = value;
     }
 
+    /// <summary>The saved place of the window, set like <see cref="WindowSize"/>.</summary>
+    public WindowPlace? WindowPlace
+    {
+        get => _settings.Place;
+        set => _settings.Place = value;
+    }
+
     public ObservableCollection<PatchGroupViewModel> Groups { get; } = [];
     private IEnumerable<PatchItemViewModel> Items => Groups.SelectMany(g => g.Items);
 

@@ -20,6 +20,7 @@ One section per version, newest first. The release takes the text of its version
 - **Unique Items**: Four uniques made every Apply fail when they were selected. Hide of the Vendigo in PoE 1 now works. Gatecrasher, Silver Wolves Heirloom and Zalatl's Ire in PoE 2 are left out, because the game has no model for them.
 - **All on**: It no longer turns on Black Screen.
 - **Small screens**: The window fits on small laptops, and its size is remembered.
+- **Window place**: The window opens where you left it. If that monitor is gone, it opens in the middle of the main one.
 - **Checksum**: Each release lists the SHA-256 of its exe, and the README says how to check it and what Windows may show.
 - **Kept folders**: A folder added in Effects is also kept in Particles, and the other way round, unless you clear the box. A folder that only one of them keeps says so.
 - **Clean, Safe, Custom**: Effects and Particles offer a ready choice above the list of folders. Safe also shows attacks and modifiers of monsters. Nothing changes until you choose it. Custom brings your own list back.
