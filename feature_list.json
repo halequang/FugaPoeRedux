@@ -1580,14 +1580,17 @@
       "name": "The look of FunGaming VN",
       "files": [
         "PoeRedux.Shell/App.axaml",
-        "PoeRedux.Shell/Views/MainWindow.axaml"
+        "PoeRedux.Shell/Styles/Theme.axaml",
+        "PoeRedux.Shell/Views/MainWindow.axaml",
+        "PoeRedux.Shell/Views/AboutDialog.axaml",
+        "PoeRedux.Tests/GoldStyleTests.cs"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "next",
       "source": "docs/design/ui-ux-design.md",
       "spec": "docs/product/requirements.md",
       "verify": "A test for the contrast in GS-2. All states drawn in both languages and both sizes, then seen by the owner on Windows.",
-      "evidence": null
+      "evidence": "2026-12-24, macOS: 1307 tests, none failed (39 skipped), and scripts/check.cs passed. GoldStyleTests cover GS-1, GS-2, GS-4 and GS-5: the contrast of each pair, over the whole gold button, and every visible text of the window, the setup and the dialogs. GS-3: no font was added, Segoe UI and Consolas stay. The release exe builds without warnings and has 23.6 MB. --render drew the states in both languages at 1100 by 720 and 1000 by 540; most were looked at. Open: the owner has to look at it on Windows."
     },
     {
       "id": "max-fps",
