@@ -28,6 +28,8 @@ A warning for dark mod colors is one more rule for `clear-colors`, below. Every 
 
 **Accepted when**
 - *Given* a minimized window, *when* an Apply runs on a copy, *then* the button fills, and flashes at the end.
+
+**Built** on 2026-12-24, in `Taskbar.cs`. The button shows whole percents. A question that PoeRedux asks counts as its window: answering it ends the flashing. Nobody has seen it on a real taskbar yet.
 - *Given* the window in front, *then* nothing flashes.
 
 **Check first.** Avalonia seems to have nothing for this, so it needs Windows' own `ITaskbarList3` and `FlashWindowEx`. Check it in the trimmed exe (`./init.sh --publish`), because Debug does not show such faults.
@@ -151,4 +153,4 @@ CC-4 compares colors with each other only, so a dark grey for Dangerous gives no
 
 ## Decisions for the owner
 
-1. **Which first?** Recommended: `see-progress`. It needs nothing else. `paste-uniques` is built.
+1. **Which first?** `see-progress` and `paste-uniques` are built.
