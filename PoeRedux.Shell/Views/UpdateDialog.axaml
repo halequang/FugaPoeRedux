@@ -4,7 +4,7 @@
         x:Class="PoeRedux.Views.UpdateDialog"
         Width="560" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        Background="{StaticResource StageBrush}"
+        Background="{StaticResource FloatingBrush}"
         WindowDecorations="BorderOnly"
         ExtendClientAreaToDecorationsHint="True">
   <Grid RowDefinitions="44,Auto">

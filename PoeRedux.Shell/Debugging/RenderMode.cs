@@ -586,7 +586,7 @@ internal static class RenderMode
                             {
                                 ("game", () => { }),
                                 ("none", () => vm.ChooseGameCommand.Execute(vm.Game)),
-                                ("several", () => vm.SetupInstalls = [.. installs.Select(i => new SetupInstall(i, _ => { }))]),
+                                ("several", () => vm.SetupInstalls = [.. installs.Select(i => new SetupInstall(i, _ => { }) { IsPatched = i.Launcher == "Steam" })]),
                                 ("missing", () => vm.SetupPath = installs[0].Path),
                                 ("othergame", () => { vm.SetupPath = gameFile; vm.SetupFileGame = vm.Game == PoeGame.PoE1 ? PoeGame.PoE2 : PoeGame.PoE1; }),
                                 ("one", () => { vm.SetupInstalls = [new SetupInstall(new FoundInstall(vm.Game, "Steam", gameFile), _ => { }) { IsChosen = true }]; vm.SetupFileGame = null; }),
@@ -652,6 +652,19 @@ internal static class RenderMode
                             await Task.Delay(700);
                             Save(dialog, Path.Combine(outDir, $"{game}-confirm.png"));
                             dialog.Close();
+                            continue;
+                        case "@about":
+                            var languageBefore = Phrase.Language;
+                            foreach (var language in Enum.GetValues<Services.Language>())
+                            {
+                                Phrase.Language = language;
+                                var about = new AboutDialog();
+                                about.Show(window);
+                                await Task.Delay(700);
+                                Save(about, Path.Combine(outDir, $"{game}-about-{language}.png"));
+                                about.Close();
+                            }
+                            Phrase.Language = languageBefore;
                             continue;
                         case "@copy":
                             // The menu, the question before a copy to the other game, and the status bar and menu after it.

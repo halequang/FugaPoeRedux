@@ -129,6 +129,82 @@ public sealed class FirstSetupTests : IAsyncDisposable
         Assert.Null(_window!.LauncherText); // a saved path is not searched for (HD-4)
     }
 
+    private static readonly Dictionary<string, byte[]> _files = new() { ["metadata/a.ot"] = TestGame.Text("a") };
+
+    // Step 2 with the Steam install, which nobody patched, and game as the standalone one.
+    private async Task<List<bool>> MarksBeside(TestGame game)
+    {
+        Steam(PoeGame.PoE1);
+        _registry.Values[(@"HKCU\SOFTWARE\GrindingGearGames\" + FolderOf(PoeGame.PoE1), "InstallLocation")] = Path.GetDirectoryName(game.BundleFolder)!;
+        var vm = await Open();
+        vm.ChooseGameCommand.Execute(PoeGame.PoE1);
+        await vm.InstallSearch;
+        await vm.SetupMarks;
+        Assert.Equal(game.IndexPath, vm.SetupInstalls[1].Install.Path);
+        return [.. vm.SetupInstalls.Select(i => i.IsPatched)];
+    }
+
+    [Fact]
+    public async Task Only_the_patched_install_is_marked() // SW-6, SW-7
+    {
+        using var game = new TestGame(_files);
+        Assert.Equal([false, false], await MarksBeside(game));
+
+        game.Apply(TextPatch.Append("1", "metadata/a.ot"));
+        Assert.Equal([false, true], await MarksBeside(game));
+        Assert.Equal([null, "Patched with PoeRedux"], _window!.SetupInstalls.Select(i => i.Mark));
+        Assert.Equal("", _window.SetupPath); // a mark is no choice
+
+        game.Restore();
+        Assert.Equal([false, false], await MarksBeside(game));
+        game.Apply(TextPatch.Append("2", "metadata/a.ot"));
+        Assert.Equal([false, true], await MarksBeside(game));
+    }
+
+    [Fact]
+    public async Task A_backup_without_a_patched_file_is_no_mark() // SW-6
+    {
+        using var game = new TestGame(_files);
+        game.Apply(TextPatch.Append("1", "metadata/a.ot"));
+        var list = Path.Combine(BackupStore.BackupDirectory, "poe1.backup.json");
+        var json = JsonNode.Parse(File.ReadAllText(list))!;
+        foreach (var (_, entry) in json["files"]!.AsObject())
+            entry!["written"] = new JsonArray();
+        File.WriteAllText(list, json.ToJsonString());
+
+        Assert.NotNull(game.Backup);
+        Assert.Equal([false, false], await MarksBeside(game));
+    }
+
+    [Fact]
+    public async Task The_mark_comes_from_the_backup_list_alone() // SW-8
+    {
+        using var game = new TestGame(_files);
+        game.Apply(TextPatch.Append("1", "metadata/a.ot"));
+        File.WriteAllText(game.IndexPath, "no game file");
+        var backup = Directory.GetFiles(BackupStore.BackupDirectory).ToDictionary(f => f, File.ReadAllBytes);
+
+        Assert.Equal([false, true], await MarksBeside(game));
+
+        Assert.Equal(backup, Directory.GetFiles(BackupStore.BackupDirectory).ToDictionary(f => f, File.ReadAllBytes));
+    }
+
+    [Fact]
+    public void An_unreadable_backup_says_nothing_and_hides_no_other() // SW-7
+    {
+        using var first = new TestGame(_files);
+        using var second = TestGame.Beside(first, _files);
+        first.Apply(TextPatch.Append("1", "metadata/a.ot"));
+        second.Apply(TextPatch.Append("1", "metadata/a.ot"));
+        string[] both = [first.IndexPath, second.IndexPath];
+        Assert.Equal(both.Order(), BackupStore.PatchedAmong(PoeGame.PoE1, both).Order());
+        Assert.Empty(BackupStore.PatchedAmong(PoeGame.PoE2, both));
+
+        foreach (var file in Directory.GetFiles(BackupStore.BackupDirectory, "poe1.backup.json*"))
+            File.WriteAllText(file, "damaged");
+        Assert.Equal([second.IndexPath], BackupStore.PatchedAmong(PoeGame.PoE1, both));
+    }
+
     [Fact]
     public async Task Of_several_none_is_chosen() // WZ-2
     {
