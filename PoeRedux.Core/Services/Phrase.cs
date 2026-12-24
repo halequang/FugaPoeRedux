@@ -77,6 +77,9 @@ public sealed class Phrase : IEquatable<Phrase>
     /// <summary>A text that is the same in every language: a path, a name from the game or the message of an error.</summary>
     public static Phrase Raw(string text) => new(_ => text);
 
+    /// <summary>A day as the language writes it: 23 Dec 2026, or 23/12/2026.</summary>
+    public static Phrase Day(DateTime day) => new(language => day.ToString(language == Language.Vietnamese ? "dd'/'MM'/'yyyy" : "d MMM yyyy", CultureInfo.InvariantCulture));
+
     public static Phrase Empty { get; } = Raw("");
 
     public static Phrase Join(string separator, IEnumerable<Phrase> phrases)

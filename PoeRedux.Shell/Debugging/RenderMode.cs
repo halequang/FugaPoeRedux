@@ -333,6 +333,19 @@ internal static class RenderMode
                                 Save(window, Path.Combine(outDir, $"{game}-bulk-{patchId}-{width}x{height}.png"));
                             }
                             continue;
+                        case "@pastelist":
+                            // A pasted list, with made-up rows: no game file and no clipboard is used.
+                            var uniquesItem = vm.Groups.SelectMany(g => g.Items).Single(i => i.Id == "unique-items");
+                            vm.Current = uniquesItem;
+                            await Task.Delay(700);
+                            Save(window, Path.Combine(outDir, $"{game}-pastelist-off-{width}x{height}.png"));
+                            var pasted = (UniqueItemsViewModel)uniquesItem.Settings;
+                            pasted.ShowItems(["Atziri's Disfavour", "Headhunter", "Kaom's Heart", "Mageblood", "Shavronne's Wrappings", "The Squire", "Voltaxic Rift"]);
+                            pasted.Paste("Mageblood");
+                            pasted.Paste("mageblood\nHeadhunter, Kaom\u2019s Heart\nThe Squire\nHeadhuntr\nSome Name That Nobody Knows");
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-pastelist-{width}x{height}.png"));
+                            continue;
                         case "@language":
                             // The other language in the open window, after the memory was cleaned: the texts follow it only weakly.
                             for (var i = 0; i < 2; i++)
@@ -656,7 +669,7 @@ internal static class RenderMode
                             continue;
                         case "@menu":
                             // The menu with a backup, opened and closed by keyboard. It prints where the focus is (MN-3, QS-3).
-                            (vm.Notice, vm.PatchedFiles) = (null, 50732);
+                            (vm.Notice, vm.PatchedFiles, vm.LastGood) = (null, 50732, new DateTime(2026, 12, 23));
                             var dots = window.FindControl<Button>("MoreButton")!;
                             void Press(Avalonia.Input.Key key)
                             {

@@ -1,6 +1,6 @@
 # Small helpers for the new window
 
-Seven small features, written on 2026-12-23, for moments that the [design](../design/ui-ux-design.md) leaves to the player: waiting for a long Apply, starting the game, bringing a list of items along. Nothing here is built. The design itself has its features already: [Part 21](requirements.md#part-21-the-new-design), [redesign-additions.md](redesign-additions.md) and [logs-and-crashes.md](logs-and-crashes.md).
+Seven small features, written on 2026-12-23, for moments that the [design](../design/ui-ux-design.md) leaves to the player: waiting for a long Apply, starting the game, bringing a list of items along. `paste-uniques` and `last-backup-check` are built. The design itself has its features already: [Part 21](requirements.md#part-21-the-new-design), [redesign-additions.md](redesign-additions.md) and [logs-and-crashes.md](logs-and-crashes.md).
 
 They come from 36 ideas that another tool wrote on that day. The others are built, planned already, or left out: see the end. `read-only-file-guard` was built that day. No player has asked for these seven, so none of them goes before the design.
 
@@ -47,6 +47,8 @@ A warning for dark mod colors is one more rule for `clear-colors`, below. Every 
 **Accepted when**
 - *Given* three right names and a wrong one, *then* three are on, the wrong one is named, and undo brings back the choice from before.
 - *Given* any choice, *when* it is copied, reset and pasted, *then* it is the same.
+
+**Built** 2026-12-24. `NameList` in Core finds the names, and `UniqueItemsViewModel.Paste` turns them on. A selected unique that the game no longer has is copied too, but a paste after Reset does not find it: it is named as not found. The panel names the first five that were not found, each cut after 40 characters.
 
 **Relation.** `profiles` takes along every choice of a game. This takes only names, in a form that people can write in a chat.
 
@@ -104,6 +106,8 @@ A warning for dark mod colors is one more rule for `clear-colors`, below. Every 
 
 **Accepted when** *given* a good check, *then* the date is there after a restart, and gone after an Apply that adds an original. Version 1.2.4 still opens the backup.
 
+**Built** 2026-12-24. The date is in the settings (`LastBackupCheck`), so nothing in the backup changes. With it are the size and the time of each archive that was checked. It shows only while the originals that are needed now are all in those archives, so BC-10 also holds for a backup that was made anew or copied over. The menu says "Check the backup, last good on 23 Dec 2026", with the year.
+
 ### `start-game`: start the game from here
 
 **As** a player who has just applied, **I want** to start the game with one click, **so that** I see the result.
@@ -143,4 +147,4 @@ CC-4 compares colors with each other only, so a dark grey for Dangerous gives no
 
 ## Decisions for the owner
 
-1. **Which first?** Recommended: `see-progress` and `paste-uniques`. They need nothing else.
+1. **Which first?** Recommended: `see-progress`. It needs nothing else. `paste-uniques` is built.
