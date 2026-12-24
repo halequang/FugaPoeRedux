@@ -47,6 +47,7 @@ It has what is needed rarely, so that the status bar has room for what fits the 
 |---|---|---|
 | Check the backup | Kiểm tra bản sao lưu | No backup, the app works, or a search runs |
 | Delete the backup… | Xóa bản sao lưu… | The same |
+| Profiles… | Bộ lựa chọn… | The app works, a search runs, or the setup is open |
 | Copy my choices to PoE 2… | Sao chép lựa chọn sang PoE 2… | The app works or a search runs |
 | Undo the copy to PoE 2, after a copy | Hoàn tác việc sao chép sang PoE 2 | The same |
 | Copy report | Sao chép báo cáo | The app works |

@@ -666,6 +666,41 @@ internal static class RenderMode
                             }
                             Phrase.Language = languageBefore;
                             continue;
+                        case "@profiles":
+                            // The list with none and with some, then the question before an import, in both languages.
+                            var spokenBefore = Phrase.Language;
+                            foreach (var language in Enum.GetValues<Services.Language>())
+                            {
+                                Phrase.Language = language;
+                                var choices = new GameSettings { Selected = ["camera", "minimap"] };
+                                async Task DrawProfiles(string part, Action<ProfilesViewModel>? change = null)
+                                {
+                                    var profiles = new ProfilesViewModel(vm.Game, choices, Patches.PatchCatalog.Create, () => { }, _ => { });
+                                    var list = new ProfilesDialog(profiles);
+                                    list.Show(window);
+                                    change?.Invoke(profiles);
+                                    await Task.Delay(500);
+                                    Save(list, Path.Combine(outDir, $"{game}-profiles-{part}-{language}.png"));
+                                    list.Close();
+                                }
+                                await DrawProfiles("none");
+                                choices.Profiles.Add(Profile.Of(new GameSettings { Selected = ["camera", "effects", "particles"] }, "", isBefore: true));
+                                choices.Profiles.Add(Profile.Of(choices, "Maps"));
+                                choices.Profiles.Add(Profile.Of(new GameSettings { Selected = ["camera"] }, "Bosses that hit hard, for the group"));
+                                await DrawProfiles("some", p => { p.NewName = "Maps"; p.SaveCommand.Execute(null); });
+                                for (var i = 0; i < 6; i++)
+                                    choices.Profiles.Add(Profile.Of(new GameSettings(), "Profile " + i));
+                                await DrawProfiles("many", p => p.NewName = "maps");
+                                var file = """{"poeRedux":"profile","game":"GAME","name":"Maps","path":"C:/x","selected":["camera","black-screen","new-one"],"patches":{"camera":{"zoom":2.7},"minimap":{"edgeColor":"no"}}}""".Replace("GAME", vm.Game.ToString(), StringComparison.Ordinal);
+                                var import = ProfileFile.Read(System.Text.Encoding.UTF8.GetBytes(file), vm.Game, Patches.PatchCatalog.Create(vm.Game));
+                                var add = new ConfirmDialog(T("Add this profile?"), ProfilesViewModel.ImportQuestion(import, vm.Game, "Maps (2)"), T("Add"), T("Cancel"));
+                                add.Show(window);
+                                await Task.Delay(500);
+                                Save(add, Path.Combine(outDir, $"{game}-profiles-import-{language}.png"));
+                                add.Close();
+                            }
+                            Phrase.Language = spokenBefore;
+                            continue;
                         case "@copy":
                             // The menu, the question before a copy to the other game, and the status bar and menu after it.
                             vm.IsBusy = false;

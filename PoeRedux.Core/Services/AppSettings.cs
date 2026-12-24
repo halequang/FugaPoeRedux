@@ -228,6 +228,9 @@ public sealed class GameSettings
     /// <summary>Options per patch id, as <see cref="IPatchSettings.SaveSettings"/> wrote them.</summary>
     public Dictionary<string, JsonObject> PatchSettings { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>The sets of choices that the player saved for this game, and the one that a switch kept (PF-3).</summary>
+    public List<Profile> Profiles { get; } = [];
+
     /// <summary>What the last successful Apply put into the game, or null when nothing is known, as after an update of the app.</summary>
     public AppliedState? Applied { get; set; }
 
@@ -308,6 +311,8 @@ public sealed class GameSettings
             json["patches"] = ById(PatchSettings);
         if (_memories.Count > 0)
             json["found"] = ById(_memories);
+        if (Profiles.Count > 0)
+            json["profiles"] = new JsonArray([.. Profiles.Select(p => (JsonNode?)p.ToJson())]);
         if (Applied is not null)
             json["applied"] = Applied.ToJson();
         if (_checks.Count > 0)
@@ -343,6 +348,17 @@ public sealed class GameSettings
         Read(settings.PatchSettings, json["patches"], "patches", ignored);
         // What the app noted for itself is no choice of the player, so it is left out without a word.
         Read(settings._memories, json["found"], "found", null);
+        if (json["profiles"] is JsonArray profiles)
+        {
+            foreach (var saved in profiles)
+            {
+                if (SavedValue.Object(saved, "profiles", ignored) is { } o && Profile.FromJson(o, ignored) is { } profile
+                    && !(profile.IsBefore && settings.Profiles.Any(p => p.IsBefore)))
+                    settings.Profiles.Add(profile.IsBefore ? profile : profile with { Name = Profile.FreeName(profile.Name, settings.Profiles) });
+            }
+        }
+        else if (json["profiles"] is { } other)
+            ignored?.Invoke("profiles: " + other.GetValueKind());
         settings.Applied = AppliedState.FromJson(json["applied"]);
         settings._checks.AddRange((json["checks"] as JsonArray ?? []).Select(LastBackupCheck.FromJson).OfType<LastBackupCheck>().Take(MaxRecent));
         settings.Search = PatchSearch.FromJson(json["search"]);
