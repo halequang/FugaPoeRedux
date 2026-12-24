@@ -181,6 +181,19 @@ public sealed class FindGameTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task A_missing_library_list_and_a_missing_launcher_stop_nothing() // FG-7
+    {
+        Steam();
+        File.Delete(At("Steam", "steamapps", "libraryfolders.vdf"));
+        var steam = SteamGame(At("Steam"), PoeGame.PoE1);
+
+        var found = await Finder().FindAsync();
+
+        Assert.Equal([steam], found.Installs.Select(i => i.Path));
+        Assert.Contains("Epic: not installed", found.Notes);
+    }
+
+    [Fact]
     public async Task A_launcher_that_fails_or_hangs_leaves_the_others() // FG-7, FG-8
     {
         using var stop = new ManualResetEventSlim();

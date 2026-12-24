@@ -2672,21 +2672,14 @@ Four features for finding custom Steam libraries, bulk-assigning Color Mods grou
 
 | | Feature | Size | Needs first |
 |---|---|---|---|
-| **1** | `steam-library-vdf-parser` | S | `find-game` |
+| Closed | `steam-library-vdf-parser` | S | `find-game` |
 | **2** | `color-mods-batch-group` | S | `bulk-select` |
 | **3** | `ggpk-bloat-notice` | S | `help-guide-sheet` |
 | **4** | `cli-apply-restore` | M | `quick-apply`, `running-game-guard` |
 
 ### `steam-library-vdf-parser`: find PoE in any custom Steam library folder
 
-**As** a Steam player with games on `D:\SteamLibrary` or `E:\Games`, **I want** `GameFinder` to read Steam's `libraryfolders.vdf`, **so that** my install is found automatically without browsing.
-
-**Rules**
-- **SL-1** Read `<SteamInstall>\steamapps\libraryfolders.vdf` (read-only) and extract every `"path"` entry.
-- **SL-2** Check `steamapps\common\Path of Exile\Bundles2\_.index.bin` and `Path of Exile 2\Bundles2\_.index.bin` in each library.
-- **SL-3** Malformed or missing `libraryfolders.vdf` never throws and falls back to existing `GameFinder` paths.
-
-**Accepted when** *given* a mocked `libraryfolders.vdf` pointing to a secondary drive folder, *when* `GameFinder` runs, *then* the install in that library is returned.
+Closed on 2026-12-23: [`find-game`](#find-game-fill-in-the-game-file) already does it. It reads every library in `libraryfolders.vdf`, and `FindGameTests` has a second library, a broken list and a missing one.
 
 ### `color-mods-batch-group`: assign all filtered mod lines to a group at once
 
@@ -2727,21 +2720,14 @@ Four features for custom Epic Games install paths, safer corpse hiding, full set
 
 | | Feature | Size | Needs first |
 |---|---|---|---|
-| **1** | `epic-manifest-finder` | S | `find-game` |
+| Closed | `epic-manifest-finder` | S | `find-game` |
 | **2** | `corpse-keep-rare-boss` | S | `corpse-boss-revive` |
 | **3** | `settings-json-export` | S | `settings-recovery` |
 | **4** | `skip-update-version` | S | `update-notes` |
 
 ### `epic-manifest-finder`: find PoE in custom Epic Games Store folders
 
-**As** an Epic Games Store player who installed PoE on another drive, **I want** `GameFinder` to read Epic's `.item` manifests, **so that** my install is found automatically.
-
-**Rules**
-- **EL-1** Read `%ProgramData%\Epic\EpicGamesLauncher\Data\Manifests\*.item` via `JsonNode` (trimming-safe, read-only).
-- **EL-2** Match Path of Exile 1 / 2 installs and verify `Bundles2\_.index.bin` exists at `InstallLocation`.
-- **EL-3** Malformed `.item` files or missing Epic folder never throw.
-
-**Accepted when** *given* a mocked `.item` manifest pointing to `D:\EpicGames\PathOfExile2`, *when* `GameFinder` runs, *then* that install is returned.
+Closed on 2026-12-23: [`find-game`](#find-game-fill-in-the-game-file) already does it. It reads Epic's `.item` files, and `FindGameTests` has installs of both games, broken files and a PC without Epic.
 
 ### `corpse-keep-rare-boss`: keep Rare and Unique monster corpses visible
 
@@ -2781,20 +2767,14 @@ Four features for verifiable downloads, Windows Defender/SmartScreen troubleshoo
 
 | | Feature | Size | Needs first |
 |---|---|---|---|
-| **1** | `release-sha256-checksums` | S | `safe-release` |
+| Closed | `release-sha256-checksums` | S | `safe-release` |
 | **2** | `antivirus-false-positive-help` | S | `help-guide-sheet` |
 | **3** | `unique-items-copy-list` | S | `unique-items-bulk-import` |
 | **4** | `mod-color-contrast-check` | S | `clear-colors` |
 
 ### `release-sha256-checksums`: publish SHA-256 checksums with every release
 
-**As** a player downloading `PoeRedux-vX.Y.Z-win-x64.exe`, **I want** an official `.sha256` file and hash in the release notes, **so that** I can verify the binary was not altered.
-
-**Rules**
-- **RC-1** `release.yml` computes the SHA-256 of `PoeRedux-<tag>-win-x64.exe` and uploads `PoeRedux-<tag>-win-x64.exe.sha256` as a release asset.
-- **RC-2** `scripts/release.cs` includes a checksum verification command (`certutil -hashfile ... SHA256`) in the generated release notes.
-
-**Accepted when** a tag build produces both the `.exe` and `.exe.sha256` matching `Get-FileHash`.
+Closed on 2026-12-23: [`trusted-download`](#trusted-download-know-that-the-file-is-the-real-one) already does it. `release.yml` adds the `.sha256` file and puts the hash in the notes. There is no `certutil` command: the README has one for PowerShell, and the notes point to it.
 
 ### `antivirus-false-positive-help`: clear SmartScreen and Controlled Folder Access guide
 
