@@ -17,7 +17,7 @@
 
       <!-- The preview: an explored room and corridor on the left, an unexplored room on the right. -->
       <StackPanel Spacing="6" Margin="0,0,0,8">
-        <Border Height="170" CornerRadius="6" Background="#2A2D35" ClipToBounds="True">
+        <Border Height="170" CornerRadius="6" Background="{StaticResource GameMapGroundBrush}" ClipToBounds="True">
           <Viewbox Stretch="Uniform" Margin="0,4">
             <Canvas Width="220" Height="160">
               <Path Data="M 112,58 H 84 V 32 H 30 L 16,46 V 128 H 84 V 102 H 112 Q 126,80 112,58 Z"

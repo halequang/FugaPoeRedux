@@ -640,6 +640,19 @@ internal static class RenderMode
                             Save(dialog, Path.Combine(outDir, $"{game}-confirm.png"));
                             dialog.Close();
                             continue;
+                        case "@about":
+                            var languageBefore = Phrase.Language;
+                            foreach (var language in Enum.GetValues<Services.Language>())
+                            {
+                                Phrase.Language = language;
+                                var about = new AboutDialog();
+                                about.Show(window);
+                                await Task.Delay(700);
+                                Save(about, Path.Combine(outDir, $"{game}-about-{language}.png"));
+                                about.Close();
+                            }
+                            Phrase.Language = languageBefore;
+                            continue;
                         case "@copy":
                             // The menu, the question before a copy to the other game, and the status bar and menu after it.
                             vm.IsBusy = false;

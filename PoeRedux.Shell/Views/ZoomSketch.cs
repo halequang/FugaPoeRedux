@@ -41,7 +41,7 @@ public sealed class ZoomSketch : Control
         for (var y = frame.Center.Y % step; y < frame.Height; y += step)
             context.DrawLine(pen, new Point(0, y), new Point(frame.Width, y));
         foreach (var room in Rooms)
-            context.FillRectangle(Line ?? Brushes.Gray, new Rect(frame.Center + room.TopLeft * scale, room.Size * scale));
+            context.DrawRectangle(Line, null, new Rect(frame.Center + room.TopLeft * scale, room.Size * scale));
         context.DrawEllipse(Character, null, frame.Center, 6 * scale, 6 * scale);
     }
 }

@@ -7,7 +7,7 @@
         Title="{l:T 'Logs'}"
         Width="860" Height="520" MinWidth="640" MinHeight="300"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        Background="{StaticResource StageBrush}"
+        Background="{StaticResource FloatingBrush}"
         WindowDecorations="BorderOnly"
         ExtendClientAreaToDecorationsHint="True">
   <Grid RowDefinitions="44,Auto,*,Auto">
@@ -33,7 +33,7 @@
             <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
           </Style>
           <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource PanelBrush}" />
+            <Setter Property="Background" Value="{StaticResource RaisedBrush}" />
           </Style>
           <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{StaticResource AccentDeepBrush}" />

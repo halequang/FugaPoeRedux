@@ -41,6 +41,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `basic-mode`: Basic and Advanced (`MainWindowViewModel.Basic.cs`, `BasicView.axaml`, `ZoomSketch.cs`; `AppSettings.Mode`, saved as `uiMode`). A panel names what needs the player with `SettingsViewModel.Attention`. The render ids are `@basic` and `@basic-level`.
 - App code, `last-backup-check`: the menu says when the backup was last good (`LastBackupCheck`, `GameSettings.CheckOf`, saved as "checks"; `MainWindowViewModel.LastGood`). `Covers` compares the archives, so an Apply does not have to clear it.
 - App code, `paste-uniques`: Unique Items reads and writes a list of names (`NameList`, `UniqueItemsViewModel.Paste`, `NamesToCopy`). Only the view touches the clipboard, on a click. The render id is `@pastelist`.
+- App code, `gold-style`: all colors are in `App.axaml`; `GoldStyleTests` fails for a color anywhere else and for text below 4.5 to 1. Add a new pair of text and ground to its table. "About PoeRedux…" (`AboutDialog`) has the credit and the license, and must stay. `MainWindow.FitBrand` hides the name beside the mark in a narrow window with an update. The render id is `@about`. Tests that open the window join the collection `SpokenTests.Window`: a second session of Avalonia in the process ends it. The owner still has to look at it on Windows.
 - App code, `zoom-preview`: `ZoomSketch` is drawn in Basic and in the panel of Camera. The render id is `@zoom`; it also moves the slider with the arrow keys. The owner still has to compare it with the game at 1.2 and 2.4.
 - App code, `first-setup`: a game that never had a file gets the setup, the game and then its file (`MainWindowViewModel.Setup.cs`, `SetupView`). `SetupPath` is only a candidate until Continue sets `GamePath`. The header shows the path with "Change" in place of the box and Browse. The render id is `@setup`, with an empty path; the other ids close the setup first.
 - Planned: the rest of Part 21 of `requirements.md`, from `docs/design/ui-ux-design.md`.
@@ -104,6 +105,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 
 ## Not checked
 
+- `gold-style`: the owner looks at the window on Windows, in both languages. Then take a new `Images/window.png` for the README there: it still shows the old look, and needs a real game file.
 - `read-only-file-guard` on Windows with a copy of a real install: the attribute on `_.index.bin`, then on a `PoeRedux_N.bundle.bin`.
 - `quick-presets`: the owner applies Balanced and looks at it in the game.
 - `basic-mode` on Windows: the slider with the mouse and the arrow keys, and the cards with a screen reader.

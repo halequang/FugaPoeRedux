@@ -4,6 +4,7 @@ One section per version, newest first. The release takes the text of its version
 
 ## Unreleased
 
+- **New look**: PoeRedux now has the colors and the mark of FunGaming VN. "About PoeRedux…" in the menu names the original by Gineticus and shows its license. The program, your settings and your backups keep their names and places.
 - **Updates**: PoeRedux can install a new version by itself. It asks first. New versions now come from runninghorseq/FugaPoeRedux. **Check for a new version** in the menu "…" looks for one without a restart.
 - **Find the game**: Without a game file, PoeRedux looks for the installs of Steam, Epic and the standalone client.
 - **Setup**: At the first start PoeRedux asks for the game and then for its file, and shows the installs it found. "Look around first" skips it, and **Change** at the top chooses another file later.
