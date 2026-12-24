@@ -82,6 +82,29 @@ internal static class RenderMode
                             Save(window, Path.Combine(outDir, $"{game}-basic-end-{width}x{height}.png"));
                             scroll.ScrollToHome();
                             continue;
+                        case "@zoom":
+                            // The sketch at three zooms in both modes. The slider of Basic must leave the 5.0 alone until a key moves it (ZP-4).
+                            var zooming = (CameraViewModel)vm.CameraRow!.Settings;
+                            vm.Current = vm.CameraRow;
+                            foreach (var zoom in new[] { 1.2, 2.4, 5.0 })
+                            {
+                                zooming.Zoom = zoom;
+                                foreach (var mode in new[] { "advanced", "basic", "advanced", "basic" })
+                                {
+                                    (vm.IsBasic, vm.IsAdvanced) = (mode == "basic", mode == "advanced");
+                                    await Task.Delay(300);
+                                    Save(window, Path.Combine(outDir, $"{game}-zoom-{zoom.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)}-{mode}-{width}x{height}.png"));
+                                }
+                                Console.WriteLine(FormattableString.Invariant($"zoom {zoom:0.0} after Basic and Advanced: {zooming.Zoom:0.0}"));
+                            }
+                            var slider = window.GetVisualDescendants().OfType<BasicView>().Single().GetVisualDescendants().OfType<Slider>().Single();
+                            foreach (var key in new[] { Avalonia.Input.Key.Left, Avalonia.Input.Key.Left, Avalonia.Input.Key.Right })
+                            {
+                                slider.RaiseEvent(new Avalonia.Input.KeyEventArgs { RoutedEvent = Avalonia.Input.InputElement.KeyDownEvent, Key = key, Source = slider });
+                                await Task.Delay(100);
+                                Console.WriteLine(FormattableString.Invariant($"key {key}: {zooming.Zoom:0.0}"));
+                            }
+                            continue;
                         case "@basic-level":
                             vm.IsShowAll = true;
                             break;
