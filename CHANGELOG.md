@@ -25,6 +25,11 @@ One section per version, newest first. The release takes the text of its version
 - **Hide only**: Effects and Particles can also hide just the folders you choose, such as those of one skill, and leave everything else.
 - **Colors you can tell apart**: "Colors" in Color Mods has a second set of colors that also differ with color blindness. Custom brings your own colors back, and the panel names two colors that are too close.
 - **Find a folder**: Type a word such as "ritual" in Effects, Particles or Microtransactions to see the folders of your game, with how many files each keeps, and keep one with a click.
+- **Folders by what they show**: The kept folders of Effects, Particles and Microtransactions are in groups such as Bosses, Ground and Leagues, many with a plain name above the path. Search finds the names too.
+- **Only what your game has**: Built-in folders that your game does not have move to the end of the list, under "Not in this game". This happens after an Apply or a search, or with a click on Check.
+- **Copy to the other game**: The menu beside Minimize copies which patches are on, and the options of Camera, Minimap, Environment, Light and Screen Filters, to the other game. One click brings the old choices back.
+- **Switch between installs**: The arrow beside the game file lists the installs you used, those that are patched and those found on this PC. One click chooses another.
+- **One icon for all uniques**: "Icon for all" in Unique Items sets the icon of every unique without one of its own. "Use for all" makes them all the same, and can be undone.
 - **Moved by an update**: Apply says when a folder you kept, or a mod line you colored, is no longer in the game. The panel shows them first, with a button to remove them.
 - **One window**: Starting PoeRedux again brings the open window to the front, so two copies no longer overwrite each other's choices.
 - **Quieter status bar**: Beside Restore original there is only the button that helps now, such as "Switch to PoE 2" or "Problem in the game?". Check the backup, Delete the backup and Copy report are in the menu "…", and say why when they are off.
@@ -43,11 +48,15 @@ One section per version, newest first. The release takes the text of its version
 - **All shown lines**: In Color Mods and Unique Items, one click turns everything the search shows on or off. Color Mods can also move it to a group. Undo takes the last such click back.
 - **Damaged settings**: If your settings cannot be read, the app says so and keeps the old file. A single value that is not valid goes back to its default, and a log names it.
 - **Files in use**: If another program holds the backup list, a new backup or the settings for a moment, PoeRedux tries again for a short time instead of stopping.
+- **Try**: Shows what Apply would change, per patch and in all, and how much room the backup needs, without changing anything.
 - **Plain notes**: Each patch says what you will see and what you may miss. The game files it changes are under "Details".
 - **Gray buttons**: Apply, Restore original and Delete backup say why they are off, also to screen readers. Without a game file, the status bar asks for one instead of calling the game files untouched.
 - **Find the bad patch**: If the game crashes or looks wrong after an Apply, "Problem in the game?" finds the patch that causes it in a few rounds: PoeRedux applies fewer and fewer patches, and you say whether the problem is still there. Your choices are kept.
 - **Read the game's error**: "Problem in the game?" first asks for the text of the game's error. PoeRedux says if it changed the file that the error names, and with which patch. This needs one Apply with this version.
 - **Questions**: The README answers common questions, such as what to do before and after a game update. The menu … at the top right opens them.
+- **Cancel**: An Apply or Restore can be stopped. The game stays as it was before. Closing the window during a run asks whether to stop it.
+- **Delete backup**: It says how much space it frees.
+- **Screen readers and keyboard**: Every control has a name, the result of an Apply or Restore is announced, and F6 moves between the patches, the panel and the status bar.
 - **What is in the game**: A patch whose switch or options changed since the last Apply says "not applied yet", and the Apply button stands out only when something waits.
 - **Damaged backup list**: Restore works again: PoeRedux uses the list from before the last save, or makes one from the saved originals and asks before it restores. The damaged list is kept for a bug report.
 - **Whole result**: When a result is too long for the status bar, the bar says how many things to look at, and Details lists them all. The last result of each game stays until its next run.
@@ -60,6 +69,9 @@ One section per version, newest first. The release takes the text of its version
 - **Icons after an update**: If the game updates while PoeRedux is open, the icon picker shows the new icons without a restart. An icon you chose that is gone stays chosen and says so.
 - **Remove PoeRedux**: The new menu beside Minimize restores every patched game and then deletes PoeRedux's own files. The README says how to do it by hand.
 - **Vietnamese**: PoeRedux speaks English and Vietnamese. EN and VI at the top change every text at once. Names from the game, the log and the bug report stay as they are.
+- **Bosses that return**: With Corpses or Black Screen on, a boss that came back to life could stay invisible, such as Kulemak in PoE 2 (#74). Apply again to get the fix.
+- **Power cuts**: If the PC goes off during an Apply or Restore, the game keeps its old files or gets all the new ones. With `Content.ggpk`, PoeRedux may ask you to click **Repair the game** first.
+- **Outdated patches**: When a patch finds nothing in the game, PoeRedux says if a newer version is out, with a link, or that there is none yet.
 
 ## 1.2.4
 

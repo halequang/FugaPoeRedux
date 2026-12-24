@@ -8,12 +8,12 @@ namespace PoeRedux.ViewModels;
 
 /// <summary>
 /// The folders of the game, for the panels of Effects, Particles and Microtransactions together. They are read when a
-/// player first searches: that takes seconds, and most never do.
+/// player first searches or asks what is in the game: that takes seconds, and most never do.
 /// </summary>
 public sealed class FolderSource(IReadOnlyList<FolderSweepPatch> patches)
 {
     private (string Path, DateTime Changed)? _source;
-    private IReadOnlyDictionary<string, IReadOnlyList<GameFolder>>? _folders;
+    private IReadOnlyDictionary<string, PatchFolders>? _folders;
 
     /// <summary>The game file, or null when there is none to read.</summary>
     public string? Path { get; set; }
@@ -37,8 +37,17 @@ public sealed class FolderSource(IReadOnlyList<FolderSweepPatch> patches)
             (_source, _folders, Error) = (source, null, null);
             Reading = ReadAsync(Reading, source);
         }
-        return _folders?.GetValueOrDefault(patch.Id);
+        return _folders?.GetValueOrDefault(patch.Id)?.Folders;
     }
+
+    /// <summary>The built-in folders that the game does not have, or null when it was not read. Does not start a read.</summary>
+    public IReadOnlySet<string>? MissingIn(FolderSweepPatch patch) =>
+        IsCurrent ? _folders?.GetValueOrDefault(patch.Id)?.Missing : null;
+
+    /// <summary>Whether a read of this game file runs.</summary>
+    public bool IsReading => IsCurrent && _folders is null && Error is null;
+
+    private bool IsCurrent => Path is { } path && (path, File.GetLastWriteTimeUtc(path)) == _source;
 
     // One at a time: each holds the paths of the whole game in memory.
     private async Task ReadAsync(Task previous, (string Path, DateTime) source)
@@ -72,6 +81,9 @@ public sealed class FolderSource(IReadOnlyList<FolderSweepPatch> patches)
 public sealed partial class FoundFolderViewModel(GameFolder folder, FoldersViewModel list) : ObservableObject
 {
     public string Folder => folder.Path;
+
+    /// <summary>What players call it, or null.</summary>
+    public string? Name { get; } = FolderNames.For(folder.Path).Name is { } name ? Known(name) : null;
 
     // The list the panel shows when the row is made; a change of the choice searches again.
     private readonly bool _hides = list.Patch.HidesOnly;

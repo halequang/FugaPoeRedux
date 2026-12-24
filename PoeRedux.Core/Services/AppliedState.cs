@@ -12,7 +12,12 @@ public sealed class AppliedState
 {
     private readonly Dictionary<string, string> _patches;
 
-    private AppliedState(string install, Dictionary<string, string> patches) => (Install, _patches) = (install, patches);
+    // Patches that were on but found nothing to change, with their options: not in the game (AS-6), but applying
+    // them again with the same options would not change that, so they do not wait.
+    private readonly Dictionary<string, string> _foundNothing;
+
+    private AppliedState(string install, Dictionary<string, string> patches, Dictionary<string, string> foundNothing) =>
+        (Install, _patches, _foundNothing) = (install, patches, foundNothing);
 
     /// <summary>The game file the patches were applied to.</summary>
     public string Install { get; }
@@ -20,9 +25,13 @@ public sealed class AppliedState
     /// <summary>Ids of the applied patches.</summary>
     public IEnumerable<string> Ids => _patches.Keys;
 
-    /// <summary>What an Apply of <paramref name="applied"/> to <paramref name="install"/> put into the game (AS-1).</summary>
-    public static AppliedState Of(string install, IEnumerable<IPatch> applied) =>
-        new(Path.GetFullPath(install), applied.ToDictionary(p => p.Id, Options, StringComparer.Ordinal));
+    /// <summary>
+    /// What an Apply of <paramref name="applied"/> to <paramref name="install"/> put into the game (AS-1), and which
+    /// patches were on but found nothing (<paramref name="foundNothing"/>).
+    /// </summary>
+    public static AppliedState Of(string install, IEnumerable<IPatch> applied, IEnumerable<IPatch>? foundNothing = null) =>
+        new(Path.GetFullPath(install), applied.ToDictionary(p => p.Id, Options, StringComparer.Ordinal),
+            (foundNothing ?? []).ToDictionary(p => p.Id, Options, StringComparer.Ordinal));
 
     // The options as the settings file has them, so that going back to the applied value matches again.
     private static string Options(IPatch patch) => (patch as IPatchSettings)?.SettingsInUse()?.ToJsonString() ?? "";
@@ -39,6 +48,8 @@ public sealed class AppliedState
         var applied = _patches.TryGetValue(patch.Id, out var options);
         if (applied && replaced)
             return true;
+        if (selected && !applied && _foundNothing.TryGetValue(patch.Id, out var tried))
+            return tried != Options(patch);
         if (selected != applied)
             return true;
         return selected && options != Options(patch);
@@ -49,7 +60,15 @@ public sealed class AppliedState
         var patches = new JsonObject();
         foreach (var (id, options) in _patches.OrderBy(p => p.Key, StringComparer.Ordinal))
             patches[id] = options;
-        return new JsonObject { ["install"] = Install, ["patches"] = patches };
+        var json = new JsonObject { ["install"] = Install, ["patches"] = patches };
+        if (_foundNothing.Count > 0)
+        {
+            var nothing = new JsonObject();
+            foreach (var (id, options) in _foundNothing.OrderBy(p => p.Key, StringComparer.Ordinal))
+                nothing[id] = options;
+            json["foundNothing"] = nothing;
+        }
+        return json;
     }
 
     /// <summary>The memory saved by <see cref="ToJson"/>, or null when it is missing or invalid: then no claim is made.</summary>
@@ -58,12 +77,17 @@ public sealed class AppliedState
         if (json is not JsonObject o || o["install"] is not JsonValue i || !i.TryGetValue<string>(out var install) || install.Length == 0
             || o["patches"] is not JsonObject byId)
             return null;
-        var patches = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var (id, value) in byId)
+        return new AppliedState(install, Read(byId), Read(o["foundNothing"] as JsonObject));
+
+        static Dictionary<string, string> Read(JsonObject? byId)
         {
-            if (value is JsonValue v && v.TryGetValue<string>(out var options))
-                patches[id] = options;
+            var values = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var (id, value) in byId ?? [])
+            {
+                if (value is JsonValue v && v.TryGetValue<string>(out var options))
+                    values[id] = options;
+            }
+            return values;
         }
-        return new AppliedState(install, patches);
     }
 }

@@ -51,7 +51,7 @@ When there is a new version, an **Update** button shows at the top. PoeRedux ask
 
 1. Choose your game, then its file. PoeRedux looks for the game in Steam, Epic and the standalone client: click **Continue to the patches** if it found the right one, or choose one if there are several. If it finds none, use **Browse**: the file is `Content.ggpk` in the standalone client's folder, or `Bundles2\_.index.bin` in a Steam or Epic install. If the file is from the other game, PoeRedux says so and offers to switch. Later, **PoE 1** and **PoE 2** at the top switch the game, and **Change** beside the path chooses another file.
 2. Turn on the patches you want. **Basic** has the most used ones on four cards, and **Advanced** has all of them with every option; both show the same choices. **Balanced** and **Info Only** turn on a ready set; **Custom** brings your own choice back. In Advanced, **All on** above a column turns on, or off, the whole column. It never turns on Black Screen, which is experimental.
-3. Close the game and click **Apply**.
+3. Close the game and click **Apply**. While it works, **Cancel** stands in its place: it stops and leaves the game as it was before.
 
 Apply always starts from the original files: a patch you turn off gets its files back on the next Apply, and changing a setting does not stack on the earlier result. A game update replaces patched files, so apply again after each update. When PoeRedux opens and finds that patched files were replaced, the status bar says so.
 
@@ -78,7 +78,7 @@ The backup is in your Windows account, and the game is not. Click **Restore orig
 
 **Restore original** writes the originals back and deletes the backup. Each original is checked first: if one is damaged, its file stays patched, and PoeRedux asks you to verify the game files. If a game update replaced a file after PoeRedux changed it, that file is left as the update made it: its stored original belongs to the old game version.
 
-The trash button next to Restore original deletes the backup after asking. Do not delete it while patches are applied: without it, Restore original cannot undo them, and Apply stops until the game files are verified, so that patches do not stack. On Steam, *Properties > Installed Files > Verify integrity of game files* replaces changed files with Steam's copies. In the standalone client, `PackCheck.exe` does the same.
+**Delete the backup…** in the menu **…** deletes the backup after asking, and says how much room that frees. Do not delete it while patches are applied: without it, Restore original cannot undo them, and Apply stops until the game files are verified, so that patches do not stack. On Steam, *Properties > Installed Files > Verify integrity of game files* replaces changed files with Steam's copies. In the standalone client, `PackCheck.exe` does the same.
 
 ## Questions
 

@@ -157,7 +157,7 @@ public class AppliedStateTests
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows refuses a file that is open.");
         using var game = Game();
-        var window = Open(game);
+        var window = Open(game, s => s.Selected = ["camera", "minimap"]); // the test game has no minimap files
         await window.InstallCheck;
         await window.ApplyCommand.ExecuteAsync(null);
         Camera(window).Zoom = 3.0;
@@ -166,18 +166,25 @@ public class AppliedStateTests
             await window.ApplyCommand.ExecuteAsync(null);
 
         Assert.Equal("error", window.StatusKind);
+        // An empty memory would make the unchanged Minimap wait too.
         Assert.Equal(["camera"], Waiting(window));
     }
 
     [Fact]
-    public async Task A_patch_that_found_nothing_is_not_remembered() // AS-6
+    public async Task A_patch_that_found_nothing_is_not_remembered_and_does_not_wait() // AS-6, AS-3
     {
         using var game = Game();
         var window = Open(game, s => s.Selected = ["camera", "minimap"]); // the test game has no minimap files
         await window.InstallCheck;
 
         await window.ApplyCommand.ExecuteAsync(null);
+        window.SaveSettings();
 
-        Assert.Equal(["minimap"], Waiting(window));
+        Assert.Equal(["camera"], AppSettings.Load().For(PoeGame.PoE1).Applied!.Ids);
+        Assert.Empty(Waiting(window)); // applying again would not change it
+        Assert.False(window.ApplyHighlighted);
+        var minimap = (MinimapViewModel)Row(window, "minimap").Settings;
+        minimap.EdgeOpacityPercent = minimap.EdgeOpacityPercent > 50 ? 10 : 90;
+        Assert.Equal(["minimap"], Waiting(window)); // other options may find something
     }
 }

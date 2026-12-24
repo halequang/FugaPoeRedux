@@ -105,6 +105,26 @@ public class FindBadPatchTests
     }
 
     [Fact]
+    public async Task A_round_that_was_cancelled_is_offered_again() // CA-2, CA-5
+    {
+        using var game = new TestGame(Files());
+        var window = await Open(game);
+        window.StartSearchCommand.Execute(null);
+        var before = game.Snapshot();
+
+        var round = window.SearchApplyCommand.ExecuteAsync(null);
+        var stopped = window.StopRunAsync();
+        await round;
+        await stopped;
+
+        Assert.Equal(before, game.Snapshot());
+        Assert.Equal((true, false, "Apply again"), (window.IsSearching, window.SearchAsks, window.SearchApplyText));
+        Assert.Equal(MainWindowViewModel.StoppedText, window.Notice?.Text);
+        await window.SearchApplyCommand.ExecuteAsync(null);
+        Assert.True(window.SearchAsks);
+    }
+
+    [Fact]
     public async Task A_problem_without_patches_is_not_ours() // FB-2
     {
         using var game = new TestGame(Files());

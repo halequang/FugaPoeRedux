@@ -231,10 +231,18 @@ public sealed class BackupStore
     /// The game holds files that belong to the backup of another game file, so patching it would take patched files
     /// for originals. It is a copy of that install, or the same one under another path.
     /// </exception>
-    public static BackupStore Open(PoeGame game, string install, LibBundle3.Index? index = null)
+    public static BackupStore Open(PoeGame game, string install, LibBundle3.Index? index = null) => Open(game, install, index, readOnly: false);
+
+    /// <summary>
+    /// As <see cref="Open"/>, for a run that only tries (TF-1): the same backup, found the same way, but nothing on the
+    /// disk changes. A damaged list is not set aside, and a backup that is claimed is not saved. Throw it away after the run.
+    /// </summary>
+    public static BackupStore OpenToTry(PoeGame game, string install, LibBundle3.Index index) => Open(game, install, index, readOnly: true);
+
+    private static BackupStore Open(PoeGame game, string install, LibBundle3.Index? index, bool readOnly)
     {
         install = Path.GetFullPath(install);
-        var stores = ReadAll(game, out var error);
+        var stores = ReadAll(game, out var error, readOnly);
         if (Find(stores, install, error) is { } own)
             return own;
 
@@ -245,7 +253,8 @@ public sealed class BackupStore
             {
                 only.ResolveRebuilt(index);
                 only.Install = install;
-                only.Save();
+                if (!readOnly)
+                    only.Save();
                 return only;
             }
             if (held.Count > 0 && held.TrueForAll(s => s.LostCount > 0))
@@ -896,6 +905,23 @@ public sealed class BackupStore
     /// <summary>Deletes every archive and the list of this backup. Other installs keep theirs.</summary>
     public void Delete() => DeleteFiles(keepList: false);
 
+    // The files that deleting the originals removes, besides the small list.
+    private bool HoldsOriginals(string name) => GetArchiveNumber(name, _prefix) > 0
+        || (_damaged.Count == 0 && name.EndsWith(".zip.broken", StringComparison.OrdinalIgnoreCase))
+        || name.EndsWith(".zip.tmp", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The bytes that <see cref="DeleteOriginals"/> frees, read from the file system without opening an archive (BZ-3). 0 when that fails.
+    /// </summary>
+    public long ArchiveBytes()
+    {
+        try
+        {
+            return new DirectoryInfo(_folder).EnumerateFiles(_prefix + ".*").Where(f => HoldsOriginals(f.Name)).Sum(f => f.Length);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return 0; }
+    }
+
     private void DeleteFiles(bool keepList)
     {
         if (!Directory.Exists(_folder))
@@ -903,13 +929,11 @@ public sealed class BackupStore
         foreach (var path in Directory.GetFiles(_folder, _prefix + ".*"))
         {
             var name = Path.GetFileName(path);
-            if (GetArchiveNumber(name, _prefix) > 0
+            if (HoldsOriginals(name)
                 || (!keepList && name.Equals(_prefix + ".backup.json", StringComparison.OrdinalIgnoreCase))
                 || name.StartsWith(_prefix + ".patched-by.json", StringComparison.OrdinalIgnoreCase) // and its .tmp
                 // It names originals that are gone now, also when the list stays.
                 || name.Equals(_prefix + ".backup.json.previous", StringComparison.OrdinalIgnoreCase)
-                || (_damaged.Count == 0 && name.EndsWith(".zip.broken", StringComparison.OrdinalIgnoreCase))
-                || name.EndsWith(".zip.tmp", StringComparison.OrdinalIgnoreCase)
                 || name.EndsWith(".backup.json.tmp", StringComparison.OrdinalIgnoreCase))
             {
                 BusyFile.TryDelete(path);
@@ -996,8 +1020,10 @@ public sealed class BackupSession : IDisposable
     /// <summary>Finishes the archive, reads every original back, and gives it its final name.</summary>
     /// <returns>Whether an archive was written.</returns>
     /// <exception cref="InvalidDataException">The archive does not hold what was put into it. It is deleted.</exception>
-    public bool Commit()
+    /// <exception cref="OperationCanceledException">It was stopped before the archive had its final name. It is deleted.</exception>
+    public bool Commit(CancellationToken stop = default)
     {
+        stop.ThrowIfCancellationRequested();
         if (_finished)
             return false;
         if (_zip is null)
@@ -1010,14 +1036,14 @@ public sealed class BackupSession : IDisposable
         _zip = null;
         _stream = null;
         Written?.Invoke(_tempPath);
-        ReadBack(); // Dispose deletes the file if this fails
+        ReadBack(stop); // Dispose deletes the file if this fails
         _finished = true;
         BusyFile.Move(_tempPath, ArchivePath, overwrite: false, BusyFile.RunPatience);
         return true;
     }
 
     // On several threads: with all patches on there are tens of thousands of originals. Each has its own reader.
-    private void ReadBack()
+    private void ReadBack(CancellationToken stop)
     {
         var good = 0;
         try
@@ -1027,12 +1053,15 @@ public sealed class BackupSession : IDisposable
                 using var zip = ZipFile.OpenRead(_tempPath);
                 foreach (var (path, hash) in chunk)
                 {
+                    stop.ThrowIfCancellationRequested();
                     if (BackupStore.Hash(BackupStore.Read(zip, path)) == hash)
                         Interlocked.Increment(ref good);
                 }
             });
         }
         catch (AggregateException e) when (e.InnerExceptions.All(BackupStore.IsDamage)) { /* counted as not good */ }
+        catch (AggregateException) when (stop.IsCancellationRequested) { }
+        stop.ThrowIfCancellationRequested();
         if (good != _added.Count)
             throw new InvalidDataException("The new backup could not be read back, so no game file was changed. Check the drive that holds it.");
     }

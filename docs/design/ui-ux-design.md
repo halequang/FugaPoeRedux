@@ -47,6 +47,8 @@ It has what is needed rarely, so that the status bar has room for what fits the 
 |---|---|---|
 | Check the backup | Kiểm tra bản sao lưu | No backup, the app works, or a search runs |
 | Delete the backup… | Xóa bản sao lưu… | The same |
+| Copy my choices to PoE 2… | Sao chép lựa chọn sang PoE 2… | The app works or a search runs |
+| Undo the copy to PoE 2, after a copy | Hoàn tác việc sao chép sang PoE 2 | The same |
 | Copy report | Sao chép báo cáo | The app works |
 | Questions and answers | Hỏi và đáp | Never |
 | Remove PoeRedux's files… | Gỡ các tệp của PoeRedux… | The app works or a search runs |
@@ -127,13 +129,16 @@ The dot is never the only sign: the text says it too. A = Apply, R = Restore ori
 | Error, such as a file in use | Red | A, R, D | Another program is using a file that PoeRedux needs. Close the game and retry. **[Copy report]** | Một chương trình khác đang dùng tệp mà PoeRedux cần. Hãy đóng game rồi thử lại. **[Sao chép báo cáo]** |
 | Damaged backup | Red | A, R, D | 3 originals in the backup are damaged. Click Restore original, then verify the game files in your launcher. **[Copy report]** | 3 tệp gốc trong bản sao lưu bị hỏng. Hãy bấm Khôi phục gốc, rồi kiểm tra lại tệp game trong launcher. **[Sao chép báo cáo]** |
 | Damaged game | Red | A, R, D | The game's files are damaged. Verify the game files in your launcher, then apply again. **[Copy report]** | Tệp game bị hỏng. Hãy kiểm tra lại tệp game trong launcher, rồi áp dụng lại. **[Sao chép báo cáo]** |
+| Last run did not finish | Orange | None | The last run did not finish. Repair the game. **[Repair the game]** | Lần chạy trước chưa hoàn tất. Hãy sửa lại game. **[Sửa lại game]** |
+| A patch found nothing, new version out | Orange | A, R, D | Delirium found nothing. Version 1.2.6 is out: update **[Update]** | Sương Delirium không tìm thấy gì. Đã có phiên bản 1.2.6: hãy cập nhật **[Cập nhật]** |
+| Choices copied | Green | A, R, D | Your choices are copied to PoE 2. The game does not change until you apply them there. **[Undo copy]** | Đã sao chép lựa chọn của bạn sang PoE 2. Game không thay đổi cho đến khi bạn áp dụng ở đó. **[Hoàn tác sao chép]** |
 | Runtime missing | Red | D | The Visual C++ runtime that PoeRedux needs is missing. **[Copy report]** **[Get it from Microsoft]** **[Try again]** | Thiếu Visual C++ runtime mà PoeRedux cần để chạy. **[Sao chép báo cáo]** **[Tải từ Microsoft]** **[Thử lại]** |
 
 - **ST-1** The status bar has two lines, and the tooltip has the whole text.
 - **ST-2** Order: what runs now, what keeps the app from working, the last result, the backup. This is the order of today.
 - **ST-3** Delete backup asks first, and so does Apply when the game may still be patched. The safe answer has the focus. The texts are those of `DeleteBackupWarning` and `MaybePatchedQuestion`.
 - **ST-4** While the app works, everything that changes something is off. Language, mode and looking at a patch still work.
-- **ST-5** One place left of Restore original has the buttons that fit the state, in brackets in the table. Only one kind shows at a time, in this order: what the state needs, Undo of a preset, "Problem in the game?".
+- **ST-5** One place left of Restore original has the buttons that fit the state, in brackets in the table. Only one kind shows at a time, in this order: what the state needs (also "Repair the game"), Update after a patch found nothing, Undo of a copy to the other game, Undo of a preset, "Problem in the game?".
 - **ST-6** "Problem in the game?" shows when the game is patched, a patch is on, and nothing else asks for attention.
 - **ST-7** Apply is gold when a choice waits or the app does not know what is in the game. Otherwise it is quiet, and still works.
 - **ST-8** A result that does not fit into two lines ends in "Details", which opens the whole text.

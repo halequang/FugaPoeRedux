@@ -32,8 +32,9 @@ public sealed class Preflight(string gamePath, PoeGame game, bool restoring, Act
     /// The checks before the game file is opened: no file is read-only (RO-1), then in the order of AP-1 the game is closed, and the folder can be written.
     /// They open the file and make one small file that deletes itself, so they take a few milliseconds (AP-8).
     /// </summary>
+    /// <param name="trying">For Try, which writes nothing: the folder is not tested by making a file in it (TF-1).</param>
     /// <exception cref="PreflightException">The first check that failed.</exception>
-    public void BeforeOpening()
+    public void BeforeOpening(bool trying = false)
     {
         // First, because Windows would only say "access denied", without the reason.
         if (ReadOnlyFiles() is { Count: > 0 } files)
@@ -59,6 +60,8 @@ public sealed class Preflight(string gamePath, PoeGame game, bool restoring, Act
             throw NoRight(e);
         }
 
+        if (trying)
+            return;
         try
         {
             using var _ = new FileStream(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(gamePath))!, $"PoeRedux-{Guid.NewGuid():N}.tmp"),
@@ -150,7 +153,7 @@ public sealed class Preflight(string gamePath, PoeGame game, bool restoring, Act
     }
 
     // Rounded up, so that freeing what it says is always enough.
-    internal static Phrase Size(long bytes) => bytes >= 1L << 30
+    public static Phrase Size(long bytes) => bytes >= 1L << 30
         ? T($"{Math.Ceiling(bytes / (double)(1L << 30) * 10) / 10:0.0} GB")
         : T($"{Math.Max(1, Math.Ceiling(bytes / (double)(1L << 20))):0} MB");
 
