@@ -1768,12 +1768,12 @@
         "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
         "PoeRedux.Core/Services/GitHubUpdateChecker.cs"
       ],
-      "status": "planned",
+      "status": "passing",
       "priority": "later",
       "source": "docs/product/window-additions.md",
       "spec": "docs/product/window-additions.md",
       "verify": "Tests for CU-1 to CU-3 with made-up replies.",
-      "evidence": null
+      "evidence": "2026-12-24, macOS: ./init.sh --render passes. CheckNowTests has CU-1 to CU-3 with made-up replies: newest, newer, no release, a release without a version, and no network. The menu was looked at in English and Vietnamese."
     },
     {
       "id": "last-backup-check",

@@ -753,6 +753,14 @@ internal static class Vietnamese
         ["{0} found nothing. Version {1} is out: update"] = "{0} không tìm thấy gì. Đã có phiên bản {1}: hãy cập nhật",
         ["{0} found nothing. No newer version is out yet"] = "{0} không tìm thấy gì. Chưa có phiên bản mới hơn",
 
+        // Check for a new version, from the menu
+        ["Check for a new version"] = "Kiểm tra phiên bản mới",
+        ["Asks GitHub for the newest version of PoeRedux"] = "Hỏi GitHub về phiên bản mới nhất của PoeRedux",
+        ["Looking for a new version…"] = "Đang tìm phiên bản mới…",
+        ["Version {0} is out"] = "Đã có phiên bản {0}",
+        ["This is the newest version, {0}"] = "Đây là phiên bản mới nhất, {0}",
+        ["GitHub did not say if there is a new version. Check your connection or try again later"] = "GitHub không cho biết có phiên bản mới hay không. Hãy kiểm tra kết nối hoặc thử lại sau",
+
         // Copy my choices to the other game
         ["Copy my choices to {0}…"] = "Sao chép lựa chọn sang {0}…",
         ["Undo the copy to {0}"] = "Hoàn tác việc sao chép sang {0}",

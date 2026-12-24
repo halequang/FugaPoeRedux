@@ -115,8 +115,9 @@ public partial class MainWindowViewModel : ObservableObject
         CheckOodle();
         LoadGame(_settings.Game);
         CrashCheck = ShowCrashAsync();
+        _askForUpdate = update ?? (() => GitHubUpdateChecker.CheckForUpdatesAsync(GitHubUpdateChecker.Owner, GitHubUpdateChecker.Repository));
         if (checkForUpdate)
-            UpdateCheck = LookForUpdateAsync(update ?? (() => GitHubUpdateChecker.CheckForUpdatesAsync(GitHubUpdateChecker.Owner, GitHubUpdateChecker.Repository)));
+            UpdateCheck = LookForUpdateAsync(_askForUpdate);
     }
 
     /// <summary>The running or last look at the chosen game file.</summary>
@@ -185,7 +186,7 @@ public partial class MainWindowViewModel : ObservableObject
     public partial PatchItemViewModel? Current { get; set; }
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand), nameof(BrowseCommand), nameof(RemoveFilesCommand), nameof(ReportCommand), nameof(UpdateCommand), nameof(CopyChoicesCommand), nameof(UndoCopyCommand), nameof(RepairCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand), nameof(BrowseCommand), nameof(RemoveFilesCommand), nameof(ReportCommand), nameof(UpdateCommand), nameof(CheckVersionCommand), nameof(CopyChoicesCommand), nameof(UndoCopyCommand), nameof(RepairCommand))]
     [NotifyPropertyChangedFor(nameof(IsIdle), nameof(CanChoose), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(HasDetails), nameof(CanReport), nameof(AsksAboutReplaced), nameof(OffersReleases), nameof(OffersUpdate), nameof(OffersCopyUndo), nameof(OffersRepair))]
     public partial bool IsBusy { get; set; }
 
@@ -228,6 +229,12 @@ public partial class MainWindowViewModel : ObservableObject
     private GitHubUpdateChecker.UpdateInfo? _latest;
     private GitHubUpdateChecker.UpdateInfo? _update;
     private readonly AppUpdater? _updater;
+    private readonly Func<Task<GitHubUpdateChecker.UpdateInfo?>> _askForUpdate;
+
+    /// <summary>GitHub is being asked for the newest version, at the start or from the menu (CU-3).</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CheckVersionCommand))]
+    public partial bool IsLookingForUpdate { get; private set; }
 
     /// <summary>Closing is safe although <see cref="IsBusy"/>: only a download is lost.</summary>
     public bool IsDownloading { get; private set; }
@@ -259,7 +266,10 @@ public partial class MainWindowViewModel : ObservableObject
     /// <summary>The status bar line: the running stage, else what keeps the app from working, else the last result, else the backup state.</summary>
     public string StatusText => Status;
 
-    private Phrase Status => IsBusy ? Stage : OodleProblem?.Text ?? Notice?.Text ?? BackupState;
+    // Without Oodle that problem stays in view, but an answer that was asked for is told before it.
+    private Phrase Status => IsBusy ? Stage
+        : OodleProblem is { } problem ? (ShowsVersionAnswer ? Notice!.Text + ". " + problem.Text : problem.Text)
+        : Notice?.Text ?? BackupState;
 
     /// <summary>
     /// What a screen reader announces: how a run ended, with what the dot says by its color (SP-3). During a run it stays
@@ -471,12 +481,15 @@ public partial class MainWindowViewModel : ObservableObject
     /// <summary>The tooltip of Remove PoeRedux's files: what it does, or while it is off, why (MN-2).</summary>
     public string RemoveTip => MenuTip(T("Restores the originals and deletes PoeRedux's files. It asks first."), needsBackup: false);
 
+    /// <summary>The tooltip of Check for a new version: what it does, or while it is off, why (MN-2).</summary>
+    public string VersionTip => IsBusy ? BusyText : IsLookingForUpdate ? LookingText : T("Asks GitHub for the newest version of PoeRedux");
+
     private string MenuTip(Phrase does, bool needsBackup) =>
         IsBusy ? BusyText : IsSearching ? SearchingText : needsBackup && !HasBackup ? NoBackupText : does;
 
     // They depend on most of the window's state.
     private static readonly string[] FollowEveryChange =
-        [nameof(ApplyTip), nameof(RestoreTip), nameof(DeleteTip), nameof(CheckTip), nameof(ReportTip), nameof(RemoveTip), nameof(Offer),
+        [nameof(ApplyTip), nameof(RestoreTip), nameof(DeleteTip), nameof(CheckTip), nameof(ReportTip), nameof(RemoveTip), nameof(VersionTip), nameof(Offer),
             nameof(OffersSearch), nameof(OffersHelp), nameof(SpokenStatus),
             nameof(ShowsSetup), nameof(ShowsSetupProblem), nameof(ShowsGameStep), nameof(ShowsFileStep), nameof(ShowsGameSwitch), nameof(OffersLookAround),
             nameof(FileStepText), nameof(SetupFoundText), nameof(SetupProblem), nameof(SetupSwitchText), nameof(LauncherText), nameof(PathText), nameof(PathTip)];
@@ -1768,6 +1781,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     internal async Task LookForUpdateAsync(Func<Task<GitHubUpdateChecker.UpdateInfo?>> look)
     {
+        IsLookingForUpdate = true;
         try
         {
             if (_updater is not null && await _updater.CleanUpAsync() && Notice is null && !IsBusy)
@@ -1780,5 +1794,67 @@ public partial class MainWindowViewModel : ObservableObject
         {
             // No network or GitHub is down: the check is only a convenience.
         }
+        finally
+        {
+            IsLookingForUpdate = false;
+        }
+    }
+
+    private static readonly Phrase LookingText = T("Looking for a new version…");
+
+    private bool CanCheckVersion() => !IsBusy && !IsLookingForUpdate;
+
+    /// <summary>Asks for the newest version again, and unlike the look at the start always says what came of it (CU-1, CU-2).</summary>
+    [RelayCommand(CanExecute = nameof(CanCheckVersion))]
+    private async Task CheckVersionAsync()
+    {
+        IsLookingForUpdate = true;
+        AnswerVersion(NoticeKind.Success, LookingText, " ");
+        GitHubUpdateChecker.UpdateInfo? update = null;
+        try
+        {
+            update = await _askForUpdate();
+        }
+        catch (Exception)
+        {
+            // The same as no answer.
+        }
+        finally
+        {
+            IsLookingForUpdate = false;
+        }
+        // A release without a version in its name says nothing about what is newest.
+        var known = update is not null && Version.TryParse(VersionOf(update), out _);
+        if (known)
+        {
+            _latest = update;
+            _update = update!.IsUpdateAvailable ? update : null; // a release can also be taken back
+            OnPropertyChanged(nameof(UpdateText));
+        }
+        // Something else was said since, or a run started: its result must not be covered. A new version still has its button at the top.
+        if (IsBusy || !ShowsVersionAnswer)
+            return;
+        if (!known)
+            AnswerVersion(NoticeKind.Warning, T("GitHub did not say if there is a new version. Check your connection or try again later"));
+        else if (update!.IsUpdateAvailable)
+            AnswerVersion(NoticeKind.Success, T($"Version {VersionOf(update)} is out"), needsUpdate: true);
+        else
+            AnswerVersion(NoticeKind.Success, T($"This is the newest version, {update.CurrentVersion?.TrimStart('v')}"));
+    }
+
+    private Notice? _versionAnswer, _beforeAnswer;
+
+    private bool ShowsVersionAnswer => Notice is not null && ReferenceEquals(Notice, _versionAnswer);
+
+    // The question about replaced files stays, with its buttons: right after a game update is when players look for a new version.
+    private void AnswerVersion(NoticeKind kind, Phrase answer, string separator = ". ", bool needsUpdate = false)
+    {
+        var before = ShowsVersionAnswer ? _beforeAnswer : Notice;
+        if (AsksAboutReplaced && before is not null)
+            _replacedNotice = _versionAnswer = new Notice(before.Kind, answer + separator + before.Text) { NeedsUpdate = needsUpdate };
+        else
+            _versionAnswer = new Notice(kind, answer) { NeedsUpdate = needsUpdate };
+        _beforeAnswer = before;
+        Notice = _versionAnswer;
     }
 }
