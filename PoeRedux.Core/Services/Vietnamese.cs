@@ -52,6 +52,7 @@ internal static class Vietnamese
         ["Questions and answers"] = "Hỏi và đáp",
         ["Remove PoeRedux's files…"] = "Gỡ các tệp của PoeRedux…",
         ["Check the backup"] = "Kiểm tra bản sao lưu",
+        ["Check the backup, last good on {0}"] = "Kiểm tra bản sao lưu, còn tốt vào {0}",
         ["Delete the backup…"] = "Xóa bản sao lưu…",
         ["Use {0}"] = "Dùng {0}",
         ["All on"] = "Bật hết",
