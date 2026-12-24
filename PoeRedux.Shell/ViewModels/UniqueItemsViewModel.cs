@@ -30,6 +30,8 @@ public sealed partial class UniqueItemsViewModel : BulkViewModel
             IconsChanged();
         });
         _icons.Changed += Reload;
+        // Every other change ends the undo of a paste, and with it what was said about it.
+        Changed += (_, _) => { if (!_pasting) ListSaid = null; RefreshList(); };
         CountShown();
     }
 
@@ -96,7 +98,7 @@ public sealed partial class UniqueItemsViewModel : BulkViewModel
     public partial string ItemSearch { get; set; } = "";
     public string? CatalogNote => WhyEmpty;
 
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(CatalogNote))]
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(CatalogNote)), NotifyPropertyChangedFor(nameof(PasteTip)), NotifyPropertyChangedFor(nameof(CopyTip))]
     private partial Phrase? WhyEmpty { get; set; } = T("Choose the game file to load items.");
 
     public IEnumerable<UniqueRow> Choices
@@ -127,7 +129,11 @@ public sealed partial class UniqueItemsViewModel : BulkViewModel
 
     protected override Action SwitchShown(bool on)
     {
-        var changed = Choices.Where(row => row.IsOn != on).Select(row => row.Id).ToList();
+        return Switch(Choices.Where(row => row.IsOn != on).Select(row => row.Id).ToList(), on);
+    }
+
+    private Action Switch(IReadOnlyList<string> changed, bool on)
+    {
         Switch(on);
         return () => Switch(!on);
 
@@ -139,6 +145,79 @@ public sealed partial class UniqueItemsViewModel : BulkViewModel
                 row.Refresh();
             SelectionChanged();
         }
+    }
+
+    // A list of names from and for other people. The UL rules are in docs/product/window-additions.md.
+
+    private bool _pasting;
+
+    /// <summary>What the last "Paste list" or "Copy list" did, or null.</summary>
+    public string? ListNote => ListSaid;
+
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(ListNote))]
+    private partial Phrase? ListSaid { get; set; }
+
+    public bool CanPaste => _catalog is not null;
+    public bool CanCopy => CanPaste && _items.Selected.Count > 0;
+    public string PasteTip => WhyEmpty ?? T("Turns on the uniques that are named in the clipboard");
+    public string CopyTip => WhyEmpty ?? (CanCopy ? T("Copies the names of the uniques that are on") : T("Turn on a unique first."));
+
+    /// <summary>The names that are on, one on each line (UL-5).</summary>
+    public string NamesToCopy => string.Join(Environment.NewLine, _items.Selected.Order(StringComparer.OrdinalIgnoreCase));
+
+    /// <summary>Turns on the uniques named in a text. Those that are on stay on (UL-3), and Undo takes it back (UL-4).</summary>
+    public void Paste(string? text)
+    {
+        if (!CanPaste)
+            return;
+        if (string.IsNullOrWhiteSpace(text) || NameList.IsTooLong(text))
+        {
+            ListSaid = string.IsNullOrWhiteSpace(text) ? T("There is no text in the clipboard.") : T("The text in the clipboard is too long for a list of names.");
+            return;
+        }
+        // A selected unique that the game no longer has is still a known name.
+        var list = NameList.Read(text, _catalog!.Items.Select(i => i.Name).Concat(_items.Selected));
+        var off = list.Found.Where(name => !_items.Selected.Contains(name)).ToList();
+        if (off.Count > 0)
+        {
+            _pasting = true;
+            try { Bulk(() => Switch(off, true)); }
+            finally { _pasting = false; }
+        }
+        List<Phrase> said = [T($"{off.Count:N0} turned on")];
+        if (list.Found.Count > off.Count)
+            said.Add(T($"{list.Found.Count - off.Count:N0} on already"));
+        if (list.Unknown.Count > 0)
+            said.Add(T($"{list.Unknown.Count:N0} not found: {Named(list.Unknown)}"));
+        ListSaid = Join(", ", said);
+    }
+
+    // The first ones, short enough for the panel: the text can be anything.
+    private static Phrase Named(IReadOnlyList<string> unknown)
+    {
+        const int most = 5, longest = 40;
+        var names = string.Join(", ", unknown.Take(most).Select(n => n.Length > longest ? n[..longest] + "…" : n));
+        return unknown.Count > most ? T($"{names} and {unknown.Count - most} more") : Raw(names);
+    }
+
+    /// <summary>Says how a copy went.</summary>
+    public void Copied(bool worked) => ListSaid = !worked ? T("The clipboard is in use by another program. Try again.")
+        : _items.Selected.Count == 1 ? T("1 name copied") : T($"{_items.Selected.Count:N0} names copied");
+
+    /// <summary>Says that the clipboard could not be read.</summary>
+    public void PasteFailed() => ListSaid = T("The clipboard is in use by another program. Try again.");
+
+    /// <summary>Shows a list without a game file, for the drawn window and the tests.</summary>
+    public void ShowItems(IEnumerable<string> names)
+    {
+        _version++;
+        ShowCatalog(new UniqueCatalog([.. names.Select((n, i) => new UniqueChoice(n, [i], false))], new HashSet<string>(), []));
+    }
+
+    private void RefreshList()
+    {
+        foreach (var name in (string[])[nameof(CanPaste), nameof(CanCopy), nameof(PasteTip), nameof(CopyTip)])
+            OnPropertyChanged(name);
     }
 
     private void SelectionChanged()
@@ -187,6 +266,15 @@ public sealed partial class UniqueItemsViewModel : BulkViewModel
 
     public override Task LookAgain(string path) => _icons.LookAgain(path);
 
+    private void ShowCatalog(UniqueCatalog catalog)
+    {
+        _catalog = catalog;
+        _rows = catalog.Items.Select(c => Row(c, c.Partial ? " " + T("(some variants)") : Phrase.Empty)).ToArray();
+        FindMissing();
+        WhyEmpty = null;
+        NotifyChanged();
+    }
+
     public override async Task LoadAsync(string? path)
     {
         var loading = _icons.LoadAsync(path);
@@ -213,11 +301,7 @@ public sealed partial class UniqueItemsViewModel : BulkViewModel
             var catalog = await Task.Run(() => _items.ReadCatalog(path));
             if (version != _version)
                 return;
-            _catalog = catalog;
-            _rows = catalog.Items.Select(c => Row(c, c.Partial ? " " + T("(some variants)") : Phrase.Empty)).ToArray();
-            FindMissing();
-            NotifyChanged();
-            WhyEmpty = null;
+            ShowCatalog(catalog);
         }
         catch (Exception e)
         {

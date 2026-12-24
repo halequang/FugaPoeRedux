@@ -1718,18 +1718,19 @@
     },
     {
       "id": "paste-uniques",
-      "area": "patch",
+      "area": "ui",
       "name": "Paste a list of uniques",
       "files": [
+        "PoeRedux.Core/Services/NameList.cs",
         "PoeRedux.Shell/ViewModels/UniqueItemsViewModel.cs",
         "PoeRedux.Shell/Views/UniqueItemsView.axaml"
       ],
-      "status": "planned",
+      "status": "passing",
       "priority": "next",
       "source": "docs/product/window-additions.md",
       "spec": "docs/product/window-additions.md",
       "verify": "Tests for UL-1 to UL-6.",
-      "evidence": null
+      "evidence": "2026-12-24, macOS: 1276 tests, none failed (39 skipped), and scripts/check.cs passed. PasteUniquesTests cover UL-1 to UL-6, with a generated game for UL-6. --render @pastelist was looked at in English (PoE 1) and Vietnamese (PoE 2) at 1000 by 540, with made-up rows. Not tried: the clipboard itself, with a click in a real window, and a real game's list."
     },
     {
       "id": "report-graphics",
