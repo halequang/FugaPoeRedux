@@ -123,7 +123,12 @@ public sealed partial class GoldStyleTests(SpokenTests.Session session)
         Assert.True(CheckTexts(window, "step 2") > 5);
         // The theme would draw the hint of an empty field at half strength, and the check above passes over what is dimmed.
         Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), t => t.Name == "PART_Placeholder" && IsForReading(t));
-        foreach (var dialog in (Window[])[new ConfirmDialog("Title", "Message", "Yes", "No"), new ReportDialog("Report", () => { }), new AboutDialog()])
+        Directory.CreateDirectory(RunLog.LogDirectory);
+        foreach (var (name, end) in new[] { ("2026-12-24_14-05-01 apply PoE1", "Done"), ("2026-12-23_21-00-00 restore PoE2", "Failed") })
+            File.WriteAllLines(Path.Combine(RunLog.LogDirectory, name + ".log"), ["14:05:01.001 The last line says how this ended.", "14:05:09.000 ended: " + end]);
+        var runs = RunLog.Recent();
+        Assert.Equal(2, runs.Count());
+        foreach (var dialog in (Window[])[new LogsDialog(new LogsViewModel(runs, [], vm.MakeReport, null), _ => { }), new ConfirmDialog("Title", "Message", "Yes", "No"), new ReportDialog("Report", () => { }), new AboutDialog()])
         {
             dialog.Show();
             Assert.True(CheckTexts(dialog, dialog.GetType().Name) > 2);

@@ -13,8 +13,9 @@ namespace PoeRedux.Services;
 /// <param name="Says">What the app tells the player now.</param>
 /// <param name="GameError">The error of the game that the player typed, or null (NF-7).</param>
 /// <param name="Answer">What the app said about it, or null when it was not asked.</param>
+/// <param name="Log">The log that the player chose in place of the newest, or null (LW-5).</param>
 public sealed partial record ProblemReport(PoeGame Game, string GamePath, IReadOnlyList<IPatch> Patches, int PatchedFiles, int LostFiles, string Says,
-    string? GameError = null, string? Answer = null)
+    string? GameError = null, string? Answer = null, string? Log = null)
 {
     /// <summary>Longer logs are cut in the middle (RP-5): the start says what ran, the end how it ended.</summary>
     public const int MaxLogLines = 200;
@@ -41,8 +42,12 @@ public sealed partial record ProblemReport(PoeGame Game, string GamePath, IReadO
         text.AppendLine(Patches.Count == 0 ? "Patches that are on: none" : "Patches that are on, with the options that differ from the defaults:");
         foreach (var patch in Patches)
             text.AppendLine($"- {patch.Id}{((patch as IPatchSettings)?.SaveSettings() is { } options ? " " + options.ToJsonString() : "")}");
-        var logs = RunLog.ForReport(Game);
-        if (logs.Count == 0)
+        var logs = Log is null ? RunLog.ForReport(Game) : RunLog.Read(Log) is { } chosen ? [(Log, chosen)] : [];
+        if (Log is not null)
+            text.AppendLine().AppendLine($"The player chose the log below. Everything above is from now, and about {Game}.");
+        if (logs.Count == 0 && Log is not null)
+            text.AppendLine($"The log {Log} cannot be read.");
+        else if (logs.Count == 0)
             text.AppendLine().AppendLine($"There is no log of an Apply or Restore of {Game}.");
         foreach (var (name, lines) in logs)
         {
@@ -52,12 +57,20 @@ public sealed partial record ProblemReport(PoeGame Game, string GamePath, IReadO
                 text.AppendLine(line);
             text.AppendLine("```");
         }
-        // The log can be of a run from before the game was moved.
-        var paths = logs.SelectMany(l => l.Lines).Select(l => LogFile().Match(l)).Where(m => m.Success).Select(m => m.Groups[1].Value.Trim());
-        return new Private([GamePath, .. paths], userNames).Hide(text.ToString());
+        return new Private([GamePath, .. PathsIn(logs.SelectMany(l => l.Lines))], userNames).Hide(text.ToString());
     }
 
-    [GeneratedRegex(@"^[\d:.]+ file: (.+)$")]
+    /// <summary>A log as the window shows it: without the names that a report leaves out too (LW-4).</summary>
+    public static string Shown(IReadOnlyList<string> log, IEnumerable<string> gamePaths) => Shown(log, gamePaths, Private.UserNames);
+
+    internal static string Shown(IReadOnlyList<string> log, IEnumerable<string> gamePaths, IReadOnlyList<string> userNames) =>
+        new Private([.. gamePaths, .. PathsIn(log)], userNames).Hide(string.Join(System.Environment.NewLine, log));
+
+    // The log can be of a run from before the game was moved, and one of Remove has every install.
+    private static IEnumerable<string> PathsIn(IEnumerable<string> log) =>
+        log.Select(l => LogFile().Match(l)).Where(m => m.Success).Select(m => m.Groups["path"].Value.Trim());
+
+    [GeneratedRegex(@"^[\d:.]+ (?:file: (?!https?:)(?<path>.+)|install: PoE\d (?<path>.+), \d+ files)$")]
     private static partial Regex LogFile();
 
     private static IEnumerable<string> Cut(IReadOnlyList<string> lines)

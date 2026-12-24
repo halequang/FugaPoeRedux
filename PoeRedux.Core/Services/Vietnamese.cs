@@ -758,6 +758,25 @@ internal static class Vietnamese
         ["{0} found nothing. Version {1} is out: update"] = "{0} không tìm thấy gì. Đã có phiên bản {1}: hãy cập nhật",
         ["{0} found nothing. No newer version is out yet"] = "{0} không tìm thấy gì. Chưa có phiên bản mới hơn",
 
+        // The window with the logs
+        ["Logs"] = "Nhật ký",
+        ["Show the log"] = "Xem nhật ký",
+        ["Shows what PoeRedux did and how it ended"] = "Cho xem PoeRedux đã làm gì và kết quả ra sao",
+        ["What ran"] = "Những gì đã chạy",
+        ["Log"] = "Nhật ký",
+        ["Removing PoeRedux's files"] = "Gỡ các tệp của PoeRedux",
+        ["Update to {0}"] = "Cập nhật lên {0}",
+        ["Closed by an error"] = "Bị đóng do lỗi",
+        ["Warnings"] = "Có cảnh báo",
+        ["Failed"] = "Thất bại",
+        ["Stopped"] = "Đã dừng",
+        ["Not finished"] = "Chưa hoàn tất",
+        ["There are no logs yet. Each Apply and Restore writes one."] = "Chưa có nhật ký nào. Mỗi lần Áp dụng hoặc Khôi phục sẽ ghi một nhật ký.",
+        ["Your Windows user name and the place of the game are left out here, but not in the files of the Logs folder."] = "Tên người dùng Windows và vị trí của game được ẩn ở đây, nhưng không ẩn trong các tệp của thư mục Logs.",
+        ["Open the Logs folder"] = "Mở thư mục Logs",
+        ["Shows the files themselves. Names are not hidden there."] = "Cho xem chính các tệp. Tên không được ẩn ở đó.",
+        ["This log cannot be read any more."] = "Không đọc được nhật ký này nữa.",
+
         // Check for a new version, from the menu
         ["Check for a new version"] = "Kiểm tra phiên bản mới",
         ["Asks GitHub for the newest version of PoeRedux"] = "Hỏi GitHub về phiên bản mới nhất của PoeRedux",

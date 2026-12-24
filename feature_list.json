@@ -1634,12 +1634,12 @@
         "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
         "PoeRedux.Shell/Views/MainWindow.axaml"
       ],
-      "status": "planned",
+      "status": "passing",
       "priority": "later",
       "source": "docs/design/ui-ux-design.md, and #28, #59 and #68",
       "spec": "docs/product/logs-and-crashes.md",
       "verify": "Tests for LW-1 to LW-7: a run that was cut off, a log of an older version, and a user name in a log.",
-      "evidence": null
+      "evidence": "2026-12-24, macOS: ./init.sh --all passes. RecentLogsTests has LW-1 to LW-6: how each run ends, a run cut off by a crash, a log of an older version, and a user name in a log. The window was looked at in English and Vietnamese (LW-7), with every result and without logs."
     },
     {
       "id": "game-log",

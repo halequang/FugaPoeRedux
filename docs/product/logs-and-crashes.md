@@ -1,6 +1,6 @@
 # When the game crashes: features from the log window
 
-Three features for the [design](../design/ui-ux-design.md) of 2026-12-23. The owner chose this plan on that day over a second one, which collected more logs. "In the design" below means the first draft of its log window. Nothing of it is built. The other features of that design are in [requirements.md](requirements.md), and the rules "For every feature here" hold. "Read" means that it was read in the code of `main` at 007218a, not run.
+Three features for the [design](../design/ui-ux-design.md) of 2026-12-23. The owner chose this plan on that day over a second one, which collected more logs. "In the design" below means the first draft of its log window. `named-file` and `recent-logs` are built. The other features of that design are in [requirements.md](requirements.md), and the rules "For every feature here" hold. "Read" means that it was read in the code of `main` at 007218a, not run.
 
 ## What players need
 
@@ -23,14 +23,14 @@ The player had the answer on the screen, and had to open an issue to have it rea
 | Report with versions, patches, options and newest log, without names | Built: `problem-report`, as "Copy report" |
 | Finding the bad patch | Built: `find-bad-patch`, as "Problem in the game?" |
 | Reading the game's error | Built: `named-file` |
-| List of recent logs | New: `recent-logs` |
+| List of recent logs | Built: `recent-logs` |
 | `Client.txt` in the report | New: `game-log` |
 | Windows crash files | Left out, see below |
 
 | | Feature | Size | Can lose data | Needs first |
 |---|---|---|---|---|
 | **Built** | `named-file` | M | No | Nothing |
-| **Later** | `recent-logs` | S | No | Nothing |
+| **Built** | `recent-logs` | S | No | Nothing |
 | **Later** | `game-log` | M | No, but can show private chat | A real `Client.txt` of each game |
 
 ## The features
@@ -92,6 +92,13 @@ The player had the answer on the screen, and had to open an issue to have it rea
 - *Given* a run that was cut off, *then* it says "Not finished".
 - *Given* a user name in a log, *then* it is not in the window and not in the copied text.
 - *Given* no logs, *then* the window says so.
+
+**Built** on 2026-12-24. Choices made while building it:
+- Each run writes at its start that its last line says how it ended. A log with that promise and without the end is "Not finished". A log without the promise is from an older version and shows no result.
+- There is a fifth word, "Stopped", for a run that the player stopped.
+- The list has Apply, Restore, Try, Repair, Check, Remove, updates and crashes. Logs that the app writes by itself, such as the search for installs, are only in the folder.
+- Beside a chosen log, the report says that everything above it is from now, because the choices may have changed since.
+- "Logs" is off while the app works, as the report is.
 
 ### `game-log`: what the game wrote
 
