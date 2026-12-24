@@ -1901,7 +1901,7 @@
       "priority": "later",
       "source": "docs/product/requirements.md",
       "spec": "docs/product/requirements.md",
-      "verify": "Tests for CB-4 and CB-5: detects missing/truncated bundle without writing any byte.",
+      "verify": "Tests for GI-1 and GI-2: detects missing/truncated bundle without writing any byte.",
       "evidence": null
     },
     {
@@ -1975,7 +1975,7 @@
       "priority": "later",
       "source": "docs/product/requirements.md",
       "spec": "docs/product/requirements.md",
-      "verify": "Tests for CG-1 and CG-2: shows dangerous count in EN and VI when > 0.",
+      "verify": "Tests for CD-1 and CD-2: shows dangerous count in EN and VI when > 0.",
       "evidence": null
     },
     {

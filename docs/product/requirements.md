@@ -2531,6 +2531,8 @@ Closed on 2026-12-23: [`trusted-download`](#trusted-download-know-that-the-file-
 
 ---
 
+*Parts 30 to 32 are ideas from 2026-12-24 that nobody has sorted yet, as `307dc52` did with Parts 21 to 29 of the same list. Those numbers are gone or used for something else. Look at the code first: `Program.cs` starts in Vietnamese on a Vietnamese Windows already, `benchmark.cs` compares with its baseline, and `check.cs` checks the spec of planned features.*
+
 ## Part 30: multi-monitor position, game-check export, partial restore, and shortcuts
 
 Four features for multi-monitor ergonomics, shareable league-day `game-check` summaries, resilient partial restores, and quick mode/language shortcuts.
@@ -2610,8 +2612,8 @@ Four features for tracking when patches were last applied, diagnosing corrupt ga
 **As** a player whose `Apply` failed with an Oodle or bundle read error, **I want** a read-only **Verify Game Index** check in Diagnostics, **so that** I can confirm whether my game files themselves are damaged before blaming a patch.
 
 **Rules**
-- **CB-4** Reads `_.index.bin` / `Content.ggpk` bundle headers and verifies that every referenced bundle file exists and opens cleanly, without writing any byte.
-- **CB-5** Reports `"Game index OK"` or names the missing/unreadable bundle and advises verifying in Steam/Standalone.
+- **GI-1** Reads `_.index.bin` / `Content.ggpk` bundle headers and verifies that every referenced bundle file exists and opens cleanly, without writing any byte.
+- **GI-2** Reports `"Game index OK"` or names the missing/unreadable bundle and advises verifying in Steam/Standalone.
 
 **Accepted when** *given* a game folder with one truncated `.bundle.bin`, *when* the check runs, *then* it names that bundle and writes zero bytes.
 
@@ -2630,8 +2632,8 @@ Four features for tracking when patches were last applied, diagnosing corrupt ga
 **As** a developer optimizing `PatchRunner` or `FolderSweepPatch`, **I want** `scripts/benchmark.cs --compare` to diff current timings against the saved baseline, **so that** regressions are obvious.
 
 **Rules**
-- **BC-8** `dotnet run -c Release scripts/benchmark.cs -- --compare` reads the baseline saved by `--save-baseline` and prints each step's delta (`%` and `ms`).
-- **BC-9** Highlights any step slower by `> 15%`.
+- **BT-1** `dotnet run -c Release scripts/benchmark.cs -- --compare` reads the baseline saved by `--save-baseline` and prints each step's delta (`%` and `ms`).
+- **BT-2** Highlights any step slower by `> 15%`.
 
 **Accepted when** running `--save-baseline` followed by `--compare` outputs a comparison table without errors.
 
@@ -2673,8 +2675,8 @@ Four features for clearer mod-color summaries, warning before multi-gigabyte bac
 **As** a player glancing at the `Color Mods` tile or Basic card, **I want** to see how many `Dangerous` mod lines are active, **so that** I know my danger highlights are on.
 
 **Rules**
-- **CG-1** Update `ColorModsViewModel.Summary` to include the `Dangerous` count when `> 0` (e.g. `"94 lines · 67 dangerous"` / `"94 dòng · 67 nguy hiểm"`).
-- **CG-2** Falls back to `"94 lines"` if zero `Dangerous` lines are selected.
+- **CD-1** Update `ColorModsViewModel.Summary` to include the `Dangerous` count when `> 0` (e.g. `"94 lines · 67 dangerous"` / `"94 dòng · 67 nguy hiểm"`).
+- **CD-2** Falls back to `"94 lines"` if zero `Dangerous` lines are selected.
 
 **Accepted when** selecting 67 dangerous lines and 27 others shows `"94 lines · 67 dangerous"` in EN and `"94 dòng · 67 nguy hiểm"` in VI.
 
