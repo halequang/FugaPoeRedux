@@ -180,7 +180,7 @@
             <Path Data="M1,5.5 H2.2 M5,5.5 H6.2 M9,5.5 H10.2" />
             <Button.Flyout>
               <MenuFlyout Placement="BottomEdgeAlignedRight">
-                <MenuItem Header="{l:T 'Check the backup'}" Command="{Binding CheckBackupCommand}" ToolTip.Tip="{Binding CheckTip}"
+                <MenuItem Header="{Binding CheckText}" Command="{Binding CheckBackupCommand}" ToolTip.Tip="{Binding CheckTip}"
                           ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding CheckTip}" />
                 <MenuItem Header="{l:T 'Delete the backup…'}" Command="{Binding DeleteBackupCommand}" ToolTip.Tip="{Binding DeleteTip}"
                           ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding DeleteTip}" />
