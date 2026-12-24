@@ -24,7 +24,7 @@ public static partial class GitHubUpdateChecker
         }
     };
 
-    public record UpdateInfo(bool IsUpdateAvailable, string? LatestVersion, string? CurrentVersion, string? DownloadUrl, UpdateFile? File = null);
+    public record UpdateInfo(bool IsUpdateAvailable, string? LatestVersion, string? CurrentVersion, string? DownloadUrl, UpdateFile? File = null, Phrase? Notes = null);
 
     [JsonSerializable(typeof(GitHubRelease))]
     private sealed partial class ReleaseJson : JsonSerializerContext;
@@ -42,6 +42,9 @@ public static partial class GitHubUpdateChecker
 
         [JsonPropertyName("prerelease")]
         public bool PreRelease { get; set; }
+
+        [JsonPropertyName("body")]
+        public string? Body { get; set; }
 
         [JsonPropertyName("assets")]
         public List<GitHubAsset>? Assets { get; set; }
@@ -112,7 +115,8 @@ public static partial class GitHubUpdateChecker
                     LatestVersion: release.TagName,
                     CurrentVersion: currentVersion,
                     DownloadUrl: release.HtmlUrl,
-                    File: FileOf(release, owner, repo)
+                    File: FileOf(release, owner, repo),
+                    Notes: ReleaseNotes.Of(release.Body) is { } notes ? Phrase.Raw(notes) : null
                 );
             }
 

@@ -294,6 +294,9 @@ public partial class MainWindow : Window, IWindowServices
     public Task<bool> ConfirmAsync(string title, string message, string confirm, string cancel) =>
         new ConfirmDialog(title, message, confirm, cancel).ShowDialog<bool>(this);
 
+    public async Task<UpdateAnswer> AskUpdateAsync(UpdateQuestion question) =>
+        await new UpdateDialog(question).ShowDialog<UpdateAnswer>(this);
+
     private void OnReportClick(object? sender, RoutedEventArgs e)
     {
         DetailsButton.Flyout?.Hide();

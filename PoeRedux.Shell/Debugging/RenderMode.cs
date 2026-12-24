@@ -197,6 +197,19 @@ internal static class RenderMode
                             vm.ProgressMax = 23;
                             vm.Progress = 9;
                             break;
+                        case "@notes":
+                            // The question before an update, with the text of CHANGELOG.md when it is run from the repository, then without a text.
+                            var sample = File.Exists("CHANGELOG.md") ? File.ReadAllText("CHANGELOG.md").Split("\n## ")[1] : "- **Camera**: The text of a release.";
+                            foreach (var (name, text) in new[] { ("notes", ReleaseNotes.Of("### Changelog\n" + sample)), ("notes-none", null) })
+                            {
+                                var update = new UpdateDialog(new UpdateQuestion(T($"Update to {"1.2.6"}?"), text,
+                                    T($"PoeRedux downloads {23} MB from GitHub, closes and starts again. Your choices and backups stay, and the game is not touched.") + " " + T("You do not have to restore first.")));
+                                update.Show(window);
+                                await Task.Delay(500);
+                                Save(update, Path.Combine(outDir, $"{game}-{name}-{width}x{height}.png"));
+                                update.Close();
+                            }
+                            continue;
                         case "@safe":
                             // The Effects panel on Safe while Particles is still on Clean, then with both on Safe.
                             var sweeps = vm.Groups.SelectMany(g => g.Items).Where(i => i.Id is "effects" or "particles").ToList();

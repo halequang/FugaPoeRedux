@@ -16,6 +16,10 @@ public interface IWindowServices
     Task<bool> ConfirmAsync(string title, string message, string confirm, string cancel);
     void Open(string pathOrUrl);
 
+    /// <summary>Asks before a new version is installed.</summary>
+    async Task<UpdateAnswer> AskUpdateAsync(UpdateQuestion question) =>
+        await ConfirmAsync(question.Title, question.Message, T("Update"), T("Not now")) ? UpdateAnswer.Update : UpdateAnswer.NotNow;
+
     /// <summary>Saves the choices and the window size now, for the program that is about to start.</summary>
     void SaveState() { }
 
@@ -29,6 +33,18 @@ public interface IWindowServices
     /// <summary>Shows what ran, with the log of each run.</summary>
     Task ShowLogsAsync(LogsViewModel logs) => Task.CompletedTask;
 }
+
+public enum UpdateAnswer
+{
+    NotNow,
+    Update,
+    /// <summary>Not this version: its button goes away until the next one (UN-6).</summary>
+    Hide,
+}
+
+/// <summary>What is asked before a new version is installed.</summary>
+/// <param name="Notes">What the version changes, or null when the release has no text (UN-5).</param>
+public sealed record UpdateQuestion(string Title, string? Notes, string Message);
 
 /// <summary>The kinds of buttons that the status bar can offer beside Restore original.</summary>
 public enum StatusOffer
@@ -219,8 +235,8 @@ public partial class MainWindowViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(BackupText), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(DetailsText))]
     public partial int MissingFiles { get; set; }
 
-    /// <summary>The button for a new version, or null for none.</summary>
-    public string? UpdateText => _update is null ? null : T($"Update {VersionOf(_update)}");
+    /// <summary>The button for a new version, or null for none. A hidden version is still offered where a patch needs it (KO-1).</summary>
+    public string? UpdateText => _update is null || VersionOf(_update) == _settings.HiddenUpdate ? null : T($"Update {VersionOf(_update)}");
 
     /// <summary>The look for a new version at the start; tests wait for it. Nothing else does (KO-4).</summary>
     public Task UpdateCheck { get; private set; } = Task.CompletedTask;
@@ -1653,9 +1669,13 @@ public partial class MainWindowViewModel : ObservableObject
         }
         var version = VersionOf(update);
         var megabytes = Math.Max(1, file.Size / 1_000_000);
-        if (!await window.ConfirmAsync(T($"Update to {version}?"),
-            T($"PoeRedux downloads {megabytes} MB from GitHub, closes and starts again. Your choices and backups stay, and the game is not touched."),
-            T("Update"), T("Not now")) || IsBusy)
+        // The last sentence holds while UpdateNotesTests proves it for the version before (UN-4).
+        var answer = await window.AskUpdateAsync(new UpdateQuestion(T($"Update to {version}?"), update.Notes,
+            T($"PoeRedux downloads {megabytes} MB from GitHub, closes and starts again. Your choices and backups stay, and the game is not touched.")
+                + " " + T("You do not have to restore first.")));
+        if (answer == UpdateAnswer.Hide)
+            HideUpdate(version);
+        if (answer != UpdateAnswer.Update || IsBusy)
             return;
 
         using var log = RunLog.Start("update", version);
@@ -1697,6 +1717,15 @@ public partial class MainWindowViewModel : ObservableObject
             IsBusy = IsDownloading = false;
             Stage = Phrase.Empty;
         }
+    }
+
+    private void HideUpdate(string version)
+    {
+        _settings.HiddenUpdate = version;
+        OnPropertyChanged(nameof(UpdateText));
+        SaveWindowSoon();
+        if (!IsBusy)
+            Notice = new Notice(NoticeKind.Success, T($"The button for {version} is hidden. It comes back with the next version, or when you check for a new version in the menu"));
     }
 
     private void OpenUpdatePage()
@@ -1890,6 +1919,12 @@ public partial class MainWindowViewModel : ObservableObject
         {
             _latest = update;
             _update = update!.IsUpdateAvailable ? update : null; // a release can also be taken back
+            // Who looks for a new version wants the button, also after hiding it.
+            if (_settings.HiddenUpdate is not null)
+            {
+                _settings.HiddenUpdate = null;
+                SaveWindowSoon();
+            }
             OnPropertyChanged(nameof(UpdateText));
         }
         // Something else was said since, or a run started: its result must not be covered. A new version still has its button at the top.

@@ -31,6 +31,9 @@ public sealed class AppSettings
     /// </summary>
     public UiMode? Mode { get; set; }
 
+    /// <summary>The version whose Update button the player hid, such as "1.2.6", or null (UN-6).</summary>
+    public string? HiddenUpdate { get; set; }
+
     private const int Version = 1;
 
     public static string FilePath { get; set; } = Path.Combine(
@@ -87,6 +90,8 @@ public sealed class AppSettings
             settings.Language = ReadLanguage(root, ignored);
             if (SavedValue.Read<string>(root["uiMode"], "uiMode", ignored, out var mode, m => m is "basic" or "advanced"))
                 settings.Mode = mode == "basic" ? UiMode.Basic : UiMode.Advanced;
+            if (SavedValue.Read<string>(root["hiddenUpdate"], "hiddenUpdate", ignored, out var hidden, h => System.Version.TryParse(h, out _)))
+                settings.HiddenUpdate = hidden;
             settings.Window = WindowSize.FromJson(root["window"] as JsonObject);
             if (settings.Window is null && root["window"] is { } window)
                 ignored("window: " + window.ToJsonString());
@@ -160,6 +165,8 @@ public sealed class AppSettings
             root["language"] = language == Services.Language.Vietnamese ? "vi" : "en";
         if (Mode is { } mode)
             root["uiMode"] = mode == UiMode.Basic ? "basic" : "advanced";
+        if (HiddenUpdate is { } hidden)
+            root["hiddenUpdate"] = hidden;
         if (Window is { } window)
             root["window"] = window.ToJson();
         return root.ToJsonString(new JsonSerializerOptions { WriteIndented = true });

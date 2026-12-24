@@ -45,7 +45,7 @@ PoeRedux is not signed, so Windows does not know who made it:
 - SmartScreen may show **Windows protected your PC**. If the checksum matched, click **More info**, then **Run anyway**. If it did not, click **Don't run**.
 - An antivirus may stop a new version for a while, because few people have run it yet. Do not turn off your antivirus or Windows protection for PoeRedux. If the checksum matched, report the file to your antivirus as a false detection, or wait for a later version.
 
-When there is a new version, an **Update** button shows at the top. PoeRedux looks for one when it opens, and when you choose **Check for a new version** in the menu **…**. PoeRedux asks first, then downloads the new version from the same page, checks it, and starts again. Your choices and backups stay. If its folder cannot be changed, PoeRedux opens the page instead.
+When there is a new version, an **Update** button shows at the top. PoeRedux looks for one when it opens, and when you choose **Check for a new version** in the menu **…**. PoeRedux shows what is new and asks first, and **Hide this version** hides the button until the next one. It then downloads the new version from the same page, checks it, and starts again. Your choices and backups stay. If its folder cannot be changed, PoeRedux opens the page instead.
 
 ## Using it
 

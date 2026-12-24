@@ -388,6 +388,11 @@ internal static class Vietnamese
         // A new version
         ["Update to {0}?"] = "Cập nhật lên {0}?",
         ["PoeRedux downloads {0} MB from GitHub, closes and starts again. Your choices and backups stay, and the game is not touched."] = "PoeRedux sẽ tải {0} MB từ GitHub, đóng lại rồi tự mở. Các lựa chọn và bản sao lưu vẫn được giữ, và tệp game không bị đụng tới.",
+        ["You do not have to restore first."] = "Bạn không cần khôi phục trước.",
+        ["What is new"] = "Có gì mới",
+        ["Hide this version"] = "Ẩn phiên bản này",
+        ["Hides the Update button until the next version"] = "Ẩn nút Cập nhật cho đến phiên bản sau",
+        ["The button for {0} is hidden. It comes back with the next version, or when you check for a new version in the menu"] = "Đã ẩn nút cho phiên bản {0}. Nút sẽ hiện lại khi có phiên bản sau, hoặc khi bạn kiểm tra phiên bản mới trong menu",
         ["Update"] = "Cập nhật",
         ["Not now"] = "Để sau",
         ["The download was damaged"] = "Tệp tải về bị hỏng",

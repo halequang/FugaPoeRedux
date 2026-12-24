@@ -1275,6 +1275,13 @@ Five more gaps, found on 2026-12-23, and rules for three features of the roadmap
 
 **Relation.** Since `self-update`, the check asks the fork's releases.
 
+**Built** on 2026-12-24, and not yet seen with a real release. Choices made while building it:
+- The part of the release under "Changelog" is shown, without the steps to install by hand. A release without that heading is shown whole.
+- "As today" in UN-5 is the question of `self-update` without a text. A release whose file cannot be checked still opens the page (SU-2).
+- "Hide this version" is in the question. "Check for a new version" in the menu brings the button back, and a patch that needs the new version still offers it (KO-1).
+- The text is in the language of the release, which is English.
+- The proof for UN-4 is a test with a backup as 1.2.4 wrote it. After each release that changes the backup, write the format of the version before into it.
+
 ### `problem-report`: one click for a useful report
 
 From the [roadmap](roadmap.md), where #50, #61, #69 and #70 are the reason.
