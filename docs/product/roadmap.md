@@ -182,6 +182,17 @@ Evidence is thin: #55 asked to remember the selection so that applying again is 
 
 **Do not start yet.** A contributor said in #76 that they will open a pull request upstream. Wait for it, and review that instead.
 
+### Ideas that need an owner first
+
+They came up on 2026-12-23. Nobody has asked for them in the issues that were read, and they have no rules yet.
+
+| Idea | What to settle first |
+|---|---|
+| Backups on another drive | What happens when that drive is away, or the folder changes while a game is patched. `backup-size` first shows how much room it is about |
+| Data beside the exe, for a portable copy | The same game could then have two backups that do not know each other. `InstallMark` must cover that |
+| Delete backups of games that are gone | A drive that is away looks the same as a deleted game. Deleting would then lose the only originals |
+| The whole app by keyboard | Goes with `spoken-status`: one order of the focus, and a focus that can be seen |
+
 ## Not planned
 
 | Request | Why |
@@ -200,6 +211,6 @@ The app collects nothing, and this roadmap does not change that. Use what is pub
 
 ## Decisions for the owner
 
-1. **Which project is this for?** The issues, releases and update check belong to upstream. If features should reach its users, agree on them there first and send pull requests; its author invites that in #76.
+1. **Which project is this for?** Answered in part on 2026-12-23: the app updates itself from the fork, `runninghorseq/FugaPoeRedux`. Problem reports go there too, once issues are turned on. The issues read for this roadmap still belong to upstream. If features should reach its users, agree on them there first and send pull requests; its author invites that in #76.
 2. **Account risk.** The owner said on 2026-12-22 that the game's terms allow changing its files. The terms were not read for this roadmap, and the README does not mention the subject yet.
 3. **Who tests in the game?** Answered on 2026-12-22: the owner does. `corpse-boss-revive`, `effect-presets` and `league-icons` depend on it.

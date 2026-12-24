@@ -46,7 +46,7 @@ public class PreflightTests
     private static string Fails(TestGame game, Preflight preflight, bool restore = false)
     {
         var (files, backups) = (game.Snapshot(), Backups());
-        var error = Assert.Throws<PreflightException>(() => Run(game, preflight, restore));
+        var error = Assert.ThrowsAny<PreflightException>(() => Run(game, preflight, restore));
         Unchanged(game, files, backups);
         return error.Message;
     }
@@ -87,14 +87,13 @@ public class PreflightTests
     }
 
     [Fact]
-    public void A_file_that_cannot_be_written_says_so() // AP-1
+    public void A_read_only_game_file_is_named() // RO-1, AP-1
     {
-        Assert.SkipUnless(OperatingSystem.IsWindows(), "The read-only attribute stops writes on Windows.");
         using var game = new TestGame(Files());
         File.SetAttributes(game.IndexPath, FileAttributes.ReadOnly);
         try
         {
-            Assert.Equal("Windows does not let PoeRedux change this folder. Check that it is not read-only, then apply again.", Fails(game, Checks(game)));
+            Assert.Equal("_.index.bin is read-only. Clear that in its properties, then apply again.", Fails(game, Checks(game)));
         }
         finally
         {

@@ -3,6 +3,8 @@ using System.IO.Pipes;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
+using PoeRedux.Services;
+using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux;
 
@@ -22,8 +24,8 @@ public sealed class OneWindow : IDisposable
         NoAnswer,
     }
 
-    public const string NoAnswerText = "PoeRedux is already open but does not answer. Wait a moment, then try again. "
-        + "If that does not help, sign out of Windows and in again.";
+    public static readonly Phrase NoAnswerText = T("PoeRedux is already open but does not answer. Wait a moment, then try again. "
+        + "If that does not help, sign out of Windows and in again.");
 
     // In the user's own folder, so that the place of the exe does not matter.
     public static string LockPath { get; set => field = Services.AppFolder.Check(value); } = Path.Combine(Services.AppFolder.Real, "running.lock");
@@ -36,7 +38,8 @@ public sealed class OneWindow : IDisposable
 
     /// <summary>Becomes the first copy, or asks the one that runs to show its window.</summary>
     /// <param name="window">Set for <see cref="Start.First"/>. Keep it until the process ends.</param>
-    public static Start Open(TimeSpan patience, out OneWindow? window)
+    /// <param name="takesOver">An update started this copy, and the one that runs is about to close: wait for that instead of asking it.</param>
+    public static Start Open(TimeSpan patience, out OneWindow? window, bool takesOver = false)
     {
         using var timeout = new CancellationTokenSource(patience);
         var path = Path.GetFullPath(LockPath);
@@ -50,6 +53,12 @@ public sealed class OneWindow : IDisposable
                 return Start.First;
             }
             window = null;
+            // Its window would come to the front, this copy would end, and then that one closes too (SU-8).
+            if (takesOver && !timeout.IsCancellationRequested)
+            {
+                Thread.Sleep(50);
+                continue;
+            }
             if (Task.Run(() => AskAsync(pipe, timeout.Token)).GetAwaiter().GetResult())
                 return Start.Shown;
             if (timeout.IsCancellationRequested)

@@ -137,7 +137,7 @@ public class UndoneOnPurposeTests
         window.IsBusy = true;
         Assert.False(window.AsksAboutReplaced);
         window.IsBusy = false;
-        window.Notice = new Notice(NoticeKind.Error, "other");
+        window.Notice = new Notice(NoticeKind.Error, Phrase.Raw("other"));
         Assert.False(window.AsksAboutReplaced);
     }
 

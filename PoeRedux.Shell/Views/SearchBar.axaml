@@ -1,10 +1,34 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:PoeRedux.Views"
              xmlns:vm="using:PoeRedux.ViewModels"
              x:Class="PoeRedux.Views.SearchBar"
              x:DataType="vm:MainWindowViewModel">
+  <StackPanel>
+  <!-- Before the search: the game's own error may name the file (FD-4). -->
+  <Border x:Name="ErrorBar" IsVisible="{Binding AsksForError}" Margin="16,0,16,10" Padding="12,10" CornerRadius="8" Background="{StaticResource PanelBrush}">
+    <StackPanel Spacing="8" IsEnabled="{Binding IsIdle}">
+      <StackPanel Spacing="3">
+        <TextBlock Text="{Binding ErrorTitle}" FontWeight="Medium" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ErrorTitle}" />
+        <TextBlock Classes="secondary" Text="{Binding ErrorHelp}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+      </StackPanel>
+      <TextBox x:Name="ErrorBox" Text="{Binding ErrorText}" AcceptsReturn="True" TextWrapping="Wrap" MaxLength="20000" MaxHeight="76"
+               PlaceholderText="{l:T &quot;The text in the game's error window&quot;}" AutomationProperties.Name="{l:T &quot;The text of the game's error&quot;}" />
+      <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+        <Button Classes="text link" Content="{l:T 'Copy report'}" Command="{Binding ReportCommand}" IsVisible="{Binding HasErrorAnswer}"
+                ToolTip.Tip="{l:T 'Shows a text for a bug report first'}" />
+        <Button Classes="update" Content="{l:T 'Read the error'}" Command="{Binding ReadErrorCommand}" IsVisible="{Binding !HasErrorAnswer}" />
+        <Button Content="{Binding LeaveErrorText}" Command="{Binding LeaveErrorPatchCommand}"
+                IsVisible="{Binding LeaveErrorText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <Button Content="{Binding SearchInsteadText}" Command="{Binding StartSearchCommand}" IsEnabled="{Binding OffersSearch}"
+                ToolTip.Tip="{l:T 'Finds the patch by trying, in a few rounds'}" />
+        <Button Content="{l:T 'Close'}" Command="{Binding CloseErrorCommand}" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+
   <!-- The search for the patch that breaks the game: what to do now, and the answers. -->
-  <Border Margin="16,0,16,10" Padding="12,10" CornerRadius="8" Background="{StaticResource PanelBrush}">
+  <Border IsVisible="{Binding IsSearching}" Margin="16,0,16,10" Padding="12,10" CornerRadius="8" Background="{StaticResource PanelBrush}">
     <Grid ColumnDefinitions="*,Auto">
       <StackPanel Spacing="3" VerticalAlignment="Center" Margin="0,0,16,0">
         <TextBlock Text="{Binding SearchTitle}" FontWeight="Medium" />
@@ -13,14 +37,15 @@
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" IsEnabled="{Binding IsIdle}">
         <Button Classes="update" Content="{Binding SearchApplyText}" Command="{Binding SearchApplyCommand}"
                 IsVisible="{Binding SearchApplyText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-        <Button Content="Problem is there" Command="{Binding ProblemThereCommand}" IsVisible="{Binding SearchAsks}" />
-        <Button Content="Problem is gone" Command="{Binding ProblemGoneCommand}" IsVisible="{Binding SearchAsks}" />
-        <Button Content="Not sure" Command="{Binding NotSureCommand}" IsVisible="{Binding SearchAsks}" />
-        <Button Classes="update" Content="Leave it off" Command="{Binding LeaveOffCommand}" IsVisible="{Binding SearchFound}" />
-        <Button Content="Keep it on" Command="{Binding StopSearchCommand}" IsVisible="{Binding SearchFound}" />
-        <Button Content="Stop" Command="{Binding StopSearchCommand}" IsVisible="{Binding !SearchFound}"
-                ToolTip.Tip="Ends the search. Your choices stay." />
+        <Button Content="{l:T 'Problem is there'}" Command="{Binding ProblemThereCommand}" IsVisible="{Binding SearchAsks}" />
+        <Button Content="{l:T 'Problem is gone'}" Command="{Binding ProblemGoneCommand}" IsVisible="{Binding SearchAsks}" />
+        <Button Content="{l:T 'Not sure'}" Command="{Binding NotSureCommand}" IsVisible="{Binding SearchAsks}" />
+        <Button Classes="update" Content="{l:T 'Leave it off'}" Command="{Binding LeaveOffCommand}" IsVisible="{Binding SearchFound}" />
+        <Button Content="{l:T 'Keep it on'}" Command="{Binding StopSearchCommand}" IsVisible="{Binding SearchFound}" />
+        <Button Content="{l:T 'Stop'}" Command="{Binding StopSearchCommand}" IsVisible="{Binding !SearchFound}"
+                ToolTip.Tip="{l:T 'Ends the search. Your choices stay.'}" />
       </StackPanel>
     </Grid>
   </Border>
+  </StackPanel>
 </UserControl>

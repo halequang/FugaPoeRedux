@@ -98,19 +98,16 @@ public sealed class UniqueItems(PoeGame game) : IPatch, IPatchSettings
         return settings;
     }
 
-    public void LoadSettings(JsonObject settings)
+    public void LoadSettings(JsonObject settings, Action<string>? ignored = null)
     {
         ResetSettings();
-        if (settings["icon"] is JsonValue icon && icon.TryGetValue<string>(out var name))
+        if (SavedValue.Read<string>(settings["icon"], "icon", ignored, out var name, MonsterIcons.IsIconName))
             Icon = name;
-        if (settings["itemIcons"] is JsonObject icons)
+        if (SavedValue.Object(settings["itemIcons"], "itemIcons", ignored) is { } icons)
             foreach (var (itemName, value) in icons)
-                if (!string.IsNullOrWhiteSpace(itemName) && value is JsonValue id && id.TryGetValue<string>(out var iconName))
+                if (SavedValue.Read<string>(value, "itemIcons." + itemName, ignored, out var iconName, i => !string.IsNullOrWhiteSpace(itemName) && MonsterIcons.IsIconName(i)))
                     SetIcon(itemName, iconName);
-        if (settings["items"] is JsonArray items)
-            foreach (var value in items.OfType<JsonValue>())
-                if (value.TryGetValue<string>(out var item) && !string.IsNullOrWhiteSpace(item))
-                    Selected.Add(item);
+        Selected.UnionWith(SavedValue.Strings(settings["items"], "items", ignored, item => !string.IsNullOrWhiteSpace(item)));
     }
 
     public UniqueCatalog ReadCatalog(string path) => GameIndex.ReadOnly(path, index =>

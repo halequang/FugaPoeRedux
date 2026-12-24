@@ -1,3 +1,6 @@
+using PoeRedux.Services;
+using static PoeRedux.Services.Phrase;
+
 namespace PoeRedux.Patches;
 
 /// <summary>What a folder shows, in the order the panels list it.</summary>
@@ -300,7 +303,10 @@ public static class FolderNames
 
     public static FolderName For(string folder) => Table.GetValueOrDefault(folder, Unknown);
 
-    public static string TitleOf(FolderGroup group) => group == FolderGroup.Portals ? "Portals and waypoints" : group.ToString();
+    public static Phrase TitleOf(FolderGroup group) => group == FolderGroup.Portals ? T("Portals and waypoints") : Phrase.Known(group.ToString());
+
+    /// <summary>Every name in the table. Each has a translation, or is a name from the game.</summary>
+    public static IEnumerable<string> Names => Table.Values.Select(f => f.Name).OfType<string>().Distinct();
 
     // Add throws for a folder that is in two groups.
     private static Dictionary<string, FolderName> Build(params (FolderGroup Group, (string Folder, string? Name)[] Folders)[] groups)

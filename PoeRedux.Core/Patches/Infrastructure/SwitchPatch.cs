@@ -71,26 +71,25 @@ public abstract class SwitchPatch : IPatch, IPatchSettings, IPatchParts
         return settings;
     }
 
-    public virtual void LoadSettings(JsonObject settings)
+    public virtual void LoadSettings(JsonObject settings, Action<string>? ignored = null)
     {
         ResetSettings();
         var known = Switches.ToDictionary(s => s.Id, StringComparer.Ordinal);
-        foreach (var id in Ids(settings["off"]))
+        bool IsKnown(string id) => known.ContainsKey(id) || IsOldSwitch(id);
+        foreach (var id in SavedValue.Strings(settings["off"], "off", ignored, IsKnown))
         {
             if (known.TryGetValue(id, out var s) && s.OnByDefault)
                 Off.Add(id);
         }
-        foreach (var id in Ids(settings["on"]))
+        foreach (var id in SavedValue.Strings(settings["on"], "on", ignored, IsKnown))
         {
             if (known.TryGetValue(id, out var s) && !s.OnByDefault)
                 Off.Remove(id);
         }
     }
 
-    private static IEnumerable<string> Ids(JsonNode? node) =>
-        node is JsonArray array
-            ? array.OfType<JsonValue>().Select(v => v.TryGetValue<string>(out var id) ? id : null).OfType<string>()
-            : [];
+    /// <summary>A switch of an earlier version that the patch still reads itself.</summary>
+    protected virtual bool IsOldSwitch(string id) => false;
 
     public virtual void ResetSettings()
     {

@@ -75,6 +75,9 @@ public sealed class BackupSizeTests
     [InlineData(5_600_000L, @"d:\x", "This frees 5 MB on drive d:. Restore original")]
     [InlineData(10L, @"\\server\share\x", "This frees less than 1 MB. Restore original")]
     [InlineData(0L, @"C:\x", "Restore original")]
-    public void The_question_says_it(long bytes, string folder, string start) => // BZ-1
+    public void The_question_says_it(long bytes, string folder, string start) // BZ-1
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows() || !start.Contains(" on drive ", StringComparison.Ordinal), "Drives have letters only on Windows.");
         Assert.StartsWith(start, MainWindowViewModel.DeleteBackupWarning(1, bytes, folder), StringComparison.Ordinal);
+    }
 }

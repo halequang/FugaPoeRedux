@@ -5,6 +5,7 @@ using PoeRedux.Models;
 using PoeRedux.Services;
 using System.Text;
 using System.Text.RegularExpressions;
+using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.Patches;
 
@@ -164,14 +165,13 @@ public sealed partial class MonsterIcons(PoeGame game) : SwitchPatch
         return settings;
     }
 
-    public override void LoadSettings(System.Text.Json.Nodes.JsonObject settings)
+    public override void LoadSettings(System.Text.Json.Nodes.JsonObject settings, Action<string>? ignored = null)
     {
-        base.LoadSettings(settings);
-        static string? Name(System.Text.Json.Nodes.JsonNode? node) =>
-            node?.GetValueKind() == System.Text.Json.JsonValueKind.String && node.GetValue<string>() is var name && IsIconName(name) ? name : null;
+        base.LoadSettings(settings, ignored);
+        string? Name(string key) => SavedValue.Read<string>(settings[key], key, ignored, out var name, IsIconName) ? name : null;
 
         // Before the rarity switches, one switch "all" put one icon ("monsterIcon") on every monster.
-        var oldIcon = Name(settings["monsterIcon"]);
+        var oldIcon = Name("monsterIcon");
         var oldAllOn = settings["on"] is System.Text.Json.Nodes.JsonArray on
                        && on.Any(n => n?.GetValueKind() == System.Text.Json.JsonValueKind.String && n.GetValue<string>() == "all");
         foreach (var id in Rarities)
@@ -184,10 +184,12 @@ public sealed partial class MonsterIcons(PoeGame game) : SwitchPatch
 
         foreach (var id in _icons.Keys.ToList())
         {
-            if (Name(settings[SettingKey(id)]) is { } icon)
+            if (Name(SettingKey(id)) is { } icon)
                 _icons[id] = icon;
         }
     }
+
+    protected override bool IsOldSwitch(string id) => id == "all";
 
     public override void ResetSettings()
     {
@@ -243,7 +245,7 @@ public sealed partial class MonsterIcons(PoeGame game) : SwitchPatch
             if (picked != fallback)
             {
                 _notes.Add($"no minimap icon {picked}, {fallback} used");
-                Parts.Detail(id, "The icon you chose is no longer in the game. The default one is used.");
+                Parts.Detail(id, T("The icon you chose is no longer in the game. The default one is used."));
             }
             if (iconRows.ContainsKey(fallback))
                 return fallback;
@@ -305,7 +307,7 @@ public sealed partial class MonsterIcons(PoeGame game) : SwitchPatch
                 if (blockKeepsOrder)
                     Parts.Found("bosses");
                 else
-                    Parts.Detail("bosses", "Some bosses may get no icon.");
+                    Parts.Detail("bosses", T("Some bosses may get no icon."));
                 if (!blockKeepsOrder)
                     _notes.Add("bosses: bosslifebar.ot left as it is, a Stats block there would change a monster's component order");
                 plan.Add(lifeBar, Utf16.Edit(text =>

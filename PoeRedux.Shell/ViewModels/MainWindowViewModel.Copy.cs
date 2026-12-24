@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.Input;
 using PoeRedux.Models;
 using PoeRedux.Services;
+using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.ViewModels;
 
@@ -13,23 +14,23 @@ public partial class MainWindowViewModel
     private (ChoiceCopy Before, PoeGame Target)? _copy;
     private Notice? _copyNotice;
 
-    public string CopyText => $"Copy my choices to {WrongGameException.ShortName(OtherThan(Game))}…";
+    public string CopyText => T($"Copy my choices to {WrongGameException.ShortName(OtherThan(Game))}…");
 
     public bool HasCopy => _copy is not null;
-    public string UndoCopyText => _copy is { } copy ? $"Undo the copy to {WrongGameException.ShortName(copy.Target)}" : "Undo the copy";
+    public string UndoCopyText => _copy is { } copy ? T($"Undo the copy to {WrongGameException.ShortName(copy.Target)}") : T("Undo the copy");
 
     /// <summary>Whether the status bar offers to take the copy back: right after it. The menu does so for longer.</summary>
     public bool OffersCopyUndo => HasCopy && CanChoose && !OffersRepair && Notice is not null && ReferenceEquals(Notice, _copyNotice);
 
     /// <summary>What is copied, what is replaced and what is not (CG-3, CG-4).</summary>
-    public static string CopyQuestion(PoeGame from, int on)
+    public static Phrase CopyQuestion(PoeGame from, int on)
     {
         var (source, target) = (WrongGameException.ShortName(from), WrongGameException.ShortName(OtherThan(from)));
-        return $"{target} gets these choices from {source}, in place of its own:\n"
-            + $"\u2022 Which patches are on: {on switch { 0 => "none, so they are turned off there too", 1 => "1 patch", _ => $"{on} patches" }}\n"
-            + "\u2022 The options of Camera, Minimap, Environment, Light and Screen Filters\n\n"
-            + $"Not copied, because it fits only one game: the game file, mod lines and their colors, icons, unique items and lists of folders. {target} keeps its own.\n\n"
-            + $"The game does not change until you click Apply in {target}.";
+        return T($"{target} gets these choices from {source}, in place of its own:")
+            + "\n\u2022 " + T($"Which patches are on: {(on == 0 ? T("none, so they are turned off there too") : Patches(on))}")
+            + "\n\u2022 " + T("The options of Camera, Minimap, Environment, Light and Screen Filters") + "\n\n"
+            + T($"Not copied, because it fits only one game: the game file, mod lines and their colors, icons, unique items and lists of folders. {target} keeps its own.") + "\n\n"
+            + T($"The game does not change until you click Apply in {target}.");
     }
 
     [RelayCommand(CanExecute = nameof(CanBrowse))]
@@ -39,13 +40,13 @@ public partial class MainWindowViewModel
         if (Window is null || StopForSearch(to))
             return;
         var name = WrongGameException.ShortName(to);
-        if (!await Window.ConfirmAsync($"Copy your choices to {name}?", CopyQuestion(from, SharedSelected(to)), "Copy", "Cancel"))
+        if (!await Window.ConfirmAsync(T($"Copy your choices to {name}?"), CopyQuestion(from, SharedSelected(to)), T("Copy"), T("Cancel")))
             return;
         if (Game != from || !CanChoose)
             return;
         SaveSettings(); // takes the choices from the window
         _copy = (ChoiceCopy.Copy(_settings.For(from), _patches, _settings.For(to), _catalog(to)), to);
-        Notice = _copyNotice = new Notice(NoticeKind.Success, $"Your choices are copied to {name}. The game does not change until you apply them there.");
+        Notice = _copyNotice = new Notice(NoticeKind.Success, T($"Your choices are copied to {name}. The game does not change until you apply them there."));
         SaveCopied();
     }
 
@@ -59,7 +60,7 @@ public partial class MainWindowViewModel
         _copy = null;
         if (Game == copy.Target)
             LoadGame(Game);
-        Notice = new Notice(NoticeKind.Success, $"{WrongGameException.ShortName(copy.Target)} has its own choices again.");
+        Notice = new Notice(NoticeKind.Success, T($"{WrongGameException.ShortName(copy.Target)} has its own choices again."));
         SaveCopied();
     }
 
@@ -74,7 +75,7 @@ public partial class MainWindowViewModel
     {
         if (_settings.For(target).Search is null)
             return false;
-        Notice = new Notice(NoticeKind.Warning, $"PoeRedux is still finding a patch in {WrongGameException.ShortName(target)}. End that search first.");
+        Notice = new Notice(NoticeKind.Warning, T($"PoeRedux is still finding a patch in {WrongGameException.ShortName(target)}. End that search first."));
         return true;
     }
 

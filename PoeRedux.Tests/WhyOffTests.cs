@@ -51,7 +51,7 @@ public class WhyOffTests
         Assert.False(window.ApplyCommand.CanExecute(null));
         Assert.Equal(MainWindowViewModel.NoPatchText + MainWindowViewModel.TakeOutText, window.ApplyTip);
         Assert.True(window.RestoreCommand.CanExecute(null));
-        Assert.Equal("Delete the backup and free less than 1 MB", window.DeleteTip);
+        Assert.Equal("Deletes the originals and frees less than 1 MB. Restore original will no longer work.", window.DeleteTip);
     }
 
     [Fact]
@@ -102,13 +102,18 @@ public class WhyOffTests
     [InlineData("ApplyCommand", "ApplyTip")]
     [InlineData("RestoreCommand", "RestoreTip")]
     [InlineData("DeleteBackupCommand", "DeleteTip")]
+    [InlineData("CheckBackupCommand", "CheckTip")] // MN-2, also the next two
+    [InlineData("ReportCommand", "ReportTip")]
+    [InlineData("RemoveFilesCommand", "RemoveTip")]
+    [InlineData("CheckVersionCommand", "VersionTip")]
+    [InlineData("ShowLogsCommand", "LogsTip")]
     public void The_reason_shows_while_off_and_is_read_aloud(string command, string tip) // WO-1, WO-5
     {
         var folder = new DirectoryInfo(AppContext.BaseDirectory);
         while (!File.Exists(Path.Combine(folder.FullName, "PoeRedux.Shell", "Views", "MainWindow.axaml")))
             folder = folder.Parent!;
         var view = XDocument.Load(Path.Combine(folder.FullName, "PoeRedux.Shell", "Views", "MainWindow.axaml"));
-        var buttons = view.Descendants().Where(e => e.Name.LocalName == "Button" && (string?)e.Attribute("Command") == $"{{Binding {command}}}").ToList();
+        var buttons = view.Descendants().Where(e => e.Name.LocalName is "Button" or "MenuItem" && (string?)e.Attribute("Command") == $"{{Binding {command}}}").ToList();
 
         Assert.NotEmpty(buttons); // Apply also has "Apply again" after a game update
         Assert.All(buttons, button =>

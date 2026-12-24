@@ -1,10 +1,11 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PoeRedux.Services;
+using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.ViewModels;
 
-// The list of installs beside the path box. The RI rules are in docs/product/requirements.md.
+// The list of installs beside the path. The RI rules are in docs/product/requirements.md.
 public partial class MainWindowViewModel
 {
     /// <summary>The installs of this game to choose from, filled when the list opens.</summary>
@@ -16,7 +17,7 @@ public partial class MainWindowViewModel
 
     /// <summary>What stands in the list before there is one, or when it is empty.</summary>
     [ObservableProperty]
-    public partial string InstallsNote { get; set; } = "";
+    public partial Phrase InstallsNote { get; set; } = Phrase.Empty;
 
     // Only the answer for the last opening counts.
     private int _listing;
@@ -27,12 +28,12 @@ public partial class MainWindowViewModel
         var (turn, game, current) = (++_listing, Game, GamePath.Trim());
         var recent = _settings.For(game).Recent.ToList();
         KnownInstalls = [];
-        InstallsNote = "Looking for installs…";
+        InstallsNote = T("Looking for installs…");
         await Show([]);
         if (_finder is not null)
             await Show((await _finder.FindAsync()).Installs);
         if (turn == _listing)
-            InstallsNote = "No install of this game was found. Use Browse to choose its file.";
+            InstallsNote = T("No install of this game was found. Click Change to choose its file.");
 
         async Task Show(IReadOnlyList<FoundInstall> found)
         {

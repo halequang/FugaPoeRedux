@@ -98,6 +98,12 @@ public sealed class FindBadPatchTestsInGgpk : FindBadPatchTests, IDisposable
     public void Dispose() => AsArchive = false;
 }
 
+public sealed class NamedFileTestsInGgpk : NamedFileTests, IDisposable
+{
+    public NamedFileTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}
+
 public sealed class CancelTestsInGgpk : CancelTests, IDisposable
 {
     public CancelTestsInGgpk() => AsArchive = true;
@@ -181,6 +187,12 @@ public sealed class LauncherLoopTestsInGgpk : LauncherLoopTests, IDisposable
 public sealed class RemovalTestsInGgpk : RemovalTests, IDisposable
 {
     public RemovalTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}
+
+public sealed class ReadOnlyTestsInGgpk : ReadOnlyTests, IDisposable
+{
+    public ReadOnlyTestsInGgpk() => AsArchive = true;
     public void Dispose() => AsArchive = false;
 }
 

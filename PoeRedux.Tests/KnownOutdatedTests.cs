@@ -28,7 +28,7 @@ public class KnownOutdatedTests
     public void Each_answer_gives_its_text() // KO-1 to KO-3
     {
         using var game = Game();
-        string Said(UpdateInfo? update, params string[] lost) => Apply(game, update, [Append("1", A), .. lost.Select(Lost)]).Text.Split(" changed. ")[1];
+        string Said(UpdateInfo? update, params string[] lost) => Apply(game, update, [Append("1", A), .. lost.Select(Lost)]).Text.English.Split(" changed. ")[1];
 
         Assert.Equal("Fog found nothing. Version 1.2.6 is out: update", Said(Newer, "Fog"));
         Assert.Equal("Fog found nothing. No newer version is out yet", Said(Newest, "Fog"));
@@ -76,8 +76,8 @@ public class KnownOutdatedTests
         await window.ApplyCommand.ExecuteAsync(null);
 
         Assert.EndsWith("Fog found nothing. Version 1.2.6 is out: update", window.StatusText);
-        Assert.True(window.OffersUpdate);
-        window.OpenUpdateCommand.Execute(null);
+        Assert.Equal((true, StatusOffer.Update), (window.OffersUpdate, window.Offer));
+        await window.UpdateCommand.ExecuteAsync(null);
         Assert.Equal([Page], opened);
     }
 

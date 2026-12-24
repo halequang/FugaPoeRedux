@@ -6,6 +6,7 @@ using System.Runtime.ExceptionServices;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.Services;
 
@@ -66,21 +67,21 @@ public sealed class BackupEntry
 }
 
 /// <summary>The game holds patched files whose originals are gone, so nothing can be patched before they are replaced.</summary>
-public sealed class LostBackupException(string message) : InvalidOperationException(message);
+public sealed class LostBackupException(Phrase said) : SaidException(said);
 
 /// <summary>The game was patched under another path, and the backup belongs to that one. Nothing was written.</summary>
-public sealed class OtherPathException(string message) : InvalidOperationException(message);
+public sealed class OtherPathException(Phrase said) : SaidException(said);
 
 /// <summary>Originals in the backup are damaged, so nothing was patched. Restore puts the others back.</summary>
-public sealed class DamagedBackupException(int files) : InvalidOperationException(
-    (files == 1 ? "1 original in the backup is damaged." : $"{files:N0} originals in the backup are damaged.")
-    + " Click Restore original, then verify the game files in your launcher.");
+public sealed class DamagedBackupException(int files) : SaidException(
+    (files == 1 ? T("1 original in the backup is damaged.") : T($"{files:N0} originals in the backup are damaged."))
+    + " " + T("Click Restore original, then verify the game files in your launcher."));
 
 /// <summary>
 /// The game loads bytes from PoE Redux's own bundles that PoE Redux did not write, as after a power cut, so nothing was patched.
 /// </summary>
-public sealed class DamagedGameException(IReadOnlyList<string> files) : InvalidOperationException(
-    "The game's files are damaged. Verify the game files in your launcher, then apply again.")
+public sealed class DamagedGameException(IReadOnlyList<string> files) : SaidException(
+    T("The game's files are damaged. Verify the game files in your launcher, then apply again."))
 {
     public IReadOnlyList<string> Files { get; } = files;
 }
@@ -255,7 +256,7 @@ public sealed class BackupStore
                 return only;
             }
             if (held.Count > 0 && held.TrueForAll(s => s.LostCount > 0))
-                throw new LostBackupException("This game holds patched files that have no backup. Verify the game files in your launcher, then apply again.");
+                throw new LostBackupException(T("This game holds patched files that have no backup. Verify the game files in your launcher, then apply again."));
             if (held.Count > 0)
                 throw new OtherPathException(PatchedAs(held.Find(s => !IsUnclaimed(s))?.Install ?? held[0].Install));
         }
@@ -338,8 +339,8 @@ public sealed class BackupStore
             throw new OtherPathException(PatchedAs(install));
     }
 
-    private static string PatchedAs(string? install) =>
-        $"This game was patched as {install}, and its originals are kept there. Choose that file, or verify the game files in your launcher first.";
+    private static Phrase PatchedAs(string? install) =>
+        T($"This game was patched as {install}, and its originals are kept there. Choose that file, or verify the game files in your launcher first.");
 
     /// <summary>
     /// Refuses work on an install that is patched under the other game. Patching over that takes patched files for
@@ -373,9 +374,9 @@ public sealed class BackupStore
             if (foreign == 0)
                 continue;
             if (other.PatchedCount == 0)
-                throw new LostBackupException("This game holds patched files that have no backup. Verify the game files in your launcher, then apply again.");
+                throw new LostBackupException(T("This game holds patched files that have no backup. Verify the game files in your launcher, then apply again."));
             var name = WrongGameException.ShortName(otherGame);
-            throw new WrongGameException($"This install is patched as {name}. Choose {name} and click Restore original first.");
+            throw new WrongGameException(T($"This install is patched as {name}. Choose {name} and click Restore original first."));
         }
     }
 
@@ -397,6 +398,16 @@ public sealed class BackupStore
         if (error is not null)
             ExceptionDispatchInfo.Throw(error);
         return stores;
+    }
+
+    /// <summary>
+    /// The game files among <paramref name="installs"/> that PoeRedux patched, from the backup lists alone (SW-8). A backup
+    /// without a patched file does not count, and one that cannot be read is left out: nothing is said about its install (SW-7).
+    /// </summary>
+    public static IReadOnlySet<string> PatchedAmong(PoeGame game, IEnumerable<string> installs)
+    {
+        var patched = ReadAll(game, out _, readOnly: true).Where(s => s._entries.Values.Any(e => e.IsPatched)).Select(s => s.Install).OfType<string>().ToList();
+        return installs.Where(i => patched.Exists(p => SameFile(p, i))).ToHashSet(StringComparer.Ordinal);
     }
 
     /// <summary>Every backup of <paramref name="game"/> that holds something. <paramref name="error"/> is the first read error.</summary>
@@ -810,6 +821,49 @@ public sealed class BackupStore
         }
     }
 
+    // Beside the list and not in it, so that older versions still read their list (NF-3).
+    private string PatchesPath => Path.Combine(_folder, _prefix + ".patched-by.json");
+
+    // Enough to tell two writes of one file apart.
+    private const int ShortHash = 16;
+
+    /// <summary>
+    /// Remembers which patches changed each file, for <see cref="PatchesOf"/>. Called when the list of the same Apply is saved.
+    /// Each file has the start of the hash that was written: after an Apply of a version that does not write this file, it says
+    /// nothing instead of something wrong. An Apply does not fail because of it.
+    /// </summary>
+    internal void SavePatches(IEnumerable<(string Path, IEnumerable<string> Patches)> files)
+    {
+        var patches = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        foreach (var (path, ids) in files)
+        {
+            if (Find(path) is { Written: [var written, ..] })
+                patches[path] = [written[..ShortHash], .. ids];
+        }
+        try
+        {
+            if (patches.Count > 0)
+                BusyFile.Write(PatchesPath, JsonSerializer.Serialize(patches, BackupJson.Default.PatchedBy), BusyFile.ShortPatience);
+            else
+                BusyFile.TryDelete(PatchesPath);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* the hashes tell that an older one is out of date */ }
+    }
+
+    /// <summary>The ids of the patches that made <paramref name="path"/> what it is now, or none when that is not known.</summary>
+    public IReadOnlyList<string> PatchesOf(string path)
+    {
+        if (Find(path) is not { IsPatched: true } entry)
+            return [];
+        try
+        {
+            return File.Exists(PatchesPath)
+                && JsonSerializer.Deserialize(File.ReadAllText(PatchesPath), BackupJson.Default.PatchedBy)?.GetValueOrDefault(path) is [var written, .. var ids]
+                && entry.Written.Exists(w => w[..Math.Min(ShortHash, w.Length)] == written) ? ids : [];
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return []; }
+    }
+
     /// <summary>
     /// Deletes the originals and remembers which files are still patched, so that the next apply can refuse to take
     /// them for originals. Nothing is left when no file is patched.
@@ -885,6 +939,7 @@ public sealed class BackupStore
             var name = Path.GetFileName(path);
             if (HoldsOriginals(name)
                 || (!keepList && name.Equals(_prefix + ".backup.json", StringComparison.OrdinalIgnoreCase))
+                || name.StartsWith(_prefix + ".patched-by.json", StringComparison.OrdinalIgnoreCase) // and its .tmp
                 // It names originals that are gone now, also when the list stays.
                 || name.Equals(_prefix + ".backup.json.previous", StringComparison.OrdinalIgnoreCase)
                 || name.EndsWith(".backup.json.tmp", StringComparison.OrdinalIgnoreCase))
@@ -924,6 +979,7 @@ internal sealed class BackupManifest
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(BackupManifest), TypeInfoPropertyName = "Manifest")]
 [JsonSerializable(typeof(string))]
+[JsonSerializable(typeof(Dictionary<string, string[]>), TypeInfoPropertyName = "PatchedBy")]
 internal sealed partial class BackupJson : JsonSerializerContext;
 
 /// <summary>

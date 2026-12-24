@@ -69,6 +69,7 @@ public class RemovalTests
     [Fact]
     public async Task An_install_that_is_open_in_the_game_keeps_everything() // LC-3
     {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows refuses a file that is open.");
         using var first = new TestGame(Files());
         UseAppFolder();
         using var second = Second();

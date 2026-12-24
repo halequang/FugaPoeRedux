@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:PoeRedux.Views"
              xmlns:vm="using:PoeRedux.ViewModels"
              xmlns:views="using:PoeRedux.Views"
              x:Class="PoeRedux.Views.CameraView"
@@ -15,8 +16,8 @@
       <Setter Property="FontFamily" Value="{StaticResource PathFont}" />
       <Setter Property="FontSize" Value="12" />
     </Style>
-    <!-- As the chips in the mockup: a lighter ground under the pointer and no frame; the current pick stays ice
-         blue on its deep fill; keyboard focus draws the accent frame. -->
+    <!-- As the chips in the mockup: a lighter ground under the pointer and no frame; the current pick stays gold
+         on its deep fill; keyboard focus draws the accent frame. -->
     <Style Selector="Button.preset:pointerover /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{StaticResource HairlineBrush}" />
       <Setter Property="BorderBrush" Value="Transparent" />
@@ -31,11 +32,11 @@
     </Style>
   </UserControl.Styles>
   <StackPanel Spacing="10">
-    <TextBlock Classes="group" Text="ZOOM" />
+    <TextBlock Classes="group" Text="{l:T 'ZOOM'}" />
     <Grid ColumnDefinitions="*,Auto">
-      <TextBlock Text="Starting zoom" VerticalAlignment="Center" />
+      <TextBlock Text="{l:T 'Starting zoom'}" VerticalAlignment="Center" />
       <views:Stepper Grid.Column="1" Value="{Binding Zoom}" Minimum="{Binding Min}" Maximum="{Binding Max}" Step="0.1"
-                     Format="0.0" AutomationProperties.Name="Starting zoom" />
+                     Format="0.0" AutomationProperties.Name="{l:T 'Starting zoom'}" />
     </Grid>
     <!-- Five equal columns that end exactly at the stepper's edge. -->
     <ItemsControl ItemsSource="{Binding Presets}">
@@ -54,5 +55,12 @@
         </DataTemplate>
       </ItemsControl.ItemTemplate>
     </ItemsControl>
+    <!-- Only a drawing: a screen reader has the number (ZP-7). -->
+    <StackPanel Spacing="2" AutomationProperties.AccessibilityView="Raw">
+      <Border Background="{StaticResource DeepBrush}" CornerRadius="6" HorizontalAlignment="Center">
+        <views:ZoomSketch Width="200" Height="112" Zoom="{Binding Zoom}" Line="{StaticResource HairlineBrush}" Character="{StaticResource AccentBrush}" />
+      </Border>
+      <TextBlock Classes="muted" Text="{l:T 'Sketch'}" HorizontalAlignment="Center" />
+    </StackPanel>
   </StackPanel>
 </UserControl>

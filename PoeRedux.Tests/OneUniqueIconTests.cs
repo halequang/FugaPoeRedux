@@ -1,5 +1,6 @@
 using PoeRedux.Models;
 using PoeRedux.Patches;
+using PoeRedux.Services;
 using PoeRedux.ViewModels;
 using System.Text.Json.Nodes;
 using Xunit;
@@ -20,7 +21,7 @@ public sealed class OneUniqueIconTests
     private static void Pick(IconPickerViewModel picker, string icon) => picker.PickCommand.Execute(new IconViewModel(icon, null, false));
 
     private static UniqueRow Row(UniqueItems patch, string name) =>
-        new(new UniqueChoice(name, [1], false), "", patch, new IconCatalog(PoeGame.PoE1), () => { }, () => { });
+        new(new UniqueChoice(name, [1], false), Phrase.Empty, patch, new IconCatalog(PoeGame.PoE1), () => { }, () => { });
 
     private static string[] Icons(UniqueItems patch) => [.. Ten.Select(patch.IconOf)];
 
