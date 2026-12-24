@@ -20,6 +20,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `find-game`: without a game file, `GameFinder` looks for installs, and the window fills in the one it finds or lists several (`MainWindowViewModel.FindInstallAsync`).
 - App code, `start-check`: at the start the app loads Oodle once (`OodleCheck`). If that fails, it says what is missing and keeps Apply and Restore off (`MainWindowViewModel.OodleProblem`).
 - Release, `safe-release`: `check.yml` runs `./init.sh` on Windows for every pushed branch. A tag makes a draft with the text from `CHANGELOG.md`, after `scripts/release.cs` compared it with `Version`.
+- App code, `window-position-remember`: `WindowPlace` has the decisions, `MainWindow.KeepPlace` and `PlaceToSave` feed it. It looks a moment after a move, because Windows moves a window before it says that it is maximized or minimized.
 - App code, `small-screens`: the window opens no larger than the free part of the screen, can be 540 high, and its size is saved once the user changes it (`WindowSize`, `MainWindow.FitToScreen`).
 - App code, `true-log`: a log names the version of the app and of Windows, each stage when it starts (`RunLog.Stages`, flushed to the drive) and the files each patch planned (`PatchResult.Planned`). An error that ends the app gets its own log (`RunLog.Crash`, from `Program`), and the next start says so once. `--data <folder> --crash` tries it in a Debug build. On branch `feature/true-log`.
 - App code, `undone-on-purpose`: the notice about replaced files has the buttons "Apply again" and "Leave it" (`AsksAboutReplaced`). "Leave it" is Restore, and asks first when files are still patched (`InstallCheck.StillPatched`). The render id is `@replaced`.
@@ -148,6 +149,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - `unknown-bytes` with a real index. In the tests the real Oodle did not open a half-written index file, so the test builds one that opens.
 - **`patched-elsewhere`: whether PoE 1 starts with the extra file `metadata/poeredux/install.ot` in the index.** Every Apply adds it now. The standalone PoE 2 does (2026-12-23). Also with two Windows accounts on a copy of a game.
 - `checked-originals` on a real install: change a byte in a copy of the backup, then Restore on a copy of the game.
+- `window-position-remember` on Windows with two monitors at 100 and 150 percent: close on each, normal, maximized and minimized, and open again. Then with the second one unplugged.
 - `small-screens` on Windows at 1366x768 and 125%: the title bar and Apply must both be visible. Also the saved size, also after maximizing.
 - The first line of a log written by the release exe: it must say v1.2.4.
 - `safe-release`: `check.yml` runs on GitHub, but `release.yml` never ran. It needs a tag in a test repository.

@@ -22,6 +22,9 @@ public sealed class AppSettings
     /// <summary>The window as the user left it, or null when its size was never changed.</summary>
     public WindowSize? Window { get; set; }
 
+    /// <summary>Where the user moved the window, or null when they never did. Apart from the size, so that older versions still read that (WP-4).</summary>
+    public WindowPlace? Place { get; set; }
+
     /// <summary>The language the player chose, or null while it follows Windows (LG-2).</summary>
     public Language? Language { get; set; }
 
@@ -95,6 +98,9 @@ public sealed class AppSettings
             settings.Window = WindowSize.FromJson(root["window"] as JsonObject);
             if (settings.Window is null && root["window"] is { } window)
                 ignored("window: " + window.ToJsonString());
+            settings.Place = WindowPlace.FromJson(root["windowPlace"] as JsonObject);
+            if (settings.Place is null && root["windowPlace"] is { } place)
+                ignored("windowPlace: " + place.ToJsonString());
             if (SavedValue.Object(root["games"], "games", ignored) is { } games)
             {
                 foreach (var key in Enum.GetValues<PoeGame>())
@@ -169,6 +175,8 @@ public sealed class AppSettings
             root["hiddenUpdate"] = hidden;
         if (Window is { } window)
             root["window"] = window.ToJson();
+        if (Place is { } place)
+            root["windowPlace"] = place.ToJson();
         return root.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
     }
 }

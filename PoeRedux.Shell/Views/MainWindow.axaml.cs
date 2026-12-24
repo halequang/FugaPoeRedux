@@ -38,7 +38,7 @@ public partial class MainWindow : Window, IWindowServices
             };
             Taskbar = new TaskbarProgress(vm, new WindowsTaskbarButton(() => TryGetPlatformHandle()?.Handle ?? 0),
                 () => (IsActive && WindowState != WindowState.Minimized) || OwnedWindows.Any(w => w.IsActive));
-            FitToScreen(vm.WindowSize);
+            FitToScreen(vm.WindowSize, vm.WindowPlace);
             FitBrand();
         };
         AddHandler(KeyDownEvent, OnAreaKey, RoutingStrategies.Tunnel);
@@ -46,6 +46,8 @@ public partial class MainWindow : Window, IWindowServices
         SizeChanged += (_, _) => FitBrand();
         Closing += OnClosing;
         Opened += (_, _) => MatchTitleBar();
+        Opened += (_, _) => KeepPlace();
+        PositionChanged += (_, _) => KeepPlace();
         Activated += (_, _) =>
         {
             Taskbar?.Seen();
@@ -145,21 +147,53 @@ public partial class MainWindow : Window, IWindowServices
     private WindowSize _opened = new(0, 0, false);
     private WindowSize _normal = new(0, 0, false);
 
+    // Where the window opened, and where it was last while neither maximized nor minimized.
+    private WindowPlace? _openedAt, _normalAt;
+
+    private static ScreenArea Area(Avalonia.Platform.Screen s) =>
+        new(s.WorkingArea.X, s.WorkingArea.Y, s.WorkingArea.Width, s.WorkingArea.Height, s.Scaling, s.IsPrimary);
+
     // Before the window is shown, so that it is also centered with this size.
-    private void FitToScreen(WindowSize? saved)
+    private void FitToScreen(WindowSize? saved, WindowPlace? place)
     {
         _opened = saved ?? new(Width, Height, false);
-        if ((Screens.ScreenFromWindow(this) ?? Screens.Primary) is { } screen)
+        // Without a screen that shows the place, the window opens in the middle of the main one (WP-2).
+        var found = place?.ScreenIn(Screens.All.Select(Area), _opened.Width);
+        if ((found ?? ((Screens.ScreenFromWindow(this) ?? Screens.Primary) is { } main ? Area(main) : null)) is { } screen)
         {
-            var (freeWidth, freeHeight) = (screen.WorkingArea.Width / screen.Scaling, screen.WorkingArea.Height / screen.Scaling);
+            var (freeWidth, freeHeight) = (screen.Width / screen.Scaling, screen.Height / screen.Scaling);
             _opened = _opened.Fit(MinWidth, MinHeight, freeWidth, freeHeight);
             MinWidth = Math.Min(MinWidth, freeWidth);
             MinHeight = Math.Min(MinHeight, freeHeight);
         }
         _normal = _opened;
+        if (found is not null)
+        {
+            // Before the size, which Windows counts in the units of the screen that the window is on.
+            _openedAt = place!.Within(found, _opened.Width);
+            WindowStartupLocation = WindowStartupLocation.Manual;
+            Position = new(_openedAt.X, _openedAt.Y);
+        }
         (Width, Height) = (_opened.Width, _opened.Height);
         if (_opened.Maximized)
             WindowState = WindowState.Maximized;
+    }
+
+    // Windows moves the window before it says that it is maximized or minimized, so this looks a moment later.
+    private void KeepPlace() => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+    {
+        if (!IsVisible || WindowState != WindowState.Normal)
+            return;
+        _normalAt = new(Position.X, Position.Y);
+        _openedAt ??= _normalAt;
+    }, Avalonia.Threading.DispatcherPriority.Background);
+
+    private WindowPlace? PlaceToSave(WindowPlace? saved)
+    {
+        if (WindowState == WindowState.Normal && _openedAt is not null)
+            _normalAt = new(Position.X, Position.Y);
+        var maximizedOn = WindowState == WindowState.Maximized && Screens.ScreenFromWindow(this) is { } screen ? Area(screen) : null;
+        return WindowPlace.ToSave(saved, _openedAt, _normalAt, maximizedOn, [.. Screens.All.Select(Area)], _normal.Width);
     }
 
     // Null while the user has not changed the size: a window that was made to fit a small screen
@@ -267,6 +301,7 @@ public partial class MainWindow : Window, IWindowServices
         if (ViewModel is not { } vm)
             return;
         vm.WindowSize = SizeToSave(vm.WindowSize);
+        vm.WindowPlace = PlaceToSave(vm.WindowPlace);
         vm.SaveSettings();
     }
 

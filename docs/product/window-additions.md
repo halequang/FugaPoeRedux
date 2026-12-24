@@ -141,7 +141,10 @@ A warning for dark mod colors is one more rule for `clear-colors`, below. Every 
 
 **Accepted when** *given* a place on a monitor that is gone, *then* the whole title bar is on the main screen. *Given* two monitors with 100 and 150 percent, *then* the window opens on the one where it was closed.
 
-**Check first.** Two monitors with different scaling need a try on a real Windows PC.
+**Built** on 2026-12-24. Still open: two monitors with different scaling on a real Windows PC. Choices made while building it:
+- A title bar that is partly off a screen moves in, until all of it shows. The bottom of the window may stay below the screen.
+- A place on a monitor that is gone stays saved until the player moves the window, so it counts again when the monitor is back.
+- The place has its own name in the settings, `windowPlace`. Older versions read the size as before.
 
 ## One more rule for `clear-colors`
 
