@@ -161,6 +161,7 @@ internal static class Vietnamese
         ["Camera zoom, full minimap, map mod colors, icons and less visual clutter."] = "Thu phóng camera, mở toàn bộ bản đồ nhỏ, tô màu mod, biểu tượng và màn hình thoáng hơn.",
         ["The same, plus Atlas fog removal and waystone mod colors."] = "Như trên, thêm xóa sương mù Atlas và tô màu mod waystone.",
         ["Looking for your installs…"] = "Đang tìm các bản cài…",
+        ["Patched with PoeRedux"] = "Đã vá bằng PoeRedux",
         ["No install found. Browse for the game file."] = "Không tìm thấy bản cài nào. Hãy chọn tệp game.",
         ["Look around first"] = "Xem qua trước",
         ["Back"] = "Quay lại",
