@@ -1706,15 +1706,15 @@
       "area": "ui",
       "name": "Progress on the taskbar",
       "files": [
-        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
+        "PoeRedux.Shell/Taskbar.cs",
         "PoeRedux.Shell/Views/MainWindow.axaml.cs"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "next",
       "source": "docs/product/window-additions.md",
       "spec": "docs/product/window-additions.md",
       "verify": "On Windows with the release exe: TK-1 to TK-4 with a minimized window, on a copy of a game.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-24, macOS: all tests and scripts/check.cs passed. SeeProgressTests cover TK-1 to TK-3 with a button that writes down what it is told, and the real window tells its own. The release exe was built without a trimming warning and still has the code for the taskbar. Not seen on a real taskbar, and the test that asks the taskbar of Windows has not run yet."
     },
     {
       "id": "paste-uniques",

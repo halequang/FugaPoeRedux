@@ -16,12 +16,17 @@ using Xunit;
 
 namespace PoeRedux.Tests;
 
+/// <summary>The classes that open the real window. They share one Avalonia: the window does not open in a second one of the same process.</summary>
+[CollectionDefinition(nameof(WindowTests))]
+public sealed class WindowTests : ICollectionFixture<SpokenTests.Session>;
+
 /// <summary>What a screen reader is told, and moving with the keyboard, in the real window without a screen. The SP rules are in docs/product/requirements.md.</summary>
-public sealed class SpokenTests(SpokenTests.Session session) : IClassFixture<SpokenTests.Session>
+[Collection(nameof(WindowTests))]
+public sealed class SpokenTests(SpokenTests.Session session)
 {
     public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions());
 
-    /// <summary>One for the class: it starts the whole of Avalonia.</summary>
+    /// <summary>One for all classes of <see cref="WindowTests"/>: it starts the whole of Avalonia.</summary>
     public sealed class Session : IAsyncDisposable
     {
         // The texts of the windows listen for the language until the memory is cleaned. A later test changes it on another

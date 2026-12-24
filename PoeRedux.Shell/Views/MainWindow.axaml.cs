@@ -34,13 +34,19 @@ public partial class MainWindow : Window, IWindowServices
                 if (e.PropertyName == nameof(MainWindowViewModel.IsBusy) && vm.IsBusy)
                     DetailsButton.Flyout?.Hide();
             };
+            Taskbar = new TaskbarProgress(vm, new WindowsTaskbarButton(() => TryGetPlatformHandle()?.Handle ?? 0),
+                () => (IsActive && WindowState != WindowState.Minimized) || OwnedWindows.Any(w => w.IsActive));
             FitToScreen(vm.WindowSize);
         };
         AddHandler(KeyDownEvent, OnAreaKey, RoutingStrategies.Tunnel);
         StatusArea.SizeChanged += (_, _) => FitStatus();
         Closing += OnClosing;
         Opened += (_, _) => MatchTitleBar();
-        Activated += (_, _) => ViewModel?.LookAgain();
+        Activated += (_, _) =>
+        {
+            Taskbar?.Seen();
+            ViewModel?.LookAgain();
+        };
         PropertyChanged += (_, e) =>
         {
             if (e.Property != WindowStateProperty)
@@ -50,6 +56,9 @@ public partial class MainWindow : Window, IWindowServices
             ShowWindowState();
         };
     }
+
+    /// <summary>What the button on the taskbar shows.</summary>
+    public TaskbarProgress? Taskbar { get; private set; }
 
     // Escape is Back in the setup (SW-4). An open menu or list takes the key first.
     protected override void OnKeyDown(KeyEventArgs e)
@@ -292,7 +301,7 @@ public partial class MainWindow : Window, IWindowServices
     }
 
     public Task<bool> ConfirmAsync(string title, string message, string confirm, string cancel) =>
-        new ConfirmDialog(title, message, confirm, cancel).ShowDialog<bool>(this);
+        Asks(new ConfirmDialog(title, message, confirm, cancel)).ShowDialog<bool>(this);
 
     private void OnReportClick(object? sender, RoutedEventArgs e)
     {
@@ -301,7 +310,14 @@ public partial class MainWindow : Window, IWindowServices
     }
 
     public Task ShowReportAsync(string report, string issuePage) =>
-        new ReportDialog(report, () => Open(issuePage)).ShowDialog(this);
+        Asks(new ReportDialog(report, () => Open(issuePage))).ShowDialog(this);
+
+    // A question keeps this window from coming to the front itself.
+    private Window Asks(Window dialog)
+    {
+        dialog.Activated += (_, _) => Taskbar?.Seen();
+        return dialog;
+    }
 
     public void Open(string pathOrUrl)
     {
