@@ -89,6 +89,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - `two-languages`: built and tested. Open: a Vietnamese speaker reads every text in `Vietnamese.cs` before a release, and the release exe on a Vietnamese Windows starts in Vietnamese.
 
 - `main` and the shared branch are one again. A new text from `main` needs `T(...)` and its Vietnamese; the test finds only marked texts, so look through the diff by hand. A name in `FolderNames` needs Vietnamese too, or a place in `SameWords`.
+- `./init.sh --render` draws the setup, Basic and Advanced in both languages at 1000×540 and 1120×740 (the render id `@windows`). On macOS the accents on Vietnamese capitals are cut off ("Ap dụng"). Look on Windows, which has Segoe UI, before changing anything.
 - `--render` needs a screen that is on. On a sleeping Mac it stops with "RenderTimer -6661". Each `@` state changes the window, so draw states that follow `@busy` in a run of their own.
 
 ## Known faults
