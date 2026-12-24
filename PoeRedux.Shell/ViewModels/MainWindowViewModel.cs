@@ -35,6 +35,9 @@ public interface IWindowServices
 
     /// <summary>Shows what ran, with the log of each run.</summary>
     Task ShowLogsAsync(LogsViewModel logs) => Task.CompletedTask;
+
+    /// <summary>Shows the profiles of the game (PF-1).</summary>
+    Task ShowProfilesAsync(ProfilesViewModel profiles) => Task.CompletedTask;
 }
 
 public enum UpdateAnswer
@@ -217,7 +220,7 @@ public partial class MainWindowViewModel : ObservableObject
     public partial PatchItemViewModel? Current { get; set; }
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand), nameof(BrowseCommand), nameof(RemoveFilesCommand), nameof(ReportCommand), nameof(UpdateCommand), nameof(CheckVersionCommand), nameof(ShowLogsCommand), nameof(CopyChoicesCommand), nameof(UndoCopyCommand), nameof(RepairCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand), nameof(BrowseCommand), nameof(RemoveFilesCommand), nameof(ReportCommand), nameof(UpdateCommand), nameof(CheckVersionCommand), nameof(ShowLogsCommand), nameof(CopyChoicesCommand), nameof(UndoCopyCommand), nameof(ShowProfilesCommand), nameof(RepairCommand))]
     [NotifyPropertyChangedFor(nameof(IsIdle), nameof(CanChoose), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(HasDetails), nameof(CanReport), nameof(AsksAboutReplaced), nameof(OffersReleases), nameof(OffersUpdate), nameof(OffersCopyUndo), nameof(OffersRepair))]
     public partial bool IsBusy { get; set; }
 
@@ -524,7 +527,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     // They depend on most of the window's state.
     private static readonly string[] FollowEveryChange =
-        [nameof(ApplyTip), nameof(RestoreTip), nameof(DeleteTip), nameof(CheckTip), nameof(ReportTip), nameof(RemoveTip), nameof(VersionTip), nameof(LogsTip), nameof(OffersCrashLog), nameof(Offer),
+        [nameof(ApplyTip), nameof(RestoreTip), nameof(DeleteTip), nameof(CheckTip), nameof(ReportTip), nameof(RemoveTip), nameof(VersionTip), nameof(LogsTip), nameof(ProfilesTip), nameof(OffersCrashLog), nameof(Offer),
             nameof(OffersSearch), nameof(OffersHelp), nameof(OffersStart), nameof(OffersRoundStart), nameof(StartText), nameof(SpokenStatus),
             nameof(ShowsSetup), nameof(ShowsSetupProblem), nameof(ShowsGameStep), nameof(ShowsFileStep), nameof(ShowsGameSwitch), nameof(OffersLookAround),
             nameof(FileStepText), nameof(SetupFoundText), nameof(SetupProblem), nameof(SetupSwitchText), nameof(LauncherText), nameof(PathText), nameof(PathTip)];
@@ -876,7 +879,7 @@ public partial class MainWindowViewModel : ObservableObject
         }
 
         // What is wrong with a file matters more than that it was found, or than a result from before a switch of game.
-        bool CanReplaceNotice() => Notice is null || Notice == _foundNotice || Notice == _returnedNotice || Notice == _presetNotice;
+        bool CanReplaceNotice() => Notice is null || Notice == _foundNotice || Notice == _returnedNotice || Notice == _presetNotice || Notice == _profileNotice;
     }
 
     internal void ShowReplaced(int count, int stillPatched, ReplacedBy by)
@@ -1888,7 +1891,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     private static Phrase Files(int count) => count == 1 ? T("1 file") : T($"{count:N0} files");
 
-    private static Phrase Patches(int count) => count == 1 ? T("1 patch") : T($"{count} patches");
+    internal static Phrase Patches(int count) => count == 1 ? T("1 patch") : T($"{count} patches");
 
     internal async Task LookForUpdateAsync(Func<Task<GitHubUpdateChecker.UpdateInfo?>> look)
     {

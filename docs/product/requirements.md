@@ -1469,7 +1469,7 @@ Two more gaps, and rules for two features of the roadmap, written on 2026-12-23.
 | **Next** | `why-off` | S |
 | **Next** | `undone-on-purpose` | S |
 | **Later** | `quick-apply` | M |
-| **Later** | `profiles` | M |
+| **Built** | `profiles` | M |
 
 ### `why-off`: a button that is off says why
 
@@ -1542,6 +1542,14 @@ From the [roadmap](roadmap.md), where #55 is the reason.
 ### `profiles`: save, switch and share settings
 
 From the [roadmap](roadmap.md), where #23 and #43 are the reason. The evidence is thin.
+
+**Built** on 2026-12-24, and not yet tried between two PCs. Choices made while building it:
+
+- A saved profile holds the options of all patches, also of those that are off. Switching back then loses nothing. An option that is not in it goes to its default.
+- An exported file holds only the options of the patches that are on. The others would do nothing for the one who gets it.
+- The choices of a player with nothing on and no option changed are not kept as "Before the switch".
+- Saving under a name that is there replaces that profile, and the button says "Replace" before the click.
+- An older version keeps the choices that were used last (PF-9), but deletes the profiles when it saves.
 
 **As** a player, **I want** one set of patches for mapping and one for bosses, and to give mine to a friend, **so that** nobody sets everything twice.
 

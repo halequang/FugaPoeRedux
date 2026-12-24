@@ -201,3 +201,9 @@ public sealed class TryFirstTestsInGgpk : TryFirstTests, IDisposable
     public TryFirstTestsInGgpk() => AsArchive = true;
     public void Dispose() => AsArchive = false;
 }
+
+public sealed class ProfileBytesTestsInGgpk : ProfileBytesTests, IDisposable
+{
+    public ProfileBytesTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}

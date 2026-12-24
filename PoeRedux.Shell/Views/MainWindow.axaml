@@ -194,6 +194,8 @@
                           ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding CheckTip}" />
                 <MenuItem Header="{l:T 'Delete the backup…'}" Command="{Binding DeleteBackupCommand}" ToolTip.Tip="{Binding DeleteTip}"
                           ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding DeleteTip}" />
+                <MenuItem Header="{l:T 'Profiles…'}" Command="{Binding ShowProfilesCommand}" ToolTip.Tip="{Binding ProfilesTip}"
+                          ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding ProfilesTip}" />
                 <MenuItem Header="{Binding CopyText}" Command="{Binding CopyChoicesCommand}" />
                 <MenuItem Header="{Binding UndoCopyText}" Command="{Binding UndoCopyCommand}" IsVisible="{Binding HasCopy}" />
                 <MenuItem Header="{l:T 'Copy report'}" Command="{Binding ReportCommand}" ToolTip.Tip="{Binding ReportTip}"

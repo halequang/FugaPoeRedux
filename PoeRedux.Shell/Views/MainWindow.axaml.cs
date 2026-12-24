@@ -375,6 +375,8 @@ public partial class MainWindow : Window, IWindowServices
     public Task ShowLogsAsync(LogsViewModel logs) =>
         new LogsDialog(logs, Open).ShowDialog(this);
 
+    public Task ShowProfilesAsync(ProfilesViewModel profiles) => new ProfilesDialog(profiles).ShowDialog(this);
+
     public void Open(string pathOrUrl)
     {
         try

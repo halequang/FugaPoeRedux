@@ -88,6 +88,7 @@ public partial class MainWindowViewModel
         BrowseCommand.NotifyCanExecuteChanged();
         CopyChoicesCommand.NotifyCanExecuteChanged();
         UndoCopyCommand.NotifyCanExecuteChanged();
+        ShowProfilesCommand.NotifyCanExecuteChanged();
     }
 
     // A search of other choices, as an older version may have left them, or of another install is of no use.

@@ -57,6 +57,8 @@ Apply always starts from the original files: a patch you turn off gets its files
 
 The status bar at the bottom shows the progress of an Apply or Restore, then its result; otherwise it shows how many game files are patched. Its dot is green after a success, yellow after a warning and red after an error.
 
+**Profiles…** in the menu **…** saves your choices under a name and switches between them. The game changes when you click Apply. You can export a profile as a file for a friend, and import one: PoeRedux shows what is in it first.
+
 Settings are saved in `%LOCALAPPDATA%\PoeRedux\settings.json`. Every Apply and Restore writes a log to `%LOCALAPPDATA%\PoeRedux\Logs`; attach it to a bug report. **Logs** in the menu **…** shows them, with how each run ended, and leaves out your Windows user name and the place of the game.
 
 ## Backups
