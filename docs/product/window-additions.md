@@ -1,6 +1,6 @@
 # Small helpers for the new window
 
-Seven small features, written on 2026-12-23, for moments that the [design](../design/ui-ux-design.md) leaves to the player: waiting for a long Apply, starting the game, bringing a list of items along. `paste-uniques` and `check-now` are built. The design itself has its features already: [Part 21](requirements.md#part-21-the-new-design), [redesign-additions.md](redesign-additions.md) and [logs-and-crashes.md](logs-and-crashes.md).
+Seven small features, written on 2026-12-23, for moments that the [design](../design/ui-ux-design.md) leaves to the player: waiting for a long Apply, starting the game, bringing a list of items along. What is built says so in its section. The design itself has its features already: [Part 21](requirements.md#part-21-the-new-design), [redesign-additions.md](redesign-additions.md) and [logs-and-crashes.md](logs-and-crashes.md).
 
 They come from 36 ideas that another tool wrote on that day. The others are built, planned already, or left out: see the end. `read-only-file-guard` was built that day. No player has asked for these seven, so none of them goes before the design.
 
@@ -107,6 +107,8 @@ A warning for dark mod colors is one more rule for `clear-colors`, below. Every 
 - **BC-11** A date that is not there is shown as nothing, not as a warning.
 
 **Accepted when** *given* a good check, *then* the date is there after a restart, and gone after an Apply that adds an original. Version 1.2.4 still opens the backup.
+
+**Built** 2026-12-24. The date is in the settings (`LastBackupCheck`), so nothing in the backup changes. With it are the size and the time of each archive that was checked. It shows only while the originals that are needed now are all in those archives, so BC-10 also holds for a backup that was made anew or copied over. The menu says "Check the backup, last good on 23 Dec 2026", with the year.
 
 ### `start-game`: start the game from here
 

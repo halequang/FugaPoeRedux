@@ -224,6 +224,24 @@ public sealed class GameSettings
     /// <summary>What the last successful Apply put into the game, or null when nothing is known, as after an update of the app.</summary>
     public AppliedState? Applied { get; set; }
 
+    private readonly List<LastBackupCheck> _checks = [];
+
+    /// <summary>The last good check of the backup of <paramref name="install"/>, or null (BC-8).</summary>
+    public LastBackupCheck? CheckOf(string install) => _checks.Find(c => BackupStore.SameFile(c.Install, install));
+
+    /// <summary>Remembers a good check of <paramref name="install"/>, or with null forgets the last one (BC-9).</summary>
+    /// <returns>Whether that changed something.</returns>
+    public bool SetCheck(string install, LastBackupCheck? check)
+    {
+        var changed = _checks.RemoveAll(c => BackupStore.SameFile(c.Install, install)) > 0;
+        if (check is null)
+            return changed;
+        _checks.Insert(0, check);
+        if (_checks.Count > MaxRecent)
+            _checks.RemoveRange(MaxRecent, _checks.Count - MaxRecent);
+        return true;
+    }
+
     /// <summary>The running search for the patch that breaks the game, or null.</summary>
     public PatchSearch? Search { get; set; }
 
@@ -285,6 +303,8 @@ public sealed class GameSettings
             json["found"] = ById(_memories);
         if (Applied is not null)
             json["applied"] = Applied.ToJson();
+        if (_checks.Count > 0)
+            json["checks"] = new JsonArray([.. _checks.Select(c => (JsonNode?)c.ToJson())]);
         if (Search is not null)
             json["search"] = Search.ToJson();
         return json;
@@ -317,6 +337,7 @@ public sealed class GameSettings
         // What the app noted for itself is no choice of the player, so it is left out without a word.
         Read(settings._memories, json["found"], "found", null);
         settings.Applied = AppliedState.FromJson(json["applied"]);
+        settings._checks.AddRange((json["checks"] as JsonArray ?? []).Select(LastBackupCheck.FromJson).OfType<LastBackupCheck>().Take(MaxRecent));
         settings.Search = PatchSearch.FromJson(json["search"]);
         return settings;
 

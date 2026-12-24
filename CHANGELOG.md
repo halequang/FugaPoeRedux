@@ -31,6 +31,7 @@ One section per version, newest first. The release takes the text of its version
 - **Switch between installs**: The arrow beside the game file lists the installs you used, those that are patched and those found on this PC. One click chooses another.
 - **One icon for all uniques**: "Icon for all" in Unique Items sets the icon of every unique without one of its own. "Use for all" makes them all the same, and can be undone.
 - **Paste a list of uniques**: "Paste list" in Unique Items turns on every unique named in the clipboard, and says which names it did not find. Undo takes it back. "Copy list" copies yours for others.
+- **When the backup was last good**: "Check the backup" in the menu "…" shows the day of the last check that found every original good. The date goes away when an Apply adds originals, or when a check finds a problem or is stopped.
 - **Moved by an update**: Apply says when a folder you kept, or a mod line you colored, is no longer in the game. The panel shows them first, with a button to remove them.
 - **One window**: Starting PoeRedux again brings the open window to the front, so two copies no longer overwrite each other's choices.
 - **Quieter status bar**: Beside Restore original there is only the button that helps now, such as "Switch to PoE 2" or "Problem in the game?". Check the backup, Delete the backup and Copy report are in the menu "…", and say why when they are off.

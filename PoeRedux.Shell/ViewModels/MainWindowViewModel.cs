@@ -756,6 +756,27 @@ public partial class MainWindowViewModel : ObservableObject
         MissingFiles = _backup?.MissingCount ?? 0;
         OnPropertyChanged(nameof(HasUsableBackup));
         BackupBytes = _backup?.ArchiveBytes() ?? 0;
+        ShowLastCheck();
+    }
+
+    /// <summary>When every original was last good, or null when that is not known (BC-8, BC-11).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CheckText))]
+    public partial DateTime? LastGood { get; set; }
+
+    /// <summary>The entry in the menu that checks the backup.</summary>
+    public string CheckText => LastGood is { } when ? T($"Check the backup, last good on {Day(when)}") : T("Check the backup");
+
+    private void ShowLastCheck() =>
+        LastGood = _backup is { } backup && _settings.For(Game).CheckOf(GamePath.Trim()) is { } check && check.Covers(backup) ? check.When.ToLocalTime() : null;
+
+    // A date stays only as long as nothing speaks against it (BC-9).
+    private void RememberCheck(PoeGame game, string path, LastBackupCheck? good)
+    {
+        if (!_settings.For(game).SetCheck(path, good))
+            return;
+        ShowLastCheck();
+        SaveSettings();
     }
 
     /// <summary>
@@ -1403,7 +1424,8 @@ public partial class MainWindowViewModel : ObservableObject
     private async Task CheckBackupAsync()
     {
         using var stop = _checkStop = new CancellationTokenSource();
-        var game = Game;
+        var (game, path) = (Game, GamePath.Trim());
+        LastBackupCheck? good = null;
         using var log = RunLog.Start("check", game.ToString());
         (IsBusy, IsChecking) = (true, true);
         Notice? notice;
@@ -1422,7 +1444,9 @@ public partial class MainWindowViewModel : ObservableObject
             await _replacedCheck; // it may save the backup list
             if (_backup is not { } backup)
                 return;
+            var before = LastBackupCheck.Of(backup, path, DateTime.UtcNow);
             var check = await Task.Run(() => BackupCheck.Run(backup, progress, stop.Token));
+            good = check.Good == check.Total ? before : null;
             log.Line($"result: good {check.Good}, missing {check.Missing.Count}, damaged {check.Damaged.Count}, cannot be checked {check.Unknown.Count}");
             LogFirst(log, "missing", check.Missing);
             LogFirst(log, "damaged", check.Damaged);
@@ -1449,6 +1473,7 @@ public partial class MainWindowViewModel : ObservableObject
             Stage = Phrase.Empty;
         }
         Notice = notice;
+        RememberCheck(game, path, good);
     }
 
     /// <summary>What a check of the backup found, and what to do (BC-5).</summary>
