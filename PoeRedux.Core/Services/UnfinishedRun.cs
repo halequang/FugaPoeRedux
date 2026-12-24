@@ -1,13 +1,14 @@
 using System.Security.Cryptography;
 using System.Text;
+using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.Services;
 
 /// <summary>The last run stopped while it wrote to Content.ggpk, so the game cannot be used before <see cref="UnfinishedRun.Repair"/>.</summary>
-public sealed class UnfinishedRunException() : InvalidOperationException(Text)
+public sealed class UnfinishedRunException() : SaidException(Text)
 {
     /// <summary>What the window says, beside the button that repairs.</summary>
-    public const string Text = "The last run did not finish. Repair the game.";
+    public static readonly Phrase Text = T("The last run did not finish. Repair the game.");
 }
 
 /// <summary>

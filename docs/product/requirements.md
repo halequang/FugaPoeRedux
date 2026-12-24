@@ -1,6 +1,6 @@
 # Requirements
 
-Features that close gaps in how the app works today: six about backups and runs, six about [choosing, a new league and leaving](#part-2-choosing-patches-a-new-league-and-leaving), six about [patches that cannot do their job](#part-3-when-a-patch-cannot-do-its-job), six [around the game file](#part-4-around-the-game-file), and five about [getting the app and understanding it](#part-5-getting-the-app-and-understanding-it). A [last part](#part-6-the-roadmaps-next-features-in-detail) gives rules to four features of the roadmap. What players asked for is in [Part 7](#part-7-what-players-asked-for), and four gaps in the window and its options are in [Part 8](#part-8-seeing-it-reaching-it-and-doing-it-once). [Part 9](#part-9-after-an-update-and-when-something-goes-wrong) is about game updates and finding faults, and [Part 10](#part-10-originals-that-can-be-trusted) about two ways to lose originals without a word. [Part 11](#part-11-the-routine-after-each-update) is about the routine after each update. [Part 13](#part-13-a-kept-effect-that-is-still-hidden) is about kept effects that stay half hidden. What to build first, from all of them, is in [Build order](#build-order). The [roadmap](roadmap.md) starts from what users ask for; this starts from what the app does, checked on 2026-12-22 by running the real code on generated installs or by reading it. Nobody has reported these gaps in the upstream issues that were read, so how often they happen is unknown. [Part 12](#part-12-when-writing-the-game-stops-half-way) has two about a run that stops while the game is written, and [Part 14](#part-14-what-a-real-install-showed) has four from reading a real PoE 2 install. [Part 15](#part-15-knowing-before-it-matters) has five about finding a problem before it costs something. [Part 16](#part-16-what-players-see-in-the-game) has three about what players see in the game. [Part 17](#part-17-what-players-look-for-and-proof-that-it-works) has two: what they look for, and one session to prove the patches. [Part 18](#part-18-more-speed-with-a-number) has two about the frame rate. [Part 19](#part-19-names-instead-of-paths-and-less-in-each-others-way) has three: names for kept folders, fewer merge conflicts, and less waiting.
+Features that close gaps in how the app works today: six about backups and runs, six about [choosing, a new league and leaving](#part-2-choosing-patches-a-new-league-and-leaving), six about [patches that cannot do their job](#part-3-when-a-patch-cannot-do-its-job), six [around the game file](#part-4-around-the-game-file), and five about [getting the app and understanding it](#part-5-getting-the-app-and-understanding-it). A [last part](#part-6-the-roadmaps-next-features-in-detail) gives rules to four features of the roadmap. What players asked for is in [Part 7](#part-7-what-players-asked-for), and four gaps in the window and its options are in [Part 8](#part-8-seeing-it-reaching-it-and-doing-it-once). [Part 9](#part-9-after-an-update-and-when-something-goes-wrong) is about game updates and finding faults, and [Part 10](#part-10-originals-that-can-be-trusted) about two ways to lose originals without a word. [Part 11](#part-11-the-routine-after-each-update) is about the routine after each update. [Part 13](#part-13-a-kept-effect-that-is-still-hidden) is about kept effects that stay half hidden. What to build first, from all of them, is in [Build order](#build-order). The [roadmap](roadmap.md) starts from what users ask for; this starts from what the app does, checked on 2026-12-22 by running the real code on generated installs or by reading it. Nobody has reported these gaps in the upstream issues that were read, so how often they happen is unknown. [Part 12](#part-12-when-writing-the-game-stops-half-way) has two about a run that stops while the game is written, and [Part 14](#part-14-what-a-real-install-showed) has four from reading a real PoE 2 install. [Part 15](#part-15-knowing-before-it-matters) has five about finding a problem before it costs something. [Part 16](#part-16-what-players-see-in-the-game) has three about what players see in the game. [Part 17](#part-17-what-players-look-for-and-proof-that-it-works) has two: what they look for, and one session to prove the patches. [Part 18](#part-18-more-speed-with-a-number) has two about the frame rate. [Part 19](#part-19-names-instead-of-paths-and-less-in-each-others-way) has three: names for kept folders, fewer merge conflicts, and less waiting. [Part 20](#part-20-the-app-updates-itself) lets the app update itself. [Part 21](#part-21-the-new-design) turns the new design into features. Its logs, and what to do when the game crashes, are in [logs-and-crashes.md](logs-and-crashes.md).
 
 Rules are numbered so that tests can name them. "Install" means one game file: a `Content.ggpk` or an `_.index.bin`.
 
@@ -17,6 +17,8 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 | 5 | `right-advice` and `security-block`: built. Then `apply-preflight` | Errors that do not say what to do. They share their texts, and a rule with `one-bad-patch` |
 | 6 | `undo-reset`, then `save-choices` | In this order: once choices are saved at once, a wrong Reset is too |
 | 7 | `one-window`: built | Small, and `quick-apply` needs it |
+| 8 | `self-update`: built, needs two published releases of the fork | Every later fix reaches players with one click |
+| 9 | [Part 21](#part-21-the-new-design), from `two-languages` on | The owner wants the new design. Release what is built first: this changes every part of the window |
 
 ## Today's process and where it breaks
 
@@ -27,7 +29,7 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 | Apply | It runs to the end | It cannot be stopped, and the window cannot be closed | Read | `cancel-apply` |
 | Delete backup | The dialog warns about Restore only | The next Apply takes patched files for originals | Run | `lost-backup-guard` |
 | Open the app | A damaged backup list turns Restore off | The originals are still in the archive, but out of reach | Run | `backup-repair` |
-| Open the app | Damaged settings are replaced by defaults | The user is not told | Read | `settings-recovery` |
+| Open the app | Damaged settings are replaced by defaults | The user was not told. Built | Read | `settings-recovery` |
 
 ## Order
 
@@ -40,7 +42,7 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 | **Next** | `backup-repair` | No, but it looks that way | M |
 | **Next** | `applied-state` | No | M |
 | **Later** | `cancel-apply` | No | M |
-| **Later** | `settings-recovery` | Settings only; a copy is kept | S |
+| **Built** | `settings-recovery` | Settings only; a copy is kept | S |
 
 ---
 
@@ -177,6 +179,8 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 - *Given* a damaged file, *when* the app opens, *then* SR-1 shows and the copy exists.
 - *Given* no file, as on a first start, *when* the app opens, *then* no notice shows.
 
+**Built.** Once means once per start: while the player changes nothing, the damaged file stays and the next start says it again. The notice goes with the player's first change, and a notice about replaced files then takes its place. A file that is empty, holds no object or has a name twice counts as damaged too. The log that names a value is `settings` in the Logs folder (`SavedValue`, `AppSettings.Ignored`). What the app notes for itself, such as the state of the last Apply, is left out without a line.
+
 ---
 
 ## Part 2: choosing patches, a new league, and leaving
@@ -199,7 +203,7 @@ Six more gaps, found on 2026-12-22 by following a player from the first start to
 | **Built** | `bulk-select` | M |
 | **Built** | `leave-clean` | S |
 | **Later** | `new-lines` | M |
-| **Later** | `starter-set` | S |
+| **Replaced** by `quick-presets` | `starter-set` | S |
 
 The first two are small, need no game to test, and occur together: "All on" for INFO turns on Unique Items, which starts with nothing selected.
 
@@ -291,6 +295,8 @@ The first two are small, need no game to test, and occur together: "All on" for 
 **Open.** Should Unique Items do the same? Only if players ask.
 
 ### `starter-set`: a first choice for new users
+
+**Closed on 2026-12-23.** `quick-presets` takes its place.
 
 **As** a new user, **I want** a sensible start, **so that** I see a result before I learn 18 patches.
 
@@ -583,7 +589,7 @@ Restoring as PoE 2 first and PoE 1 second does return `a`, but nothing tells the
 
 **Rules**
 - **RI-1** For each game, the app remembers up to five files that were used for an Apply, newest first.
-- **RI-2** The path box offers them, with "patched" on those that have a backup.
+- **RI-2** A list beside the path offers them, with "patched" on those that have a backup.
 - **RI-3** A file that is gone is shown as missing and can be taken off the list. The app does not remove it by itself: a drive can be unplugged.
 - **RI-4** An install that is patched cannot be taken off the list while its game file exists.
 - **RI-5** Patch settings stay per game, as decided in `backup-per-install`.
@@ -593,7 +599,7 @@ Restoring as PoE 2 first and PoE 1 second does return `a`, but nothing tells the
 **Relation.** `find-game` offers installs the app has never seen; both use one list.
 
 **Built** 2026-12-23. Choices made while building it:
-- The list opens with the arrow beside the path box. It is made anew each time, so "patched" and "missing" are as they are then.
+- The list opens with the arrow beside "Change" in the header. It is made anew each time, so "patched" and "missing" are as they are then.
 - An install with a backup is listed even if no Apply was remembered, as after an update from an older version. Installs that the launchers name come last, as "found on this PC".
 - More than five stay when the older ones are patched (RI-4).
 - Taking a missing install off the list keeps its backup. If the game comes back, it is listed again.
@@ -671,7 +677,7 @@ Five more gaps, found on 2026-12-22 by following a release from the tag to a pla
 
 **Check first.** What Windows 10 and 11 really show for the current exe. It was not seen, only expected.
 
-**Open.** Signing would remove the cause, but a certificate costs money each year and belongs to a person or company. That is for the owner, and TD-1 to TD-5 help without it. TD-5 also needs the roadmap's first decision: the app points to upstream's releases, not to this fork's.
+**Open.** Signing would remove the cause, but a certificate costs money each year and belongs to a person or company. That is for the owner, and TD-1 to TD-5 help without it. TD-5 is decided: the README and the app point to the fork's releases.
 
 ### `plain-notes`: say what the player gets and gives up
 
@@ -845,6 +851,7 @@ Choices made while building it:
 
 | Check | How | Message |
 |---|---|---|
+| No file is read-only | See `read-only-file-guard` | "_.index.bin is read-only. Clear that in its properties, then apply again." |
 | The game is closed | The game file can be opened for writing | "Close Path of Exile 2, then apply again." |
 | The folder can be written | A small file is made in the bundle folder and deleted | "Windows does not let PoeRedux change this folder. Check that it is not read-only." |
 | The bundles are there | Those that the patches read exist | "Verify the game files in your launcher, then apply again." |
@@ -864,6 +871,18 @@ Choices made while building it:
 - *Given* room for the game's part but not for the backup's on the same drive, *then* the run stops.
 
 **Relation.** The texts are those of `right-advice`, which covers what still fails during the run.
+
+### `read-only-file-guard`: name a read-only game file, and offer to change it
+
+**As** a player whose game file has the Windows Read-only attribute, **I want** PoeRedux to say which file it is and to clear it, **so that** Apply does not fail with "access denied".
+
+**Rules**
+- **RO-1** Before Apply and Restore open the game file, the attribute is checked on it and on PoeRedux's own `Folders/PoeRedux_N.bundle.bin`, which a run replaces. The game's bundles are only read, so theirs does not matter.
+- **RO-2** If one is read-only, the run stops before it touches the game or the backup, names the file, and offers "Clear read-only and retry". That removes the attribute from the files it named, and nothing else, and then runs the same Apply, Restore or round of a search again.
+
+**Accepted when** *given* a read-only `_.index.bin` or `Content.ggpk`, *when* the player applies, *then* the message names it, no file of the game or the backup has changed, and one click finishes the Apply.
+
+**Relation.** The first check of `apply-preflight`. Remove PoeRedux names the file too, without the button.
 
 ### `corpse-boss-revive`: keep revived bosses visible
 
@@ -1133,7 +1152,7 @@ Five more gaps, found on 2026-12-23, and rules for three features of the roadmap
 | A game update renames a kept folder | Effects empties the files at the new place and reports a plain success. A colored mod line whose key is gone loses its color the same way | Run, for Effects and Color Mods | `gone-choices` |
 | Read the result of an Apply | It is one line that is cut off at the window's edge. The rest is only in a tooltip, and the text is gone after a switch of game | Drawn at 1100 by 720; read for the switch | `full-result` |
 | Send a log | Its first line said version 1.0.0.0, whatever the version. Built. A crash of the app writes nothing to it | Run for the version, read for the crash | `true-log` |
-| The game updates while the app is open | The icon list is read once per path, so it stays the old one. Unique Items and Color Mods do notice the change | Read | `fresh-icons` |
+| The game updates while the app is open | The icon list is read once per path, so it stayed the old one. Built. Unique Items and Color Mods did notice the change | Read | `fresh-icons` |
 | A new version of the app is out | The button says "Update 1.2.5" and opens a web page. What changed is not said | Read | `update-notes` |
 
 | | Feature | Can hide a danger | Size |
@@ -1142,7 +1161,7 @@ Five more gaps, found on 2026-12-23, and rules for three features of the roadmap
 | **Next** | `true-log` | No | S |
 | **Next** | `full-result` | No | S |
 | **Next** | `problem-report`, `folder-search`, `find-bad-patch` | No | S, M, M |
-| **Later** | `fresh-icons` | No | S |
+| **Built** | `fresh-icons` | No | S |
 | **Later** | `update-notes` | No | S |
 
 `gone-choices` comes first: the kept folders are there because the effect is the warning. `true-log` comes before `problem-report`, which would otherwise copy a wrong version.
@@ -1235,12 +1254,17 @@ Five more gaps, found on 2026-12-23, and rules for three features of the roadmap
 
 **Accepted when** *given* an open app, *when* the game file is replaced by one with another icon, *then* the picker offers it without a restart.
 
+**Built** on 2026-12-23, and not yet tried on a real install. `IconCatalog` compares the time of the file, as Unique Items does. The tests are in `PoeRedux.Tests/FreshIconsTests.cs`. Choices made while building it:
+- The file is looked at when a panel with icons opens, and when the user comes back to the window while one is open. The app does not watch the file.
+- If the file cannot be read, for example because the launcher is still writing it, the old icons stay, the picker gives the reason, and the next look tries again.
+- The mark is in the picker and in the tip of the icon button. After an Apply, Monster Icons also says that the default icon is used instead, as before.
+
 ### `update-notes`: say what a new version brings
 
 **As** a player, **I want** to see what changed before I download, **so that** I know if it fixes the patch I am waiting for.
 
 **Rules**
-- **UN-1** A click on "Update 1.2.5" shows the text of the release in the app, with "Open the download page" below it. Nothing is downloaded by the app.
+- **UN-1** A click on "Update 1.2.5" shows the text of the release in the app, in the question that `self-update` asks before it downloads.
 - **UN-2** The text comes with the answer of the check that is made at the start. No further request is made.
 - **UN-3** It is shown as plain text. Links and pictures in it are not loaded.
 - **UN-4** Below it stands: "Your choices and backups stay. You do not have to restore first." It is shown only while a test proves that for the version before.
@@ -1249,7 +1273,7 @@ Five more gaps, found on 2026-12-23, and rules for three features of the roadmap
 
 **Accepted when** the text of the newest release can be read in the app without a browser, and a release without a text behaves as today.
 
-**Open.** The check asks upstream's releases. See the roadmap's first decision.
+**Relation.** Since `self-update`, the check asks the fork's releases.
 
 ### `problem-report`: one click for a useful report
 
@@ -1269,10 +1293,10 @@ From the [roadmap](roadmap.md), where #50, #61, #69 and #70 are the reason.
 - *Given* an error whose text names a backup under `C:\Users\Ann`, *when* the report is made, *then* "Ann" is nowhere in it.
 - *Given* a report from another person, *then* the choices can be set up again from it by hand, without a question back.
 
-**Depends on** `true-log` for the version. **Open.** Which project the button of RP-6 opens is the roadmap's first decision.
+**Depends on** `true-log` for the version. **Decided on 2026-12-23:** the button of RP-6 opens this project, not the original one.
 
 **Built** on 2026-12-23. Choices made while building it:
-- RP-6: the button opens the project that the update check asks, upstream today. Both use `ProjectOwner` in `MainWindowViewModel`.
+- RP-6: the button opens the project that the update check asks, `runninghorseq/FugaPoeRedux`. Both use `GitHubUpdateChecker.Owner`. Issues must be turned on there.
 - RP-1: a crash that is told at the next start offers a report too, and the report then has the log of the crash.
 - RP-3: the folder under `Users` is hidden whatever its name is, and the user name also outside of paths, as a whole word. The place of the game is also hidden for the game file that the log names.
 - RP-2: the launcher is told by the path: `Content.ggpk` is the standalone client, `steamapps` is Steam, a folder `.egstore` is Epic.
@@ -1690,8 +1714,6 @@ So the built-in lists for PoE 2 have a much smaller gap than 96 folders suggest.
 **Recommendation.** Do not build it for every kept folder. First add the particle folders of bosses to the built-in list of Particles, as part of the check in `keep-together`, and count again.
 
 **Risk.** It reads more files in each Apply. Measure it with `scripts/benchmark.cs`.
-
----
 
 ## Part 14: what a real install showed
 
@@ -2266,11 +2288,413 @@ Most of each time is the opening, which is done anew for every list.
 
 **Limit.** This saves seconds, and nobody has complained. Build it when one of these panels is changed anyway.
 
+## Part 20: the app updates itself
+
+### `self-update`: one click to the new version
+
+**As** a player, **I want** the app to bring itself up to date, **so that** I do not have to find, download and replace a file after each release.
+
+**Rules**
+- **SU-1** At the start the app asks GitHub for the newest release of `runninghorseq/FugaPoeRedux`. If it is newer, the "Update" button shows. Drafts and pre-releases do not count.
+- **SU-2** The app installs only the file that `release.yml` makes: with that name, from that project, and with a SHA-256 from GitHub. For anything else, the button opens the page of the release, as before.
+- **SU-3** The download goes next to the program and is compared with the hash. A wrong one is deleted, and the program is not touched.
+- **SU-4** Nothing is downloaded or changed before the player says yes. The question names the size, and says that choices and backups stay.
+- **SU-5** The new program takes the name of the old one, so that shortcuts work. The old one is kept until the new one has started. If the new one cannot be put in place or started, the old one is put back.
+- **SU-6** It is not possible during an Apply or Restore. The choices and the window size are saved before the new program starts. Closing the window during a download is allowed and changes nothing.
+- **SU-7** After a failure the app says why, still works, and opens the page of the release.
+- **SU-8** The new program waits until the old one has closed. Without this, the rule of `one-window` would close both: the new one would show the old window and end.
+
+**Accepted when** *given* version 1.2.5 on Windows and a published 1.2.6, *when* the player clicks Update and says yes, *then* 1.2.6 runs with the same choices, and the old file is gone.
+
+**Decided** by the owner on 2026-12-23: updates come from the fork and not from upstream, whose releases do not have its changes.
+
+**Built** on 2026-12-23, and not yet tried with a real release. Know this:
+- The first version with this feature must be downloaded by hand. The upstream app does not lead to the fork.
+- The hash finds a damaged download. It does not protect against someone who can publish releases of the fork: they decide what every player's app installs. Protect that GitHub account with two-factor login.
+- If a new version starts but then crashes, the player has to download the version before by hand.
+- Between two renames the program has no file under its own name. A power cut in that moment leaves only `PoeRedux.exe.old`.
+
+**Relation.** `update-notes` can put the text of the release into the question of SU-4. `trusted-download` is about the first download.
+
+## Part 21: the new design
+
+Seven features that turn the [design](../design/ui-ux-design.md) of 2026-12-23 into steps that can be built one by one: English and Vietnamese, a Basic and an Advanced mode, a setup in two steps, and a black and gold look. `two-languages`, `quiet-status` and `quick-presets` are built. Rules such as PR-1 are in the design. They hold here and are not repeated; the rules below add what is needed to build, test and release each step.
+
+**The problem.** A new player sees 17 or 18 patches and an empty path box, all in English. Where new players give up was not measured.
+
+**What it should reach**
+1. A new player gets to a first Apply without help.
+2. A player who knows the app loses nothing: no choice, no option, no extra click in daily use.
+3. Every text is in English or Vietnamese.
+4. The app never promises more safety than it has.
+
+**How we know.** The app sends nothing, so nothing is counted. Three players who do not know the app try it on a copy while someone watches, two of them in Vietnamese. Each step is released by itself, so that a problem can be traced to it.
+
+**Not part of it:** new patches, a light theme, a third language, Vietnamese names for mod lines and items (`own-language`), and anything that loads from the internet.
+
+| | Feature | Size | Needs first |
+|---|---|---|---|
+| **1** | `two-languages` | L | Nothing |
+| **2** | `quiet-status` | S | Nothing |
+| **3** | `quick-presets` | S | The owner's word on Balanced |
+| **4** | `basic-mode` | M | `quick-presets`, `quiet-status` |
+| **5** | `first-setup` | M | Nothing |
+| **6** | `gold-style` | M | The owner's word on the name |
+| **Later** | `max-fps` | S | A look at `effect-presets` in the game, `corpse-boss-revive`, and a number from `speed-check` |
+
+`two-languages` comes first because every later text is then written once, in both languages. It is also the largest: a rough count finds about 350 texts in the code and the views, with the notes, the details, the questions and the reports.
+
+### `two-languages`: English and Vietnamese
+
+**As** a Vietnamese player, **I want** the app in my language, **so that** I understand a warning before I click.
+
+**From the design:** VI-1 to VI-4, the table of states, and "Building it in Avalonia".
+
+**Rules**
+- **LG-1** EN and VI are in the header of today's window. A click changes every text at once, also the last result in the status bar. No restart.
+- **LG-2** At the first start the language is that of Windows if it is Vietnamese, and otherwise English. After a click, the choice is saved.
+- **LG-3** A change during an Apply or Restore never stops or repeats it.
+- **LG-4** An error without a known cause gets a translated first sentence, then the English text of the program.
+- **LG-5** The language changes only what is shown. Numbers in game files, settings and the log stay as they are today.
+- **LG-6** "Copy report" shows its window in the chosen language, but the report itself is in English, because the people who read issues need it.
+- **LG-7** A test fails when a text is missing in one language, or when both do not have the same placeholders.
+
+**Accepted when**
+- *Given* each state in the design's table, *when* the language changes, *then* no text of the other language is left.
+- *Given* the same choices, *when* Apply runs once in each language, *then* the game files are the same, byte for byte.
+- A player who speaks Vietnamese has read every text.
+
+**Hard part.** Results and errors are finished English sentences today, some of them made in `PoeRedux.Core`. They must become a key with values first. That step changes nothing the player sees, so do it as a commit of its own.
+
+**Built (2026-12-23).** A text is a `Phrase`: the English words are the key, and the values stay apart from it. `Vietnamese.cs` has the other language. Zoom and other values that the player sets keep the point in both languages, as the box shows them. Texts that only a Debug build draws are not checked by the test.
+
+**Check first.** Whether the trimmed exe can read the language of Windows. `Program.cs` sets English for the whole program, so that the patches write numbers with a point: LG-5 depends on that staying so.
+
+### `quiet-status`: one place for what helps now
+
+**As** a player, **I want** the status bar to offer only what fits the moment, **so that** I see the right button and do not delete my backup by mistake.
+
+**From the design:** MN-1 to MN-5 and ST-5 to ST-8.
+
+**Rules**
+- **QS-1** It is built in the window of today, before Basic, so that both modes get the same status bar.
+- **QS-2** Every action that the status bar has today stays reachable by mouse and keyboard. None is lost in the move.
+- **QS-3** Delete the backup asks first, as today, and is never the item that has the focus when the menu opens.
+- **QS-4** After an error, Copy report shows in the place of ST-5, not only in the menu.
+
+**Accepted when**
+- *Given* each state in the design's table, *then* the buttons are the ones in brackets there, and only of one kind.
+- *Given* a patched game and nothing that waits, *then* Apply is quiet, still works, and "Problem in the game?" shows.
+- *Given* 1000 by 540 in Vietnamese and the longest text, *then* no button is cut off.
+
+**Relation.** It moves the buttons of `backup-check`, `leave-clean`, `problem-report` and `undone-on-purpose`. Their rules stay.
+
+### `quick-presets`: a good start with one click
+
+**As** a new player, **I want** a sensible set of patches, **so that** I see a result before I learn each one.
+
+**From the design:** PR-1 to PR-7, with Balanced, Info Only and Custom.
+
+**Rules**
+- **QP-1** The choice that Custom brings back is saved for each game, so that it is still there after a restart.
+- **QP-2** A second preset does not replace that choice: Balanced, then Info Only, then Custom gives the player's own patches.
+- **QP-3** If a patch of a preset does not exist for the game, it is left out, and the preset still shows as active.
+- **QP-4** Until `basic-mode` is built, the presets are in one row above the patches.
+- **QP-5** A preset is a change like any other: the rows show what is not applied yet (`applied-state`). While `find-bad-patch` runs, the presets are off, as all choices are.
+- **QP-6** An older version that reads the settings finds the patches that were on last.
+
+**Accepted when**
+- *Given* own patches, zoom and colors, *when* Balanced, Info Only and Custom are clicked, *then* the choices and options are the same as before.
+- *Given* Balanced, *when* one patch is turned off by hand, *then* Custom is marked.
+
+**Built (2026-12-23).** The set for Custom is the one that was on when a preset was clicked. With no patch on there is nothing to bring back, so Custom stays off. When the status bar shows something that the player has to act on, a preset does not replace it, and Undo is not offered then.
+
+**Relation.** This takes the place of `starter-set`, which is closed. The choices Clean, Safe and Custom of `effect-presets` are for one patch; these are for all patches. Both say "Custom". If players confuse them, this one gets another name.
+
+### `basic-mode`: four cards instead of 18 patches
+
+**As** a player who wants a clearer game, **I want** to see only what most people need, **so that** I am done in a minute.
+
+**From the design:** MO-1 to MO-10, AD-1 to AD-6, FD-1 to FD-3 and SZ-1.
+
+**Rules**
+- **BM-1** The names in the line of MO-2 are links: a click opens Advanced with that patch selected.
+- **BM-2** Every control in Basic uses the same choice as its row in Advanced. There is no second copy that could differ.
+- **BM-3** "Show all" turns off all ten patches of MO-3. If patches other than Shadows and Delirium go off with it, the status bar names how many and offers Undo.
+- **BM-4** The number of patches in "Advanced: all 17 patches" comes from the catalog of the chosen game.
+- **BM-5** The status bar and the menu are those of `quiet-status`, the same in both modes.
+- **BM-6** What needs Advanced, such as a warning about a kept folder, says so in Basic with a link.
+
+**Accepted when**
+- *Given* Black Screen on in Advanced, *when* Basic opens, *then* it is named there as a warning.
+- *Given* settings from 1.2.4, *when* the new version opens, *then* it is in Advanced with the same choices.
+- *Given* a change of mode and back, *then* the saved settings differ only in the mode.
+- *Given* 1000 by 540 in Vietnamese, *then* every control in Basic can be reached.
+
+**Built (2026-12-23).** `MainWindowViewModel.Basic.cs` holds no choice of its own: it shows the rows of Advanced. Choices made while building it:
+- Shadows or Delirium alone is the level Custom, so the line of MO-2 then names it. With the level Clearer it does not, because the card shows both.
+- The names of BM-1 and the warnings of BM-6 are two lines. BM-6 covers folders, lines and unique items that are gone, a patch with nothing chosen, and what Effects and Particles say about each other.
+- Undo after a level is that of the presets. As there, it is not offered when the status bar shows something that the player has to act on.
+- The presets stay in one row above the cards. Their summaries came with `preset-summary`.
+- The switch between the modes is hidden during the setup, where a click would change nothing that can be seen.
+- The slider and the sketch follow `zoom-preview`, except ZP-5, which needs `zoom-limit`. Nobody has compared the sketch with the game yet, so that feature stays `unverified`.
+
+### `first-setup`: the game, then its file
+
+**As** a new player, **I want** to be led to my game file, **so that** I do not have to know what `_.index.bin` is.
+
+**From the design:** WZ-1 to WZ-6 and HD-1 to HD-4.
+
+**Rules**
+- **SW-1** A saved file that is gone, such as on an unplugged drive, does not open the setup: the player's choices stay in view, and the search of `find-game` runs as today. The setup opens only for a game that never had a file.
+- **SW-2** "Look around first" closes the setup without a file. Apply stays off, and the status bar says why.
+- **SW-3** Step 2 says which file to look for: `Content.ggpk` for the standalone client, `Bundles2\_.index.bin` for Steam and Epic.
+- **SW-4** "Change" beside the path opens step 2 for the chosen game. Escape and Back leave everything as it was.
+- **SW-5** The setup writes nothing into the game, and Apply never starts by itself.
+
+**Accepted when**
+- *Given* one Steam install and no settings, *when* the app starts, *then* two clicks lead to the patches with the right file.
+- *Given* settings from 1.2.4 with a file, *when* the app starts, *then* there is no setup.
+- *Given* the other game's file in step 2, *then* one click switches to that game and keeps the file.
+
+**Built** on 2026-12-23, tested with made-up launcher files only. Where it says more than the rules:
+
+- WZ-1: settings that could not be read do not tell whether the game had a file. The setup stays closed then, and the search of `find-game` fills the file in as before, because a choice in the setup would replace those settings (SC-5 of `save-choices`).
+- WZ-2: this takes the place of FG-4 and FG-5 for a game that never had a file. Both stay as they were for a file that is gone.
+- WZ-4: the file is opened for reading to see which game it is from. "Switch to PoE 2" closes the setup with that file, and the first game keeps its own.
+- SW-2: a game that the player only looks around in does not open the setup again until the next start.
+- HD-4: the launcher shows only after a search found the file since the start. The app does not search when the saved file works (FG-1).
+
+### `gold-style`: the look of FunGaming VN
+
+**As** the owner, **I want** the app to look like our site, **so that** players know who made this version.
+
+**From the design:** SY-1 to SY-4, AC-1, AC-2 and the header.
+
+**Rules**
+- **GS-1** All colors come from `App.axaml`. No view has its own.
+- **GS-2** A test computes the contrast of each pair of text and ground, and fails below 4.5 to 1. A gold button must hold this over its whole width: the gradient of the first draft ended in `#A16207`, which has 4.1 with black text.
+- **GS-3** Fonts are in the exe or come from Windows. Nothing is loaded from the internet.
+- **GS-4** If the app carries the name FunGaming VN, it says "Based on PoeRedux by Gineticus", and the MIT license with its copyright notice comes with it.
+- **GS-5** The name of the exe, the settings folder and the backup folder stay `PoeRedux`. Otherwise players lose their backups, and `self-update` stops working.
+
+**Accepted when** all states are drawn in both languages at 1100 by 720 and 1000 by 540, and the owner has looked at them on Windows.
+
+**Check first.** How much the fonts add to the exe of 23 MB. Without a clear gain, Segoe UI stays.
+
+**Built on 2026-12-24.** How it differs from the plan:
+- No font was added: Segoe UI and Consolas have the Vietnamese letters, and the exe stays at 23.6 MB.
+- The credit and the license are in "About PoeRedux…" in the menu. The mark's tooltip has the credit too.
+- In a window narrower than 1100 with a button for an update, only the mark shows, without the name. Otherwise the path of the game file would be cut to a few letters (HD-2).
+- The button that says yes in a question is orange. Red is only for what went wrong.
+- The icon of the exe is still the one of the original project.
+
+### `max-fps`: hide more, knowing what it costs
+
+**As** a player with a slow PC, **I want** one click for the most frames, **so that** I do not choose among effects I do not know.
+
+**Rules**
+- **MF-1** It is Balanced with Environment, Light, Screen Filters, Loading Screen, and the Safe choice of `effect-presets` for Effects and Particles. Corpses joins only after `corpse-boss-revive`.
+- **MF-2** Before the first use it says what may be missed, in one sentence with real examples.
+- **MF-3** The name promises frames only if a measurement on a real PC showed them. Otherwise it gets another name.
+- **MF-4** The dangers named in EP-6 stay visible in both games.
+
+**Accepted when** the owner has played a boss and a map in each game with it, and nothing from EP-6 was hidden.
+
+### Decisions for this part
+
+1. **The name.** May the app carry the name and mark of FunGaming VN? Recommended: yes, with GS-4.
+2. **Balanced.** Are Camera, Minimap, Color Mods, Monster Icons, Shadows and Delirium right? The owner plays, so the owner decides.
+3. **Who reads the Vietnamese texts** before a release?
+
+---
+
+## Part 22: from the list of 2026-12-23
+
+Another tool wrote 36 ideas on 2026-12-23. One was built and three were there already. The good ones of the others are in [window-additions.md](window-additions.md), which also says why the rest was left out.
+
+### `read-only-file-guard`: built
+
+Its rules, RO-1 and RO-2, are after [`apply-preflight`](#apply-preflight-check-before-writing), whose first check it is.
+
+### `steam-library-vdf-parser`: find PoE in any custom Steam library folder
+
+Closed on 2026-12-23: [`find-game`](#find-game-fill-in-the-game-file) already does it. It reads every library in `libraryfolders.vdf`, and `FindGameTests` has a second library, a broken list and a missing one.
+
+### `epic-manifest-finder`: find PoE in custom Epic Games Store folders
+
+Closed on 2026-12-23: [`find-game`](#find-game-fill-in-the-game-file) already does it. It reads Epic's `.item` files, and `FindGameTests` has installs of both games, broken files and a PC without Epic.
+
+### `release-sha256-checksums`: publish SHA-256 checksums with every release
+
+Closed on 2026-12-23: [`trusted-download`](#trusted-download-know-that-the-file-is-the-real-one) already does it. `release.yml` adds the `.sha256` file and puts the hash in the notes. There is no `certutil` command: the README has one for PowerShell, and the notes point to it.
+
+---
+
+*Parts 30 to 32 are ideas from 2026-12-24 that nobody has sorted yet, as `307dc52` did with Parts 21 to 29 of the same list. Those numbers are gone or used for something else. Look at the code first: `Program.cs` starts in Vietnamese on a Vietnamese Windows already, `benchmark.cs` compares with its baseline, and `check.cs` checks the spec of planned features.*
+
+## Part 30: multi-monitor position, game-check export, partial restore, and shortcuts
+
+Four features for multi-monitor ergonomics, shareable league-day `game-check` summaries, resilient partial restores, and quick mode/language shortcuts.
+
+| | Feature | Size | Needs first |
+|---|---|---|---|
+| **1** | `window-position-remember` | S | `small-screens` |
+| **2** | `game-check-export-report` | S | `game-check` |
+| **3** | `restore-retry-locked-files` | M | `patient-files` |
+| **4** | `preset-hotkey-switch` | S | `two-languages`, `basic-mode` |
+
+### `window-position-remember`: remember window position and clamp to connected screens
+
+**As** a player with two monitors, **I want** PoeRedux to reopen where I left it—and move back on-screen if I unplug a monitor, **so that** the title bar is never lost off-screen.
+
+**Rules**
+- **WP-1** Save `WindowPosition` (`X`, `Y`) alongside `WindowSize` when moved/closed while not minimized or maximized.
+- **WP-2** On startup, if the saved rectangle is outside all connected screens' working areas, clamp or center on the primary screen (`small-screens`).
+
+**Accepted when** *given* a saved position on a disconnected monitor, *when* the window opens, *then* its title bar is fully inside the primary screen's working area.
+
+### `game-check-export-report`: export a shareable summary from `scripts/game-check.cs`
+
+**As** a tester checking a new PoE league patch on Windows, **I want** `game-check.cs --out report.md` to write a clean summary without personal paths, **so that** I can paste it straight into an issue.
+
+**Rules**
+- **GE-1** Add `--out <path>` to `scripts/game-check.cs` to write a Markdown summary (app version, game, passed/0-match patches, timings).
+- **GE-2** Strips local drive/user prefixes from paths in the output.
+
+**Accepted when** running `dotnet run scripts/game-check.cs -- <game> --out artifacts/gc.md` writes a valid summary with no personal paths.
+
+### `restore-retry-locked-files`: resume Restore from remaining files after a file-lock error
+
+**As** a player whose antivirus briefly locked one file during `Restore original`, **I want** the next `Restore` to finish only the remaining files, **so that** already-restored files are not re-processed.
+
+**Rules**
+- **RR-1** When `Restore` stops mid-way due to an `IOException` on a locked file, keep the backup entries for files not yet restored and drop only the ones confirmed written back.
+- **RR-2** Running `Restore` again puts back only the remaining files and cleans up the backup once empty.
+
+**Accepted when** *given* 10 backed-up files where file #6 is locked on the first Restore, *when* unlocked and Restore runs again, *then* all 10 originals are restored and the backup is deleted.
+
+### `preset-hotkey-switch`: keyboard shortcuts for Basic/Advanced and EN/VI
+
+**As** a keyboard-centric user, **I want** `Ctrl+B` to toggle Basic/Advanced and `Ctrl+Shift+L` to switch EN/VI, **so that** I can switch views without reaching for the mouse.
+
+**Rules**
+- **PK-1** `Ctrl+B` toggles `Basic` / `Advanced` when idle and past the setup wizard.
+- **PK-2** `Ctrl+Shift+L` toggles `EN` / `VI` anywhere in the window when idle, without interfering with text boxes.
+
+**Accepted when** pressing `Ctrl+Shift+L` switches all visible text between English and Vietnamese immediately.
+
+---
+
+## Part 31: last-applied timestamp, index check, missing-uniques filter, and benchmark compare
+
+Four features for tracking when patches were last applied, diagnosing corrupt game bundles early, cleaning up removed uniques, and catching performance regressions.
+
+| | Feature | Size | Needs first |
+|---|---|---|---|
+| **1** | `last-applied-timestamp` | S | `backup-per-install` |
+| **2** | `verify-game-index-action` | S | `logs-viewer` |
+| **3** | `unique-items-missing-filter` | S | `missing-uniques` |
+| **4** | `benchmark-compare` | S | Nothing |
+
+### `last-applied-timestamp`: show when the selected install was last patched
+
+**As** a player returning for a new league, **I want** to see when I last ran `Apply` on this install, **so that** I know whether my patches are from this league or months ago.
+
+**Rules**
+- **LR-3** Record `LastAppliedUtc` per install in `backup.json` on every successful `Apply` (and clear on `Restore`).
+- **LR-4** Display `"Last applied: <date/relative>"` in the Backup details / `…` menu in `EN` and `VI`.
+
+**Accepted when** completing an Apply records `LastAppliedUtc` and displays it across restarts.
+
+### `verify-game-index-action`: read-only game index health check
+
+**As** a player whose `Apply` failed with an Oodle or bundle read error, **I want** a read-only **Verify Game Index** check in Diagnostics, **so that** I can confirm whether my game files themselves are damaged before blaming a patch.
+
+**Rules**
+- **GI-1** Reads `_.index.bin` / `Content.ggpk` bundle headers and verifies that every referenced bundle file exists and opens cleanly, without writing any byte.
+- **GI-2** Reports `"Game index OK"` or names the missing/unreadable bundle and advises verifying in Steam/Standalone.
+
+**Accepted when** *given* a game folder with one truncated `.bundle.bin`, *when* the check runs, *then* it names that bundle and writes zero bytes.
+
+### `unique-items-missing-filter`: filter and clean up uniques removed by a game update
+
+**As** a player with 80+ selected uniques after a major PoE update, **I want** a **Missing only** filter and **Remove missing** button, **so that** I can clean up removed items in one click.
+
+**Rules**
+- **UM-3** When `UniqueItems.Missing.Count > 0`, show a **Missing only** filter chip and a **Remove missing** button in `UniqueItemsView`.
+- **UM-4** Clicking **Remove missing** drops only the missing names from settings and updates the summary.
+
+**Accepted when** *given* 2 missing uniques among 50 selected, *when* **Remove missing** is clicked, *then* 48 valid uniques remain and `Missing` is empty.
+
+### `benchmark-compare`: compare Release timings against saved baseline
+
+**As** a developer optimizing `PatchRunner` or `FolderSweepPatch`, **I want** `scripts/benchmark.cs --compare` to diff current timings against the saved baseline, **so that** regressions are obvious.
+
+**Rules**
+- **BT-1** `dotnet run -c Release scripts/benchmark.cs -- --compare` reads the baseline saved by `--save-baseline` and prints each step's delta (`%` and `ms`).
+- **BT-2** Highlights any step slower by `> 15%`.
+
+**Accepted when** running `--save-baseline` followed by `--compare` outputs a comparison table without errors.
+
+---
+
+## Part 32: dangerous-mod summary, large-backup confirm, spec-link check, and OS language detect
+
+Four features for clearer mod-color summaries, warning before multi-gigabyte backups, keeping `feature_list.json` in sync with specs, and automatic first-run Vietnamese detection.
+
+| | Feature | Size | Needs first |
+|---|---|---|---|
+| **1** | `first-run-language-detect` | S | `two-languages` |
+| **2** | `check-feature-spec-links` | S | Nothing |
+| **3** | `color-mods-danger-summary` | S | `two-languages` |
+| **4** | `large-backup-confirm` | S | `disk-space-check` |
+
+### `first-run-language-detect`: default to Vietnamese on Vietnamese Windows
+
+**As** a Vietnamese player opening PoeRedux for the first time, **I want** the app to start in Vietnamese automatically if my Windows UI language is Vietnamese, **so that** I can read the setup wizard right away.
+
+**Rules**
+- **FL-1** When `settings.json` has no saved `Language`, select `"vi"` if `CultureInfo.CurrentUICulture.TwoLetterISOLanguageName` is `"vi"`, otherwise `"en"`.
+- **FL-2** Keep `CultureInfo.CurrentCulture` as `en-US` so numbers, decimals, and game data parsing are never affected.
+
+**Accepted when** *given* no `settings.json` and mocked `CurrentUICulture = vi-VN`, *when* the app starts, *then* the wizard opens in Vietnamese while `1.2` zoom still formats with a dot.
+
+### `check-feature-spec-links`: verify every `feature_list.json` entry in `scripts/check.cs`
+
+**As** a maintainer, **I want** `scripts/check.cs` to verify that every entry in `feature_list.json` points to an existing `spec` file containing its `id`, **so that** specs and tasks never drift apart.
+
+**Rules**
+- **CS-1** `scripts/check.cs` checks every feature's `spec` path exists on disk and contains the feature `id` (when `spec` is set).
+- **CS-2** Fails with a clear message naming any broken `id` or missing `spec` file.
+
+**Accepted when** `./init.sh` passes with all 168+ features, and fails if a feature's `spec` points to a missing file.
+
+### `color-mods-danger-summary`: show dangerous mod count in the Color Mods summary
+
+**As** a player glancing at the `Color Mods` tile or Basic card, **I want** to see how many `Dangerous` mod lines are active, **so that** I know my danger highlights are on.
+
+**Rules**
+- **CD-1** Update `ColorModsViewModel.Summary` to include the `Dangerous` count when `> 0` (e.g. `"94 lines · 67 dangerous"` / `"94 dòng · 67 nguy hiểm"`).
+- **CD-2** Falls back to `"94 lines"` if zero `Dangerous` lines are selected.
+
+**Accepted when** selecting 67 dangerous lines and 27 others shows `"94 lines · 67 dangerous"` in EN and `"94 dòng · 67 nguy hiểm"` in VI.
+
+### `large-backup-confirm`: confirm before backing up more than 1 GB of new originals
+
+**As** a player who enabled all `Effects` and `Particles` on `Content.ggpk`, **I want** a confirmation if Apply will copy over 1 GB of new originals, **so that** I am not surprised by disk usage or wait time.
+
+**Rules**
+- **BW-1** If newly backed-up originals in the planned `Apply` exceed `1 GB`, ask once before writing: `"This will back up ~{size} of original game files. Continue?"` (`EN` / `VI`).
+- **BW-2** Skips the prompt if the originals are already in the backup.
+
+**Accepted when** *given* a mocked Apply planning `1.2 GB` of new originals, *when* Apply is clicked, *then* BW-1 prompts before any file is written.
+
 ---
 
 ## For every feature here
 
-- Nothing is sent over the network.
+- Nothing is sent over the network. The only exception is `self-update`, which asks GitHub for releases and downloads them.
 - Everything works for `_.index.bin` and `Content.ggpk`, or the app says that it does not.
 - A failure at any moment leaves the originals recoverable. Each new step in Apply or Restore gets a crash test.
 - Settings and backups from 1.2.4 keep working.
@@ -2281,7 +2705,7 @@ Most of each time is the opening, which is done anew for every list.
 1. Do players in your group use both Steam and the standalone client? It does not change the order, but it decides whether to warn users before the fix is out.
 2. ~~May the backup format change in a way that older versions cannot read?~~ Not needed: see `backup-per-install`.
 3. Is Delete backup used for anything but freeing space?
-4. Which patches belong in the `starter-set`?
+4. ~~Which patches belong in the `starter-set`?~~ Balanced took its place, and the owner chose its patches on 2026-12-23.
 5. In `one-bad-patch`, is it right that the failed patch goes out of the game while the others are applied? The other choice is to stop everything, as today.
 6. Have players in your group patched one game while the other was selected? If so, `wrong-game` needs a warning in the release notes too.
 7. Does anyone in your group play in a language other than English, or have trouble telling the mod colors apart? Without a yes, `own-language` can wait.

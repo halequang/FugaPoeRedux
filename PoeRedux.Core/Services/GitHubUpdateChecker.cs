@@ -7,6 +7,15 @@ namespace PoeRedux.Services;
 public static partial class GitHubUpdateChecker
 {
     private const string GitHubApiUrl = "https://api.github.com/repos/{0}/{1}/releases/latest";
+
+    /// <summary>The project whose releases this app offers and installs. A copy of the app with other changes must name its own.</summary>
+    public const string Owner = "runninghorseq", Repository = "FugaPoeRedux";
+
+    // The program is about 23 MB.
+    private const long MaxSize = 200 * 1024 * 1024;
+
+    internal static HttpClient Http => _httpClient;
+
     private static readonly HttpClient _httpClient = new()
     {
         DefaultRequestHeaders = 
@@ -15,7 +24,7 @@ public static partial class GitHubUpdateChecker
         }
     };
 
-    public record UpdateInfo(bool IsUpdateAvailable, string? LatestVersion, string? CurrentVersion, string? DownloadUrl);
+    public record UpdateInfo(bool IsUpdateAvailable, string? LatestVersion, string? CurrentVersion, string? DownloadUrl, UpdateFile? File = null);
 
     [JsonSerializable(typeof(GitHubRelease))]
     private sealed partial class ReleaseJson : JsonSerializerContext;
@@ -33,6 +42,24 @@ public static partial class GitHubUpdateChecker
 
         [JsonPropertyName("prerelease")]
         public bool PreRelease { get; set; }
+
+        [JsonPropertyName("assets")]
+        public List<GitHubAsset>? Assets { get; set; }
+    }
+
+    private sealed class GitHubAsset
+    {
+        [JsonPropertyName("name")]
+        public string? Name { get; set; }
+
+        [JsonPropertyName("size")]
+        public long Size { get; set; }
+
+        [JsonPropertyName("digest")]
+        public string? Digest { get; set; }
+
+        [JsonPropertyName("browser_download_url")]
+        public string? Url { get; set; }
     }
 
     /// <summary>
@@ -45,16 +72,29 @@ public static partial class GitHubUpdateChecker
     {
         try
         {
-            var currentVersion = GetCurrentVersion();
             var apiUrl = string.Format(GitHubApiUrl, owner, repo);
 
-            var response = await _httpClient.GetAsync(apiUrl);
+            // The client's own limit is for a download. A player who asked waits for this.
+            using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+            using var response = await _httpClient.GetAsync(apiUrl, stop.Token);
             if (!response.IsSuccessStatusCode)
             {
                 return null;
             }
 
-            var json = await response.Content.ReadAsStringAsync();
+            return Read(await response.Content.ReadAsStringAsync(stop.Token), GetCurrentVersion(), owner, repo);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    /// <summary>What GitHub's answer means for a program of version <paramref name="currentVersion"/>, or null when it cannot be read.</summary>
+    internal static UpdateInfo? Read(string json, string currentVersion, string owner, string repo)
+    {
+        try
+        {
             var release = JsonSerializer.Deserialize(json, ReleaseJson.Default.GitHubRelease);
 
             if (release == null || release.PreRelease)
@@ -71,7 +111,8 @@ public static partial class GitHubUpdateChecker
                     IsUpdateAvailable: true,
                     LatestVersion: release.TagName,
                     CurrentVersion: currentVersion,
-                    DownloadUrl: release.HtmlUrl
+                    DownloadUrl: release.HtmlUrl,
+                    File: FileOf(release, owner, repo)
                 );
             }
 
@@ -88,8 +129,21 @@ public static partial class GitHubUpdateChecker
         }
     }
 
+    // The program of the release, or null when it is not exactly as release.yml makes it: then only the page is offered.
+    private static UpdateFile? FileOf(GitHubRelease release, string owner, string repo)
+    {
+        const string sha256 = "sha256:";
+        var name = $"PoeRedux-{release.TagName}-win-x64.exe";
+        if (release.Assets?.Find(a => a.Name == name) is not { Url: { } url, Digest: { } digest, Size: > 0 and <= MaxSize } asset
+            || url != $"https://github.com/{owner}/{repo}/releases/download/{release.TagName}/{name}"
+            || !digest.StartsWith(sha256, StringComparison.Ordinal))
+            return null;
+        var hash = digest[sha256.Length..].ToUpperInvariant();
+        return hash.Length == 64 && hash.All(char.IsAsciiHexDigit) ? new UpdateFile(url, asset.Size, hash) : null;
+    }
+
     /// <summary>The app's version, such as "v1.2.4".</summary>
-    internal static string GetCurrentVersion()
+    public static string GetCurrentVersion()
     {
         // The app's version, not this library's: the library is built without one.
         var assembly = Assembly.GetEntryAssembly() ?? Assembly.GetExecutingAssembly();

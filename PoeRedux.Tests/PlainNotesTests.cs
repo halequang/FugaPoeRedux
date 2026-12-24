@@ -36,7 +36,7 @@ public class PlainNotesTests
     {
         var window = File.ReadAllText(Path.Combine(Root(), "PoeRedux.Shell", "Views", "MainWindow.axaml"));
 
-        Assert.Contains("<ToggleButton Name=\"DetailsToggle\" Classes=\"details\" Content=\"Details\" IsChecked=\"False\"", window, StringComparison.Ordinal);
+        Assert.Contains("<ToggleButton Name=\"DetailsToggle\" Classes=\"details\" Content=\"{l:T 'Details'}\" IsChecked=\"False\"", window, StringComparison.Ordinal);
         Assert.Contains("""IsVisible="{Binding #DetailsToggle.IsChecked}" """, window, StringComparison.Ordinal);
     }
 

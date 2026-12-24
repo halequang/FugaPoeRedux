@@ -6,7 +6,7 @@ PoeRedux edits the files of Path of Exile and Path of Exile 2 to change what the
 
 ## Patches
 
-Click a patch to see its settings in the panel on the right; the switch turns it on or off.
+Click a patch to see its settings in the panel on the right; the switch turns it on or off. **EN** and **VI** at the top change the language of the app: English or Vietnamese.
 
 | Patch | What it does |
 |---|---|
@@ -14,7 +14,7 @@ Click a patch to see its settings in the panel on the right; the switch turns it
 | Minimap | Shows the whole minimap from the start. The exploration boundary and the faint tint of unexplored areas share color and opacity settings. Floor and edges have separate controls. |
 | Color Mods | Gives chosen map and waystone mod lines a group color: Dangerous, Annoying, Good, Great or Neutral. Group colors can be changed, one click sets five that are easy to tell apart, also with color blindness, and each line can move to another group or stay uncolored. The list is read from the game's own mod data, so it holds every line a map or waystone can roll, plus strongbox, Expedition and altar lines in PoE 1. |
 | Monster Icons | Adds minimap icons to monsters by rarity, to bosses and to chosen objects: Breach chests, and in PoE 1 also Delve chests, Azmeri wisps and Bestiary beasts. Each switch can use any icon from the game's own icon sheet. |
-| Unique Items | Shows the name and a configurable minimap icon for each selected unique drop until pickup. Search by name or filter by selection. Only identifiable variants are listed. Selected items that a game update removed are marked and left out. |
+| Unique Items | Shows the name and a configurable minimap icon for each selected unique drop until pickup. Search by name or filter by selection. **Paste list** turns on the names in the clipboard, one on each line or between commas, and **Copy list** copies yours. Only identifiable variants are listed. Selected items that a game update removed are marked and left out. |
 | Atlas Fog | Removes the fog that hides the Atlas. PoE 2 only. |
 | Monster Life Bars | Shows a life bar over every monster. |
 | Environment | Turns off fog, screen fog, rain, clouds and other weather layers, each with its own switch. |
@@ -29,7 +29,7 @@ Click a patch to see its settings in the panel on the right; the switch turns it
 
 ## Installation
 
-1. Go to the [Releases page](https://github.com/Gineticus/PoeRedux/releases). It is the only place PoeRedux is published; a copy from anywhere else can be changed.
+1. Go to the [Releases page](https://github.com/runninghorseq/FugaPoeRedux/releases). Take this version from nowhere else; a copy from another place can be changed.
 2. Download the latest `PoeRedux-vX.Y.Z-win-x64.exe`.
 3. Check the file. Each release lists the SHA-256 of its exe under **SHA-256**. In PowerShell, in the folder of the download, run this with your file's name:
 
@@ -45,17 +45,19 @@ PoeRedux is not signed, so Windows does not know who made it:
 - SmartScreen may show **Windows protected your PC**. If the checksum matched, click **More info**, then **Run anyway**. If it did not, click **Don't run**.
 - An antivirus may stop a new version for a while, because few people have run it yet. Do not turn off your antivirus or Windows protection for PoeRedux. If the checksum matched, report the file to your antivirus as a false detection, or wait for a later version.
 
+When there is a new version, an **Update** button shows at the top. PoeRedux looks for one when it opens, and when you choose **Check for a new version** in the menu **…**. PoeRedux asks first, then downloads the new version from the same page, checks it, and starts again. Your choices and backups stay. If its folder cannot be changed, PoeRedux opens the page instead.
+
 ## Using it
 
-1. Choose **PoE 1** or **PoE 2** at the top. PoeRedux looks for the game in Steam, Epic and the standalone client, and lists the installs if there are several. If it finds none, choose the game file with **Browse**: `Content.ggpk` in the standalone client's folder, or `Bundles2\_.index.bin` in a Steam or Epic install. If the file is from the other game, PoeRedux says so and offers to switch.
-2. Turn on the patches you want. **All on** above a column turns on, or off, the whole column. It never turns on Black Screen, which is experimental.
+1. Choose your game, then its file. PoeRedux looks for the game in Steam, Epic and the standalone client: click **Continue to the patches** if it found the right one, or choose one if there are several. If it finds none, use **Browse**: the file is `Content.ggpk` in the standalone client's folder, or `Bundles2\_.index.bin` in a Steam or Epic install. If the file is from the other game, PoeRedux says so and offers to switch. Later, **PoE 1** and **PoE 2** at the top switch the game, and **Change** beside the path chooses another file.
+2. Turn on the patches you want. **Basic** has the most used ones on four cards, and **Advanced** has all of them with every option; both show the same choices. **Balanced** and **Info Only** turn on a ready set; **Custom** brings your own choice back. In Advanced, **All on** above a column turns on, or off, the whole column. It never turns on Black Screen, which is experimental.
 3. Close the game and click **Apply**. While it works, **Cancel** stands in its place: it stops and leaves the game as it was before.
 
 Apply always starts from the original files: a patch you turn off gets its files back on the next Apply, and changing a setting does not stack on the earlier result. A game update replaces patched files, so apply again after each update. When PoeRedux opens and finds that patched files were replaced, the status bar says so.
 
 The status bar at the bottom shows the progress of an Apply or Restore, then its result; otherwise it shows how many game files are patched. Its dot is green after a success, yellow after a warning and red after an error.
 
-Settings are saved in `%LOCALAPPDATA%\PoeRedux\settings.json`. Every Apply and Restore writes a log to `%LOCALAPPDATA%\PoeRedux\Logs`; attach it to a bug report.
+Settings are saved in `%LOCALAPPDATA%\PoeRedux\settings.json`. Every Apply and Restore writes a log to `%LOCALAPPDATA%\PoeRedux\Logs`; attach it to a bug report. **Logs** in the menu **…** shows them, with how each run ended, and leaves out your Windows user name and the place of the game.
 
 ## Backups
 
@@ -76,7 +78,7 @@ The backup is in your Windows account, and the game is not. Click **Restore orig
 
 **Restore original** writes the originals back and deletes the backup. Each original is checked first: if one is damaged, its file stays patched, and PoeRedux asks you to verify the game files. If a game update replaced a file after PoeRedux changed it, that file is left as the update made it: its stored original belongs to the old game version.
 
-The trash button next to Restore original deletes the backup after asking. Do not delete it while patches are applied: without it, Restore original cannot undo them, and Apply stops until the game files are verified, so that patches do not stack. On Steam, *Properties > Installed Files > Verify integrity of game files* replaces changed files with Steam's copies. In the standalone client, `PackCheck.exe` does the same.
+**Delete the backup…** in the menu **…** deletes the backup after asking, and says how much room that frees. Do not delete it while patches are applied: without it, Restore original cannot undo them, and Apply stops until the game files are verified, so that patches do not stack. On Steam, *Properties > Installed Files > Verify integrity of game files* replaces changed files with Steam's copies. In the standalone client, `PackCheck.exe` does the same.
 
 ## Questions
 
@@ -86,9 +88,9 @@ The trash button next to Restore original deletes the backup after asking. Do no
 
 **Will it work in a new league?** Nobody can know before the update is out. Apply again after it: patches that still fit are applied, and PoeRedux names those that fail or find nothing.
 
-**PoeRedux says "Nothing found" for a patch. What now?** The other patches are applied, and this one changes nothing. Usually a game update moved its files: get the newest version from the [Releases page](https://github.com/Gineticus/PoeRedux/releases), or open an issue if you have it.
+**PoeRedux says "Nothing found" for a patch. What now?** The other patches are applied, and this one changes nothing. Usually a game update moved its files: get the newest version from the [Releases page](https://github.com/runninghorseq/FugaPoeRedux/releases), or open an issue if you have it.
 
-**The game does not start, crashes or looks wrong. What now?** Close it, verify its files in your launcher (see [Backups](#backups) for how) and apply again. If the problem is still there, click **Problem in the game?** at the bottom of the window: PoeRedux finds the patch that causes it, or shows that no patch does. That link is there while the game is patched.
+**The game does not start, crashes or looks wrong. What now?** Close it, verify its files in your launcher (see [Backups](#backups) for how) and apply again. If the problem is still there, click **Problem in the game?** at the bottom of the window, which is there while the game is patched. There PoeRedux says which patch changed the file that the game's error names, or finds the patch that causes the problem by trying, or shows that no patch does.
 
 **Can I be banned for using it?** PoeRedux changes files of the game, and whether that is allowed is decided by the game's terms. Nobody here can promise you anything about it.
 
@@ -110,7 +112,7 @@ To do it by hand, click **Restore original** for each game and each install firs
 
 ## Support
 
-For bugs and suggestions, open an issue in the [GitHub repository](https://github.com/Gineticus/PoeRedux/issues).
+For bugs and suggestions, open an issue in the [GitHub repository](https://github.com/runninghorseq/FugaPoeRedux/issues).
 
 ## Building from source
 

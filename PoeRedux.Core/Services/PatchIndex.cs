@@ -8,6 +8,10 @@ internal sealed class PatchIndex : LibBundle3.Index
 {
     private const string Prefix = "Folders/PoeRedux_";
     private const string Suffix = ".bundle.bin";
+
+    /// <summary>Where the bundles are that a run replaces, beside _.index.bin, and what their names look like.</summary>
+    internal const string BundleFolder = "Folders", BundlePattern = "PoeRedux_*" + Suffix;
+
     // Versions before 1.2.3 wrote to LibBundle3's own bundles.
     private const string OldPrefix = "LibGGPK3/";
     private readonly Func<string, bool> _exists;

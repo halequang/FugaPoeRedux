@@ -11,6 +11,7 @@ using PoeRedux.Services;
 using PoeRedux.ViewModels;
 using System.ComponentModel;
 using System.Diagnostics;
+using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.Views;
 
@@ -26,15 +27,21 @@ public partial class MainWindow : Window, IWindowServices
             vm.Window = this;
             vm.PropertyChanged += (_, e) =>
             {
-                if (e.PropertyName is nameof(MainWindowViewModel.StatusText) or nameof(MainWindowViewModel.HasDetails))
+                if (e.PropertyName is nameof(MainWindowViewModel.StatusText) or nameof(MainWindowViewModel.HasDetails) or "")
                     FitStatus();
+                if (e.PropertyName == "") // the language
+                    ShowWindowState();
+                if (e.PropertyName is nameof(MainWindowViewModel.UpdateText) or nameof(MainWindowViewModel.ShowsSetup) or "")
+                    FitBrand();
                 if (e.PropertyName == nameof(MainWindowViewModel.IsBusy) && vm.IsBusy)
                     DetailsButton.Flyout?.Hide();
             };
             FitToScreen(vm.WindowSize);
+            FitBrand();
         };
         AddHandler(KeyDownEvent, OnAreaKey, RoutingStrategies.Tunnel);
         StatusArea.SizeChanged += (_, _) => FitStatus();
+        SizeChanged += (_, _) => FitBrand();
         Closing += OnClosing;
         Opened += (_, _) => MatchTitleBar();
         Activated += (_, _) => ViewModel?.LookAgain();
@@ -47,6 +54,23 @@ public partial class MainWindow : Window, IWindowServices
             ShowWindowState();
         };
     }
+
+    // Escape is Back in the setup (SW-4). An open menu or list takes the key first.
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e is { Handled: false, Key: Key.Escape } && ViewModel is { } vm && vm.LeaveSetupCommand.CanExecute(null))
+        {
+            vm.LeaveSetupCommand.Execute(null);
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>From this width on, the name, the path and the button for an update fit side by side.</summary>
+    private const double RoomForAll = 1100;
+
+    // In a narrow window with an update, the name beside the mark would leave no room for the path of the game file.
+    private void FitBrand() => BrandName.IsVisible = Bounds.Width >= RoomForAll || ViewModel is not { UpdateText: not null, ShowsSetup: false };
 
     // Measures the whole text against the room without the Details button, so that the button cannot change the answer.
     private void FitStatus()
@@ -72,7 +96,7 @@ public partial class MainWindow : Window, IWindowServices
         if (e.Key != Key.F6 || e.KeyModifiers is not (KeyModifiers.None or KeyModifiers.Shift))
             return;
         e.Handled = true;
-        Control[] areas = [SearchArea, PatchArea, PanelArea, StatusBar];
+        Control[] areas = [SetupArea, SearchArea, BasicArea, PatchArea, PanelArea, StatusBar];
         var focused = FocusManager?.GetFocusedElement();
         var now = focused is Visual v ? Array.FindIndex(areas, a => a.IsVisualAncestorOf(v)) : -1;
         if (now >= 0)
@@ -149,11 +173,14 @@ public partial class MainWindow : Window, IWindowServices
     {
         if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000) || TryGetPlatformHandle()?.Handle is not { } hwnd)
             return;
-        var caption = 0x001C1918; // COLORREF of #18191C
-        var text = 0x00F2EEEC;
+        var caption = ColorRef("StageColor");
+        var text = ColorRef("TextColor");
         DwmSetWindowAttribute(hwnd, 35, ref caption, sizeof(int)); // DWMWA_CAPTION_COLOR
         DwmSetWindowAttribute(hwnd, 36, ref text, sizeof(int)); // DWMWA_TEXT_COLOR
     }
+
+    // Windows wants 0x00BBGGRR.
+    private int ColorRef(string key) => this.FindResource(key) is Color c ? c.B << 16 | c.G << 8 | c.R : 0;
 
     // The window draws its own title bar (WindowDecorations="BorderOnly"): Avalonia's drawn title printed over the
     // window's name and its full screen button over Browse.
@@ -196,8 +223,9 @@ public partial class MainWindow : Window, IWindowServices
     {
         var maximized = WindowState == WindowState.Maximized;
         MaximizeIcon.Data = Geometry.Parse(maximized ? "M2.5,0.5 H9.5 V7.5 M0.5,2.5 H7.5 V9.5 H0.5 Z" : "M0.5,0.5 H9.5 V9.5 H0.5 Z");
-        ToolTip.SetTip(MaximizeButton, maximized ? "Restore" : "Maximize");
-        AutomationProperties.SetName(MaximizeButton, maximized ? "Restore" : "Maximize");
+        var says = (maximized ? T("Restore") : T("Maximize")).ToString();
+        ToolTip.SetTip(MaximizeButton, says);
+        AutomationProperties.SetName(MaximizeButton, says);
     }
 
     /// <summary>The pointer is on a button, a text box or another control of the title bar, not on its empty part.</summary>
@@ -216,12 +244,19 @@ public partial class MainWindow : Window, IWindowServices
         if (vm.IsChecking)
             vm.StopCheck(); // it only reads
         // Closing now could stop the game index save half way.
-        else if (vm.IsBusy)
+        else if (vm.IsBusy && !vm.IsDownloading)
         {
             e.Cancel = true;
             _ = AskToStopAsync(vm);
             return;
         }
+        SaveState();
+    }
+
+    public void SaveState()
+    {
+        if (ViewModel is not { } vm)
+            return;
         vm.WindowSize = SizeToSave(vm.WindowSize);
         vm.SaveSettings();
     }
@@ -234,12 +269,12 @@ public partial class MainWindow : Window, IWindowServices
 
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Choose the game file",
+            Title = T("Choose the game file"),
             AllowMultiple = false,
             SuggestedStartLocation = start,
             FileTypeFilter =
             [
-                new FilePickerFileType("Content.ggpk or _.index.bin") { Patterns = ["*.ggpk", "*.bin"] },
+                new FilePickerFileType(T("Content.ggpk or _.index.bin")) { Patterns = ["*.ggpk", "*.bin"] },
             ],
         });
         return files.Count > 0 ? files[0].TryGetLocalPath() : null;
@@ -261,7 +296,7 @@ public partial class MainWindow : Window, IWindowServices
         _asksToStop = true;
         try
         {
-            if (!await ConfirmAsync("Stop and close?", MainWindowViewModel.StopQuestion, "Stop and close", "Go on"))
+            if (!await ConfirmAsync(T("Stop and close?"), MainWindowViewModel.StopQuestion, T("Stop and close"), T("Go on")))
                 return;
             await vm.StopRunAsync();
         }
@@ -280,6 +315,11 @@ public partial class MainWindow : Window, IWindowServices
 
     public Task ShowReportAsync(string report, string issuePage) =>
         new ReportDialog(report, () => Open(issuePage)).ShowDialog(this);
+
+    public Task ShowAboutAsync() => new AboutDialog().ShowDialog(this);
+
+    public Task ShowLogsAsync(LogsViewModel logs) =>
+        new LogsDialog(logs, Open).ShowDialog(this);
 
     public void Open(string pathOrUrl)
     {

@@ -137,6 +137,9 @@ public sealed class PlannedFile(FileRecord record)
 
     internal List<(Func<byte[], IEnumerable<string>> NamesIn, ChoiceSearch Search)> Looks { get; } = [];
 
+    /// <summary>The patches that changed the content in the last <see cref="Apply"/>, in order. One thread works on a file.</summary>
+    internal List<int> ChangedBy { get; } = [];
+
     /// <summary>
     /// Runs the transforms in order, each on the output of the previous one, and marks in <paramref name="changed"/>
     /// every patch whose transform changed the content. Runs on several threads at once: it only ever sets entries.
@@ -150,11 +153,14 @@ public sealed class PlannedFile(FileRecord record)
                 search.Add(name);
         }
         var current = original;
+        ChangedBy.Clear();
         foreach (var (transform, patch) in Transforms)
         {
             if (transform(current) is not { } result || result.AsSpan().SequenceEqual(current))
                 continue;
             current = result;
+            if (!ChangedBy.Contains(patch))
+                ChangedBy.Add(patch);
             if (changed is not null)
                 Volatile.Write(ref changed[patch], true);
         }

@@ -1,5 +1,6 @@
 using PoeRedux.Models;
 using System.Text.Json;
+using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.Services;
 
@@ -15,16 +16,16 @@ public sealed record KnownInstall(string Path, bool HasBackup, bool Exists, bool
     public string Folder => new FoundInstall(PoeGame.PoE1, "", Path).Folder;
 
     /// <summary>What the player should know about it, such as "in use, patched".</summary>
-    public string Status => string.Join(", ", new[]
+    public string Status => Join(", ", new[]
     {
-        InUse ? "in use" : null,
-        HasBackup ? "patched" : null,
-        !Exists ? "missing" : null,
-        IsNew && !InUse ? "found on this PC" : null,
-    }.OfType<string>());
+        InUse ? T("in use") : null,
+        HasBackup ? T("patched") : null,
+        !Exists ? T("missing") : null,
+        IsNew && !InUse ? T("found on this PC") : null,
+    }.OfType<Phrase>());
 
     /// <summary>The name of the button that takes it off the list, for a screen reader.</summary>
-    public string ForgetName => $"Take {Folder} off this list";
+    public string ForgetName => T($"Take {Folder} off this list");
 
     public bool HasStatus => Status.Length > 0;
 }

@@ -181,6 +181,19 @@ public sealed class FindGameTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task A_missing_library_list_and_a_missing_launcher_stop_nothing() // FG-7
+    {
+        Steam();
+        File.Delete(At("Steam", "steamapps", "libraryfolders.vdf"));
+        var steam = SteamGame(At("Steam"), PoeGame.PoE1);
+
+        var found = await Finder().FindAsync();
+
+        Assert.Equal([steam], found.Installs.Select(i => i.Path));
+        Assert.Contains("Epic: not installed", found.Notes);
+    }
+
+    [Fact]
     public async Task A_launcher_that_fails_or_hangs_leaves_the_others() // FG-7, FG-8
     {
         using var stop = new ManualResetEventSlim();
@@ -218,16 +231,17 @@ public sealed class FindGameTests : IAsyncDisposable
 
     private string[] Logs => Directory.Exists(At("Logs")) ? Directory.GetFiles(At("Logs")) : [];
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task One_install_is_filled_in(bool hadPath) // FG-1, FG-4
+    // For a game that never had a file the setup shows what was found: see FirstSetupTests.
+    private string Gone => At("Gone", "Content.ggpk");
+
+    [Fact]
+    public async Task One_install_is_filled_in() // FG-1, FG-4
     {
         Steam(At("Library"));
         var file = SteamGame(At("Library"), PoeGame.PoE1);
         SteamGame(At("Library"), PoeGame.PoE2);
 
-        var vm = Open(hadPath ? At("Gone", "Content.ggpk") : "");
+        var vm = Open(Gone);
         await vm.InstallSearch;
 
         Assert.Equal((file, "Found your Steam install of PoE 1.", false), (vm.GamePath, vm.StatusText, vm.HasInstalls));
@@ -272,10 +286,10 @@ public sealed class FindGameTests : IAsyncDisposable
         SteamGame(At("Steam"), PoeGame.PoE1);
         var own = StandaloneGame("Path of Exile");
 
-        var vm = Open();
+        var vm = Open(Gone);
         await vm.InstallSearch;
 
-        Assert.Equal("", vm.GamePath);
+        Assert.Equal(Gone, vm.GamePath);
         Assert.Equal("Found 2 installs of PoE 1. Choose the one to patch.", vm.InstallsText);
         Assert.Equal(["Steam", "Standalone"], vm.Installs.Select(i => i.Launcher));
         Assert.False(vm.ApplyCommand.CanExecute(null));
@@ -299,7 +313,7 @@ public sealed class FindGameTests : IAsyncDisposable
         vm.IsPoe2 = true;
         await vm.InstallSearch;
 
-        Assert.Equal((own, "Found your standalone install of PoE 2."), (vm.GamePath, vm.StatusText));
+        Assert.Equal((own, "Found your standalone install of PoE 2."), (vm.SetupPath, vm.SetupFoundText));
     }
 
     [Fact]
@@ -330,7 +344,7 @@ public sealed class FindGameTests : IAsyncDisposable
         using var game = new TestGame(new Dictionary<string, byte[]> { ["data/balance/stats.datc64"] = TestGame.Text("table") });
         _registry.Values[(Ggg + "Path of Exile", "InstallLocation")] = Path.GetDirectoryName(game.BundleFolder)!;
 
-        var vm = Open();
+        var vm = Open(Gone);
         await vm.InstallSearch;
         await vm.InstallCheck;
 

@@ -46,7 +46,7 @@ public sealed class FullResultTests
             "• Nothing found for Lost: wrong game or outdated PoE Redux.",
             "• Environment: Part 1, Part 2, Part 3, Part 4, Part 5, Part 6, Part 7 and Part 8 found nothing.",
             "• Unique Items has nothing chosen.",
-        ], FourKinds().Details.Split(Environment.NewLine));
+        ], FourKinds().Details.English.Split(Environment.NewLine));
         Assert.Contains("Part 6 and 2 more found nothing", FourKinds().Text); // the paragraph is still cut
     }
 
@@ -64,10 +64,10 @@ public sealed class FullResultTests
 
     [Theory]
     [InlineData("Applied 3 patches, 5 files changed", "Applied 3 patches, 5 files changed")]
-    [InlineData(ErrorAdvice.Damaged, "A game file is missing or damaged.")] // FR-6
+    [InlineData("A game file is missing or damaged. Verify the game files in your launcher, then retry.", "A game file is missing or damaged.")] // FR-6
     [InlineData("Error: v1.2.4 broke\r\nand more. The end.", "Error: v1.2.4 broke")]
     public void Other_texts_are_cut_after_the_first_sentence(string text, string expected) =>
-        Assert.Equal(expected, new Notice(NoticeKind.Error, text).Short);
+        Assert.Equal(expected, new Notice(NoticeKind.Error, Phrase.Raw(text)).Short);
 
     private static MainWindowViewModel Open(TestGame game)
     {
@@ -97,7 +97,7 @@ public sealed class FullResultTests
         Assert.Equal(("Applied 2 of 4 patches. 4 things to look at.", true), (window.ShownStatus, window.HasDetails));
         Assert.Equal(FourKinds().Details, window.DetailsText);
         window.IsBusy = true;
-        window.Stage = "Writing";
+        window.Stage = Phrase.Raw("Writing");
         Assert.Equal(("Writing", false), (window.ShownStatus, window.HasDetails));
     }
 
@@ -119,7 +119,7 @@ public sealed class FullResultTests
         Assert.Same(result, window.Notice);
 
         // Another notice takes the bar, and Details still has the result.
-        window.Notice = new Notice(NoticeKind.Warning, "Something newer");
+        window.Notice = new Notice(NoticeKind.Warning, Phrase.Raw("Something newer"));
         Assert.True(window.HasDetails);
         Assert.StartsWith("Something newer", window.DetailsText);
         Assert.EndsWith("Last result: " + result.Details, window.DetailsText);
