@@ -12,7 +12,7 @@
     <Border Grid.Row="0" Background="Transparent" PointerPressed="OnTitleBarPressed">
       <Grid ColumnDefinitions="*,Auto" Margin="20,0,8,0">
         <TextBlock Classes="title" Text="{l:T 'Problem report'}" VerticalAlignment="Center" />
-        <Button Grid.Column="1" Classes="caption close" Click="OnCloseClick" ToolTip.Tip="{l:T 'Close'}" VerticalAlignment="Center">
+        <Button Grid.Column="1" Classes="caption close" Click="OnCloseClick" ToolTip.Tip="{l:T 'Close'}" AutomationProperties.Name="{l:T 'Close'}" VerticalAlignment="Center">
           <Path Data="M0,0 L10,10 M10,0 L0,10" />
         </Button>
       </Grid>

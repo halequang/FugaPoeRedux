@@ -13,7 +13,7 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 | 1 | **Test the branch on Windows** with copies of real installs, with the list of `play-check` | Only the tests have run there, on GitHub. Start with `wrong-game`: with a real file of each game, Apply must be available |
 | 2 | `trusted-download`, `game-check` | Before the next release. `start-check` is built and needs a try on a clean Windows, `small-screens` on a small one, and `safe-release` in a test repository |
 | 3 | `find-game`: built, needs a look on a PC with each launcher | The most reported problem: #10, #14, #32, #42 |
-| 4 | `keep-together`: built, needs the count for PoE 1 and a look in the game. `delirium-own-switch`: built, needs a look in the game. `effect-presets`: built, needs a look in the game. Then `corpse-boss-revive`. `gone-choices`: built, needs a real game update | Players die to what they cannot see: #71, #74. The first three change the same lists. `effect-presets` and `corpse-boss-revive` need the owner to play: the test for `corpse-boss-revive` is in its section |
+| 4 | `keep-together`: built, needs the count for PoE 1 and a look in the game. `delirium-own-switch`: built, needs a look in the game. `effect-presets`: built, needs a look in the game. `corpse-boss-revive`: built, needs the fight with Kulemak. `gone-choices`: built, needs a real game update | Players die to what they cannot see: #71, #74. The first three change the same lists. `effect-presets` and `corpse-boss-revive` need the owner to play: the test for `corpse-boss-revive` is in its section |
 | 5 | `right-advice` and `security-block`: built. Then `apply-preflight` | Errors that do not say what to do. They share their texts, and a rule with `one-bad-patch` |
 | 6 | `undo-reset`, then `save-choices` | In this order: once choices are saved at once, a wrong Reset is too |
 | 7 | `one-window`: built | Small, and `quick-apply` needs it |
@@ -158,6 +158,13 @@ One list for all parts and the [roadmap](roadmap.md), written on 2026-12-22. It 
 - The run stops within 2 seconds.
 
 **Check first.** CA-2 is tested for `_.index.bin` only. `Content.ggpk` writes into the game's one file as it goes, so its behavior must be tested before Cancel is offered there.
+
+**Built** on 2026-12-23. What was checked first: a stopped run leaves every file in a generated `Content.ggpk` as it was too, and stopping again and again does not make it grow. Choices made while building it:
+- The run can be stopped until the archive with the new originals has its final name. From there it goes on to its end, and the result says what was applied.
+- Cancel does nothing for the first 0.6 seconds, because the second click of a double click on Apply would land on it.
+- Restore can be stopped too. "Remove PoeRedux's files" cannot: it restores several installs one after the other, and "no game file was changed" would not be true.
+- A stopped round of `find-bad-patch` is offered again.
+- On a generated game with 40,000 files, a run stopped in less than 0.3 seconds in every stage. Opening a real index and reading its paths cannot be interrupted, and how long that takes was not measured.
 
 ### `settings-recovery`: say when settings were lost
 
@@ -325,7 +332,7 @@ Six more gaps, found on 2026-12-22 by asking what the player sees when a game up
 | **Built** | `partial-result` | M |
 | **Next** | `undo-reset` | S |
 | **Later** | `known-outdated` | S |
-| **Later** | `one-unique-icon` | S |
+| **Built** | `one-unique-icon` | S |
 
 `missing-uniques` is first because the player cannot get out of it without losing the other choices, and it can follow any league update.
 
@@ -424,6 +431,8 @@ Six more gaps, found on 2026-12-22 by asking what the player sees when a game up
 
 **Depends on** `nothing-chosen`: a patch with nothing chosen must not send people to look for updates.
 
+**Built** on 2026-12-23. The link is a button, "Update", in the status bar. A newest release without a version number in its tag gives today's text: nobody knows if it is newer.
+
 **Open.** The check asks the upstream project. A version built from a fork would point to upstream's releases; see the roadmap's first decision.
 
 ### `one-unique-icon`: one icon for all chosen uniques
@@ -439,6 +448,12 @@ Six more gaps, found on 2026-12-22 by asking what the player sees when a game up
 **Accepted when** *given* ten items, one with its own icon, *when* the icon for all changes, *then* nine change.
 
 **Check first.** OI-3: today an own icon that equals the shared one is not stored, so it would follow the next change.
+
+**Built** 2026-12-23. Choices made while building it:
+- An icon picked by hand is always stored, also when it is the shared one. So picking the shared picture no longer makes an item follow the others.
+- For that, the picker of an item with its own icon has "Use the icon for all".
+- "Use for all" shares its undo with the actions for all shown rows, and shows only while an item has its own icon. It also counts items that are not selected.
+- 1.2.4 drops an own icon that equals the shared one when it loads newer settings. Nothing else differs there.
 
 ---
 
@@ -461,7 +476,7 @@ Six more gaps, found on 2026-12-22 by asking what happens when the player picks 
 | **Next** | `right-advice` | No | S |
 | **Built** | `one-window` | Choices only, as far as known | S |
 | **Next** | `save-choices` | Choices only | S |
-| **Later** | `recent-installs` | No | M |
+| **Built** | `recent-installs` | No | M |
 | **Later** | `backup-size` | No | S |
 
 `wrong-game` comes first: it is the last known way to lose originals with ordinary clicks. `recent-installs` makes choosing the wrong file less likely, but does not prevent it.
@@ -574,7 +589,7 @@ Restoring as PoE 2 first and PoE 1 second does return `a`, but nothing tells the
 
 **Rules**
 - **RI-1** For each game, the app remembers up to five files that were used for an Apply, newest first.
-- **RI-2** The path box offers them, with "patched" on those that have a backup.
+- **RI-2** A list beside the path offers them, with "patched" on those that have a backup.
 - **RI-3** A file that is gone is shown as missing and can be taken off the list. The app does not remove it by itself: a drive can be unplugged.
 - **RI-4** An install that is patched cannot be taken off the list while its game file exists.
 - **RI-5** Patch settings stay per game, as decided in `backup-per-install`.
@@ -582,6 +597,13 @@ Restoring as PoE 2 first and PoE 1 second does return `a`, but nothing tells the
 **Accepted when** two installs can be patched one after the other without Browse, and the list shows both as patched.
 
 **Relation.** `find-game` offers installs the app has never seen; both use one list.
+
+**Built** 2026-12-23. Choices made while building it:
+- The list opens with the arrow beside "Change" in the header. It is made anew each time, so "patched" and "missing" are as they are then.
+- An install with a backup is listed even if no Apply was remembered, as after an update from an older version. Installs that the launchers name come last, as "found on this PC".
+- More than five stay when the older ones are patched (RI-4).
+- Taking a missing install off the list keeps its backup. If the game comes back, it is listed again.
+- While a backup cannot be read, no install that exists can be taken off.
 
 ### `backup-size`: show what the backup takes
 
@@ -593,6 +615,8 @@ Restoring as PoE 2 first and PoE 1 second does return `a`, but nothing tells the
 - **BZ-3** The size is that of this install's archives only, and it is read from the file system, without opening them.
 
 **Accepted when** the number matches what the folder shrinks by, for the first and for a further install.
+
+**Built** on 2026-12-23. The same rule in the code decides what is deleted and what is counted, so archives that were set aside as damaged and unfinished ones count too. The small list of patched files is left out of the number. When the size cannot be read, nothing is said about it.
 
 ---
 
@@ -728,7 +752,7 @@ No new features: these four were stories in the [roadmap](roadmap.md), too open 
 | `find-game` | Yes, with made-up launcher files | One look at a PC with each launcher |
 | `effect-presets` | Yes | The dangers in EP-6, and the frame rate |
 | `apply-preflight` | Yes, but for the open game | One try with the game running |
-| `corpse-boss-revive` | No | The test below, before anything is built |
+| `corpse-boss-revive` | Built, not seen in a game | The test below |
 
 ### `find-game`: fill in the game file
 
@@ -866,19 +890,23 @@ Choices made while building it:
 
 **What is known.** #74 reports that Kulemak is invisible in his second phase. The reporter suspects Corpses and did not test it.
 
-**What the code says.** Corpses stops drawing a monster a second after it dies, and also one that appears already dead. It is drawn again only when its "Revive" action starts. A boss that returns in another way would stay invisible. That fits the report, but it is a guess until the test below.
+**What the code says.** Corpses stops drawing a monster a second after it dies, and also one that appears already dead. It is drawn again only when its "Revive" action starts. A boss that returns in another way would stay invisible. That fits the report.
 
-**Test for the owner,** in PoE 2 at Kulemak. Apply before each fight, and note whether he is visible in every phase:
+**What the game files say,** read on 2026-12-23. Kulemak has no "Revive" action. He returns with "Emerge2" and "Emerge3", whose animations are `revive_01` and `epic_revive_01`, so Corpses never drew him again. The lightning golem boss of Incursion in PoE 1 returns with "Emerge", also without "Revive". Both games have an event for every return, `on_revive`, and PoE 1 draws some of its own monsters again in it. No monster hides itself there.
+
+**Built** on 2026-12-23, before the test, because the files showed the cause: `on_revive` draws the monster, and Corpses does so once more a second later, when the delay of a death just before the return has run out. The test now checks the fix.
+
+**Test for the owner,** in PoE 2 at Kulemak, with a version that has the fix. Apply before each fight, and note whether he is visible in every phase:
 
 | Fight | Patches on | If he is invisible |
 |---|---|---|
-| 1 | Only Corpses | Corpses is the cause: build the rules below |
+| 1 | Only Corpses | The fix is not enough: use CB-3 |
 | 2 | Only Effects and Particles | They are the cause: his folder is missing from the kept ones, and this moves to `effect-presets` |
 | 3 | None | The game itself does it: close this feature |
 
 Fights 2 and 3 are needed only if he is visible in fight 1. A recording of the moment he returns helps to find the action the game uses.
 
-**Rules,** if fight 1 shows the cause
+**Rules**
 - **CB-1** A monster that can fight is always drawn, however it came back.
 - **CB-2** Ordinary bodies still vanish a second after death, and bodies that were there from the start stay hidden.
 - **CB-3** If the game file has no sure sign of a monster's return, bosses are left out of the patch as a whole. A visible body is better than an invisible boss.
@@ -1023,7 +1051,7 @@ Four more gaps, checked on 2026-12-23. "Run" means that the real code or window 
 |---|---|---|
 | **Built** | `small-screens` | S |
 | **Next** | `patch-pictures` | M |
-| **Later** | `copy-to-other-game` | M |
+| **Built** | `copy-to-other-game` | M |
 | **Later** | `spoken-status` | S |
 
 **Checked, and no gap.** Changed lists of kept folders do get new default folders after an update: only the differences from the defaults are saved.
@@ -1085,6 +1113,14 @@ Four more gaps, checked on 2026-12-23. "Run" means that the real code or window 
 
 **Relation.** `profiles` would cover part of this. If it is built first, build this on top of it. CG-4 can use `undo-reset`.
 
+**Built** 2026-12-23. Choices made while building it:
+- The action is in the menu beside Minimize. "Undo copy" is in the status bar right after it, and in the menu until PoeRedux closes, because a player switches games to see the result.
+- Options at their defaults are copied too: they replace what the other game had.
+- A patch that only the other game has, such as Atlas Fog, stays on or off as it was there.
+- Undo brings back only what the copy replaced. Other choices made since then stay.
+- While `find-bad-patch` runs in either game, nothing is copied: it goes by the patches that were on.
+- A test fails when a patch with options is neither copied nor left out on purpose.
+
 ### `spoken-status`: names and results for screen readers
 
 **As** a player who uses a screen reader or only a keyboard, **I want** to hear what a control is and how Apply ended, **so that** I can use the app without seeing the status bar.
@@ -1097,6 +1133,13 @@ Four more gaps, checked on 2026-12-23. "Run" means that the real code or window 
 - **SP-5** A test fails when a control that can have focus has no name.
 
 **Accepted when** Narrator on Windows reads the name of every control in the window, and the result of an Apply on a copy.
+
+**Built** on 2026-12-23. Choices made while building it:
+- A text block is always called by its text, whatever name it is given. So the status text is hidden from screen readers, and an invisible line next to it holds only the result. During a run it says "Working" once.
+- The same result twice is announced twice.
+- F6 also goes to the bar of `find-bad-patch` while that is open, and passes over a part where nothing can have the focus. Each part remembers where the focus was. Shift+F6 goes back.
+- "All on" also names its column, because there are three.
+- SP-5 runs the real window without a screen (`Avalonia.Headless`), for both games, with every panel, what opens from it, and the dialogs.
 
 ---
 
@@ -1250,10 +1293,10 @@ From the [roadmap](roadmap.md), where #50, #61, #69 and #70 are the reason.
 - *Given* an error whose text names a backup under `C:\Users\Ann`, *when* the report is made, *then* "Ann" is nowhere in it.
 - *Given* a report from another person, *then* the choices can be set up again from it by hand, without a question back.
 
-**Depends on** `true-log` for the version. **Open.** Which project the button of RP-6 opens is the roadmap's first decision.
+**Depends on** `true-log` for the version. **Decided on 2026-12-23:** the button of RP-6 opens this project, not the original one.
 
 **Built** on 2026-12-23. Choices made while building it:
-- RP-6: the button opens the project that the update check asks, upstream today. Both use `ProjectOwner` in `MainWindowViewModel`.
+- RP-6: the button opens the project that the update check asks, `runninghorseq/FugaPoeRedux`. Both use `GitHubUpdateChecker.Owner`. Issues must be turned on there.
 - RP-1: a crash that is told at the next start offers a report too, and the report then has the log of the crash.
 - RP-3: the folder under `Users` is hidden whatever its name is, and the user name also outside of paths, as a whole word. The place of the game is also hidden for the game file that the log names.
 - RP-2: the launcher is told by the path: `Content.ggpk` is the standalone client, `steamapps` is Steam, a folder `.egstore` is Epic.
@@ -1566,10 +1609,10 @@ A file with bytes that PoeRedux did not write counts as replaced by the game tod
 **Rules**
 - **WI-1** For `_.index.bin`, the new index is written to a new file next to it and flushed to the drive. Then it takes the place of the old one in one step.
 - **WI-2** The new bundles are flushed to the drive before that step. The old ones are deleted only after it.
-- **WI-3** `Content.ggpk` is too big to copy. Before its index is written, the old index is saved in the backup folder with the install's path and a hash, and flushed. It is deleted when the run has finished.
-- **WI-4** If the app finds such a saved index at the start, the last run did not finish. Apply and Restore are off, and the notice has one button: "The last run did not finish. Repair the game."
-- **WI-5** Repair writes the saved index back, then checks that every file in the backup list can be read. If that fails, the text says to verify the game files. The backup stays in both cases.
-- **WI-6** Repair does nothing if the game was updated or verified since. The app then deletes the saved index and says nothing.
+- **WI-3** `Content.ggpk` is too big to copy. New bundles go only where the game has nothing yet: free records and past the end. Every other change waits. Before the first of them is written, a journal of all is saved in the backup folder with the install's path and a hash, and flushed. It is deleted when the run has finished.
+- **WI-4** If the app finds a whole journal at the start, the last run did not finish. Apply and Restore are off, and the notice has one button: "The last run did not finish. Repair the game."
+- **WI-5** Repair writes what the journal holds, so the last run is finished, then checks that every file in the backup list can be read. If that fails, the text says to verify the game files. The backup stays in both cases.
+- **WI-6** Repair does nothing if the game was updated or verified since. The app then deletes the journal and says nothing. It knows by the sectors: each must hold its old bytes or its new ones.
 - **WI-7** A file left over from an unfinished run is deleted by the next run that finishes.
 - **WI-8** If the new index cannot take the old one's place, because another program holds it, nothing has changed and the run says so.
 
@@ -1579,9 +1622,11 @@ A file with bytes that PoeRedux did not write counts as replaced by the game tod
 
 **Tried.** With the old index and its bundles put back, Restore gave all 3,000 files their originals. That was `_.index.bin` only.
 
-**Check first.**
-- LibBundle3 writes the index into the file it has open. WI-1 needs it to write somewhere else, and the file must be closed before the swap.
-- In `Content.ggpk` the folder records and free space change too, not only the index. Stop a run at many places in a test and see if the saved index is enough. If not, WI-3 to WI-6 need another plan, and WI-1 and WI-2 can ship alone.
+**Checked** on 2026-12-23, in the source of LibGGPK3 2.7.5.
+- The index can be written to another file: LibBundle3 writes all of it anew and flushes once at the end. The swap happens in that flush.
+- In `Content.ggpk` the old index alone is not enough. A run also moves the record of the index, and changes folder records, the list of free records and the header. So WI-3 to WI-6 use a journal, not a saved index.
+
+**Built** on 2026-12-23. Tests stop the commit before each write, and mix old and new sectors at random. On a generated game with 84,000 files it took no longer than before.
 
 **Relation.** `unknown-bytes` is still needed: it also covers damage that has another cause. `apply-preflight` stops a run on a full drive before it starts, and must count the room for the second index.
 
@@ -1803,7 +1848,7 @@ Five features about finding a problem before it costs something: before a releas
 | **Next** | `backup-check` | S |
 | **Later** | `backup-to-go` | M |
 | **Later** | `try-first` | M |
-| **Later** | `lists-that-fit` | S |
+| **Built** | `lists-that-fit` | S |
 
 **Checked, and no gap.** On that install, each patch that was not applied still found its target: Color Mods, Monster Life Bars, Monster Icons, Atlas Fog, Light, Shadows, Screen Filters and Corpses, with each switch of Light and Screen Filters by itself. This shows that the files are changed, not that the game looks right. Unique Items had nothing selected, and for Particles and Microtransactions only the files were counted.
 
@@ -1913,6 +1958,14 @@ Five features about finding a problem before it costs something: before a releas
 - *Given* a generated install with two of the built-in folders, *then* two are shown and the others are behind the line, and Apply gives the same bytes as before.
 
 **Relation.** `folder-search` reads the same paths and shows numbers per folder. Build this with it.
+
+**Built** 2026-12-23. Choices made while building it:
+- The panel does not read the game by itself, as FS-8 of `folder-search` decided. Apply looks for every kept folder anyway, so it remembers those it did not find (`ChoiceMemory.IsAbsent`). A search tells it too. Before both, a line offers "Check".
+- The line of LF-1 is a last group, "Not in this game", with its number. It starts closed.
+- What was read from the file goes before what the last Apply found. After a game update, the memory can be old until the next Apply or search. This changes only where a folder is shown.
+- A folder that the game had once is not in this group: it stays on top with the mark of `gone-choices`.
+- The number in the row of the patch, such as "Custom, 94 kept", leaves the missing ones out as well.
+- Measured on both real games: PoE 1 has all built-in folders. PoE 2 has no file of the patch for 56 of 169 in Effects and 32 of 123 in Particles. For 51 and 30 of them it has no file at all, as counted before.
 
 ---
 
@@ -2155,7 +2208,7 @@ Three features from looking at the window with one real PoE 2 file, and from the
 | | Feature | Can lose data | Size |
 |---|---|---|---|
 | **Next** | `one-file-each` | No | S |
-| **Next** | `folder-names` | No | M |
+| **Built** | `folder-names` | No | M |
 | **Later** | `open-once` | No | S |
 
 ### `folder-names`: what a kept folder is
@@ -2178,6 +2231,13 @@ Three features from looking at the window with one real PoE 2 file, and from the
 **Relation.** `folder-search` finds folders of the game that are not kept yet, and can use the same names. `lists-that-fit` leaves out folders this game does not have. `ground-dangers` and `things-to-find` take their folders out of the list, so build them first.
 
 **Recommendation.** Start with the groups, which can be done from the paths. Names can follow a few at a time.
+
+**Built** 2026-12-23, before `ground-dangers` and `things-to-find`: both wait for a look in the game, and only take rows out of the table later. Choices made while building it:
+- All names come from the name of the folder. Nobody looked at them in the game yet. Folders whose name leaves a doubt, such as `tulandashboss`, have a group but show only their path.
+- A long list starts closed except Other, where the player's own folders are. A list of up to 12 folders starts open.
+- A group opens by itself when a folder in it needs a decision, and when a folder is added to it. It can be closed again.
+- A group without folders is not shown.
+- `scripts/check.cs` also fails when a built-in folder has no group.
 
 ### `one-file-each`: features that do not share a file
 
@@ -2442,482 +2502,25 @@ Seven features that turn the [design](../design/ui-ux-design.md) of 2026-12-23 i
 
 ---
 
----
+## Part 22: from the list of 2026-12-23
 
-## Part 21: taskbar progress, colorblind mod palette, unapplied guard, and install badges
-
-Four quality-of-life and safety features for background runs, colorblind accessibility, closing with pending edits, and multi-install clarity.
-
-| | Feature | Size | Needs first |
-|---|---|---|---|
-| **1** | `install-status-badges` | S | `backup-per-install`, `first-setup` |
-| **2** | `unapplied-changes-guard` | S | `applied-state` |
-| **3** | `mod-color-palette` | S | `clear-colors` |
-| **4** | `taskbar-progress-and-flash` | S | Nothing |
-
-### `install-status-badges`: show patched state on each detected install
-
-**As** a player with both Steam and Standalone installs (or PoE 1 and PoE 2), **I want** to see which install is already patched right in Step 2 of the setup wizard, **so that** I pick the right one immediately.
-
-**Rules**
-- **IS-1** Each detected install row in Step 2 checks `BackupStore.Find` (read-only, no archive open) and shows `Patched` / `Đã vá` or `Untouched` / `Chưa vá`.
-- **IS-2** Never delays Step 2 rendering; if a drive is slow, badges populate asynchronously.
-
-**Accepted when** *given* one patched Steam install and one untouched Standalone install, *when* Step 2 opens, *then* Steam shows `Patched` and Standalone shows `Untouched`.
-
-### `unapplied-changes-guard`: warn when closing with unapplied edits
-
-**As** a new player who toggled patches in Basic mode and closed the window, **I want** a reminder if I never clicked Apply, **so that** I do not launch the game expecting changes that were not written.
-
-**Rules**
-- **UC-1** When closing the window while idle and `applied-state` shows pending changes on a valid game path, ask: "You have unapplied changes. Apply before closing?" (`Apply & Close` / `Close anyway` / `Cancel`).
-- **UC-2** Includes a "Don't ask again" checkbox saved in `settings.json`.
-- **UC-3** Never blocks closing during `cancel-apply` rules (which have their own dialog).
-
-**Accepted when** *given* a valid install and a newly toggled patch, *when* the user clicks Close, *then* UC-1 appears; if "Don't ask again" is checked, subsequent closes do not prompt.
-
-### `mod-color-palette`: colorblind-friendly preset for Color Mods
-
-**As** a player with red-green color vision deficiency, **I want** a one-click colorblind-safe palette in Color Mods, **so that** Dangerous and Good map mods look unmistakably different.
-
-**Rules**
-- **MC-1** Color Mods offers a **Colorblind-safe palette** button (e.g. Orange/Vermilion for Dangerous, Sky Blue for Good, Purple for Annoying) alongside **Reset colors only** (leaving custom mod-line group assignments intact).
-- **MC-2** Saved in `settings.json` just like any custom group color.
-
-**Accepted when** clicking **Colorblind-safe palette** updates the 5 group colors and live preview without changing which mod lines belong to which group.
-
-### `taskbar-progress-and-flash`: Windows taskbar progress and completion flash
-
-**As** a player who alt-tabs while `Content.ggpk` is being patched, **I want** the Windows taskbar icon to show progress and flash when done, **so that** I know when I can launch the game.
-
-**Rules**
-- **TP-1** During `Apply`, `Restore`, or `BackupCheck`, update the Windows taskbar progress (`ITaskbarList3` / Avalonia platform handle) in sync with the status bar progress.
-- **TP-2** When the run finishes (success or error) and the window is not active, flash the taskbar button once and clear the progress bar.
-- **TP-3** No-op on macOS/Linux (never throws).
-
-**Accepted when** minimizing the window during a simulated Apply shows progress on the Windows taskbar and flashes once on completion.
-
----
-
-## Part 22: renderer diagnostics, reset all, unique bulk import, and offline changelog
-
-Four features for richer crash diagnostics, faster bulk configuration, and offline release notes.
-
-| | Feature | Size | Needs first |
-|---|---|---|---|
-| **1** | `system-info-in-report` | S | `problem-report` |
-| **2** | `reset-all-settings` | S | `two-languages` |
-| **3** | `unique-items-bulk-import` | S | `missing-uniques` |
-| **4** | `changelog-in-app` | S | `two-languages` |
-
-### `system-info-in-report`: include GPU and PoE renderer in crash reports
-
-**As** a maintainer reading a game crash report, **I want** to know whether the player uses DX11, DX12, or Vulkan and which GPU they have, **so that** shader crashes can be diagnosed without follow-up questions.
-
-**Rules**
-- **SI-1** Read `renderer_type` (DX11/DX12/Vulkan) from the selected game's `production_Config.ini` (read-only, ignore if missing), plus GPU adapter name and free space on the game drive.
-- **SI-2** Include these lines in the Diagnostic Report and Game Crash Bundle; never include account email, character names, or Windows username.
-
-**Accepted when** *given* a `production_Config.ini` with `renderer_type=DirectX12`, *when* the report is generated, *then* `Renderer: DirectX12` appears and no personal fields are included.
-
-### `reset-all-settings`: reset all patches for the current game at once
-
-**As** a player who experimented with many patches, **I want** a single "Reset all" action for the current game, **so that** I do not have to reset 18 patches one by one or delete `settings.json`.
-
-**Rules**
-- **RA-1** Confirm before resetting, then turn off all patches and restore default options for the selected game only.
-- **RA-2** Never touches the other game's settings, `GamePath`, language, UI mode, or any backups on disk.
-
-**Accepted when** *given* modified PoE 1 and PoE 2 settings, *when* Reset all runs on PoE 1, *then* PoE 1 returns to defaults while PoE 2 settings and `GamePath` remain unchanged.
-
-### `unique-items-bulk-import`: paste a list of unique names to select them
-
-**As** a player following a build or farming guide, **I want** to paste a list of unique item names into Unique Items, **so that** I do not have to search and click 30 items one by one.
-
-**Rules**
-- **UI-1** A **Paste list / Dán danh sách** action accepts newline- or comma-separated unique names, matches case-insensitively against the loaded game catalog, and selects all matches.
-- **UI-2** Reports `"Selected 18 items (2 not found: ...)"` without failing or adding invalid names to settings.
-
-**Accepted when** pasting 3 valid unique names and 1 invalid name selects the 3 valid items and reports the 1 unmatched name.
-
-### `changelog-in-app`: view release notes offline inside the app
-
-**As** a player who just updated PoeRedux, **I want** to read what changed in this version inside the app, **so that** I know which game-update fixes are included.
-
-**Rules**
-- **CL-1** Bundles `CHANGELOG.md` as an embedded asset (zero network calls) and opens it from the Help / `…` menu under **What's New / Có gì mới**.
-- **CL-2** Shows the current version's section at the top with clean scrollable plain text.
-
-**Accepted when** opening **What's New** offline displays the current version's changelog section without any network request.
-
----
-
-## Part 23: launch shortcut, kept-folder diff badges, backup timestamp, and minimap themes
-
-Four quality-of-life features for launching the game after Apply, auditing kept folders, tracking backup verification, and picking minimap colors.
-
-| | Feature | Size | Needs first |
-|---|---|---|---|
-| **1** | `launch-game-shortcut` | S | `find-game` |
-| **2** | `folder-sweep-diff-preview` | S | `keep-together` |
-| **3** | `backup-check-timestamp` | S | `backup-check` |
-| **4** | `minimap-color-presets` | S | Nothing |
-
-### `launch-game-shortcut`: launch PoE 1 or PoE 2 right after Apply
-
-**As** a player who just finished applying patches, **I want** a one-click **Launch Game** button right in the post-Apply status bar or toast, **so that** I can jump straight into Wraeclast.
-
-**Rules**
-- **LA-1** After a successful `Apply` or `Restore` when the game is not already running, offer **Launch PoE 1 / Launch PoE 2** (`Chạy PoE 1 / Chạy PoE 2`).
-- **LA-2** Uses `steam://rungameid/238960` (PoE 1) / `steam://rungameid/2694490` (PoE 2) for Steam installs, or launches the standalone `.exe` in the game folder.
-- **LA-3** Disabled while `IsBusy` or if the launcher/exe cannot be resolved.
-
-**Accepted when** *given* a Steam or Standalone install after Apply, *when* Launch is clicked, *then* the right launcher URI or executable is invoked.
-
-### `folder-sweep-diff-preview`: highlight custom vs default kept folders
-
-**As** a player who customized kept folders in `Particles`, `Effects`, or `Microtransactions`, **I want** to see which folders I added or removed compared to the built-in safe list, **so that** I know what differs from default.
-
-**Rules**
-- **FD-1** In `FoldersView`, badge user-added folders as `Custom / Tự thêm` and unchecked built-in safe folders as `Removed / Đã bỏ`.
-- **FD-2** Provide a **Reset kept folders** action per patch that restores the built-in safe list without affecting other patches.
-
-**Accepted when** adding one custom folder and unchecking one built-in folder marks both with the right badges, and Reset restores the defaults.
-
-### `backup-check-timestamp`: remember and show when originals were last verified
-
-**As** a player preparing for a new league, **I want** to see when I last ran `Check backup`, **so that** I know whether my backup has been verified recently.
-
-**Rules**
-- **BT-1** When `backup-check` finishes with all originals valid, record `LastVerifiedUtc` for that install.
-- **BT-2** Show `"Last verified: <date/relative>"` in the `…` menu / Backup info tooltip (`"Never verified"` if never run).
-
-**Accepted when** running `Check backup` updates the displayed timestamp and persists it across restarts.
-
-### `minimap-color-presets`: one-click color themes for Minimap
-
-**As** a player configuring `Minimap`, **I want** ready-made high-contrast color themes for floor, edges, and exploration boundary, **so that** I do not have to tune four RGBA pickers manually.
-
-**Rules**
-- **MP-1** `MinimapView` offers 4 one-click themes (*Default*, *High-Contrast Cyan/Gold*, *Neon Green/Magenta*, *Subtle Dark*) that populate the existing color and opacity properties.
-- **MP-2** Manual edits afterward keep working as today and save normally in `settings.json`.
-
-**Accepted when** clicking a theme updates all 4 Minimap color controls and changes the row summary immediately.
-
----
-
-## Part 24: Steam VDF discovery, Color Mods batch group, GGPK notice, and CLI apply
-
-Four features for finding custom Steam libraries, bulk-assigning Color Mods groups, advising on Standalone GGPK bloat, and headless CLI re-apply.
-
-| | Feature | Size | Needs first |
-|---|---|---|---|
-| **1** | `steam-library-vdf-parser` | S | `find-game` |
-| **2** | `color-mods-batch-group` | S | `bulk-select` |
-| **3** | `ggpk-bloat-notice` | S | `help-guide-sheet` |
-| **4** | `cli-apply-restore` | M | `quick-apply`, `running-game-guard` |
-
-### `steam-library-vdf-parser`: find PoE in any custom Steam library folder
-
-**As** a Steam player with games on `D:\SteamLibrary` or `E:\Games`, **I want** `GameFinder` to read Steam's `libraryfolders.vdf`, **so that** my install is found automatically without browsing.
-
-**Rules**
-- **SL-1** Read `<SteamInstall>\steamapps\libraryfolders.vdf` (read-only) and extract every `"path"` entry.
-- **SL-2** Check `steamapps\common\Path of Exile\Bundles2\_.index.bin` and `Path of Exile 2\Bundles2\_.index.bin` in each library.
-- **SL-3** Malformed or missing `libraryfolders.vdf` never throws and falls back to existing `GameFinder` paths.
-
-**Accepted when** *given* a mocked `libraryfolders.vdf` pointing to a secondary drive folder, *when* `GameFinder` runs, *then* the install in that library is returned.
-
-### `color-mods-batch-group`: assign all filtered mod lines to a group at once
-
-**As** a player setting up `Color Mods` for a new league, **I want** to filter `"reflect"` or `"cannot regenerate"` and set every matching line to `Dangerous` in one click, **so that** I do not change dozens of dropdowns one by one.
-
-**Rules**
-- **MR-1** `ColorModsView` offers a **Set filtered to...** group picker (`Dangerous`, `Annoying`, `Good`, `Great`, `Neutral`, `Uncolored`) that applies only to the currently filtered lines.
-- **MR-2** Updates the summary count and `settings.json` immediately; `Reset` restores defaults as today.
-
-**Accepted when** filtering `"reflect"` and choosing `Dangerous` updates all matching lines without changing un-filtered lines.
-
-### `ggpk-bloat-notice`: advise Standalone users on GGPK fragmentation
-
-**As** a Standalone client player, **I want** to know if repeated patches/updates have left `Content.ggpk` fragmented, **so that** I know when to run GGG's defrag/PackCheck.
-
-**Rules**
-- **GD-1** Track successful `Apply` count on `Content.ggpk` in `backup.json` (or measure unused hole bytes if available).
-- **GD-2** Show a non-blocking informational tip in the Help / Backup details after many cycles (`"Standalone Content.ggpk may grow over time; run GGG's defrag if needed"`), never modifying `Content.ggpk` automatically.
-
-**Accepted when** the tip appears only for Standalone `Content.ggpk` installs and never blocks Apply or Restore.
-
-### `cli-apply-restore`: headless `--apply` and `--restore` commands
-
-**As** a power user who wants a desktop shortcut after game updates, **I want** `PoeRedux.exe --apply --game poe1` to run my saved patches without opening the window, **so that** re-patching takes one double-click.
-
-**Rules**
-- **SA-1** Support `--apply` and `--restore` with `--game poe1|poe2` (using the saved `GamePath` and `settings.json`).
-- **SA-2** Enforces every safety invariant (`running-game-guard`, `lost-backup-guard`, `checked-originals`, `unknown-bytes`, `patched-elsewhere`) and writes to `RunLog`.
-- **SA-3** Exits with `0` on success and non-zero with a concise message on any block or error.
-
-**Accepted when** running `--apply --game poe1` on a test install applies saved patches, writes a `RunLog`, and returns exit code `0`.
-
----
-
-## Part 25: Epic manifest discovery, corpse keep-options, settings export, and update skip
-
-Four features for custom Epic Games install paths, safer corpse hiding, full settings portability, and remembering skipped updates.
-
-| | Feature | Size | Needs first |
-|---|---|---|---|
-| **1** | `epic-manifest-finder` | S | `find-game` |
-| **2** | `corpse-keep-rare-boss` | S | `corpse-boss-revive` |
-| **3** | `settings-json-export` | S | `settings-recovery` |
-| **4** | `skip-update-version` | S | `update-notes` |
-
-### `epic-manifest-finder`: find PoE in custom Epic Games Store folders
-
-**As** an Epic Games Store player who installed PoE on another drive, **I want** `GameFinder` to read Epic's `.item` manifests, **so that** my install is found automatically.
-
-**Rules**
-- **EL-1** Read `%ProgramData%\Epic\EpicGamesLauncher\Data\Manifests\*.item` via `JsonNode` (trimming-safe, read-only).
-- **EL-2** Match Path of Exile 1 / 2 installs and verify `Bundles2\_.index.bin` exists at `InstallLocation`.
-- **EL-3** Malformed `.item` files or missing Epic folder never throw.
-
-**Accepted when** *given* a mocked `.item` manifest pointing to `D:\EpicGames\PathOfExile2`, *when* `GameFinder` runs, *then* that install is returned.
-
-### `corpse-keep-rare-boss`: keep Rare and Unique monster corpses visible
-
-**As** a player using `Corpses` for FPS who plays a corpse-targeting build or wants boss bodies visible, **I want** a switch to hide only Normal/Magic corpses, **so that** Rare and Boss corpses stay visible.
-
-**Rules**
-- **CE-1** Add a `Keep Rare & Boss corpses` (`Giữ xác Quái hiếm & Boss`) toggle to `Corpses` (off by default to preserve existing behavior).
-- **CE-2** Persisted in `settings.json` only when non-default.
-
-**Accepted when** enabling the toggle leaves Rare/Unique monster `.ot` corpse settings unchanged while hiding Normal/Magic corpses.
-
-### `settings-json-export`: export and import portable settings files
-
-**As** a player moving to a new PC with extensive `Color Mods` and `Unique Items` lists, **I want** to export and import my full `settings.json` without local file paths, **so that** I keep every customization.
-
-**Rules**
-- **SE-1** **Export Settings (.json)** writes patch selections and options (omitting `GamePath`, `WindowSize`, and machine-specific state).
-- **SE-2** **Import Settings (.json)** validates via `JsonNode`, ignores unknown/invalid keys without throwing, and saves cleanly.
-
-**Accepted when** exporting from PC A and importing on PC B transfers all `Color Mods` and `Unique Items` choices while keeping PC B's `GamePath`.
-
-### `skip-update-version`: remember a skipped release version
-
-**As** a player who chose to skip a release, **I want** PoeRedux to remember that skipped version across restarts, **so that** the Update button stays quiet until a newer version arrives (`UN-6`).
-
-**Rules**
-- **US-1** Clicking **Skip this version / Bỏ qua bản này** saves `SkippedUpdateVersion` in `settings.json`.
-- **US-2** At startup, if GitHub's newest tag matches `SkippedUpdateVersion`, hide the Update pill; a newer tag clears it and shows again.
-
-**Accepted when** skipping `v1.2.5` hides the button on restart, and a mock `v1.2.6` release shows it again.
-
----
-
-## Part 26: release checksums, SmartScreen guidance, unique list export, and color contrast
-
-Four features for verifiable downloads, Windows Defender/SmartScreen troubleshooting, sharing curated unique lists, and readable custom mod colors.
-
-| | Feature | Size | Needs first |
-|---|---|---|---|
-| **1** | `release-sha256-checksums` | S | `safe-release` |
-| **2** | `antivirus-false-positive-help` | S | `help-guide-sheet` |
-| **3** | `unique-items-copy-list` | S | `unique-items-bulk-import` |
-| **4** | `mod-color-contrast-check` | S | `clear-colors` |
-
-### `release-sha256-checksums`: publish SHA-256 checksums with every release
-
-**As** a player downloading `PoeRedux-vX.Y.Z-win-x64.exe`, **I want** an official `.sha256` file and hash in the release notes, **so that** I can verify the binary was not altered.
-
-**Rules**
-- **RC-1** `release.yml` computes the SHA-256 of `PoeRedux-<tag>-win-x64.exe` and uploads `PoeRedux-<tag>-win-x64.exe.sha256` as a release asset.
-- **RC-2** `scripts/release.cs` includes a checksum verification command (`certutil -hashfile ... SHA256`) in the generated release notes.
-
-**Accepted when** a tag build produces both the `.exe` and `.exe.sha256` matching `Get-FileHash`.
-
-### `antivirus-false-positive-help`: clear SmartScreen and Controlled Folder Access guide
-
-**As** a Windows user whose Defender or SmartScreen blocks an unsigned `.exe`, **I want** clear, honest steps in Help and README, **so that** I know how to verify the SHA-256 hash and allow it safely.
-
-**Rules**
-- **AV-1** Help sheet and README include a bilingual **SmartScreen & Antivirus** section covering: verifying the GitHub SHA-256 hash, SmartScreen ("More info → Run anyway"), and Windows Controlled Folder Access exclusions.
-- **AV-2** Never tells the user to disable Windows Defender completely.
-
-**Accepted when** the section appears in both `EN` and `VI` in the Help sheet and passes a manual readability check.
-
-### `unique-items-copy-list`: copy selected unique names as plain text
-
-**As** a player who curated a list of valuable uniques, **I want** one click to copy their names as plain text, **so that** I can share them with friends or re-import them later.
-
-**Rules**
-- **UE-1** `UniqueItemsView` adds **Copy list / Sao chép danh sách** beside **Paste list**, copying one selected unique name per line.
-- **UE-2** Disabled when zero uniques are selected; shows a localized toast on copy.
-
-**Accepted when** selecting 5 uniques and clicking Copy puts those 5 exact names on the clipboard, one per line.
-
-### `mod-color-contrast-check`: warn on unreadable dark mod colors
-
-**As** a player customizing `Color Mods` colors, **I want** a warning if I pick a color too dark to read on PoE's tooltip background, **so that** dangerous map mods do not become invisible.
-
-**Rules**
-- **CC-4** Compute WCAG contrast ratio of each group's color against PoE's dark tooltip background (`#0C0E14`).
-- **CC-5** If contrast `< 3.0`, show a subtle warning badge (`Low contrast / Tương phản thấp`) next to that group's color picker without blocking saving.
-
-**Accepted when** setting `Dangerous` to `#181818` shows the warning badge, and resetting to default red clears it.
-
----
-
-## Part 27: Oodle auto-locate, Monster Icons quick pills, live ETA, and manual update check
-
-Four features for smoother Oodle loading, faster Monster Icons setup, clearer Apply progress feedback, and on-demand update checks.
-
-| | Feature | Size | Needs first |
-|---|---|---|---|
-| **1** | `oodle-dll-auto-locate` | S | `start-check`, `find-game` |
-| **2** | `monster-icons-presets` | S | `two-languages` |
-| **3** | `apply-time-estimate` | S | Nothing |
-| **4** | `manual-update-check` | S | `self-update` |
-
-### `oodle-dll-auto-locate`: find Oodle DLL in the detected PoE folder if missing
-
-**As** a player who extracted only `PoeRedux.exe`, **I want** PoeRedux to locate `oo2core_*.dll` from my installed Path of Exile folder if needed, **so that** I do not hit a missing-DLL error.
-
-**Rules**
-- **OD-1** If `OodleCheck` fails to find `oo2core.dll` beside `PoeRedux.exe`, check the selected `GamePath` folder (and `GameFinder` folders) for `oo2core_*.dll` and load it read-only from there.
-- **OD-2** Never copies or modifies anything inside the game folder; falls back to `OodleProblem` (`start-check`) if none is found or if VC++ runtime is missing.
-
-**Accepted when** *given* a Windows folder with `PoeRedux.exe` alone and a mocked game folder containing `oo2core_9_win64.dll`, *when* the app starts, *then* `OodleProblem` is null.
-
-### `monster-icons-presets`: one-click quick pills in Monster Icons
-
-**As** a player configuring `Monster Icons`, **I want** quick pills for *Bosses & Rares* and *League Objects*, **so that** I do not have to toggle 20+ switches individually.
-
-**Rules**
-- **MI-1** `MonsterIconsView` offers 3 quick pills: **Bosses & Rares**, **+ League Objects**, and **Clear all**, updating switches and `Summary` immediately.
-- **MI-2** Leaves chosen custom icons per row intact.
-
-**Accepted when** clicking **Bosses & Rares** enables Boss and Rare monster switches and updates the tile summary count.
-
-### `apply-time-estimate`: show remaining time estimate during Apply and Restore
-
-**As** a player patching a large `Content.ggpk` on an HDD, **I want** to see an estimated remaining time beside the progress bar, **so that** I know how long to wait.
-
-**Rules**
-- **AT-1** Once `Apply` or `Restore` passes `10%` progress (or using the previous run's duration for that install), display `~Ns remaining` / `còn ~Ns` in the status bar.
-- **AT-2** Clamps/smooths estimates so it never jumps wildly or shows negative seconds.
-
-**Accepted when** a simulated 10-second Apply displays a monotonically decreasing ETA in both `EN` and `VI`.
-
-### `manual-update-check`: check for updates on demand from the menu
-
-**As** a player who left PoeRedux open or was offline at startup, **I want** a **Check for updates** button in the menu, **so that** I can check without restarting.
-
-**Rules**
-- **UM-1** Adds **Check for updates / Kiểm tra cập nhật** in the `…` / Help menu, calling `GitHubUpdateChecker`.
-- **UM-2** Shows `"Up to date (vX.Y.Z)"` in a toast/notice if no newer release exists, or triggers the `Update X.Y.Z` flow if one does.
-
-**Accepted when** clicking **Check for updates** with a mocked current release shows the localized up-to-date message.
-
----
-
-## Part 28: read-only file guard, unique tier preset, log size cap, and bilingual render CI
-
-Four features for Windows file-attribute safety, faster Unique Items setup, bounded log storage, and automated bilingual UI screenshot checks.
-
-| | Feature | Size | Needs first |
-|---|---|---|---|
-| **1** | `read-only-file-guard` | S | `admin-permission-check` |
-| **2** | `unique-boss-drops-preset` | S | `missing-uniques` |
-| **3** | `log-folder-size-cap` | S | `true-log` |
-| **4** | `render-mode-bilingual-ci` | S | `two-languages`, `basic-mode`, `first-setup` |
+Another tool wrote 36 ideas on 2026-12-23. One was built and three were there already. The good ones of the others are in [window-additions.md](window-additions.md), which also says why the rest was left out.
 
 ### `read-only-file-guard`: built
 
 Its rules, RO-1 and RO-2, are after [`apply-preflight`](#apply-preflight-check-before-writing), whose first check it is.
 
-### `unique-boss-drops-preset`: one-click Boss & High-Value Uniques preset
+### `steam-library-vdf-parser`: find PoE in any custom Steam library folder
 
-**As** a new player opening `Unique Items`, **I want** a quick preset that selects notable boss and high-tier uniques, **so that** I get useful minimap icons without curating hundreds of items.
+Closed on 2026-12-23: [`find-game`](#find-game-fill-in-the-game-file) already does it. It reads every library in `libraryfolders.vdf`, and `FindGameTests` has a second library, a broken list and a missing one.
 
-**Rules**
-- **UT-1** `UniqueItemsView` adds a **Select Boss & Pinnacle Uniques** button that selects matching items from the loaded game catalog.
-- **UT-2** Missing items in the selected game are ignored cleanly (`missing-uniques`).
+### `epic-manifest-finder`: find PoE in custom Epic Games Store folders
 
-**Accepted when** clicking the button in PoE 1 or PoE 2 selects only items present in that game's catalog and updates the summary count.
+Closed on 2026-12-23: [`find-game`](#find-game-fill-in-the-game-file) already does it. It reads Epic's `.item` files, and `FindGameTests` has installs of both games, broken files and a PC without Epic.
 
-### `log-folder-size-cap`: bound total size of `%LOCALAPPDATA%\PoeRedux\Logs`
+### `release-sha256-checksums`: publish SHA-256 checksums with every release
 
-**As** a player who uses PoeRedux across many leagues, **I want** old logs pruned by total folder size as well as count, **so that** the `Logs` folder never grows unbounded.
-
-**Rules**
-- **LR-1** In addition to keeping the newest 20 `apply`/`restore` logs (`TL-7`), prune oldest logs if total `Logs` size exceeds `25 MB`.
-- **LR-2** Always retain at least the newest 5 `apply`/`restore` logs and newest 3 crash logs regardless of size.
-
-**Accepted when** *given* 30 MB of synthetic logs, *when* `RunLog.Start` runs, *then* oldest excess logs are removed while the newest 5 run logs and 3 crash logs remain.
-
-### `render-mode-bilingual-ci`: render Wizard, Basic, and Advanced in EN and VI
-
-**As** a maintainer reviewing UI changes, **I want** `./init.sh --render` to output screenshots of Wizard, Basic, and Advanced in both English and Vietnamese at `1000×540` and `1120×740`, **so that** layout clipping is caught before release.
-
-**Rules**
-- **RM-1** `RenderMode.cs` supports `@wizard1`, `@wizard2`, `@basic`, and `@advanced` states with `--lang en|vi`.
-- **RM-2** `init.sh --render` produces PNGs for both languages at `1000×540` and `1120×740` in `artifacts/render/`.
-
-**Accepted when** `./init.sh --render` exits `0` and all expected `en` and `vi` PNGs are non-empty.
-
----
-
-## Part 29: cloud-drive warning, PoE 2 Delirium layers, returning-user wizard skip, and log context
-
-Four features for cloud-sync safety, granular PoE 2 Delirium control, fast startup for returning players, and richer `RunLog` context.
-
-| | Feature | Size | Needs first |
-|---|---|---|---|
-| **1** | `wizard-skip-returning` | S | `first-setup` |
-| **2** | `log-ui-context` | S | `true-log`, `two-languages`, `basic-mode` |
-| **3** | `delirium-layer-switches` | S | Nothing |
-| **4** | `cloud-drive-backup-warning` | S | `custom-backup-folder` |
-
-### `wizard-skip-returning`: land returning users directly in the workspace
-
-**As** a returning player who already selected a game file, **I want** PoeRedux to open straight into Basic or Advanced mode, **so that** I do not click through the setup wizard on every launch.
-
-**Rules**
-- **WS-1** Auto-start on Wizard Step 1 only when no `GamePath` is saved for the active game (`WZ-1`).
-- **WS-2** Returning users with a saved `GamePath` (including upgraded `1.2.4` settings) open straight into the workspace, and can still click the header game/path pill to re-open the wizard.
-
-**Accepted when** *given* a `settings.json` with a saved `GamePath`, *when* PoeRedux starts, *then* the workspace opens directly without showing Step 1.
-
-### `log-ui-context`: record UI mode, preset, and language in RunLog
-
-**As** a maintainer reading a `RunLog`, **I want** to see whether the player ran Apply from Basic (and which preset) or Advanced, **so that** I can reproduce their steps accurately.
-
-**Rules**
-- **PD-1** Write `UI: <Basic|Advanced>, Preset: <id|none>, Lang: <en|vi>` near the top of every `apply` and `restore` `RunLog`.
-- **PD-2** Contains no personal paths or usernames.
-
-**Accepted when** running Apply in Basic (`Balanced`, `vi`) writes `UI: Basic, Preset: balanced, Lang: vi` to the `RunLog`.
-
-### `delirium-layer-switches`: separate Fog and Ash switches for Delirium
-
-**As** a PoE 2 player, **I want** separate switches for the Delirium fog and ash/second layer, **so that** I can keep light atmosphere while removing heavy ash.
-
-**Rules**
-- **DL-1** `Delirium` exposes `Fog` and `Ash / Second layer` switches (both on by default when `Delirium` is enabled).
-- **DL-2** `SaveSettings` returns null when both are at defaults (`AGENTS.md` invariant).
-
-**Accepted when** toggling off `Ash` in PoE 2 removes only the fog layer and leaves ash files untouched.
-
-### `cloud-drive-backup-warning`: warn when backups or game files sit on OneDrive or network shares
-
-**As** a player whose `LocalAppData` or game folder is synced by OneDrive or a network share, **I want** a clear warning, **so that** file-sync locks do not interrupt Apply or corrupt backups.
-
-**Rules**
-- **SG-1** Detect UNC paths (`\\...`) or `OneDrive` segments in the backup root or `GamePath`.
-- **SG-2** Show a non-blocking warning in the status/help area recommending a local SSD folder (`custom-backup-folder`).
-
-**Accepted when** *given* a backup path containing `OneDrive`, *when* the app opens, *then* SG-2 is shown without blocking Restore.
+Closed on 2026-12-23: [`trusted-download`](#trusted-download-know-that-the-file-is-the-real-one) already does it. `release.yml` adds the `.sha256` file and puts the hash in the notes. There is no `certutil` command: the README has one for PowerShell, and the notes point to it.
 
 ---
 

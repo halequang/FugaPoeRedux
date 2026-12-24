@@ -2,7 +2,7 @@
 
 Seven small features, written on 2026-12-23, for moments that the [design](../design/ui-ux-design.md) leaves to the player: waiting for a long Apply, starting the game, bringing a list of items along. Nothing here is built. The design itself has its features already: [Part 21](requirements.md#part-21-the-new-design), [redesign-additions.md](redesign-additions.md) and [logs-and-crashes.md](logs-and-crashes.md).
 
-They come from 28 ideas that another tool wrote on that day. The others are built, planned already, or left out: see the end. No player has asked for these seven, so none of them goes before the design.
+They come from 36 ideas that another tool wrote on that day. The others are built, planned already, or left out: see the end. `read-only-file-guard` was built that day. No player has asked for these seven, so none of them goes before the design.
 
 | | Feature | Size | Needs first |
 |---|---|---|---|
@@ -135,7 +135,11 @@ CC-4 compares colors with each other only, so a dark grey for Dangerous gives no
 | A question when closing with changes that are not applied | The choices are saved, and the rows say what waits (`applied-state`). A question at each close is in the way |
 | Keeping the bodies of rare monsters and bosses | After `corpse-boss-revive`, if a player asks |
 | A warning that `Content.ggpk` grows | Nobody has measured that it is a problem |
-| Reset of all patches, marks on kept folders, color themes for the minimap, quick choices for monster icons, time left | Nobody has asked. A time that jumps is worse than none |
+| Pictures of every window in both languages, a start without the setup for players who have a file, a limit for the logs | Built, or a rule of `first-setup`, or not needed: the newest 20 logs of runs are kept |
+| A button for the uniques of bosses | Somebody would have to keep the list right in each league. `paste-uniques` does it |
+| The mode and the preset in the log | After `basic-mode` |
+| A warning about OneDrive and network drives | Try first whether they cause a fault |
+| Fog and ash of Delirium apart, reset of all patches, marks on kept folders, color themes for the minimap, quick choices for monster icons, time left | Nobody has asked. A time that jumps is worse than none |
 
 ## Decisions for the owner
 

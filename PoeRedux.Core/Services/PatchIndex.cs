@@ -15,13 +15,17 @@ internal sealed class PatchIndex : LibBundle3.Index
     // Versions before 1.2.3 wrote to LibBundle3's own bundles.
     private const string OldPrefix = "LibGGPK3/";
     private readonly Func<string, bool> _exists;
+    private readonly PatchArchive? _archive;
+    private readonly string? _path;
     private readonly Queue<BundleRecord> _reusable = new();
     private readonly List<string> _staged = [];
     private readonly List<string> _retired = [];
     private int _nextBundle;
 
-    public PatchIndex(string path) : base(path, false)
+    public PatchIndex(string path)
+        : base(new SwapStream(path), false, false, new FlushedBundleFactory(Path.GetDirectoryName(Path.GetFullPath(path))!))
     {
+        _path = Path.GetFullPath(path);
         var directory = Path.GetDirectoryName(Path.GetFullPath(path))!;
         _exists = file => Path.Exists(Path.Combine(directory, file));
         SelectWritableBundles();
@@ -30,6 +34,7 @@ internal sealed class PatchIndex : LibBundle3.Index
     public PatchIndex(Stream stream, IBundleFactory factory, PatchArchive archive)
         : base(stream, true, false, factory)
     {
+        _archive = archive;
         _exists = file => archive.Root.TryFindNode("Bundles2/" + file, out _);
         SelectWritableBundles();
     }
@@ -48,7 +53,7 @@ internal sealed class PatchIndex : LibBundle3.Index
 
     // FileRecord.Write appends after the last live offset. Rebuild touched bundles instead,
     // keeping their old files on disk until the new index has been flushed.
-    public void PrepareWrites(IEnumerable<FileRecord> changes)
+    public void PrepareWrites(IEnumerable<FileRecord> changes, CancellationToken stop = default)
     {
         var replacing = changes.ToHashSet();
         var writable = CustomBundles(this);
@@ -69,7 +74,11 @@ internal sealed class PatchIndex : LibBundle3.Index
                 continue;
             using var source = bundleFactory.GetBundle(old);
             // One read per file would decompress a whole chunk for each of them.
-            PatchRunner.ReadRanges(source, keep, (i, content) => keep[i].Write(content));
+            PatchRunner.ReadRanges(source, keep, (i, content) =>
+            {
+                stop.ThrowIfCancellationRequested();
+                keep[i].Write(content);
+            });
         }
     }
 
@@ -84,12 +93,17 @@ internal sealed class PatchIndex : LibBundle3.Index
             _retired.Add(_Bundles[--count].Path);
         Array.Resize(ref _Bundles, count);
         _reusable.Clear();
-        // Once the index write begins, it may reference these files even if Save throws.
-        _staged.Clear();
+        // The new index takes the place of the old one in one step, at its last flush. Before that the game does not know
+        // the new bundles, and after it no longer the retired ones (WI-2).
         base.Save(compressor, compressionLevel);
+        if (_archive is null)
+            _staged.Clear();
         foreach (var path in _retired)
             bundleFactory.DeleteBundle(path);
         _retired.Clear();
+        // An archive has no such step for one file: everything above waits in memory for this.
+        _staged.Clear();
+        _archive?.Commit();
         SelectWritableBundles();
     }
 
@@ -101,6 +115,29 @@ internal sealed class PatchIndex : LibBundle3.Index
             bundleFactory.DeleteBundle(path);
         _staged.Clear();
     }
+
+    /// <summary>Deletes what a run that did not finish left beside the index (WI-7). An archive drops it by itself.</summary>
+    public void DeleteLeftovers()
+    {
+        if (_path is null)
+            return;
+        SwapStream.DeleteLeftover(_path);
+        var root = Path.GetDirectoryName(_path)!;
+        var folder = Path.Combine(root, "Folders");
+        if (!Directory.Exists(folder))
+            return;
+        var used = _Bundles.Select(b => b.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var file in Directory.GetFiles(folder, "PoeRedux_*" + Suffix).Select(f => "Folders/" + Path.GetFileName(f)))
+        {
+            if (!IsOurs(file) || used.Contains(file))
+                continue;
+            try { bundleFactory.DeleteBundle(file); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // the next run tries again
+        }
+    }
+
+    /// <summary>Room for the second index while both are there: in the game's folder, or for an archive in the backup's.</summary>
+    internal (long Game, long Backup) IndexRoom => _archive is null ? (baseBundle.UncompressedSize, 0) : (baseBundle.UncompressedSize, baseBundle.UncompressedSize);
 
     private static bool IsOurs(string path) =>
         path.StartsWith(Prefix, StringComparison.Ordinal) &&

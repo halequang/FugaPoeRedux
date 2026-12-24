@@ -26,6 +26,9 @@ public sealed record Notice(NoticeKind Kind, Phrase Text)
             Things = [.. things.Select(t => t.Whole)],
         };
 
+    /// <summary>Whether a newer version may do what this one could not.</summary>
+    public bool NeedsUpdate { get; init; }
+
     private Phrase Done { get; init; } = Empty;
     private Phrase Result { get; init; } = Empty;
 

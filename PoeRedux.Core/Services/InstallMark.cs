@@ -16,6 +16,9 @@ public enum InstallState
 
     /// <summary>The game uses PoE Redux's bundles, and neither a mark nor a backup tells if it was restored.</summary>
     MaybePatched,
+
+    /// <summary>The last run stopped while it wrote to Content.ggpk. See <see cref="UnfinishedRun"/>.</summary>
+    Unfinished,
 }
 
 /// <summary>The game is patched, and its originals are not in this Windows account. Nothing was written.</summary>

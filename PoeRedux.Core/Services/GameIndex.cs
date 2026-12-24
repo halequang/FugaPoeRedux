@@ -66,6 +66,8 @@ public static class GameIndex
 
         if (path.EndsWith(".ggpk", StringComparison.OrdinalIgnoreCase))
         {
+            if (UnfinishedRun.IsPending(path))
+                throw new UnfinishedRunException();
             using var ggpk = new PatchArchive(path);
             using var stream = ggpk.OpenIndex(out var factory);
             using var index = new PatchIndex(stream, factory, ggpk);
@@ -100,7 +102,9 @@ public static class GameIndex
     /// <see cref="BackupStore.Open"/>), and how many of its files were replaced, as <see cref="CountReplaced(string, BackupStore)"/> says.
     /// Replaced files whose originals were lost are not counted but forgotten: there is nothing to apply again. Last, the game the file is from.
     /// </summary>
-    public static InstallCheck Check(string path, PoeGame game) => ReadOnly(path, index =>
+    public static InstallCheck Check(string path, PoeGame game) => path.EndsWith(".ggpk", StringComparison.OrdinalIgnoreCase) && UnfinishedRun.IsPending(path)
+        ? new InstallCheck(BackupStore.Open(game, path), 0, null, InstallState.Unfinished) // the index may not open
+        : ReadOnly(path, index =>
     {
         var backup = BackupStore.Open(game, path, index);
         if (backup.ForgetReplacedLost(index))

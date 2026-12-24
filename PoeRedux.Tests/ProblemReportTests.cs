@@ -156,7 +156,7 @@ public sealed class ProblemReportTests : IDisposable
         var (report, page) = Assert.Single(shown.Reports);
         Assert.Contains("The app says: It broke.", report);
         Assert.Contains("- camera", report);
-        Assert.EndsWith("/issues/new", page);
+        Assert.Equal("https://github.com/runninghorseq/FugaPoeRedux/issues/new", page);
 
         window.Notice = new Notice(NoticeKind.Success, Phrase.Raw("Fine."));
         Assert.False(window.CanReport);
