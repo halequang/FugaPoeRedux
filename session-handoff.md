@@ -71,6 +71,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `try-first`: `PatchRunner.Try` is `Run` with `trying`, which returns before the first write (and skips the bundle staging in `PrepareObjects`). It needs `BackupStore.OpenToTry`, which reads like `Open` but never saves or sets a list aside. A step added to `Run` before `BeginSession` must not write.
 - App code, `recent-installs`: the arrow beside the path box lists installs (`KnownInstalls`, `MainWindowViewModel.Installs.cs`, `GameSettings.Recent`). The `--render` id `@recent` draws it. Two of about 30 drawings with `@recent` were complete but did not exit; the cause was not found, and `dotnet-stack` was ready but it did not happen again. Not seen without `@recent`. Merged into `main`.
 - App code, `one-unique-icon`: `UniqueItems.Icon` is the icon for all, `OwnIcons` those picked by hand, also when equal. The `--render` id `@uniqueicon` draws it and needs a real game file. An exception in a drawing leaves the process running. Merged into `main`.
+- Tests, `fix/tests-stay-out`: on 2026-12-23 at 20:54 a test run overwrote the owner's real `settings.json` and left a log there. `AppFolder.StayOut` now moves settings, logs, backups and the lock to a temporary folder before any test, and refuses the real one. The exact test was not found; it was probably an unfinished one. On branch `fix/tests-stay-out`, not merged.
 
 ## In progress
 

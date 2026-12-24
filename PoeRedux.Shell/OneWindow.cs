@@ -26,8 +26,7 @@ public sealed class OneWindow : IDisposable
         + "If that does not help, sign out of Windows and in again.";
 
     // In the user's own folder, so that the place of the exe does not matter.
-    public static string LockPath { get; set; } = Path.Combine(
-        System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData), "PoeRedux", "running.lock");
+    public static string LockPath { get; set => field = Services.AppFolder.Check(value); } = Path.Combine(Services.AppFolder.Real, "running.lock");
 
     private readonly FileStream? _lock;
     private readonly string _pipe;

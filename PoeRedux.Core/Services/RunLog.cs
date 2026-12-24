@@ -12,9 +12,7 @@ public sealed class RunLog : IDisposable
 {
     private const int Keep = 20;
 
-    public static string LogDirectory { get; set; } = Path.Combine(
-        System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData),
-        "PoeRedux", "Logs");
+    public static string LogDirectory { get; set => field = AppFolder.Check(value); } = Path.Combine(AppFolder.Real, "Logs");
 
     // Left by a crash until the next start said so. It holds the action of the run that was cut off, or nothing.
     private static string CrashMark => Path.Combine(LogDirectory, "crash.unread");

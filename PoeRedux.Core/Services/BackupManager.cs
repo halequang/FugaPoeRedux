@@ -100,9 +100,7 @@ public sealed class BackupStore
     private const int ManifestVersion = 1;
     private const int KeptWrites = 2;
 
-    public static string BackupDirectory { get; set; } = Path.Combine(
-        System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData),
-        "PoeRedux", "Backups");
+    public static string BackupDirectory { get; set => field = AppFolder.Check(value); } = Path.Combine(AppFolder.Real, "Backups");
 
     private readonly string _folder;
     private readonly string _prefix;

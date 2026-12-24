@@ -14,6 +14,7 @@ using System.Text.RegularExpressions;
 
 var root = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(SourcePath())!, ".."));
 var failures = 0;
+AppFolder.StayOut(Path.Combine(Path.GetTempPath(), "poeredux-check-unused"));
 
 var catalogs = Enum.GetValues<PoeGame>().ToDictionary(g => g, g => PatchCatalog.Create(g));
 
