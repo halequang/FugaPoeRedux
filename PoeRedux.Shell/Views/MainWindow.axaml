@@ -190,6 +190,8 @@
                           ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding ReportTip}" />
                 <MenuItem Header="{l:T 'Check for a new version'}" Command="{Binding CheckVersionCommand}" ToolTip.Tip="{Binding VersionTip}"
                           ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding VersionTip}" />
+                <MenuItem Header="{l:T 'Logs'}" Command="{Binding ShowLogsCommand}" ToolTip.Tip="{Binding LogsTip}"
+                          ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding LogsTip}" />
                 <MenuItem Header="{l:T 'Questions and answers'}" Command="{Binding OpenQuestionsCommand}" />
                 <MenuItem Header="{l:T &quot;Remove PoeRedux's files…&quot;}" Command="{Binding RemoveFilesCommand}" ToolTip.Tip="{Binding RemoveTip}"
                           ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding RemoveTip}" />
@@ -418,6 +420,7 @@
           <!-- Nothing works without Oodle: where to get a missing runtime, and a check without a restart. -->
           <StackPanel Orientation="Horizontal" Spacing="6"
                       IsVisible="{Binding Offer, Converter={x:Static vm:EqualsConverter.Instance}, ConverterParameter=Report}">
+            <Button Classes="text link" Content="{l:T 'Show the log'}" Command="{Binding ShowCrashLogCommand}" IsVisible="{Binding OffersCrashLog}" />
             <Button Classes="text link" Content="{l:T 'Copy report'}" ToolTip.Tip="{Binding ReportTip}" Click="OnReportClick" />
             <Button Classes="update" Content="{l:T 'Get it from Microsoft'}" Command="{Binding OpenRuntimePageCommand}" IsVisible="{Binding NeedsRuntime}"
                     ToolTip.Tip="{l:T &quot;Opens Microsoft's page. Install the X64 version.&quot;}" />

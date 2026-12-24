@@ -303,6 +303,9 @@ public partial class MainWindow : Window, IWindowServices
     public Task ShowReportAsync(string report, string issuePage) =>
         new ReportDialog(report, () => Open(issuePage)).ShowDialog(this);
 
+    public Task ShowLogsAsync(LogsViewModel logs) =>
+        new LogsDialog(logs, Open).ShowDialog(this);
+
     public void Open(string pathOrUrl)
     {
         try
