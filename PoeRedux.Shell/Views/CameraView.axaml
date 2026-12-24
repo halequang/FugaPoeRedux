@@ -55,5 +55,12 @@
         </DataTemplate>
       </ItemsControl.ItemTemplate>
     </ItemsControl>
+    <!-- Only a drawing: a screen reader has the number (ZP-7). -->
+    <StackPanel Spacing="2" AutomationProperties.AccessibilityView="Raw">
+      <Border Background="{StaticResource DeepBrush}" CornerRadius="6" HorizontalAlignment="Center">
+        <views:ZoomSketch Width="200" Height="112" Zoom="{Binding Zoom}" Line="{StaticResource HairlineBrush}" Character="{StaticResource AccentBrush}" />
+      </Border>
+      <TextBlock Classes="muted" Text="{l:T 'Sketch'}" HorizontalAlignment="Center" />
+    </StackPanel>
   </StackPanel>
 </UserControl>
