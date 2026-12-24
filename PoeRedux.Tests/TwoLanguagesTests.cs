@@ -242,7 +242,7 @@ public sealed partial class TwoLanguagesTests : IDisposable
     [Fact]
     public void The_views_hold_no_text_that_cannot_be_translated() // LG-7
     {
-        string[] names = ["PoE Redux", "PoE 1", "PoE 2", "Path of Exile", "Path of Exile 1", "Path of Exile 2", "EN", "VI", "English", "Tiếng Việt"];
+        string[] names = ["PoE Redux", "PoE Redux · FunGaming VN", "POE REDUX", "FUN", "GAMING", "PoE 1", "PoE 2", "Path of Exile", "Path of Exile 1", "Path of Exile 2", "EN", "VI", "English", "Tiếng Việt"];
         var bare = Sources("*.axaml").SelectMany(f => BareText().Matches(File.ReadAllText(f)).Select(m => m.Groups[1].Value)).Except(names);
         Assert.Empty(bare);
         Assert.All(Sources("*.axaml"), f => Assert.DoesNotContain("StringFormat", File.ReadAllText(f), StringComparison.Ordinal));

@@ -16,8 +16,8 @@
       <Setter Property="FontFamily" Value="{StaticResource PathFont}" />
       <Setter Property="FontSize" Value="12" />
     </Style>
-    <!-- As the chips in the mockup: a lighter ground under the pointer and no frame; the current pick stays ice
-         blue on its deep fill; keyboard focus draws the accent frame. -->
+    <!-- As the chips in the mockup: a lighter ground under the pointer and no frame; the current pick stays gold
+         on its deep fill; keyboard focus draws the accent frame. -->
     <Style Selector="Button.preset:pointerover /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{StaticResource HairlineBrush}" />
       <Setter Property="BorderBrush" Value="Transparent" />

@@ -183,7 +183,7 @@ public class QuietStatusTests
         string[] Commands(string element) =>
             [.. view.Descendants().Where(e => e.Name.LocalName == element).Select(e => ((string?)e.Attribute("Command"))?.Split(' ', '}')[1] ?? "")];
 
-        Assert.Equal(["CheckBackupCommand", "DeleteBackupCommand", "CopyChoicesCommand", "UndoCopyCommand", "ReportCommand", "OpenQuestionsCommand", "RemoveFilesCommand"], Commands("MenuItem"));
+        Assert.Equal(["CheckBackupCommand", "DeleteBackupCommand", "CopyChoicesCommand", "UndoCopyCommand", "ReportCommand", "OpenQuestionsCommand", "RemoveFilesCommand", "AboutCommand"], Commands("MenuItem"));
         var buttons = Commands("Button");
         Assert.DoesNotContain("DeleteBackupCommand", buttons);
         Assert.All(["StopCheckCommand", "OpenRuntimePageCommand", "RetryOodleCommand", "LeaveItCommand", "OpenReleasesCommand", "SwitchToFileGameCommand",

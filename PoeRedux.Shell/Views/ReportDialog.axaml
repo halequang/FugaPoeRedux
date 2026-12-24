@@ -5,7 +5,7 @@
         Title="{l:T 'Problem report'}"
         Width="680" Height="520" MinWidth="440" MinHeight="300"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        Background="{StaticResource StageBrush}"
+        Background="{StaticResource FloatingBrush}"
         WindowDecorations="BorderOnly"
         ExtendClientAreaToDecorationsHint="True">
   <Grid RowDefinitions="44,Auto,*,Auto">

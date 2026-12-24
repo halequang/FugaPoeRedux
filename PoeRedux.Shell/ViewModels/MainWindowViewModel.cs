@@ -25,6 +25,9 @@ public interface IWindowServices
     /// <summary>Shows the text of a report, to read and to copy.</summary>
     /// <param name="issuePage">The page for a new issue.</param>
     Task ShowReportAsync(string report, string issuePage) => Task.CompletedTask;
+
+    /// <summary>Shows who made this version, what it is based on, and the license (GS-4).</summary>
+    Task ShowAboutAsync() => Task.CompletedTask;
 }
 
 /// <summary>The kinds of buttons that the status bar can offer beside Restore original.</summary>
@@ -1565,6 +1568,9 @@ public partial class MainWindowViewModel : ObservableObject
 
     [RelayCommand]
     private void OpenQuestions() => Window?.Open(QuestionsPage);
+
+    [RelayCommand]
+    private Task AboutAsync() => Window?.ShowAboutAsync() ?? Task.CompletedTask;
 
     /// <summary>Shows the button for a new version.</summary>
     public void OfferUpdate(GitHubUpdateChecker.UpdateInfo update)
