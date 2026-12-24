@@ -2677,6 +2677,8 @@ Four features for clearer mod-color summaries, warning before multi-gigabyte bac
 
 **Accepted when** `./init.sh` passes with all 168+ features, and fails if a feature's `spec` points to a missing file.
 
+**Built** on 2026-12-24. Before it, only planned features were checked. What counts is the section `### ` with the id, not the id somewhere in the file: other sections name it too. The oldest features have no `spec`, and that is no fault; a planned one needs it.
+
 ### `color-mods-danger-summary`: show dangerous mod count in the Color Mods summary
 
 **As** a player glancing at the `Color Mods` tile or Basic card, **I want** to see how many `Dangerous` mod lines are active, **so that** I know my danger highlights are on.

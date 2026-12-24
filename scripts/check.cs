@@ -181,9 +181,16 @@ IEnumerable<string> FeatureList()
             yield return $"{id}: unknown status {status}";
         if (status == "passing" && string.IsNullOrWhiteSpace((string?)f["evidence"]))
             yield return $"{id}: passing without evidence";
-        if (status == "planned" && !((string?)f["spec"] is { } spec && File.Exists(Path.Combine(root, spec))
-                && File.ReadAllText(Path.Combine(root, spec)).Contains($"### `{id}`", StringComparison.Ordinal)))
-            yield return $"{id}: planned without a section in its spec";
+        // Also after a feature is built: its section holds the rules that the tests name. Only the oldest features have none.
+        if ((string?)f["spec"] is not { } spec)
+        {
+            if (status == "planned")
+                yield return $"{id}: planned without a spec";
+        }
+        else if (!File.Exists(Path.Combine(root, spec)))
+            yield return $"{id}: its spec {spec} does not exist";
+        else if (!File.ReadLines(Path.Combine(root, spec)).Any(l => l.StartsWith($"### `{id}`", StringComparison.Ordinal)))
+            yield return $"{id}: {spec} has no section \"### `{id}`\"";
         foreach (var file in f["files"]!.AsArray().Select(n => (string)n!))
             if (!Path.Exists(Path.Combine(root, file)))
                 yield return $"{id}: no such file {file}";
