@@ -2531,6 +2531,167 @@ Closed on 2026-12-23: [`trusted-download`](#trusted-download-know-that-the-file-
 
 ---
 
+*Parts 30 to 32 are ideas from 2026-12-24 that nobody has sorted yet, as `307dc52` did with Parts 21 to 29 of the same list. Those numbers are gone or used for something else. Look at the code first: `Program.cs` starts in Vietnamese on a Vietnamese Windows already, `benchmark.cs` compares with its baseline, and `check.cs` checks the spec of planned features.*
+
+## Part 30: multi-monitor position, game-check export, partial restore, and shortcuts
+
+Four features for multi-monitor ergonomics, shareable league-day `game-check` summaries, resilient partial restores, and quick mode/language shortcuts.
+
+| | Feature | Size | Needs first |
+|---|---|---|---|
+| **1** | `window-position-remember` | S | `small-screens` |
+| **2** | `game-check-export-report` | S | `game-check` |
+| **3** | `restore-retry-locked-files` | M | `patient-files` |
+| **4** | `preset-hotkey-switch` | S | `two-languages`, `basic-mode` |
+
+### `window-position-remember`: remember window position and clamp to connected screens
+
+**As** a player with two monitors, **I want** PoeRedux to reopen where I left it—and move back on-screen if I unplug a monitor, **so that** the title bar is never lost off-screen.
+
+**Rules**
+- **WP-1** Save `WindowPosition` (`X`, `Y`) alongside `WindowSize` when moved/closed while not minimized or maximized.
+- **WP-2** On startup, if the saved rectangle is outside all connected screens' working areas, clamp or center on the primary screen (`small-screens`).
+
+**Accepted when** *given* a saved position on a disconnected monitor, *when* the window opens, *then* its title bar is fully inside the primary screen's working area.
+
+### `game-check-export-report`: export a shareable summary from `scripts/game-check.cs`
+
+**As** a tester checking a new PoE league patch on Windows, **I want** `game-check.cs --out report.md` to write a clean summary without personal paths, **so that** I can paste it straight into an issue.
+
+**Rules**
+- **GE-1** Add `--out <path>` to `scripts/game-check.cs` to write a Markdown summary (app version, game, passed/0-match patches, timings).
+- **GE-2** Strips local drive/user prefixes from paths in the output.
+
+**Accepted when** running `dotnet run scripts/game-check.cs -- <game> --out artifacts/gc.md` writes a valid summary with no personal paths.
+
+### `restore-retry-locked-files`: resume Restore from remaining files after a file-lock error
+
+**As** a player whose antivirus briefly locked one file during `Restore original`, **I want** the next `Restore` to finish only the remaining files, **so that** already-restored files are not re-processed.
+
+**Rules**
+- **RR-1** When `Restore` stops mid-way due to an `IOException` on a locked file, keep the backup entries for files not yet restored and drop only the ones confirmed written back.
+- **RR-2** Running `Restore` again puts back only the remaining files and cleans up the backup once empty.
+
+**Accepted when** *given* 10 backed-up files where file #6 is locked on the first Restore, *when* unlocked and Restore runs again, *then* all 10 originals are restored and the backup is deleted.
+
+### `preset-hotkey-switch`: keyboard shortcuts for Basic/Advanced and EN/VI
+
+**As** a keyboard-centric user, **I want** `Ctrl+B` to toggle Basic/Advanced and `Ctrl+Shift+L` to switch EN/VI, **so that** I can switch views without reaching for the mouse.
+
+**Rules**
+- **PK-1** `Ctrl+B` toggles `Basic` / `Advanced` when idle and past the setup wizard.
+- **PK-2** `Ctrl+Shift+L` toggles `EN` / `VI` anywhere in the window when idle, without interfering with text boxes.
+
+**Accepted when** pressing `Ctrl+Shift+L` switches all visible text between English and Vietnamese immediately.
+
+---
+
+## Part 31: last-applied timestamp, index check, missing-uniques filter, and benchmark compare
+
+Four features for tracking when patches were last applied, diagnosing corrupt game bundles early, cleaning up removed uniques, and catching performance regressions.
+
+| | Feature | Size | Needs first |
+|---|---|---|---|
+| **1** | `last-applied-timestamp` | S | `backup-per-install` |
+| **2** | `verify-game-index-action` | S | `logs-viewer` |
+| **3** | `unique-items-missing-filter` | S | `missing-uniques` |
+| **4** | `benchmark-compare` | S | Nothing |
+
+### `last-applied-timestamp`: show when the selected install was last patched
+
+**As** a player returning for a new league, **I want** to see when I last ran `Apply` on this install, **so that** I know whether my patches are from this league or months ago.
+
+**Rules**
+- **LR-3** Record `LastAppliedUtc` per install in `backup.json` on every successful `Apply` (and clear on `Restore`).
+- **LR-4** Display `"Last applied: <date/relative>"` in the Backup details / `…` menu in `EN` and `VI`.
+
+**Accepted when** completing an Apply records `LastAppliedUtc` and displays it across restarts.
+
+### `verify-game-index-action`: read-only game index health check
+
+**As** a player whose `Apply` failed with an Oodle or bundle read error, **I want** a read-only **Verify Game Index** check in Diagnostics, **so that** I can confirm whether my game files themselves are damaged before blaming a patch.
+
+**Rules**
+- **GI-1** Reads `_.index.bin` / `Content.ggpk` bundle headers and verifies that every referenced bundle file exists and opens cleanly, without writing any byte.
+- **GI-2** Reports `"Game index OK"` or names the missing/unreadable bundle and advises verifying in Steam/Standalone.
+
+**Accepted when** *given* a game folder with one truncated `.bundle.bin`, *when* the check runs, *then* it names that bundle and writes zero bytes.
+
+### `unique-items-missing-filter`: filter and clean up uniques removed by a game update
+
+**As** a player with 80+ selected uniques after a major PoE update, **I want** a **Missing only** filter and **Remove missing** button, **so that** I can clean up removed items in one click.
+
+**Rules**
+- **UM-3** When `UniqueItems.Missing.Count > 0`, show a **Missing only** filter chip and a **Remove missing** button in `UniqueItemsView`.
+- **UM-4** Clicking **Remove missing** drops only the missing names from settings and updates the summary.
+
+**Accepted when** *given* 2 missing uniques among 50 selected, *when* **Remove missing** is clicked, *then* 48 valid uniques remain and `Missing` is empty.
+
+### `benchmark-compare`: compare Release timings against saved baseline
+
+**As** a developer optimizing `PatchRunner` or `FolderSweepPatch`, **I want** `scripts/benchmark.cs --compare` to diff current timings against the saved baseline, **so that** regressions are obvious.
+
+**Rules**
+- **BT-1** `dotnet run -c Release scripts/benchmark.cs -- --compare` reads the baseline saved by `--save-baseline` and prints each step's delta (`%` and `ms`).
+- **BT-2** Highlights any step slower by `> 15%`.
+
+**Accepted when** running `--save-baseline` followed by `--compare` outputs a comparison table without errors.
+
+---
+
+## Part 32: dangerous-mod summary, large-backup confirm, spec-link check, and OS language detect
+
+Four features for clearer mod-color summaries, warning before multi-gigabyte backups, keeping `feature_list.json` in sync with specs, and automatic first-run Vietnamese detection.
+
+| | Feature | Size | Needs first |
+|---|---|---|---|
+| **1** | `first-run-language-detect` | S | `two-languages` |
+| **2** | `check-feature-spec-links` | S | Nothing |
+| **3** | `color-mods-danger-summary` | S | `two-languages` |
+| **4** | `large-backup-confirm` | S | `disk-space-check` |
+
+### `first-run-language-detect`: default to Vietnamese on Vietnamese Windows
+
+**As** a Vietnamese player opening PoeRedux for the first time, **I want** the app to start in Vietnamese automatically if my Windows UI language is Vietnamese, **so that** I can read the setup wizard right away.
+
+**Rules**
+- **FL-1** When `settings.json` has no saved `Language`, select `"vi"` if `CultureInfo.CurrentUICulture.TwoLetterISOLanguageName` is `"vi"`, otherwise `"en"`.
+- **FL-2** Keep `CultureInfo.CurrentCulture` as `en-US` so numbers, decimals, and game data parsing are never affected.
+
+**Accepted when** *given* no `settings.json` and mocked `CurrentUICulture = vi-VN`, *when* the app starts, *then* the wizard opens in Vietnamese while `1.2` zoom still formats with a dot.
+
+### `check-feature-spec-links`: verify every `feature_list.json` entry in `scripts/check.cs`
+
+**As** a maintainer, **I want** `scripts/check.cs` to verify that every entry in `feature_list.json` points to an existing `spec` file containing its `id`, **so that** specs and tasks never drift apart.
+
+**Rules**
+- **CS-1** `scripts/check.cs` checks every feature's `spec` path exists on disk and contains the feature `id` (when `spec` is set).
+- **CS-2** Fails with a clear message naming any broken `id` or missing `spec` file.
+
+**Accepted when** `./init.sh` passes with all 168+ features, and fails if a feature's `spec` points to a missing file.
+
+### `color-mods-danger-summary`: show dangerous mod count in the Color Mods summary
+
+**As** a player glancing at the `Color Mods` tile or Basic card, **I want** to see how many `Dangerous` mod lines are active, **so that** I know my danger highlights are on.
+
+**Rules**
+- **CD-1** Update `ColorModsViewModel.Summary` to include the `Dangerous` count when `> 0` (e.g. `"94 lines · 67 dangerous"` / `"94 dòng · 67 nguy hiểm"`).
+- **CD-2** Falls back to `"94 lines"` if zero `Dangerous` lines are selected.
+
+**Accepted when** selecting 67 dangerous lines and 27 others shows `"94 lines · 67 dangerous"` in EN and `"94 dòng · 67 nguy hiểm"` in VI.
+
+### `large-backup-confirm`: confirm before backing up more than 1 GB of new originals
+
+**As** a player who enabled all `Effects` and `Particles` on `Content.ggpk`, **I want** a confirmation if Apply will copy over 1 GB of new originals, **so that** I am not surprised by disk usage or wait time.
+
+**Rules**
+- **BW-1** If newly backed-up originals in the planned `Apply` exceed `1 GB`, ask once before writing: `"This will back up ~{size} of original game files. Continue?"` (`EN` / `VI`).
+- **BW-2** Skips the prompt if the originals are already in the backup.
+
+**Accepted when** *given* a mocked Apply planning `1.2 GB` of new originals, *when* Apply is clicked, *then* BW-1 prompts before any file is written.
+
+---
+
 ## For every feature here
 
 - Nothing is sent over the network. The only exception is `self-update`, which asks GitHub for releases and downloads them.
