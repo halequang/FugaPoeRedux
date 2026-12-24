@@ -50,6 +50,7 @@ It has what is needed rarely, so that the status bar has room for what fits the 
 | Copy my choices to PoE 2… | Sao chép lựa chọn sang PoE 2… | The app works or a search runs |
 | Undo the copy to PoE 2, after a copy | Hoàn tác việc sao chép sang PoE 2 | The same |
 | Copy report | Sao chép báo cáo | The app works |
+| Check for a new version | Kiểm tra phiên bản mới | The app works or already looks |
 | Questions and answers | Hỏi và đáp | Never |
 | Remove PoeRedux's files… | Gỡ các tệp của PoeRedux… | The app works or a search runs |
 

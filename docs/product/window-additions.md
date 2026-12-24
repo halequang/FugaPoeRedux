@@ -1,6 +1,6 @@
 # Small helpers for the new window
 
-Seven small features, written on 2026-12-23, for moments that the [design](../design/ui-ux-design.md) leaves to the player: waiting for a long Apply, starting the game, bringing a list of items along. `paste-uniques` and `last-backup-check` are built. The design itself has its features already: [Part 21](requirements.md#part-21-the-new-design), [redesign-additions.md](redesign-additions.md) and [logs-and-crashes.md](logs-and-crashes.md).
+Seven small features, written on 2026-12-23, for moments that the [design](../design/ui-ux-design.md) leaves to the player: waiting for a long Apply, starting the game, bringing a list of items along. What is built says so in its section. The design itself has its features already: [Part 21](requirements.md#part-21-the-new-design), [redesign-additions.md](redesign-additions.md) and [logs-and-crashes.md](logs-and-crashes.md).
 
 They come from 36 ideas that another tool wrote on that day. The others are built, planned already, or left out: see the end. `read-only-file-guard` was built that day. No player has asked for these seven, so none of them goes before the design.
 
@@ -91,6 +91,8 @@ A warning for dark mod colors is one more rule for `clear-colors`, below. Every 
 - **CU-1** The menu "…" gets "Check for a new version". It asks the same place as the check at the start.
 - **CU-2** The status bar says "This is the newest version, 1.2.5", shows the update button, or says that GitHub could not be reached. The check at the start stays silent, as today.
 - **CU-3** It is off during a run and while a check is going on.
+
+**Built** on 2026-12-24. Different from the plan: when there is no answer, the text says that GitHub did not say if there is a new version, because that is also so without a network, without any release, and with a release that has no version in its name. The question about replaced files stays with its buttons, and the answer stands before it. An answer that comes after a run has started does not cover the result; a new version then still gets its button at the top.
 
 **Accepted when** each of the three answers was seen with a made-up reply, and the check at the start still says nothing without a network.
 

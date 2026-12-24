@@ -198,6 +198,8 @@
                 <MenuItem Header="{Binding UndoCopyText}" Command="{Binding UndoCopyCommand}" IsVisible="{Binding HasCopy}" />
                 <MenuItem Header="{l:T 'Copy report'}" Command="{Binding ReportCommand}" ToolTip.Tip="{Binding ReportTip}"
                           ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding ReportTip}" />
+                <MenuItem Header="{l:T 'Check for a new version'}" Command="{Binding CheckVersionCommand}" ToolTip.Tip="{Binding VersionTip}"
+                          ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding VersionTip}" />
                 <MenuItem Header="{l:T 'Questions and answers'}" Command="{Binding OpenQuestionsCommand}" />
                 <MenuItem Header="{l:T &quot;Remove PoeRedux's files…&quot;}" Command="{Binding RemoveFilesCommand}" ToolTip.Tip="{Binding RemoveTip}"
                           ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding RemoveTip}" />
