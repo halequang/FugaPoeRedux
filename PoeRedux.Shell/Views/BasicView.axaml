@@ -146,8 +146,8 @@
               <TextBlock Classes="muted" Text="{l:T 'Colors dangerous and good lines of maps.'}" TextWrapping="Wrap" />
             <Border Background="{StaticResource DeepBrush}" CornerRadius="6" Padding="10,7" Margin="0,2,0,0">
               <StackPanel Spacing="2">
-                <TextBlock Text="{Binding DangerousLine}" Foreground="{Binding DangerousGroup.Brush, FallbackValue={x:Null}}" TextTrimming="CharacterEllipsis" />
-                <TextBlock Text="{Binding GoodLine}" Foreground="{Binding GoodGroup.Brush, FallbackValue={x:Null}}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Classes="example" Text="{Binding DangerousLine}" Foreground="{Binding DangerousGroup.Brush, FallbackValue={x:Null}}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Classes="example" Text="{Binding GoodLine}" Foreground="{Binding GoodGroup.Brush, FallbackValue={x:Null}}" TextTrimming="CharacterEllipsis" />
               </StackPanel>
             </Border>
           </StackPanel>

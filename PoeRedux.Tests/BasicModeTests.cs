@@ -224,6 +224,44 @@ public sealed class BasicModeTests : IDisposable
     }
 
     [Fact]
+    public void A_higher_zoom_draws_the_ground_smaller() // ZP-1
+    {
+        double[] scales = [.. CameraViewModel.QuickZooms.Append(MainWindowViewModel.HighestSliderZoom).Select(PoeRedux.Views.ZoomSketch.ScaleAt)];
+        Assert.Equal(scales.OrderDescending(), scales);
+        Assert.Equal(scales.Length, scales.Distinct().Count());
+        Assert.InRange(PoeRedux.Views.ZoomSketch.ScaleAt(Patches.Camera.MaxZoom), 0.1, scales[^1]); // still a drawing
+    }
+
+    [Fact]
+    public void A_zoom_from_Advanced_stays_when_Basic_opens_and_closes() // ZP-4
+    {
+        var window = Open(on: ["camera"]);
+        ((CameraViewModel)Item(window, "camera").Settings).Zoom = 5;
+        window.IsBasic = true;
+        window.SliderZoom = window.SliderZoom; // what the slider gives back
+        window.IsAdvanced = true;
+        window.SaveSettings();
+        Assert.Equal(5.0, ((CameraViewModel)Item(Open(), "camera").Settings).Zoom);
+    }
+
+    [Fact]
+    public void Moving_the_slider_is_saved_once_at_the_end() // ZP-3, ZP-6
+    {
+        var window = Open(on: ["light"]);
+        var before = File.ReadAllText(AppSettings.FilePath);
+        foreach (var zoom in new[] { 2.3, 2.2, 2.1, 2.0 })
+            window.SliderZoom = zoom;
+        Assert.Equal((true, before), (window.SavePending, File.ReadAllText(AppSettings.FilePath)));
+
+        window.SavePendingNow();
+
+        var saved = JsonNode.Parse(File.ReadAllText(AppSettings.FilePath))!["games"]!["PoE1"]!;
+        Assert.Equal(["camera", "light"], saved["selected"]!.AsArray().Select(n => (string)n!).Order(StringComparer.Ordinal));
+        Assert.Equal(2.0, (double)saved["patches"]!["camera"]!["zoom"]!);
+        Assert.Equal((1.2, 3.0), (MainWindowViewModel.LowestSliderZoom, MainWindowViewModel.HighestSliderZoom));
+    }
+
+    [Fact]
     public void The_zoom_is_that_of_Camera_and_a_higher_one_stays() // MO-5, ZP-4, ZP-6
     {
         var window = Open();

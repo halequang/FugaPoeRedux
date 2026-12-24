@@ -26,10 +26,13 @@ public sealed class ZoomSketch : Control
     // Rooms on the ground, around the character.
     private static readonly Rect[] Rooms = [new(-60, -34, 22, 16), new(36, 14, 28, 18), new(-20, 34, 16, 12), new(22, -48, 18, 14)];
 
+    /// <summary>How large the ground is drawn at a zoom: a higher one draws it smaller, so more of it shows (ZP-1).</summary>
+    public static double ScaleAt(double zoom) => 1.8 / Math.Clamp(zoom, SmallestZoom, LargestZoom);
+
     public override void Render(DrawingContext context)
     {
         var frame = new Rect(Bounds.Size);
-        var scale = 1.8 / Math.Clamp(Zoom, SmallestZoom, LargestZoom);
+        var scale = ScaleAt(Zoom);
         var pen = new Pen(Line, 1);
         var step = 14 * scale;
         using var clip = context.PushClip(new RoundedRect(frame, 6));
@@ -38,7 +41,7 @@ public sealed class ZoomSketch : Control
         for (var y = frame.Center.Y % step; y < frame.Height; y += step)
             context.DrawLine(pen, new Point(0, y), new Point(frame.Width, y));
         foreach (var room in Rooms)
-            context.FillRectangle(Line ?? Brushes.Gray, new Rect(frame.Center + room.TopLeft * scale, room.Size * scale));
+            context.DrawRectangle(Line, null, new Rect(frame.Center + room.TopLeft * scale, room.Size * scale));
         context.DrawEllipse(Character, null, frame.Center, 6 * scale, 6 * scale);
     }
 }

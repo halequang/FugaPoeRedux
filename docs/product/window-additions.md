@@ -1,8 +1,8 @@
 # Small helpers for the new window
 
-Seven small features, written on 2026-12-23, for moments that the [design](../design/ui-ux-design.md) leaves to the player: waiting for a long Apply, starting the game, bringing a list of items along. Nothing here is built. The design itself has its features already: [Part 21](requirements.md#part-21-the-new-design), [redesign-additions.md](redesign-additions.md) and [logs-and-crashes.md](logs-and-crashes.md).
+Seven small features, written on 2026-12-23, for moments that the [design](../design/ui-ux-design.md) leaves to the player: waiting for a long Apply, starting the game, bringing a list of items along. What is built says so in its section. The design itself has its features already: [Part 21](requirements.md#part-21-the-new-design), [redesign-additions.md](redesign-additions.md) and [logs-and-crashes.md](logs-and-crashes.md).
 
-They come from 28 ideas that another tool wrote on that day. The others are built, planned already, or left out: see the end. No player has asked for these seven, so none of them goes before the design.
+They come from 36 ideas that another tool wrote on that day. The others are built, planned already, or left out: see the end. `read-only-file-guard` was built that day. No player has asked for these seven, so none of them goes before the design.
 
 | | Feature | Size | Needs first |
 |---|---|---|---|
@@ -48,6 +48,8 @@ A warning for dark mod colors is one more rule for `clear-colors`, below. Every 
 - *Given* three right names and a wrong one, *then* three are on, the wrong one is named, and undo brings back the choice from before.
 - *Given* any choice, *when* it is copied, reset and pasted, *then* it is the same.
 
+**Built** 2026-12-24. `NameList` in Core finds the names, and `UniqueItemsViewModel.Paste` turns them on. A selected unique that the game no longer has is copied too, but a paste after Reset does not find it: it is named as not found. The panel names the first five that were not found, each cut after 40 characters.
+
 **Relation.** `profiles` takes along every choice of a game. This takes only names, in a form that people can write in a chat.
 
 ### `report-graphics`: the graphics setting in the report
@@ -81,6 +83,8 @@ A warning for dark mod colors is one more rule for `clear-colors`, below. Every 
 
 **Check first.** After a Restore a backup can still exist. The mark needs files that are patched, not just a backup.
 
+**Built** 2026-12-24. `BackupStore.PatchedAmong` reads the backup lists after the installs are shown. A backup without a patched file gives no mark, and one that cannot be read says nothing about its install. The mark also shows with "Change", which opens the same step.
+
 ### `check-now`: look for a new version now
 
 **As** a player whose game was just updated, **I want** to look for a new PoeRedux, **so that** I do not have to restart the app.
@@ -89,6 +93,8 @@ A warning for dark mod colors is one more rule for `clear-colors`, below. Every 
 - **CU-1** The menu "…" gets "Check for a new version". It asks the same place as the check at the start.
 - **CU-2** The status bar says "This is the newest version, 1.2.5", shows the update button, or says that GitHub could not be reached. The check at the start stays silent, as today.
 - **CU-3** It is off during a run and while a check is going on.
+
+**Built** on 2026-12-24. Different from the plan: when there is no answer, the text says that GitHub did not say if there is a new version, because that is also so without a network, without any release, and with a release that has no version in its name. The question about replaced files stays with its buttons, and the answer stands before it. An answer that comes after a run has started does not cover the result; a new version then still gets its button at the top.
 
 **Accepted when** each of the three answers was seen with a made-up reply, and the check at the start still says nothing without a network.
 
@@ -103,6 +109,8 @@ A warning for dark mod colors is one more rule for `clear-colors`, below. Every 
 - **BC-11** A date that is not there is shown as nothing, not as a warning.
 
 **Accepted when** *given* a good check, *then* the date is there after a restart, and gone after an Apply that adds an original. Version 1.2.4 still opens the backup.
+
+**Built** 2026-12-24. The date is in the settings (`LastBackupCheck`), so nothing in the backup changes. With it are the size and the time of each archive that was checked. It shows only while the originals that are needed now are all in those archives, so BC-10 also holds for a backup that was made anew or copied over. The menu says "Check the backup, last good on 23 Dec 2026", with the year.
 
 ### `start-game`: start the game from here
 
@@ -135,8 +143,12 @@ CC-4 compares colors with each other only, so a dark grey for Dangerous gives no
 | A question when closing with changes that are not applied | The choices are saved, and the rows say what waits (`applied-state`). A question at each close is in the way |
 | Keeping the bodies of rare monsters and bosses | After `corpse-boss-revive`, if a player asks |
 | A warning that `Content.ggpk` grows | Nobody has measured that it is a problem |
-| Reset of all patches, marks on kept folders, color themes for the minimap, quick choices for monster icons, time left | Nobody has asked. A time that jumps is worse than none |
+| Pictures of every window in both languages, a start without the setup for players who have a file, a limit for the logs | Built, or a rule of `first-setup`, or not needed: the newest 20 logs of runs are kept |
+| A button for the uniques of bosses | Somebody would have to keep the list right in each league. `paste-uniques` does it |
+| The mode and the preset in the log | After `basic-mode` |
+| A warning about OneDrive and network drives | Try first whether they cause a fault |
+| Fog and ash of Delirium apart, reset of all patches, marks on kept folders, color themes for the minimap, quick choices for monster icons, time left | Nobody has asked. A time that jumps is worse than none |
 
 ## Decisions for the owner
 
-1. **Which first?** Recommended: `see-progress` and `paste-uniques`. They need nothing else.
+1. **Which first?** Recommended: `see-progress`. It needs nothing else. `paste-uniques` is built.

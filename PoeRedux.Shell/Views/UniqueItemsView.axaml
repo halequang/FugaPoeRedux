@@ -5,8 +5,15 @@
              xmlns:views="using:PoeRedux.Views"
              x:Class="PoeRedux.Views.UniqueItemsView"
              x:DataType="vm:UniqueItemsViewModel">
+  <UserControl.Styles>
+    <!-- Low rows of links, so that a small window has room for the list. -->
+    <Style Selector="Button.text.link">
+      <Setter Property="MinHeight" Value="20" />
+      <Setter Property="Height" Value="20" />
+    </Style>
+  </UserControl.Styles>
   <Border Background="{StaticResource StageBrush}" CornerRadius="8" Padding="4">
-    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="6">
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*" RowSpacing="6">
       <Grid ColumnDefinitions="*,Auto" Margin="4,4,4,0">
         <TextBox Text="{Binding ItemSearch}" PlaceholderText="{l:T 'Search unique items'}" AutomationProperties.Name="{l:T 'Search unique items'}" />
         <ComboBox Grid.Column="1" Margin="6,0,0,0" ItemsSource="{Binding Filters}" SelectedItem="{Binding Filter}"
@@ -38,15 +45,26 @@
         <Button Grid.Column="1" Classes="text link" Padding="0" Content="{l:T 'Undo'}" Command="{Binding UndoBulkCommand}"
                 IsVisible="{Binding CanUndoBulk}" AutomationProperties.Name="{l:T 'Undo the last change of many uniques'}" />
       </Grid>
-      <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="8,0,6,0"
+      <!-- A list of names from a guide or a chat. The clipboard is read only on a click (UL-1). -->
+      <StackPanel Grid.Row="3" Margin="8,0,6,0" Spacing="4">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <Button Classes="text link" Padding="0" Content="{l:T 'Paste list'}" Click="OnPasteClick" IsEnabled="{Binding CanPaste}"
+                  ToolTip.Tip="{Binding PasteTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding PasteTip}" />
+          <Button Classes="text link" Padding="0" Content="{l:T 'Copy list'}" Click="OnCopyClick" IsEnabled="{Binding CanCopy}"
+                  ToolTip.Tip="{Binding CopyTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding CopyTip}" />
+        </StackPanel>
+        <TextBlock Classes="muted" Text="{Binding ListNote}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
+                   IsVisible="{Binding ListNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      </StackPanel>
+      <Grid Grid.Row="4" ColumnDefinitions="*,Auto" Margin="8,0,6,0"
             IsVisible="{Binding MissingText, Converter={x:Static ObjectConverters.IsNotNull}}">
         <TextBlock Classes="muted" Text="{Binding MissingText}" TextWrapping="Wrap" VerticalAlignment="Center" />
         <Button Grid.Column="1" Classes="text link" Content="{l:T 'Remove missing'}" Command="{Binding RemoveMissingCommand}"
                 VerticalAlignment="Center" />
       </Grid>
-      <TextBlock Grid.Row="4" Classes="muted" TextWrapping="Wrap" Margin="8,4"
+      <TextBlock Grid.Row="5" Classes="muted" TextWrapping="Wrap" Margin="8,4"
                  Text="{Binding CatalogNote}" IsVisible="{Binding CatalogNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
-      <ListBox Grid.Row="4" ItemsSource="{Binding Choices}" Grid.IsSharedSizeScope="True"
+      <ListBox Grid.Row="5" ItemsSource="{Binding Choices}" Grid.IsSharedSizeScope="True"
                ScrollViewer.AllowAutoHide="False"
                Background="Transparent" BorderThickness="0" Padding="0"
                IsVisible="{Binding CatalogNote, Converter={x:Static ObjectConverters.IsNull}}">

@@ -1,6 +1,6 @@
 # What the second prototype adds
 
-On 2026-12-23 at 18:23 the prototype in `artifacts/ui-ux-prototype.html` was redesigned. It was run in a browser and compared with the approved [design](../design/ui-ux-design.md). Most of it has a feature already: [Part 21](requirements.md#part-21-the-new-design) and [logs-and-crashes.md](logs-and-crashes.md). This file has only the rest. Only `preset-summary` is built.
+On 2026-12-23 at 18:23 the prototype in `artifacts/ui-ux-prototype.html` was redesigned. It was run in a browser and compared with the approved [design](../design/ui-ux-design.md). Most of it has a feature already: [Part 21](requirements.md#part-21-the-new-design) and [logs-and-crashes.md](logs-and-crashes.md). This file has only the rest. `preset-summary` and `zoom-preview` are built.
 
 ## What to do with each new part
 
@@ -78,6 +78,8 @@ On 2026-12-23 at 18:23 the prototype in `artifacts/ui-ux-prototype.html` was red
 - *Given* 1.2 and 2.4, *then* the drawing at 2.4 shows more ground.
 
 **Check first.** Whether twice the number shows twice as far. One screenshot at 1.2 and one at 2.4 from the same place, in each game. Until then the drawing only says "more" and "less".
+
+**Built** 2026-12-24, the slider and the sketch of Basic with `basic-mode`, and the same sketch in the panel of Camera. Above 4.0 the sketch stays the same, because its lines would run together. Open: ZP-5, which needs `zoom-limit`, and the check above.
 
 ### `patch-filter`: only the patches that matter now
 

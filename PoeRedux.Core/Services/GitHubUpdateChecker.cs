@@ -74,13 +74,15 @@ public static partial class GitHubUpdateChecker
         {
             var apiUrl = string.Format(GitHubApiUrl, owner, repo);
 
-            var response = await _httpClient.GetAsync(apiUrl);
+            // The client's own limit is for a download. A player who asked waits for this.
+            using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+            using var response = await _httpClient.GetAsync(apiUrl, stop.Token);
             if (!response.IsSuccessStatusCode)
             {
                 return null;
             }
 
-            return Read(await response.Content.ReadAsStringAsync(), GetCurrentVersion(), owner, repo);
+            return Read(await response.Content.ReadAsStringAsync(stop.Token), GetCurrentVersion(), owner, repo);
         }
         catch
         {

@@ -63,7 +63,7 @@ internal static class RenderMode
                 var vm = (MainWindowViewModel)window.DataContext!;
                 await Task.Delay(800);
                 // Without a path the setup would cover what the other pictures are of.
-                if (vm.ShowsSetup && !ids.Contains("@setup"))
+                if (vm.ShowsSetup && !ids.Contains("@setup") && !ids.Contains("@windows"))
                     vm.LookAroundCommand.Execute(null);
                 foreach (var id in ids.Count > 0 ? ids : ["first"])
                 {
@@ -81,6 +81,29 @@ internal static class RenderMode
                             await Task.Delay(300);
                             Save(window, Path.Combine(outDir, $"{game}-basic-end-{width}x{height}.png"));
                             scroll.ScrollToHome();
+                            continue;
+                        case "@zoom":
+                            // The sketch at three zooms in both modes. The slider of Basic must leave the 5.0 alone until a key moves it (ZP-4).
+                            var zooming = (CameraViewModel)vm.CameraRow!.Settings;
+                            vm.Current = vm.CameraRow;
+                            foreach (var zoom in new[] { 1.2, 2.4, 5.0 })
+                            {
+                                zooming.Zoom = zoom;
+                                foreach (var mode in new[] { "advanced", "basic", "advanced", "basic" })
+                                {
+                                    (vm.IsBasic, vm.IsAdvanced) = (mode == "basic", mode == "advanced");
+                                    await Task.Delay(300);
+                                    Save(window, Path.Combine(outDir, $"{game}-zoom-{zoom.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)}-{mode}-{width}x{height}.png"));
+                                }
+                                Console.WriteLine(FormattableString.Invariant($"zoom {zoom:0.0} after Basic and Advanced: {zooming.Zoom:0.0}"));
+                            }
+                            var slider = window.GetVisualDescendants().OfType<BasicView>().Single().GetVisualDescendants().OfType<Slider>().Single();
+                            foreach (var key in new[] { Avalonia.Input.Key.Left, Avalonia.Input.Key.Left, Avalonia.Input.Key.Right })
+                            {
+                                slider.RaiseEvent(new Avalonia.Input.KeyEventArgs { RoutedEvent = Avalonia.Input.InputElement.KeyDownEvent, Key = key, Source = slider });
+                                await Task.Delay(100);
+                                Console.WriteLine(FormattableString.Invariant($"key {key}: {zooming.Zoom:0.0}"));
+                            }
                             continue;
                         case "@basic-level":
                             vm.IsShowAll = true;
@@ -131,6 +154,36 @@ internal static class RenderMode
                             await Task.Delay(500);
                             Save(report, Path.Combine(outDir, $"{game}-report-{width}x{height}.png"));
                             report.Close();
+                            vm.Notice = null;
+                            continue;
+                        case "@logs":
+                            // The notice about a crash with its link, then the window with each kind of result, and without any log.
+                            Directory.CreateDirectory(RunLog.LogDirectory);
+                            foreach (var old in Directory.GetFiles(RunLog.LogDirectory, "*.log"))
+                                File.Delete(old);
+                            string[] Lines(string action, string? end) =>
+                            [
+                                $"14:05:01.000 PoE Redux v1.2.5, Microsoft Windows NT 10.0.26100.0, {action}, PoE1", "14:05:01.001 The last line says how this ended.",
+                                @"14:05:01.002 file: C:\Users\Ann\Games\Path of Exile\Content.ggpk", "14:05:01.003 patches: camera, minimap, color-mods",
+                                "14:05:01.100 stage: opening the game file", "14:05:03.000 stage: checking 21504 files", .. end is null ? [] : new[] { "14:05:09.000 ended: " + end },
+                            ];
+                            foreach (var (when, what, end) in new[] { ("2026-12-24_14-05-01", "apply PoE1", "Done"), ("2026-12-24_13-40-12", "restore PoE2", "Warnings"),
+                                ("2026-12-23_22-10-45", "try PoE1", "Stopped"), ("2026-12-23_21-00-00", "apply PoE1", "Failed"), ("2026-12-22_09-15-30", "apply PoE2", null),
+                                ("2026-12-21_08-00-00", "check PoE1", "Done"), ("2026-12-20_08-00-00", "update 1.2.5", "Done"), ("2026-12-19_08-00-00", "remove all", "Done") })
+                                File.WriteAllLines(Path.Combine(RunLog.LogDirectory, $"{when} {what}.log"), Lines(what.Split(' ')[0], end));
+                            File.WriteAllLines(Path.Combine(RunLog.LogDirectory, "2026-12-18_08-00-00 restore PoE1.log"), Lines("restore", null).Where((_, i) => i != 1));
+                            RunLog.Crash(new InvalidOperationException("Made up for the picture."));
+                            await vm.ShowCrashAsync();
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-logs-offer-{width}x{height}.png"));
+                            foreach (var (name, runs, action) in new[] { ("logs", RunLog.Recent(), (string?)null), ("logs-crash", RunLog.Recent(), "crash"), ("logs-none", [], null) })
+                            {
+                                var logs = new LogsDialog(new LogsViewModel(runs, [], vm.MakeReport, action), _ => { });
+                                logs.Show(window);
+                                await Task.Delay(500);
+                                Save(logs, Path.Combine(outDir, $"{game}-{name}-{width}x{height}.png"));
+                                logs.Close();
+                            }
                             vm.Notice = null;
                             continue;
                         case "@runtime":
@@ -309,6 +362,19 @@ internal static class RenderMode
                                 await Task.Delay(500);
                                 Save(window, Path.Combine(outDir, $"{game}-bulk-{patchId}-{width}x{height}.png"));
                             }
+                            continue;
+                        case "@pastelist":
+                            // A pasted list, with made-up rows: no game file and no clipboard is used.
+                            var uniquesItem = vm.Groups.SelectMany(g => g.Items).Single(i => i.Id == "unique-items");
+                            vm.Current = uniquesItem;
+                            await Task.Delay(700);
+                            Save(window, Path.Combine(outDir, $"{game}-pastelist-off-{width}x{height}.png"));
+                            var pasted = (UniqueItemsViewModel)uniquesItem.Settings;
+                            pasted.ShowItems(["Atziri's Disfavour", "Headhunter", "Kaom's Heart", "Mageblood", "Shavronne's Wrappings", "The Squire", "Voltaxic Rift"]);
+                            pasted.Paste("Mageblood");
+                            pasted.Paste("mageblood\nHeadhunter, Kaom\u2019s Heart\nThe Squire\nHeadhuntr\nSome Name That Nobody Knows");
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-pastelist-{width}x{height}.png"));
                             continue;
                         case "@language":
                             // The other language in the open window, after the memory was cleaned: the texts follow it only weakly.
@@ -507,7 +573,7 @@ internal static class RenderMode
                             {
                                 ("game", () => { }),
                                 ("none", () => vm.ChooseGameCommand.Execute(vm.Game)),
-                                ("several", () => vm.SetupInstalls = [.. installs.Select(i => new SetupInstall(i, _ => { }))]),
+                                ("several", () => vm.SetupInstalls = [.. installs.Select(i => new SetupInstall(i, _ => { }) { IsPatched = i.Launcher == "Steam" })]),
                                 ("missing", () => vm.SetupPath = installs[0].Path),
                                 ("othergame", () => { vm.SetupPath = gameFile; vm.SetupFileGame = vm.Game == PoeGame.PoE1 ? PoeGame.PoE2 : PoeGame.PoE1; }),
                                 ("one", () => { vm.SetupInstalls = [new SetupInstall(new FoundInstall(vm.Game, "Steam", gameFile), _ => { }) { IsChosen = true }]; vm.SetupFileGame = null; }),
@@ -537,6 +603,35 @@ internal static class RenderMode
                             }
                             vm.OodleProblem = null;
                             continue;
+                        case "@windows":
+                            // What every player sees, in both languages and at the smallest and the usual size, for init.sh. Needs an empty path.
+                            foreach (var (name, show) in new (string, Action)[]
+                            {
+                                ("setup-game", () => { }),
+                                ("setup-file", () => vm.ChooseGameCommand.Execute(vm.Game)),
+                                ("basic", () => { vm.LookAroundCommand.Execute(null); vm.IsBasic = true; }),
+                                ("advanced", () => vm.IsAdvanced = true),
+                            })
+                            {
+                                show();
+                                foreach (var (w, h) in new[] { (1000, 540), (1120, 740) })
+                                {
+                                    window.Width = w;
+                                    window.Height = h;
+                                    foreach (var language in new[] { "en", "vi" })
+                                    {
+                                        vm.IsVietnamese = language == "vi";
+                                        vm.IsEnglish = language == "en";
+                                        await Task.Delay(300);
+                                        Save(window, Path.Combine(outDir, $"{game}-{name}-{language}-{w}x{h}.png"));
+                                    }
+                                }
+                            }
+                            vm.IsEnglish = true;
+                            window.Width = width;
+                            window.Height = height;
+                            await Task.Delay(300);
+                            continue;
                         case "@confirm":
                             vm.IsBusy = false;
                             var dialog = new ConfirmDialog(T("Delete the backup?"), MainWindowViewModel.DeleteBackupWarning(50732, 1_288_490_189, @"C:\Backups"), T("Delete backup"), T("Keep backup"));
@@ -544,6 +639,19 @@ internal static class RenderMode
                             await Task.Delay(700);
                             Save(dialog, Path.Combine(outDir, $"{game}-confirm.png"));
                             dialog.Close();
+                            continue;
+                        case "@about":
+                            var languageBefore = Phrase.Language;
+                            foreach (var language in Enum.GetValues<Services.Language>())
+                            {
+                                Phrase.Language = language;
+                                var about = new AboutDialog();
+                                about.Show(window);
+                                await Task.Delay(700);
+                                Save(about, Path.Combine(outDir, $"{game}-about-{language}.png"));
+                                about.Close();
+                            }
+                            Phrase.Language = languageBefore;
                             continue;
                         case "@copy":
                             // The menu, the question before a copy to the other game, and the status bar and menu after it.
@@ -591,7 +699,7 @@ internal static class RenderMode
                             continue;
                         case "@menu":
                             // The menu with a backup, opened and closed by keyboard. It prints where the focus is (MN-3, QS-3).
-                            (vm.Notice, vm.PatchedFiles) = (null, 50732);
+                            (vm.Notice, vm.PatchedFiles, vm.LastGood) = (null, 50732, new DateTime(2026, 12, 23));
                             var dots = window.FindControl<Button>("MoreButton")!;
                             void Press(Avalonia.Input.Key key)
                             {

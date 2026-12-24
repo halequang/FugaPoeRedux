@@ -44,9 +44,9 @@ run_publish() {
 }
 
 run_render() {
-  local out=artifacts/render pid waited=0
+  local out=artifacts/render pid waited=0 name language size
   rm -f "$out"/PoE*.png
-  dotnet PoeRedux.Shell/bin/Debug/net10.0/PoeRedux.dll --render "$out" 1280 860 PoE1 "" camera color-mods &
+  dotnet PoeRedux.Shell/bin/Debug/net10.0/PoeRedux.dll --render "$out" 1280 860 PoE1 "" @windows camera color-mods &
   pid=$!
   while kill -0 "$pid" 2>/dev/null; do
     if [ "$waited" -ge 45 ]; then
@@ -58,6 +58,13 @@ run_render() {
     waited=$((waited + 1))
   done
   wait "$pid" || return 1
+  for name in setup-game setup-file basic advanced; do
+    for language in en vi; do
+      for size in 1000x540 1120x740; do
+        test -s "$out/PoE1-$name-$language-$size.png" || { echo "Not drawn: $name in $language at $size."; return 1; }
+      done
+    done
+  done
   test -s "$out/PoE1-camera-1280x860.png" && test -s "$out/PoE1-color-mods-1280x860.png"
 }
 

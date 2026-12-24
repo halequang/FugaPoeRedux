@@ -105,6 +105,8 @@ public class WhyOffTests
     [InlineData("CheckBackupCommand", "CheckTip")] // MN-2, also the next two
     [InlineData("ReportCommand", "ReportTip")]
     [InlineData("RemoveFilesCommand", "RemoveTip")]
+    [InlineData("CheckVersionCommand", "VersionTip")]
+    [InlineData("ShowLogsCommand", "LogsTip")]
     public void The_reason_shows_while_off_and_is_read_aloud(string command, string tip) // WO-1, WO-5
     {
         var folder = new DirectoryInfo(AppContext.BaseDirectory);

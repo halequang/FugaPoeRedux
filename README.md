@@ -14,7 +14,7 @@ Click a patch to see its settings in the panel on the right; the switch turns it
 | Minimap | Shows the whole minimap from the start. The exploration boundary and the faint tint of unexplored areas share color and opacity settings. Floor and edges have separate controls. |
 | Color Mods | Gives chosen map and waystone mod lines a group color: Dangerous, Annoying, Good, Great or Neutral. Group colors can be changed, one click sets five that are easy to tell apart, also with color blindness, and each line can move to another group or stay uncolored. The list is read from the game's own mod data, so it holds every line a map or waystone can roll, plus strongbox, Expedition and altar lines in PoE 1. |
 | Monster Icons | Adds minimap icons to monsters by rarity, to bosses and to chosen objects: Breach chests, and in PoE 1 also Delve chests, Azmeri wisps and Bestiary beasts. Each switch can use any icon from the game's own icon sheet. |
-| Unique Items | Shows the name and a configurable minimap icon for each selected unique drop until pickup. Search by name or filter by selection. Only identifiable variants are listed. Selected items that a game update removed are marked and left out. |
+| Unique Items | Shows the name and a configurable minimap icon for each selected unique drop until pickup. Search by name or filter by selection. **Paste list** turns on the names in the clipboard, one on each line or between commas, and **Copy list** copies yours. Only identifiable variants are listed. Selected items that a game update removed are marked and left out. |
 | Atlas Fog | Removes the fog that hides the Atlas. PoE 2 only. |
 | Monster Life Bars | Shows a life bar over every monster. |
 | Environment | Turns off fog, screen fog, rain, clouds and other weather layers, each with its own switch. |
@@ -45,7 +45,7 @@ PoeRedux is not signed, so Windows does not know who made it:
 - SmartScreen may show **Windows protected your PC**. If the checksum matched, click **More info**, then **Run anyway**. If it did not, click **Don't run**.
 - An antivirus may stop a new version for a while, because few people have run it yet. Do not turn off your antivirus or Windows protection for PoeRedux. If the checksum matched, report the file to your antivirus as a false detection, or wait for a later version.
 
-When there is a new version, an **Update** button shows at the top. PoeRedux asks first, then downloads the new version from the same page, checks it, and starts again. Your choices and backups stay. If its folder cannot be changed, PoeRedux opens the page instead.
+When there is a new version, an **Update** button shows at the top. PoeRedux looks for one when it opens, and when you choose **Check for a new version** in the menu **…**. PoeRedux asks first, then downloads the new version from the same page, checks it, and starts again. Your choices and backups stay. If its folder cannot be changed, PoeRedux opens the page instead.
 
 ## Using it
 
@@ -57,7 +57,7 @@ Apply always starts from the original files: a patch you turn off gets its files
 
 The status bar at the bottom shows the progress of an Apply or Restore, then its result; otherwise it shows how many game files are patched. Its dot is green after a success, yellow after a warning and red after an error.
 
-Settings are saved in `%LOCALAPPDATA%\PoeRedux\settings.json`. Every Apply and Restore writes a log to `%LOCALAPPDATA%\PoeRedux\Logs`; attach it to a bug report.
+Settings are saved in `%LOCALAPPDATA%\PoeRedux\settings.json`. Every Apply and Restore writes a log to `%LOCALAPPDATA%\PoeRedux\Logs`; attach it to a bug report. **Logs** in the menu **…** shows them, with how each run ended, and leaves out your Windows user name and the place of the game.
 
 ## Backups
 
