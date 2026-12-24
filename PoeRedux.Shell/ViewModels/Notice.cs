@@ -29,6 +29,9 @@ public sealed record Notice(NoticeKind Kind, Phrase Text)
     /// <summary>Whether a newer version may do what this one could not.</summary>
     public bool NeedsUpdate { get; init; }
 
+    /// <summary>Whether an Apply or Restore did its work, so that the game can be started (LN-1).</summary>
+    public bool GameIsReady { get; init; }
+
     private Phrase Done { get; init; } = Empty;
     private Phrase Result { get; init; } = Empty;
 

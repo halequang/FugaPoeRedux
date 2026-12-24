@@ -140,7 +140,7 @@ The dot is never the only sign: the text says it too. A = Apply, R = Restore ori
 - **ST-2** Order: what runs now, what keeps the app from working, the last result, the backup. This is the order of today.
 - **ST-3** Delete backup asks first, and so does Apply when the game may still be patched. The safe answer has the focus. The texts are those of `DeleteBackupWarning` and `MaybePatchedQuestion`.
 - **ST-4** While the app works, everything that changes something is off. Language, mode and looking at a patch still work.
-- **ST-5** One place left of Restore original has the buttons that fit the state, in brackets in the table. Only one kind shows at a time, in this order: what the state needs (also "Repair the game"), Update after a patch found nothing, Undo of a copy to the other game, Undo of a preset, "Problem in the game?".
+- **ST-5** One place left of Restore original has the buttons that fit the state, in brackets in the table. Only one kind shows at a time, in this order: what the state needs (also "Repair the game"), Update after a patch found nothing, Undo of a copy to the other game, Undo of a preset, "Problem in the game?". "Start PoE 2" may stand beside the last one, or alone (`start-game`).
 - **ST-6** "Problem in the game?" shows when the game is patched, a patch is on, and nothing else asks for attention.
 - **ST-7** Apply is gold when a choice waits or the app does not know what is in the game. Otherwise it is quiet, and still works.
 - **ST-8** A result that does not fit into two lines ends in "Details", which opens the whole text.

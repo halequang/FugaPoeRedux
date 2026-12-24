@@ -129,6 +129,12 @@ A warning for dark mod colors is one more rule for `clear-colors`, below. Every 
 
 **Relation.** "Problem in the game?" keeps its place (ST-5). If both do not fit in Vietnamese at 1000 by 540, this one goes into the menu.
 
+**Built** on 2026-12-24. Still open: the owner starts both games with it. Choices made while building it:
+- Both fit, so the button is in the status bar, to the right of "Problem in the game?".
+- An install counts as Steam's when Steam's own file for the game (`appmanifest_238960.acf`) lies in the library and names this folder. A copy of the game beside it gets no button, because Steam would start the other one.
+- An Apply with a warning offers it too, when at least one patch came into the game. A Restore that left files to verify does not.
+- In the search for a bad patch it is in the panel, before the answers.
+
 ### `window-position-remember`: open where the window was
 
 **As** a player with two monitors, **I want** the app to open where I left it, **so that** I do not move it off the game each time.

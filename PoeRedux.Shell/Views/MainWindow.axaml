@@ -461,8 +461,13 @@
                   IsVisible="{Binding Offer, Converter={x:Static vm:EqualsConverter.Instance}, ConverterParameter=UndoCopy}" />
           <Button Content="{l:T 'Undo'}" Command="{Binding UndoPresetCommand}" ToolTip.Tip="{l:T 'Brings back the patches from before'}"
                   IsVisible="{Binding Offer, Converter={x:Static vm:EqualsConverter.Instance}, ConverterParameter=Undo}" />
-          <Button Classes="text link" Content="{l:T 'Problem in the game?'}" Command="{Binding AskForErrorCommand}" ToolTip.Tip="{l:T 'Finds the patch that causes it'}"
-                  IsVisible="{Binding OffersHelp}" />
+          <!-- After a run that worked, starting the game may stand beside the way to find a problem. -->
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Button Classes="text link" Content="{l:T 'Problem in the game?'}" Command="{Binding AskForErrorCommand}" ToolTip.Tip="{l:T 'Finds the patch that causes it'}"
+                    IsVisible="{Binding OffersHelp}" />
+            <Button Content="{Binding StartText}" Command="{Binding StartGameCommand}" ToolTip.Tip="{l:T 'Asks Steam to start the game'}"
+                    IsVisible="{Binding OffersStart}" />
+          </StackPanel>
         </Panel>
         <Button Grid.Column="3" VerticalAlignment="Center" Command="{Binding RestoreCommand}" IsVisible="{Binding !ShowsSetup}"
                 ToolTip.Tip="{Binding RestoreTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding RestoreTip}">

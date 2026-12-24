@@ -340,6 +340,10 @@ internal static class Vietnamese
         ["PoeRedux is already open but does not answer. Wait a moment, then try again. If that does not help, sign out of Windows and in again."] =
             "PoeRedux đang mở nhưng không phản hồi. Hãy đợi một lát rồi thử lại. Nếu vẫn không được, hãy đăng xuất khỏi Windows rồi đăng nhập lại.",
 
+        // Starting the game
+        ["Start {0}"] = "Mở {0}",
+        ["Asks Steam to start the game"] = "Nhờ Steam mở game",
+
         // The search for the patch that breaks the game
         ["Problem in the game?"] = "Game bị lỗi?",
         ["Finding the patch: round {0}"] = "Đang tìm mục gây lỗi: vòng {0}",

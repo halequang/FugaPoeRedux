@@ -116,6 +116,28 @@ public sealed class GameFinder(IRegistryReader registry, string programData, str
     private static readonly (PoeGame Game, string AppId, string Folder)[] SteamGames =
         [(PoeGame.PoE1, "238960", "Path of Exile"), (PoeGame.PoE2, "2694490", "Path of Exile 2")];
 
+    /// <summary>
+    /// The link that asks Steam to start the game, without options (LN-2, LN-3), or null when Steam would not start this
+    /// install: its own list of the game must name this folder, so a copy or another launcher's install gets none.
+    /// </summary>
+    public static string? SteamLink(PoeGame game, string gamePath)
+    {
+        try
+        {
+            var folder = new FoundInstall(game, "Steam", Path.GetFullPath(gamePath)).Folder;
+            if (Path.GetDirectoryName(folder) is not { } common || !Same(Path.GetFileName(common), "common") || Path.GetDirectoryName(common) is not { } apps)
+                return null;
+            var (_, id, defaultFolder) = SteamGames.Single(g => g.Game == game);
+            var manifest = Path.Combine(apps, $"appmanifest_{id}.acf");
+            return File.Exists(manifest) && Same(Values(File.ReadAllText(manifest), "installdir").FirstOrDefault() ?? defaultFolder, Path.GetFileName(folder))
+                ? "steam://rungameid/" + id : null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return null; // only a button less
+        }
+    }
+
     private void Steam(Search search)
     {
         var steam = registry.Read(@"HKCU\SOFTWARE\Valve\Steam", "SteamPath")

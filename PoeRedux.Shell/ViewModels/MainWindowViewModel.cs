@@ -525,7 +525,7 @@ public partial class MainWindowViewModel : ObservableObject
     // They depend on most of the window's state.
     private static readonly string[] FollowEveryChange =
         [nameof(ApplyTip), nameof(RestoreTip), nameof(DeleteTip), nameof(CheckTip), nameof(ReportTip), nameof(RemoveTip), nameof(VersionTip), nameof(LogsTip), nameof(OffersCrashLog), nameof(Offer),
-            nameof(OffersSearch), nameof(OffersHelp), nameof(SpokenStatus),
+            nameof(OffersSearch), nameof(OffersHelp), nameof(OffersStart), nameof(OffersRoundStart), nameof(StartText), nameof(SpokenStatus),
             nameof(ShowsSetup), nameof(ShowsSetupProblem), nameof(ShowsGameStep), nameof(ShowsFileStep), nameof(ShowsGameSwitch), nameof(OffersLookAround),
             nameof(FileStepText), nameof(SetupFoundText), nameof(SetupProblem), nameof(SetupSwitchText), nameof(LauncherText), nameof(PathText), nameof(PathTip)];
 
@@ -828,6 +828,7 @@ public partial class MainWindowViewModel : ObservableObject
         State = InstallState.Known;
         _replaced = 0;
         RefreshWaiting();
+        LookForStart();
         if (PathProblem is null)
             _replacedCheck = CheckReplacedAsync(_replacedCheck, GamePath.Trim(), Game, _backup);
     }
@@ -1254,7 +1255,12 @@ public partial class MainWindowViewModel : ObservableObject
             if (used == 0 && result.FilesRestored == 0)
                 kind = NoticeKind.Warning;
         }
-        return Notice.Of(kind, done, text, [.. things]) with { NeedsUpdate = foundNothing.Count > 0 && update is { IsUpdateAvailable: true } };
+        return Notice.Of(kind, done, text, [.. things]) with
+        {
+            NeedsUpdate = foundNothing.Count > 0 && update is { IsUpdateAvailable: true },
+            // With some patches left out it is still worth a look, but not when nothing came into the game.
+            GameIsReady = kind == NoticeKind.Success || applied > 0,
+        };
 
         static Phrase All(Phrase[] names) => names.Length == 1 ? names[0] : T($"{Join(", ", names.SkipLast(1))} and {names[^1]}");
 
@@ -1353,7 +1359,7 @@ public partial class MainWindowViewModel : ObservableObject
             // "Skipped" and "0 files" would sound as if something was left to do (UP-4). Verified files count as neither.
             if (result.FilesReplacedByGame > 0 || result.FilesRestored == 0)
                 text = T("The patches are out of the game") + (result.FilesRestored > 0 ? ". " + done : Phrase.Empty);
-            return new Notice(NoticeKind.Success, text);
+            return new Notice(NoticeKind.Success, text) { GameIsReady = true };
         }, stoppable: true);
         return finished;
     }

@@ -493,6 +493,36 @@ internal static class RenderMode
                             Save(window, Path.Combine(outDir, $"{game}-missing-{width}x{height}.png"));
                             vm.MissingFiles = 0;
                             continue;
+                        case "@start":
+                            // Starting the game after an Apply and a Restore, with a result that needs attention, and in the search.
+                            foreach (var on in vm.Groups.SelectMany(g => g.Items))
+                                on.IsSelected = true;
+                            var chosen = vm.Groups.SelectMany(g => g.Items).Select(i => i.Id).ToList();
+                            var round = PatchSearch.Start(path.Length > 0 ? path : "Content.ggpk", chosen);
+                            round.Applied(chosen, null);
+                            var done = T($"{T($"Applied {T($"{vm.SelectedCount} patches")}")}, {T($"{50732:N0} files")} changed");
+                            vm.StartLink = "steam://";
+                            foreach (var (name, show) in new (string, Action)[]
+                            {
+                                ("applied", () => { vm.PatchedFiles = 50732; vm.Notice = new Notice(NoticeKind.Success, done) { GameIsReady = true }; }),
+                                ("warning", () => vm.Notice = new Notice(NoticeKind.Warning, done + ". " + T($"Nothing found for {Known("Color Mods")}: wrong game or outdated PoE Redux")) { GameIsReady = true }),
+                                ("search", () => { vm.Notice = null; vm.ShowSearch(round); }),
+                                ("restored", () => { vm.ShowSearch(null); vm.PatchedFiles = 0; vm.Notice = new Notice(NoticeKind.Success, T($"Restored {T($"{50732:N0} files")}")) { GameIsReady = true }; }),
+                            })
+                            {
+                                show();
+                                foreach (var language in new[] { "en", "vi" })
+                                {
+                                    vm.IsVietnamese = language == "vi";
+                                    vm.IsEnglish = language == "en";
+                                    await Task.Delay(500);
+                                    Save(window, Path.Combine(outDir, $"{game}-start-{name}-{language}-{width}x{height}.png"));
+                                }
+                            }
+                            vm.IsEnglish = true;
+                            vm.StartLink = null;
+                            vm.Notice = null;
+                            continue;
                         case "@find":
                             async Task Draw(string name)
                             {
