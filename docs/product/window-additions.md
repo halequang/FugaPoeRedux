@@ -162,7 +162,7 @@ CC-4 compares colors with each other only, so a dark grey for Dangerous gives no
 
 ## Left out
 
-Of the ideas in Parts 30 to 32 of [requirements.md](requirements.md), three were left out here at first and are built: `last-applied-timestamp`, `large-backup-confirm` and `first-run-language-detect`, which is LG-2 of `two-languages`. `color-mods-danger-summary` is on the plan again. The owner left out the other six on 2026-12-25.
+Of the ideas in Parts 30 to 32 of [requirements.md](requirements.md), three were left out here at first and are built: `last-applied-timestamp`, `large-backup-confirm` and `first-run-language-detect`, which is LG-2 of `two-languages`. `color-mods-danger-summary` is built too. The owner left out the other six on 2026-12-25.
 
 | Idea | Why |
 |---|---|

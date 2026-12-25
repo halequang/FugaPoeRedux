@@ -83,7 +83,7 @@ public class PatchedElsewhereTests
         game.Apply(Append("1", A));
         var first = SwitchAccount();
         Assert.Equal(InstallState.PatchedElsewhere, State(game));
-        Directory.Move(first, BackupStore.BackupDirectory);
+        TestGame.MoveFolder(first, BackupStore.BackupDirectory);
 
         Assert.Equal(InstallState.Known, State(game));
         game.Restore();

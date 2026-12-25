@@ -346,7 +346,7 @@
                                      TextTrimming="CharacterEllipsis" Margin="0,-1,0,0" />
                           <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Classes="mono tilesummary"
                                      Classes.off="{Binding !IsSelected}" Text="{Binding Summary}"
-                                     VerticalAlignment="Bottom" />
+                                     VerticalAlignment="Bottom" TextTrimming="CharacterEllipsis" />
                         </Grid>
                       </RadioButton>
                     </DataTemplate>

@@ -2644,6 +2644,9 @@ Four features for clearer mod-color summaries, warning before multi-gigabyte bac
 **Rules**
 - **CD-1** Update `ColorModsViewModel.Summary` to include the `Dangerous` count when `> 0` (e.g. `"94 lines · 67 dangerous"` / `"94 dòng · 67 nguy hiểm"`).
 - **CD-2** Falls back to `"94 lines"` if zero `Dangerous` lines are selected.
+- **CD-3** While the change is not applied, the tile says `"94 lines · not applied yet"` without the count: at the smallest width there is no room for both, and what is not applied matters more.
+
+**Built** on 2026-12-25, for the tile in Advanced. The card in Basic shows no summary of lines, so it has no count.
 
 **Accepted when** selecting 67 dangerous lines and 27 others shows `"94 lines · 67 dangerous"` in EN and `"94 dòng · 67 nguy hiểm"` in VI.
 
