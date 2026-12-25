@@ -1,0 +1,1 @@
+- **Damaged backup list**: Restore works again: PoeRedux uses the list from before the last save, or makes one from the saved originals and asks before it restores. The damaged list is kept for a bug report.

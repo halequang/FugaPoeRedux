@@ -1,0 +1,13 @@
+{
+  "area": "ui",
+  "name": "Apply again with one click",
+  "files": ["PoeRedux.Shell/StartArguments.cs", "PoeRedux.Shell/Shortcut.cs", "PoeRedux.Shell/ViewModels/QuickApplyViewModel.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.Quick.cs", "PoeRedux.Shell/Views/QuickApplyWindow.axaml"],
+  "status": "passing",
+  "priority": "later",
+  "source": "#55",
+  "spec": "docs/product/parts/11-the-routine-after-each-update.md",
+  "verify": "Tests for QA-1, QA-2 and QA-4. On Windows, the shortcut applies the saved patches and shows the result.",
+  "evidence": "2026-12-25, Windows 11: QuickApplyTests pass on both kinds of generated install, among 1525 tests. A trimmed release build with --data on a generated game: --apply poe1 applied Camera, closed by itself and returned 0; a missing file and an unknown argument returned 1; with the window open it returned 1 and the game did not change. The menu entry, clicked by UI automation, made a shortcut with the right target and arguments. 2026-12-25, after #19, a Debug build with --data on a copy of the real PoE 1 of Steam: the shortcut made from the menu and opened applied Camera to 62 files, showed the stages and the result, closed by itself and returned 0; opened again it changed 0 files. Not done: PoE 2, a real game update, and a look in the game.",
+  "notes": "`StartArguments` reads the command line, and any other argument than those it knows now ends with a message. `QuickApplyWindow` is the small window; the `--render` id `@quick` draws it. `Shortcut.cs` uses generated COM code, because the release is trimmed.",
+  "open": "`quick-apply` after a real game update, and on PoE 2. On a copy of the real PoE 1 the shortcut worked on 2026-12-25."
+}

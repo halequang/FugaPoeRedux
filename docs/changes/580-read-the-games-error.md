@@ -1,0 +1,1 @@
+- **Read the game's error**: "Problem in the game?" first asks for the text of the game's error. PoeRedux says if it changed the file that the error names, and with which patch. This needs one Apply with this version.

@@ -8,7 +8,7 @@ using static PoeRedux.Tests.TextPatch;
 
 namespace PoeRedux.Tests;
 
-/// <summary>Whether the backup is whole, before it is needed. The BC rules are in docs/product/requirements.md.</summary>
+/// <summary>Whether the backup is whole, before it is needed. The BC rules are in docs/product/parts.</summary>
 public class BackupCheckTests
 {
     private const string A = "metadata/a.ot", B = "metadata/b.ot", C = "metadata/c.ot";

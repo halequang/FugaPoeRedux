@@ -3,7 +3,7 @@ using System.Text;
 
 namespace PoeRedux.Services;
 
-/// <summary>Why the patched files of an install are the game's own again. The LL rules are in docs/product/requirements.md.</summary>
+/// <summary>Why the patched files of an install are the game's own again. The LL rules are in docs/product/parts.</summary>
 public enum ReplacedBy
 {
     /// <summary>The last Apply was by a version that did not remember the game's bundles.</summary>

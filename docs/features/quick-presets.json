@@ -1,0 +1,13 @@
+{
+  "area": "ui",
+  "name": "A good start with one click",
+  "files": ["PoeRedux.Shell/ViewModels/MainWindowViewModel.Presets.cs", "PoeRedux.Shell/Views/MainWindow.axaml", "PoeRedux.Core/Services/AppSettings.cs"],
+  "status": "unverified",
+  "priority": "next",
+  "source": "docs/design/ui-ux-design.md",
+  "spec": "docs/product/parts/21-the-new-design.md",
+  "verify": "Tests for PR-1 to PR-7 and QP-1 to QP-6 for both games. The owner confirms Balanced in the game.",
+  "evidence": "Partial. 2026-12-23, macOS: QuickPresetsTests cover PR-1 to PR-7 and QP-1 to QP-6 except the rows of applied-state, which AppliedStateTests cover. --render @presets was looked at in English and Vietnamese at 1000 by 540. Open: the owner confirms Balanced in the game.",
+  "notes": "Balanced, Info Only and Custom above the patches (`MainWindowViewModel.Presets.cs`). `GameSettings.Own` keeps the patches for Custom. The render id is `@presets`. It closed `starter-set`.",
+  "open": "`quick-presets`: the owner applies Balanced and looks at it in the game."
+}

@@ -1,0 +1,13 @@
+{
+  "area": "ui",
+  "name": "Remember window position and clamp to connected screens",
+  "files": ["PoeRedux.Shell/Views/MainWindow.axaml.cs", "PoeRedux.Core/Services/AppSettings.cs"],
+  "status": "unverified",
+  "priority": "later",
+  "source": "docs/product/window-additions.md",
+  "spec": "docs/product/window-additions.md",
+  "verify": "Tests for WP-1 to WP-4. The owner tries two monitors with different scaling.",
+  "evidence": "2026-12-24, macOS: ./init.sh --all passes. WindowPlaceTests has WP-1 to WP-4 with made-up screens of 100 and 150 percent. The real window on one screen opened where it was closed, also after maximizing, and in the middle for a place off the screen. Open: the owner tries two monitors with different scaling on Windows.",
+  "notes": "`WindowPlace` has the decisions, `MainWindow.KeepPlace` and `PlaceToSave` feed it. It looks a moment after a move, because Windows moves a window before it says that it is maximized or minimized.",
+  "open": "`window-position-remember` on Windows with two monitors at 100 and 150 percent: close on each, normal, maximized and minimized, and open again. Then with the second one unplugged."
+}

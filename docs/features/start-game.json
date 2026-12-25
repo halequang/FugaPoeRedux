@@ -1,0 +1,12 @@
+{
+  "area": "ui",
+  "name": "Start the game from here",
+  "files": ["PoeRedux.Core/Services/GameFinder.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.Start.cs", "PoeRedux.Shell/Views/SearchBar.axaml", "PoeRedux.Shell/Views/MainWindow.axaml"],
+  "status": "unverified",
+  "priority": "later",
+  "source": "docs/product/window-additions.md",
+  "spec": "docs/product/window-additions.md",
+  "verify": "Tests for LN-1 to LN-4. The owner starts both games from Steam with it.",
+  "evidence": "2026-12-24, macOS: ./init.sh --all passes. StartGameTests has LN-1 to LN-4 on generated installs: after an Apply, a Restore, a warning, an error and a cancel, in the search for a bad patch, and for installs that Steam does not list. The buttons were looked at in English and Vietnamese at 1000 by 540. Open: no game was started yet. The owner starts both games from Steam with it, and looks that an install of another launcher has no button.",
+  "notes": "\"Start PoE 2\" after a run that worked (`MainWindowViewModel.Start.cs`, `GameFinder.SteamLink`). `Notice.GameIsReady` marks such a run, so a new command that patches or restores has to set it. The render id is `@start`; with a path to any file it also shows \"Problem in the game?\". The owner still has to start both games with it from Steam on Windows, and to look that an Epic or standalone install has no button."
+}

@@ -1,0 +1,11 @@
+{
+  "area": "core",
+  "name": "League encounter icons",
+  "files": ["PoeRedux.Core/Patches/MonsterIcons.Objects.cs"],
+  "status": "planned",
+  "priority": "next",
+  "source": "#62 #77",
+  "spec": "docs/product/roadmap.md",
+  "verify": "In each game, every listed encounter shows its icon once, and it goes away when the encounter is finished.",
+  "evidence": null
+}

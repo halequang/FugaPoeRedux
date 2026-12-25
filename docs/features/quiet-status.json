@@ -1,0 +1,13 @@
+{
+  "area": "ui",
+  "name": "One place for what helps now",
+  "files": ["PoeRedux.Shell/Views/MainWindow.axaml", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
+  "status": "passing",
+  "priority": "next",
+  "source": "docs/design/ui-ux-design.md",
+  "spec": "docs/product/parts/21-the-new-design.md",
+  "verify": "Tests for MN-1 to MN-5, ST-5 to ST-8 and QS-1 to QS-4. Each state of the design drawn at 1000 by 540.",
+  "evidence": "2026-12-23, macOS: all tests pass, QuietStatusTests and WhyOffTests cover MN-1, MN-2, ST-5 to ST-7 and QS-2 to QS-4, and FullResultTests covers ST-8. The states with buttons were drawn at 1000 by 540 and looked at, after the merge with two-languages also in Vietnamese, with the longest text. --render @menu opens the menu with Enter: Check the backup has the focus, and Escape gives it back to the button. Not tried on Windows or with a screen reader.",
+  "notes": "One place in the status bar for what helps now (`MainWindowViewModel.Offer`, `StatusOffer`), and Check, Delete and Copy report in the menu \"…\". A new kind of button there needs a value in `StatusOffer`. The render ids are `@menu` and `@wronggame`.",
+  "open": "`quiet-status` on Windows, and with a screen reader."
+}

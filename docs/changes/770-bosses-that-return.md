@@ -1,0 +1,1 @@
+- **Bosses that return**: With Corpses or Black Screen on, a boss that came back to life could stay invisible, such as Kulemak in PoE 2 (#74). Apply again to get the fix.

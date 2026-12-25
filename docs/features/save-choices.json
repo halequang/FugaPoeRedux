@@ -1,0 +1,13 @@
+{
+  "area": "ui",
+  "name": "Save choices as they are made",
+  "files": ["PoeRedux.Core/Services/AppSettings.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
+  "status": "unverified",
+  "priority": "next",
+  "source": "Gap analysis 2026-12-22, from the code",
+  "spec": "docs/product/parts/04-around-the-game-file.md",
+  "verify": "Tests for SC-2, SC-3 and SC-5. On Windows: end the process 3 seconds after a change.",
+  "evidence": "2026-12-23, Windows 11, SDK 10.0.405: SaveChoicesTests (7) pass, among 329 tests. SC-1 with the timer and by hand, SC-2, SC-3 with a folder that cannot be made, SC-5 with a file held open and an unreadable one. Not done: ending the real app in the Task Manager, because it would use the real %LOCALAPPDATA%\\PoeRedux.",
+  "notes": "Choices are saved 1.5 s after the last change (`MainWindowViewModel.SaveSoon`), `AppSettings.Save` writes only a change, and an unreadable settings file is kept until the player changes something (`AppSettings.WasUnreadable`).",
+  "open": "`save-choices` with the real app: end it in the Task Manager 3 seconds after a change. Use a copy of `%LOCALAPPDATA%\\PoeRedux`, never the real one."
+}

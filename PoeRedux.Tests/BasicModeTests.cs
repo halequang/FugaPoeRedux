@@ -9,7 +9,7 @@ using static PoeRedux.Tests.TestGame;
 namespace PoeRedux.Tests;
 
 /// <summary>
-/// Basic and Advanced. The MO, AD and FD rules are in docs/design/ui-ux-design.md, the BM rules in docs/product/requirements.md.
+/// Basic and Advanced. The MO, AD and FD rules are in docs/design/ui-ux-design.md, the BM rules in docs/product/parts.
 /// </summary>
 public sealed class BasicModeTests : IDisposable
 {

@@ -6,7 +6,7 @@ using static PoeRedux.Tests.TextPatch;
 
 namespace PoeRedux.Tests;
 
-/// <summary>What Delete backup frees. The BZ rules are in docs/product/requirements.md.</summary>
+/// <summary>What Delete backup frees. The BZ rules are in docs/product/parts.</summary>
 public sealed class BackupSizeTests
 {
     private const string A = "metadata/a.ot", B = "metadata/b.ot";

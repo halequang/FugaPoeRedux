@@ -9,7 +9,7 @@ using static PoeRedux.Tests.TestGame;
 namespace PoeRedux.Tests;
 
 /// <summary>
-/// Ready sets of patches. The PR rules are in docs/design/ui-ux-design.md, the QP rules in docs/product/requirements.md.
+/// Ready sets of patches. The PR rules are in docs/design/ui-ux-design.md, the QP rules in docs/product/parts.
 /// </summary>
 public sealed class QuickPresetsTests : IDisposable
 {

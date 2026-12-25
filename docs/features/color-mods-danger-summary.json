@@ -1,0 +1,13 @@
+{
+  "area": "ui",
+  "name": "Include Dangerous mod count in Color Mods tile summary",
+  "games": ["PoE1", "PoE2"],
+  "files": ["PoeRedux.Shell/ViewModels/ColorModsViewModel.cs"],
+  "status": "passing",
+  "priority": "later",
+  "source": "docs/product/requirements.md",
+  "spec": "docs/product/parts/32-small-additions.md",
+  "verify": "Tests for CD-1 and CD-2: shows dangerous count in EN and VI when > 0.",
+  "evidence": "2026-12-25, Windows 11: DangerCountTests passed for CD-1 to CD-3. The tile was drawn in English and Vietnamese, applied and not applied, at 1000 x 540, and looked at.",
+  "notes": "The tile counts the dangerous lines. A panel whose summary is too long before \"not applied yet\" gives a shorter one in `SettingsViewModel.ShortSummary`. The render id is `@dangerous`."
+}

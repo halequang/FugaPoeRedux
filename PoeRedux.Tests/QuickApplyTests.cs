@@ -9,7 +9,7 @@ using static PoeRedux.Tests.TextPatch;
 
 namespace PoeRedux.Tests;
 
-/// <summary>Applying the saved choices from a shortcut. The QA rules are in docs/product/requirements.md.</summary>
+/// <summary>Applying the saved choices from a shortcut. The QA rules are in docs/product/parts.</summary>
 public class QuickApplyTests : IDisposable
 {
     private const string A = "metadata/a.ot", B = "metadata/b.ot";

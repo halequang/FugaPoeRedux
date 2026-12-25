@@ -1,0 +1,12 @@
+{
+  "area": "ui",
+  "name": "Patch descriptions for players",
+  "files": ["PoeRedux.Shell/ViewModels/PatchNotes.cs", "PoeRedux.Shell/Views/MainWindow.axaml", "scripts/check.cs"],
+  "status": "unverified",
+  "priority": "next",
+  "source": "Gap analysis 2026-12-22, from the code",
+  "spec": "docs/product/parts/05-getting-the-app-and-understanding-it.md",
+  "verify": "scripts/check.cs for PN-5, the panel in the window, and three players for the texts.",
+  "evidence": "2026-12-23, Windows 11, SDK 10.0.405: ./init.sh --render passes, 788 tests; render checked by eye (Camera: plain text, then a closed \"Details\" link). PlainNotesTests: PN-1 and PN-2 (every patch of both catalogs has a plain text and file details, the plain text names no files, details start closed), PN-3 (every loss has an issue or the play check in a comment above it: #73, #71, #22, #75, #2, #8, rounds 2 and 7), PN-4 (no word about speed), PN-5 (scripts/check.cs wants a plain note). Not done: the three players who do not know the app.",
+  "notes": "`PatchNotes.For` returns a `PatchNote(Plain, Details)`; a loss in a plain text needs a source in a comment above it (`PlainNotesTests`). The details open with the `ToggleButton.details` style in `Theme.axaml`."
+}

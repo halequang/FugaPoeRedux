@@ -9,7 +9,7 @@ using static PoeRedux.Tests.TextPatch;
 
 namespace PoeRedux.Tests;
 
-/// <summary>Patches that are on with nothing chosen in them. The NC rules are in docs/product/requirements.md.</summary>
+/// <summary>Patches that are on with nothing chosen in them. The NC rules are in docs/product/parts.</summary>
 public sealed class NothingChosenTests
 {
     private const string A = "metadata/a.ot";

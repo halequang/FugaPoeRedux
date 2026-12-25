@@ -9,7 +9,7 @@ using static PoeRedux.Tests.TestGame;
 
 namespace PoeRedux.Tests;
 
-/// <summary>Parts of a patch that find nothing while the others work. The PR rules are in docs/product/requirements.md.</summary>
+/// <summary>Parts of a patch that find nothing while the others work. The PA rules are in docs/product/parts.</summary>
 public sealed class PartialResultTests
 {
     private const string Env = "metadata/environmentsettings/", Rain = "{\r\n  \"rain_intensity\": 0.5\r\n}", Fog = "{\r\n  \"fog\": {}\r\n}";
@@ -31,7 +31,7 @@ public sealed class PartialResultTests
     }
 
     [Fact]
-    public void The_result_names_the_switches_that_found_nothing() // PR-1, PR-2
+    public void The_result_names_the_switches_that_found_nothing() // PA-1, PA-2
     {
         using var game = Game((Env + "x.env", Utf16(Rain)));
 
@@ -42,7 +42,7 @@ public sealed class PartialResultTests
     }
 
     [Fact]
-    public void Switches_may_find_their_text_in_different_files_and_in_a_patched_game() // PR-1
+    public void Switches_may_find_their_text_in_different_files_and_in_a_patched_game() // PA-1
     {
         using var game = Game((Env + "a.env", Utf16(Rain)), (Env + "b.env", Utf16(Fog)));
         EnvironmentLayers Two()
@@ -57,7 +57,7 @@ public sealed class PartialResultTests
     }
 
     [Fact]
-    public void A_switch_that_is_off_is_not_reported() // PR-5
+    public void A_switch_that_is_off_is_not_reported() // PA-5
     {
         using var game = Game((Env + "x.env", Utf16(Rain)));
         var patch = new EnvironmentLayers();
@@ -74,7 +74,7 @@ public sealed class PartialResultTests
     }
 
     [Fact]
-    public void A_patch_that_found_nothing_at_all_is_named_once() // PR-2
+    public void A_patch_that_found_nothing_at_all_is_named_once() // PA-2
     {
         using var game = Game((Env + "x.env", Utf16("{}")));
 
@@ -82,7 +82,7 @@ public sealed class PartialResultTests
     }
 
     [Fact]
-    public void Screen_filters_and_light_report_too() // PR-1
+    public void Screen_filters_and_light_report_too() // PA-1
     {
         using var game = Game(("shaders/postprocessuber.hlsl", Text("if( vignette_enable ) if( desaturation_enable )")),
             (Env + "x.env", Utf16("{ \"player_light\": 1, \"environment_mapping\": 1, \"directional_light\": 1 }")));
@@ -95,7 +95,7 @@ public sealed class PartialResultTests
     [InlineData("changed", Boundary + Floor + Edges, ". Minimap: Whole minimap found nothing")]
     [InlineData(Reveal, Floor + Edges, ". Minimap: Boundary and tint found nothing")]
     [InlineData(Reveal, Boundary + Edges, ". Minimap: Boundary and tint, Floor and Edges found nothing")] // it then writes no color
-    public void The_minimap_reports_its_parts(string visibility, string blending, string expected) // PR-1, PR-3
+    public void The_minimap_reports_its_parts(string visibility, string blending, string expected) // PA-1, PA-3
     {
         using var game = Game(("shaders/minimap_visibility_pixel.hlsl", Text(visibility)), ("shaders/minimap_blending_pixel.hlsl", Text(blending)));
         var patch = new Minimap();
@@ -111,7 +111,7 @@ public sealed class PartialResultTests
     }
 
     [Fact]
-    public void Monster_icons_report_switches_and_a_replaced_icon() // PR-1, PR-4
+    public void Monster_icons_report_switches_and_a_replaced_icon() // PA-1, PA-4
     {
         // Monsters by rarity work; there is no file for bosses or a breach.
         using var game = Game(
@@ -134,7 +134,7 @@ public sealed class PartialResultTests
     }
 
     [Fact]
-    public async Task The_window_shows_the_notes_until_the_next_run() // PR-3
+    public async Task The_window_shows_the_notes_until_the_next_run() // PA-3
     {
         using var game = Game((Env + "x.env", Utf16(Rain)));
         var folder = Path.GetDirectoryName(BackupStore.BackupDirectory)!;

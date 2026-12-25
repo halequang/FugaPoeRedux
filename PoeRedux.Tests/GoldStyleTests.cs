@@ -14,7 +14,7 @@ using Xunit;
 
 namespace PoeRedux.Tests;
 
-/// <summary>The look of FunGaming VN. The GS and SY rules are in docs/product/requirements.md and docs/design/ui-ux-design.md.</summary>
+/// <summary>The look of FunGaming VN. The GS and SY rules are in docs/product/parts and docs/design/ui-ux-design.md.</summary>
 [Collection(SpokenTests.Window)]
 public sealed partial class GoldStyleTests(SpokenTests.Session session)
 {

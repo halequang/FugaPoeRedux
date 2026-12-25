@@ -9,7 +9,7 @@ namespace PoeRedux.Services;
 
 /// <summary>
 /// A named set of choices for one game: the patches that are on, and the options. It never has a path or anything about
-/// the backup (PF-1). The PF rules are in docs/product/requirements.md.
+/// the backup (PF-1). The PF rules are in docs/product/parts.
 /// </summary>
 /// <param name="Name">The name the player gave it. Empty for <paramref name="IsBefore"/>, whose name the window has.</param>
 /// <param name="Selected">Ids of the patches that are on.</param>

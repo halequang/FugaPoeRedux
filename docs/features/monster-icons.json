@@ -1,0 +1,9 @@
+{
+  "area": "patch",
+  "name": "Monster Icons",
+  "games": ["PoE1", "PoE2"],
+  "files": ["PoeRedux.Core/Patches/MonsterIcons.cs", "PoeRedux.Core/Patches/MonsterIcons.Objects.cs"],
+  "status": "unverified",
+  "verify": "Monsters of each enabled rarity, bosses and chosen objects show their icon, and it goes away when they die or open.",
+  "evidence": "Partial. 2026-12-23, Windows: the owner looked in PoE 2 and reported all eight patches of round 1 of play-check.md as right. The game file was last changed at 09:45 that day, so an earlier version had patched it, with other patches on too, and not the build of 2de4f30 as first noted here. PoE 1 was not looked at."
+}

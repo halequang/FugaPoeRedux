@@ -1,0 +1,1 @@
+- **Clean, Safe, Custom**: Effects and Particles offer a ready choice above the list of folders. Safe also shows attacks and modifiers of monsters. Nothing changes until you choose it. Custom brings your own list back.

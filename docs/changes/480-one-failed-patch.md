@@ -1,0 +1,1 @@
+- **One failed patch**: If a patch does not work with your game version, the others are still applied. The app names the one that failed and why, and takes its earlier changes out of the game.

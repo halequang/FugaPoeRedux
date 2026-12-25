@@ -8,7 +8,7 @@ using static PoeRedux.Tests.TextPatch;
 
 namespace PoeRedux.Tests;
 
-/// <summary>Whether an update or the launcher replaced the patched files. The LL rules are in docs/product/requirements.md.</summary>
+/// <summary>Whether an update or the launcher replaced the patched files. The LL rules are in docs/product/parts.</summary>
 public class LauncherLoopTests
 {
     private const string A = "metadata/a.ot", B = "metadata/b.ot";

@@ -8,7 +8,7 @@ using static PoeRedux.Tests.MissingUniquesTests;
 
 namespace PoeRedux.Tests;
 
-/// <summary>The icon list after a game update. The FI rules are in docs/product/requirements.md.</summary>
+/// <summary>The icon list after a game update. The FI rules are in docs/product/parts.</summary>
 public sealed class FreshIconsTests
 {
     // The generated game has the names of the icons but no pictures.

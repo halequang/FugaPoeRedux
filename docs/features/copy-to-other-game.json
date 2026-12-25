@@ -1,0 +1,13 @@
+{
+  "area": "ui",
+  "name": "Copy choices to the other game",
+  "files": ["PoeRedux.Core/Services/ChoiceCopy.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.Copy.cs", "PoeRedux.Shell/Views/MainWindow.axaml"],
+  "status": "passing",
+  "priority": "later",
+  "source": "Gap analysis 2026-12-23, from the code and the window",
+  "spec": "docs/product/parts/08-seeing-it-reaching-it-and-doing-it-once.md",
+  "verify": "Tests for CG-2 to CG-6 in both directions.",
+  "evidence": "2026-12-23, Windows 11: CopyChoicesTests (7, from PoE 1 and from PoE 2) and the full suite passed. The menu, the question and the status bar drawn with --render @copy. After the merge with the shared branch, 2026-12-23, macOS: all tests pass, the texts are also in Vietnamese.",
+  "notes": "The menu \"…\" copies choices to the other game (`ChoiceCopy`, `MainWindowViewModel.Copy.cs`). A new patch with options needs a place in `ChoiceCopy.WithOptions` or in the list of `CopyChoicesTests`. The `--render` id `@copy` draws it.",
+  "open": "`copy-to-other-game` by hand: copy, switch to the other game, undo from the menu."
+}

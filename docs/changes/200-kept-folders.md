@@ -1,0 +1,1 @@
+- **Kept folders**: A folder added in Effects is also kept in Particles, and the other way round, unless you clear the box. A folder that only one of them keeps says so.

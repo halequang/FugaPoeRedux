@@ -48,7 +48,7 @@ public sealed class ProfileRowViewModel(Profile profile, bool isInUse, int patch
     public string DeleteName => T($"Delete {Title}");
 }
 
-/// <summary>The profiles of one game: save, use, export, import. The PF rules are in docs/product/requirements.md.</summary>
+/// <summary>The profiles of one game: save, use, export, import. The PF rules are in docs/product/parts.</summary>
 public sealed partial class ProfilesViewModel : ObservableObject
 {
     private readonly PoeGame _game;

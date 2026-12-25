@@ -8,7 +8,7 @@ namespace PoeRedux.Tests;
 
 /// <summary>
 /// The game, then its file. The WZ and HD rules are in docs/design/ui-ux-design.md, the SW rules in
-/// docs/product/requirements.md.
+/// docs/product/parts.
 /// </summary>
 public sealed class FirstSetupTests : IAsyncDisposable
 {

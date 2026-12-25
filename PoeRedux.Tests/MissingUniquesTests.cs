@@ -9,7 +9,7 @@ using static PoeRedux.Tests.TextPatch;
 
 namespace PoeRedux.Tests;
 
-/// <summary>Selected uniques the game does not have. The MU rules are in docs/product/requirements.md.</summary>
+/// <summary>Selected uniques the game does not have. The MU rules are in docs/product/parts.</summary>
 public sealed class MissingUniquesTests
 {
     private const string Other = "metadata/a.ot", World = "metadata/miscellaneousobjects/worlditem.ot";

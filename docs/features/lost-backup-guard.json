@@ -1,0 +1,13 @@
+{
+  "area": "core",
+  "name": "Guard against a deleted backup",
+  "files": ["PoeRedux.Core/Services/BackupManager.cs", "PoeRedux.Core/Services/PatchRunner.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
+  "status": "unverified",
+  "priority": "now",
+  "source": "Gap analysis 2026-12-22, confirmed by a run",
+  "spec": "docs/product/parts/01-backups-and-runs.md",
+  "verify": "Tests for LB-1 to LB-4, including Apply after Restore. The dialog shows LB-5.",
+  "evidence": "Partial. 2026-12-22, macOS: LostBackupTests (14) passed for LB-1 to LB-4 on generated .index.bin installs, and six planted bugs each failed one. The dialog with LB-5 and the status bar were drawn and viewed. Not tried on a real install or a .ggpk.",
+  "notes": "After Delete backup the list stays, with entries marked `BackupEntry.Lost`, and Apply stops with `LostBackupException` until the game files are verified.",
+  "open": "`lost-backup-guard` on a real install: Delete backup, Apply, verify in the launcher, Apply."
+}

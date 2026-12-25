@@ -8,7 +8,7 @@ using static PoeRedux.Tests.TestGame;
 
 namespace PoeRedux.Tests;
 
-/// <summary>The text for an issue. The RP rules are in docs/product/requirements.md.</summary>
+/// <summary>The text for an issue. The RP rules are in docs/product/parts.</summary>
 public sealed class ProblemReportTests : IDisposable
 {
     private const string GamePath = @"D:\Secret place\Games\Path of Exile 2\Content.ggpk";

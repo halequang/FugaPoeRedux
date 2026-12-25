@@ -1,0 +1,1 @@
+- **Small screens**: The window fits on small laptops, and its size is remembered.

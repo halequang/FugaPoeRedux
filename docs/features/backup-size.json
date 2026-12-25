@@ -1,0 +1,12 @@
+{
+  "area": "ui",
+  "name": "Show the backup size",
+  "files": ["PoeRedux.Core/Services/BackupManager.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
+  "status": "passing",
+  "priority": "later",
+  "source": "Gap analysis 2026-12-22, from the code",
+  "spec": "docs/product/parts/04-around-the-game-file.md",
+  "verify": "The number in the dialog matches what the folder shrinks by, for two installs.",
+  "evidence": "2026-12-23, Windows 11, ./init.sh --all: BackupSizeTests compare the number with what the backup folder shrinks by, for a first and a further install; WhyOffTests has the tooltip; the drawn dialog (@confirm) was looked at. After the merge with the shared branch, 2026-12-23, macOS: all tests pass, the texts are also in Vietnamese.",
+  "notes": "`BackupStore.ArchiveBytes` counts what `DeleteFiles` deletes, by the same `HoldsOriginals`; the dialog and the tooltip of Delete backup show it."
+}

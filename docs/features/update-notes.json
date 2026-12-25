@@ -1,0 +1,11 @@
+{
+  "area": "ui",
+  "name": "What a new version brings",
+  "files": ["PoeRedux.Core/Services/GitHubUpdateChecker.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
+  "status": "passing",
+  "priority": "later",
+  "spec": "docs/product/parts/09-after-an-update-and-when-something-goes-wrong.md",
+  "verify": "Tests with a made-up answer of the check, with and without a text. No network.",
+  "evidence": "2026-12-24, macOS: ./init.sh --all passes. UpdateNotesTests has UN-1 to UN-6 with made-up answers of the check, with and without a text, and a game patched as by 1.2.4 that is applied again and restored. The question was looked at in English and Vietnamese. Not yet seen with a real release.",
+  "notes": "`UpdateDialog` asks before an update, with the text from `ReleaseNotes.Of`. `UpdateNotesTests` has the proof for \"You do not have to restore first\": keep it in line with the backup format of the last release. The render id is `@notes`."
+}

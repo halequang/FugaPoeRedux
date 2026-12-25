@@ -1,0 +1,11 @@
+{
+  "area": "ui",
+  "name": "The whole result can be read",
+  "files": ["PoeRedux.Shell/ViewModels/Notice.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs", "PoeRedux.Shell/Views/MainWindow.axaml"],
+  "status": "passing",
+  "priority": "next",
+  "spec": "docs/product/parts/09-after-an-update-and-when-something-goes-wrong.md",
+  "verify": "Tests for FR-2 and FR-4. ./init.sh --render with a long result at the smallest window size.",
+  "evidence": "2026-12-23, Windows 11: FullResultTests for FR-1, FR-2, FR-4 and FR-6 pass with ./init.sh. --render @details at 1000x540 and 1280x860: at the smallest size the bar shows no cut-off sentence, and Details has all four kinds and covers neither Apply nor Restore. Selecting and copying the text (FR-3) was not tried by hand.",
+  "notes": "`Notice` holds the paragraph, a short text and the details (`Notice.Of`). `MainWindow.FitStatus` measures if the paragraph fits. New results should give their warnings as things to `Notice.Of`, not in one string."
+}

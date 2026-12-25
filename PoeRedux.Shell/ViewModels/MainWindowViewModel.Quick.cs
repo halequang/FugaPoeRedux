@@ -5,7 +5,7 @@ using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.ViewModels;
 
-// Applying the saved choices from a shortcut, and making that shortcut. The QA rules are in docs/product/requirements.md.
+// Applying the saved choices from a shortcut, and making that shortcut. The QA rules are in docs/product/parts.
 public partial class MainWindowViewModel
 {
     /// <summary>Applies the saved choices as the button Apply does, with every check before it (QA-2), and says whether the run came to its end, or null when it did not start.</summary>

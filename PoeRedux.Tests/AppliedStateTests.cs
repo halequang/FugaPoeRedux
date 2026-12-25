@@ -8,7 +8,7 @@ using static PoeRedux.Tests.TextPatch;
 
 namespace PoeRedux.Tests;
 
-/// <summary>What is in the game now. The AS rules are in docs/product/requirements.md.</summary>
+/// <summary>What is in the game now. The AS rules are in docs/product/parts.</summary>
 public class AppliedStateTests
 {
     private const string Character = "metadata/characters/character.ot";

@@ -9,7 +9,7 @@ using static PoeRedux.Tests.TextPatch;
 
 namespace PoeRedux.Tests;
 
-/// <summary>See what Apply would do. The TF rules are in docs/product/requirements.md.</summary>
+/// <summary>See what Apply would do. The TF rules are in docs/product/parts.</summary>
 public class TryFirstTests
 {
     private const string A = "metadata/a.ot", B = "metadata/b.ot", C = "metadata/c.ot";

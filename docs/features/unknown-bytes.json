@@ -1,0 +1,12 @@
+{
+  "area": "core",
+  "name": "Keep the backup when the game is damaged",
+  "files": ["PoeRedux.Core/Services/PatchRunner.cs", "PoeRedux.Core/Services/GameIndex.cs", "PoeRedux.Core/Services/BackupManager.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
+  "status": "unverified",
+  "priority": "next",
+  "spec": "docs/product/parts/12-when-writing-the-game-stops-half-way.md",
+  "verify": "Tests for UB-1 to UB-7 with an index that is half old and half new, and with a real replacement by the game.",
+  "evidence": "Partial. 2026-12-23, macOS: UnknownBytesTests passed for UB-1 to UB-7 with an index and with a generated Content.ggpk, including a crash. The half-written index was tried only as _.index.bin, and built so that it opens: on Windows the real Oodle refused a file that was cut. Not tried on a real install.",
+  "notes": "Bytes in PoE Redux's bundles that it did not write are damage, not a game update (`PatchRunner.Decide`). Apply stops; Restore puts the originals back and keeps the backup, and `BackupStore.IsDone` ends that.",
+  "open": "`unknown-bytes` with a real index. In the tests the real Oodle did not open a half-written index file, so the test builds one that opens."
+}

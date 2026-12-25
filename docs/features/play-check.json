@@ -1,0 +1,12 @@
+{
+  "area": "harness",
+  "name": "One session that proves the patches",
+  "files": ["docs/harness/play-check.md", "scripts/check.cs"],
+  "status": "unverified",
+  "priority": "next",
+  "source": "18 patches without a recorded look in the game, 2026-12-23",
+  "spec": "docs/product/parts/17-what-players-look-for-and-proof-that-it-works.md",
+  "verify": "The owner walks through the list for one game. scripts/check.cs fails for a patch that is not in it.",
+  "evidence": "Partial. 2026-12-23, Windows: scripts/check.cs passes, and fails for a missing patch, one listed twice and an unknown id. The owner saw four patches of rounds 1 and 3 work in PoE 2. Later that day they walked through rounds 1 and 2 and reported both as right. Rounds 3 to 7 are open.",
+  "notes": "`docs/harness/play-check.md` is the list for one session in the game, in seven rounds. `scripts/check.cs` fails for a patch that is not in it."
+}

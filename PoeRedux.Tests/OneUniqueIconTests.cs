@@ -7,7 +7,7 @@ using Xunit;
 
 namespace PoeRedux.Tests;
 
-/// <summary>One icon for all uniques. The OI rules are in docs/product/requirements.md.</summary>
+/// <summary>One icon for all uniques. The OI rules are in docs/product/parts.</summary>
 public sealed class OneUniqueIconTests
 {
     private static readonly string[] Ten = [.. Enumerable.Range(0, 10).Select(i => "Unique " + i)];

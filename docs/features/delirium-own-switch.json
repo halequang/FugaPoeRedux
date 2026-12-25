@@ -1,0 +1,13 @@
+{
+  "area": "core",
+  "name": "The Delirium switch decides about the fog",
+  "files": ["PoeRedux.Core/Patches/Delirium.cs", "PoeRedux.Core/Patches/Effects.cs", "PoeRedux.Core/Patches/Particles.cs", "PoeRedux.Core/Patches/Infrastructure/FolderSweepPatch.cs"],
+  "status": "unverified",
+  "priority": "next",
+  "source": "Analysis of a real PoE 2 install, 2026-12-23",
+  "spec": "docs/product/parts/14-what-a-real-install-showed.md",
+  "verify": "Tests for DO-1 to DO-4 for both games. Then the owner enters a Delirium mirror with only Effects on: the fog is there.",
+  "evidence": "Partial. 2026-12-23, Windows: ./init.sh passes with 332 tests. DeliriumOwnSwitchTests covers DO-1, DO-3 and DO-4 for both games, on a generated install and a generated Content.ggpk; 16 of its 20 tests fail without the change. Nobody has looked in a game yet.",
+  "notes": "Only the Delirium patch changes its fog files (`Delirium.Files`, in `Excluded` of Effects and Particles).",
+  "open": "`delirium-own-switch` in a game: with only Effects on, enter a Delirium mirror. The fog must be there. With Delirium on too, it must be gone."
+}

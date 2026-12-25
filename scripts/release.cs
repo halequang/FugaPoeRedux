@@ -1,7 +1,9 @@
 #:property PublishAot=false
 
 // Release check: dotnet run scripts/release.cs -- v1.2.5 notes.md
-// Stops when the tag is not the version of the app, or CHANGELOG.md has no text for it. Otherwise writes the
+//                dotnet run scripts/release.cs -- --collect 1.2.5
+// The second one moves the changes of docs/changes into a section of CHANGELOG.md. Do it before the first.
+// The first stops when the tag is not the version of the app, CHANGELOG.md has no text for it, or a change was not collected. Otherwise writes the
 // text of the release. The release workflow runs it; before a tag, run it by hand. It publishes nothing.
 
 using System.Runtime.CompilerServices;
@@ -9,10 +11,16 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
 if (args.Length != 2)
-    return Fail("Usage: dotnet run scripts/release.cs -- <tag> <file for the text>");
+    return Fail("Usage: dotnet run scripts/release.cs -- <tag> <file for the text>, or -- --collect <version>");
 
 var (tag, output) = (args[0], args[1]);
 var root = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(SourcePath())!, ".."));
+var changelog = Path.Combine(root, "CHANGELOG.md");
+var waiting = Directory.GetFiles(Path.Combine(root, "docs/changes"), "*.md")
+    .Where(f => Path.GetFileName(f) != "README.md").Order(StringComparer.Ordinal).ToList();
+
+if (args[0] == "--collect")
+    return Collect(args[1]);
 
 if (!Regex.IsMatch(tag, @"\Av[0-9]+\.[0-9]+\.[0-9]+\z"))
     return Fail($"The tag {tag} is not like v1.2.5.");
@@ -22,7 +30,10 @@ var version = XDocument.Load(Path.Combine(root, project)).Descendants("Version")
 if (tag != "v" + version)
     return Fail($"The tag is {tag}, but Version in {project} is {version}.");
 
-var lines = File.ReadAllLines(Path.Combine(root, "CHANGELOG.md"));
+if (waiting.Count > 0)
+    return Fail($"docs/changes still has {waiting.Count} change(s). Run: dotnet run scripts/release.cs -- --collect {version}");
+
+var lines = File.ReadAllLines(changelog);
 var changes = string.Join('\n', lines
     .SkipWhile(l => l.TrimEnd() != "## " + version).Skip(1)
     .TakeWhile(l => !l.StartsWith("## ", StringComparison.Ordinal))).Trim();
@@ -48,6 +59,26 @@ File.WriteAllText(output, $"""
     """.ReplaceLineEndings("\n"));
 Console.WriteLine($"ok   {tag} is the version of the app and has a changelog.");
 return 0;
+
+int Collect(string number)
+{
+    if (!Regex.IsMatch(number, @"\A[0-9]+\.[0-9]+\.[0-9]+\z"))
+        return Fail($"The version {number} is not like 1.2.5.");
+    if (waiting.Count == 0)
+        return Fail("docs/changes has no changes.");
+    var text = File.ReadAllText(changelog).ReplaceLineEndings("\n");
+    if (text.Split('\n').Contains("## " + number))
+        return Fail($"CHANGELOG.md already has a section \"## {number}\".");
+    var first = text.IndexOf("\n## ", StringComparison.Ordinal);
+    if (first < 0)
+        return Fail("CHANGELOG.md has no section of an earlier version.");
+    var section = $"\n## {number}\n\n{string.Join('\n', waiting.Select(f => File.ReadAllText(f).Trim()))}\n";
+    File.WriteAllText(changelog, text.Insert(first, section));
+    foreach (var file in waiting) // only once the text is in the changelog
+        File.Delete(file);
+    Console.WriteLine($"ok   {waiting.Count} change(s) are in CHANGELOG.md under \"## {number}\".");
+    return 0;
+}
 
 static int Fail(string reason)
 {

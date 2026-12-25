@@ -7,7 +7,7 @@ using Xunit;
 
 namespace PoeRedux.Tests;
 
-/// <summary>Switching between installs from a list. The RI rules are in docs/product/requirements.md.</summary>
+/// <summary>Switching between installs from a list. The RI rules are in docs/product/parts.</summary>
 public class RecentInstallsTests : IAsyncDisposable
 {
     private readonly string _folder = Directory.CreateTempSubdirectory("poeredux-recent-").FullName;

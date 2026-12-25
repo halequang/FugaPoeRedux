@@ -6,7 +6,7 @@ using Xunit;
 
 namespace PoeRedux.Tests;
 
-/// <summary>Finding installs from made-up launcher files. The FG rules are in docs/product/requirements.md.</summary>
+/// <summary>Finding installs from made-up launcher files. The FG rules are in docs/product/parts.</summary>
 public sealed class FindGameTests : IAsyncDisposable
 {
     private const string Ggg = @"HKCU\SOFTWARE\GrindingGearGames\";

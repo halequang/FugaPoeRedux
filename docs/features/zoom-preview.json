@@ -1,0 +1,12 @@
+{
+  "area": "ui",
+  "name": "See what a zoom means",
+  "files": ["PoeRedux.Shell/ViewModels/SettingsViewModels.cs", "PoeRedux.Shell/Views/CameraView.axaml", "PoeRedux.Shell/Views/BasicView.axaml", "PoeRedux.Shell/Views/ZoomSketch.cs"],
+  "status": "unverified",
+  "priority": "next",
+  "source": "docs/product/redesign-additions.md",
+  "spec": "docs/product/redesign-additions.md",
+  "verify": "Tests for ZP-3 to ZP-6, with a zoom of 5.0. The sketch is compared with screenshots at 1.2 and 2.4 in each game.",
+  "evidence": "Partial. 2026-12-24, macOS: 1075 tests, none failed (34 skipped, 33 of them only for Windows). BasicModeTests cover ZP-1, ZP-3, ZP-4 and ZP-6. --render @zoom switched the drawn window between Basic and Advanced at 1.2, 2.4 and 5.0: each zoom stayed, and the arrow keys moved the slider in steps of 0.1. Some of its drawings were looked at in English and Vietnamese at 1000 by 540. Open: the sketch was not compared with screenshots of the game, ZP-5 waits for zoom-limit, and no screen reader was used.",
+  "notes": "`ZoomSketch` is drawn in Basic and in the panel of Camera. The render id is `@zoom`; it also moves the slider with the arrow keys. The owner still has to compare it with the game at 1.2 and 2.4."
+}

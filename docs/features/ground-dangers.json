@@ -1,0 +1,11 @@
+{
+  "area": "core",
+  "name": "Show dangerous ground",
+  "files": ["PoeRedux.Core/Patches/Effects.cs", "PoeRedux.Core/Patches/Particles.cs", "PoeRedux.Shell/ViewModels/SettingsViewModels.cs"],
+  "status": "planned",
+  "priority": "later",
+  "source": "#40, #71, and a count on a real PoE 2 install, 2026-12-23",
+  "spec": "docs/product/parts/16-what-players-see-in-the-game.md",
+  "verify": "First the look in the game with Particles on too: build it only if the ground cannot be seen. Tests for GD-1 to GD-6. Then the owner stands on burning and shocked ground with only Effects on, with and without the option.",
+  "evidence": null
+}

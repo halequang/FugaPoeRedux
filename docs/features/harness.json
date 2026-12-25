@@ -1,0 +1,8 @@
+{
+  "area": "harness",
+  "name": "Agent harness",
+  "files": ["AGENTS.md", "init.sh", "PoeRedux.Tests/PoeRedux.Tests.csproj", "scripts/check.cs", "scripts/benchmark.cs", "scripts/cleanup.sh"],
+  "status": "passing",
+  "verify": "./init.sh --all, dotnet run -c Release scripts/benchmark.cs, scripts/cleanup.sh",
+  "evidence": "2026-12-22, macOS, SDK 10.0.405: all three ran. In scratch copies, a changed patch id, a false passing, a missing file, a compile error and a missing SDK each made init.sh fail."
+}

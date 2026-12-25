@@ -8,7 +8,7 @@ using static PoeRedux.Tests.TextPatch;
 
 namespace PoeRedux.Tests;
 
-/// <summary>Originals that changed in the backup, as on a failing drive. The CO rules are in docs/product/requirements.md.</summary>
+/// <summary>Originals that changed in the backup, as on a failing drive. The CO rules are in docs/product/parts.</summary>
 public class DamagedBackupTests
 {
     private const string A = "metadata/a.ot", B = "metadata/b.ot", C = "metadata/c.ot";

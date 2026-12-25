@@ -1,0 +1,1 @@
+- **Errors**: The app says what helps: close the game, free some space, allow changes to the folder, or verify the game files. Before, it always said to close the game.

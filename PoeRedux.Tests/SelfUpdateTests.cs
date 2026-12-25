@@ -7,7 +7,7 @@ using Xunit;
 
 namespace PoeRedux.Tests;
 
-/// <summary>The app replaces itself with a newer version. The SU rules are in docs/product/requirements.md.</summary>
+/// <summary>The app replaces itself with a newer version. The SU rules are in docs/product/parts.</summary>
 public sealed class SelfUpdateTests : IDisposable
 {
     private const string Owner = "owner", Repo = "repo";

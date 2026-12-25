@@ -8,7 +8,7 @@ using Xunit;
 
 namespace PoeRedux.Tests;
 
-/// <summary>Keeping a folder in Effects and Particles at once. The KT rules are in docs/product/requirements.md.</summary>
+/// <summary>Keeping a folder in Effects and Particles at once. The KT rules are in docs/product/parts.</summary>
 public class KeepTogetherTests
 {
     private const string Boss = "metadata/effects/test_boss";

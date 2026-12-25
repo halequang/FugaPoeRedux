@@ -1,0 +1,1 @@
+- **Progress on the taskbar**: While PoeRedux works, its button on the taskbar shows how far it is. When the work ends or PoeRedux asks something, and the window is not in front, the button flashes without a sound, and is red after an error.

@@ -1,0 +1,1 @@
+- **Plain notes**: Each patch says what you will see and what you may miss. The game files it changes are under "Details".

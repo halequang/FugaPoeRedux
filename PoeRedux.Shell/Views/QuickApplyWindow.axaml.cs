@@ -5,7 +5,7 @@ using PoeRedux.ViewModels;
 
 namespace PoeRedux.Views;
 
-/// <summary>The small window of a shortcut that applies the saved choices. The QA rules are in docs/product/requirements.md.</summary>
+/// <summary>The small window of a shortcut that applies the saved choices. The QA rules are in docs/product/parts.</summary>
 public partial class QuickApplyWindow : Window
 {
     /// <summary>How long a success stays (QA-3).</summary>

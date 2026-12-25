@@ -10,7 +10,7 @@ using static PoeRedux.Tests.TextPatch;
 
 namespace PoeRedux.Tests;
 
-/// <summary>A patch that fails while it plans. The OB rules are in docs/product/requirements.md.</summary>
+/// <summary>A patch that fails while it plans. The OB rules are in docs/product/parts.</summary>
 public class OneBadPatchTests
 {
     private const string A = "metadata/a.ot", B = "metadata/b.ot", C = "metadata/c.ot";

@@ -1,0 +1,1 @@
+- **Presets**: Balanced and Info Only above the patches turn on a ready set with one click, and leave zoom, colors and other options alone. Custom brings your own patches back, also after a restart, and Undo takes the click back.

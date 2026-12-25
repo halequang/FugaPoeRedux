@@ -9,7 +9,7 @@ using static PoeRedux.Tests.TextPatch;
 
 namespace PoeRedux.Tests;
 
-/// <summary>A patched game whose backup is in another Windows account. The PE rules are in docs/product/requirements.md.</summary>
+/// <summary>A patched game whose backup is in another Windows account. The PE rules are in docs/product/parts.</summary>
 public class PatchedElsewhereTests
 {
     private const string A = "metadata/a.ot", B = "metadata/b.ot";

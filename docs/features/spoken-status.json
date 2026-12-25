@@ -1,0 +1,13 @@
+{
+  "area": "ui",
+  "name": "Names and results for screen readers",
+  "files": ["PoeRedux.Shell/Views/MainWindow.axaml"],
+  "status": "unverified",
+  "priority": "later",
+  "source": "Gap analysis 2026-12-23, from the code and the window",
+  "spec": "docs/product/parts/08-seeing-it-reaching-it-and-doing-it-once.md",
+  "verify": "The test of SP-5, and Narrator on Windows.",
+  "evidence": "Partial. 2026-12-23, Windows 11, ./init.sh --all: SpokenTests cover SP-1 to SP-5 in the real window without a screen. In the Debug window on a generated game, Windows' accessibility events gave 'Working' and then the result for each of two Applies, and all 60 controls had a name. Not tried: Narrator itself. After the merge with the shared branch, 2026-12-23, macOS: all tests pass, the texts are also in Vietnamese.",
+  "notes": "Names for all controls, `SpokenStatus` in the invisible `SpokenLine`, and F6 in `MainWindow.OnAreaKey`. `SpokenTests` opens the real window with `Avalonia.Headless`: a new control without a name fails there. Use its `Session` for other tests of the window; dispose it asynchronously, or the end takes a minute.",
+  "open": "`spoken-status` with Narrator: does it read each name, and the result of an Apply on a copy?"
+}

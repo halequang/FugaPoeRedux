@@ -1,0 +1,1 @@
+- **Delirium fog**: Only the Delirium switch removes it now. Effects used to strip most of it too, so if you use Effects without Delirium, you will see the fog again after the next Apply. Turn on Delirium to remove it.

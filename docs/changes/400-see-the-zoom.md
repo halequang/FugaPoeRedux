@@ -1,0 +1,1 @@
+- **See the zoom**: A small sketch in Basic and in Camera shows that a higher zoom shows more ground.

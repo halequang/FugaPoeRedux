@@ -1,0 +1,13 @@
+{
+  "area": "ui",
+  "name": "Undo a Reset",
+  "files": ["PoeRedux.Shell/ViewModels/SettingsViewModels.cs"],
+  "status": "unverified",
+  "priority": "next",
+  "source": "Gap analysis 2026-12-22, from the code",
+  "spec": "docs/product/parts/03-when-a-patch-cannot-do-its-job.md",
+  "verify": "Tests for UR-1 to UR-3 for every patch with options, and the button in the window.",
+  "evidence": "2026-12-23, Windows 11, SDK 10.0.405: UndoResetTests (10) pass, among 329 tests, with ./init.sh --render. UR-1 for every patch with options in both games, UR-2 with a change after the reset, UR-3 for every patch at its defaults. The render shows Reset dimmed at the defaults; the Undo reset state was not drawn and not clicked in a real window.",
+  "notes": "After Reset the button says \"Undo reset\" until another change (`SettingsViewModel.ResetText`, `CanReset`). Reset is off at the defaults.",
+  "open": "`undo-reset`: the Undo reset state was not drawn by `--render` or clicked in a real window."
+}

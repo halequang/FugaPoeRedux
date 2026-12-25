@@ -8,7 +8,7 @@ using static PoeRedux.Tests.TextPatch;
 
 namespace PoeRedux.Tests;
 
-/// <summary>A button that is off says why. The WO rules are in docs/product/requirements.md.</summary>
+/// <summary>A button that is off says why. The WO rules are in docs/product/parts.</summary>
 public class WhyOffTests
 {
     private const string A = "metadata/a.ot";

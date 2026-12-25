@@ -8,7 +8,7 @@ using static PoeRedux.Tests.TestGame;
 
 namespace PoeRedux.Tests;
 
-/// <summary>The status bar when a result does not fit, and Details. The FR rules are in docs/product/requirements.md.</summary>
+/// <summary>The status bar when a result does not fit, and Details. The FR rules are in docs/product/parts.</summary>
 public sealed class FullResultTests
 {
     private sealed class Named(string name) : IPatch

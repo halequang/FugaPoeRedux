@@ -3,7 +3,7 @@ using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.ViewModels;
 
-// The question before an Apply that adds a lot to the backup. The BW rules are in docs/product/requirements.md.
+// The question before an Apply that adds a lot to the backup. The BW rules are in docs/product/parts.
 public partial class MainWindowViewModel
 {
     public static Phrase LargeBackupTitle(long bytes) => T($"Back up {Preflight.Size(bytes)} first?");

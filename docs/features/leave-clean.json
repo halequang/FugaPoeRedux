@@ -1,0 +1,13 @@
+{
+  "area": "core",
+  "name": "Remove PoeRedux cleanly",
+  "files": ["README.md", "PoeRedux.Core/Services/BackupManager.cs", "PoeRedux.Core/Services/Removal.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
+  "status": "unverified",
+  "priority": "next",
+  "source": "Gap analysis 2026-12-22, from the code",
+  "spec": "docs/product/parts/02-choosing-patches-a-new-league-and-leaving.md",
+  "verify": "LC-1 is in the README. Tests for LC-2 to LC-4 with two installs, one of which cannot be restored.",
+  "evidence": "Partial. 2026-12-23, Windows 11: RemovalTests passed for LC-2 to LC-5 with an index and with a generated Content.ggpk: two installs, one of them open in another program, a moved and a missing game, a backup that cannot be read, a file of the player in the folder. LC-1 is in the README. The menu and both questions were looked at in a drawn window. The Debug app with --data and no game was clicked through: it closed and the folder was gone. Not tried on a real install.",
+  "notes": "`Removal` restores every install and deletes the app's files; `RemoveFilesAsync` asks, and `Program.Main` deletes the lock file last. A new kind of file in the app's folder must be added to `Removal.DeleteFiles`. The render id is `@remove`.",
+  "open": "`leave-clean` with a copy of a real install, and with the release exe."
+}

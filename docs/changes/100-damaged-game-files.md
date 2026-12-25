@@ -1,0 +1,1 @@
+- **Damaged game files**: After a power cut during an Apply, Restore could take most files for updated ones and delete the backup. It now puts the originals back, keeps the backup and says to verify the game files.

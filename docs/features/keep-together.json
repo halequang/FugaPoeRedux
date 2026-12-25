@@ -1,0 +1,13 @@
+{
+  "area": "core",
+  "name": "Keep a folder once for both patches",
+  "files": ["PoeRedux.Core/Patches/Infrastructure/FolderSweepPatch.cs", "PoeRedux.Core/Patches/Effects.cs", "PoeRedux.Core/Patches/Particles.cs", "PoeRedux.Shell/ViewModels/SettingsViewModels.cs", "PoeRedux.Shell/Views/FoldersView.axaml"],
+  "status": "unverified",
+  "priority": "now",
+  "source": "Gap analysis 2026-12-23, run on a generated install",
+  "spec": "docs/product/parts/13-a-kept-effect-that-is-still-hidden.md",
+  "verify": "Tests for KT-1 to KT-7 with all four file types in one folder. Then count the particles in the built-in folders on a copy of each game.",
+  "evidence": null,
+  "notes": "Effects and Particles offer to keep a folder in both lists, and a row says when the other patch still hides half of it (`FoldersViewModel.Pair`, `FolderSweepPatch.PartnerId`). The `--render` id `@kept` draws it.",
+  "open": "`keep-together` in a game: keep a boss folder in Effects with the box on, then look at the boss. The count of particles in the built-in folders is done for PoE 2 and open for PoE 1."
+}

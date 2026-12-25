@@ -1,0 +1,11 @@
+{
+  "area": "core",
+  "name": "Wait for a file that is held for a moment",
+  "files": ["PoeRedux.Core/Helpers/BusyFile.cs", "PoeRedux.Core/Services/SwapStream.cs", "PoeRedux.Core/Services/BackupManager.cs", "PoeRedux.Core/Services/AppSettings.cs"],
+  "status": "passing",
+  "priority": "now",
+  "source": "Two test failures on Windows, 2026-12-23",
+  "verify": "BusyFileTests: a held file is written once it is free, a file that stays held keeps its bytes, and other errors are not tried again. The same for the index of the game (WI-8).",
+  "evidence": "2026-12-23, Windows 11: BusyFileTests pass with ./init.sh, for a list, an archive and settings that are held for a moment, a list that stays held, and other errors. 2026-12-25, Windows 11: also for the old and the new index, a new index that cannot be opened again for 4 s, and an index that changed meanwhile, on a generated game. Not tried on a copy of a real install.",
+  "notes": "PoeRedux's own files are tried again while another program holds them (`BusyFile`): 2 s for the backup list, a new archive and `_.index.bin` (`SwapStream.Swap`), 0.3 s for the settings and for deleting. Two sessions built this at the same time; `BusyFile` was kept and `PatientFile` dropped."
+}

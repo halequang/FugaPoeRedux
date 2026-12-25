@@ -8,7 +8,7 @@ using Xunit;
 
 namespace PoeRedux.Tests;
 
-/// <summary>Built-in folders that this game does not have. The LF rules are in docs/product/requirements.md.</summary>
+/// <summary>Built-in folders that this game does not have. The LF rules are in docs/product/parts.</summary>
 public class ListsThatFitTests
 {
     private const string Items = "metadata/items", Quest = "metadata/effects/quest", Own = "metadata/effects/my_own", Hidden = "metadata/effects/test_other/x.epk";

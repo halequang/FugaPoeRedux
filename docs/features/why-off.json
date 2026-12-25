@@ -1,0 +1,11 @@
+{
+  "area": "ui",
+  "name": "A button that is off says why",
+  "files": ["PoeRedux.Shell/Views/MainWindow.axaml", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
+  "status": "unverified",
+  "priority": "next",
+  "spec": "docs/product/parts/11-the-routine-after-each-update.md",
+  "verify": "Tests for WO-2 to WO-4. On Windows, the tooltip shows on a button that is off.",
+  "evidence": "2026-12-23, Windows 11, SDK 10.0.405: ./init.sh --render passes, 668 tests; render checked by eye (status bar says \"Choose the game file\" without a game). WhyOffTests (8) on the real window: WO-1 and WO-5 (Apply, Apply again, Restore original and Delete backup show their tooltip while off and give it to screen readers, read from MainWindow.axaml), WO-2 (first reason: working, game file, no patch, nothing to restore, no backup), WO-3 (how to take patches out only with a backup), WO-4. Not done: hovering a gray button by hand.",
+  "notes": "`ApplyTip`, `RestoreTip` and `DeleteTip` in `MainWindowViewModel` give the first reason a button is off; `OnPropertyChanged` raises them on every change. The buttons use `ToolTip.ShowOnDisabled` and `AutomationProperties.HelpText`."
+}

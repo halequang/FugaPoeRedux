@@ -1,0 +1,12 @@
+{
+  "area": "ui",
+  "name": "See what ran",
+  "files": ["PoeRedux.Core/Services/RunLog.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs", "PoeRedux.Shell/Views/MainWindow.axaml"],
+  "status": "passing",
+  "priority": "later",
+  "source": "docs/design/ui-ux-design.md, and #28, #59 and #68",
+  "spec": "docs/product/logs-and-crashes.md",
+  "verify": "Tests for LW-1 to LW-7: a run that was cut off, a log of an older version, and a user name in a log.",
+  "evidence": "2026-12-24, macOS: ./init.sh --all passes. RecentLogsTests has LW-1 to LW-6: how each run ends, a run cut off by a crash, a log of an older version, and a user name in a log. The window was looked at in English and Vietnamese (LW-7), with every result and without logs.",
+  "notes": "\"Logs\" in the menu (`LogsDialog`, `LogsViewModel`, `RunLog.Recent`). An action in `RunLog.Ending` promises to say how it ended, so every way out of it must call `RunLog.End`; without that it shows as \"Not finished\". The render id is `@logs`."
+}

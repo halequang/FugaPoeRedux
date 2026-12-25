@@ -4,7 +4,7 @@ using static PoeRedux.Services.Phrase;
 namespace PoeRedux.Services;
 
 /// <summary>
-/// What a player can do about an error that stopped an Apply or a Restore. The RA and SB rules are in docs/product/requirements.md.
+/// What a player can do about an error that stopped an Apply or a Restore. The RA and SB rules are in docs/product/parts.
 /// Only causes that are certain are here: wrong advice is worse than none.
 /// </summary>
 public static class ErrorAdvice

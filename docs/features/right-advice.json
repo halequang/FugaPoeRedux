@@ -1,0 +1,12 @@
+{
+  "area": "ui",
+  "name": "Advice that fits the error",
+  "files": ["PoeRedux.Core/Services/ErrorAdvice.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
+  "status": "passing",
+  "priority": "next",
+  "source": "Gap analysis 2026-12-22, from the code",
+  "spec": "docs/product/parts/04-around-the-game-file.md",
+  "verify": "A test for each cause in RA-2, and one unknown error.",
+  "evidence": "2026-12-23, Windows 11 with the real Oodle: RightAdviceTests on a generated _.index.bin and Content.ggpk. Real faults for a file in use, a read-only file, and missing, cut and damaged files; a full drive by its error number only. ./init.sh passes.",
+  "notes": "The status bar gives the next step that fits an error (`ErrorAdvice`, `MainWindowViewModel.ErrorNotice`). `apply-preflight` should use the same texts."
+}

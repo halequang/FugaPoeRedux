@@ -6,9 +6,10 @@ PoeRedux is a Windows desktop app (.NET 10, Avalonia 12) that edits the game fil
 
 1. Read [session-handoff.md](session-handoff.md), then `git log --oneline -10`.
 2. Run `./init.sh`. If it fails before you changed anything, fix or report that first.
-3. Work on one feature. For a `planned` one, read its section in its `spec` file first, and name the rules it covers, such as BI-2, in the tests. Set it to `in_progress` in [feature_list.json](feature_list.json); add an entry if it is new.
+3. Work on one feature. For a `planned` one, read its section in its `spec` file first, and name the rules it covers, such as BI-2, in the tests. Set it to `in_progress` in its file in [docs/features](docs/features/README.md); add a file if it is new.
 4. Check it as its `verify` field says. Set `passing` only with `evidence`: date, what you ran, the result.
-5. Go through [clean-state-checklist.md](clean-state-checklist.md) and update the handoff.
+5. Put how the code works into `notes` and what nobody checked yet into `open` of the feature. A change that players notice gets a file in [docs/changes](docs/changes/README.md).
+6. Go through [clean-state-checklist.md](clean-state-checklist.md). The handoff only says what is in progress and what comes next.
 
 ## Commands
 
@@ -38,7 +39,7 @@ On Windows the tests use the real `oo2core.dll`. There is no Oodle for macOS and
 
 - Never run Apply, Restore or Delete backup on a real game install unless the user asks for it. Use a copy.
 - Never touch `%LOCALAPPDATA%\PoeRedux`. Its backups can be the only way to undo a patch. Tests and scripts that write call `AppFolder.StayOut` first; after it, setting a path to that folder throws. Do not work around it.
-- Pushing a `v*.*.*` tag builds a release as a draft, and the owner publishes it by hand. Push one only when the user asks. Before it, set `Version` in `PoeRedux.Shell.csproj`, give `CHANGELOG.md` a section for it, and run `dotnet run scripts/release.cs -- v1.2.5 artifacts/notes.md` with the new tag.
+- Pushing a `v*.*.*` tag builds a release as a draft, and the owner publishes it by hand. Push one only when the user asks. Before it, set `Version` in `PoeRedux.Shell.csproj`, run `dotnet run scripts/release.cs -- --collect 1.2.5`, which moves `docs/changes` into `CHANGELOG.md`, and then `dotnet run scripts/release.cs -- v1.2.5 artifacts/notes.md` with the new tag.
 
 ## Invariants
 
@@ -73,7 +74,7 @@ Build:
 1. Add the class in `PoeRedux.Core/Patches` and register it in `PatchCatalog`, only for games that have its files.
 2. Add its id to `Columns` in `PatchItemViewModel.cs`, to `PatchNotes.cs` and to `PresetCard.Word`.
 3. If it has options and is not a `SwitchPatch` or `FolderSweepPatch`, add a view model to `SettingsViewModel.For` and a view.
-4. Add it to the README table, `feature_list.json` and a round of [play-check.md](docs/harness/play-check.md).
+4. Add it to the README table, `docs/features` and a round of [play-check.md](docs/harness/play-check.md).
 
 `scripts/check.cs` or a test fails when step 2 or 4 is missing.
 

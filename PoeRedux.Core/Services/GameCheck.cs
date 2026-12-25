@@ -120,7 +120,7 @@ public sealed record GameCheckReport(PoeGame Game, IReadOnlyList<CheckedPatch> P
 
 /// <summary>
 /// Runs every patch on a real game without writing anything, so that one that a game update broke is found before a release.
-/// Used by scripts/game-check.cs. The GK rules are in docs/product/requirements.md.
+/// Used by scripts/game-check.cs. The GK rules are in docs/product/parts.
 /// </summary>
 public static class GameCheck
 {

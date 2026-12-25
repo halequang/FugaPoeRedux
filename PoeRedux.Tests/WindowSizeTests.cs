@@ -4,7 +4,7 @@ using Xunit;
 
 namespace PoeRedux.Tests;
 
-/// <summary>The size of the window. The SC rules are in docs/product/requirements.md.</summary>
+/// <summary>The size of the window. The SM rules are in docs/product/parts.</summary>
 public sealed class WindowSizeTests : IDisposable
 {
     private readonly string _folder = Directory.CreateTempSubdirectory("poeredux-window-").FullName;
@@ -17,15 +17,15 @@ public sealed class WindowSizeTests : IDisposable
     [InlineData(1920, 1032, 1100, 720)] // room enough
     [InlineData(1092.8, 566.4, 1092.8, 566.4)] // 1366x768 at 125%, less the taskbar
     [InlineData(910, 472, 910, 472)] // smaller than the smallest size: still all of it on the screen
-    public void The_window_is_never_larger_than_the_free_screen(double freeWidth, double freeHeight, double width, double height) => // SC-2
+    public void The_window_is_never_larger_than_the_free_screen(double freeWidth, double freeHeight, double width, double height) => // SM-2
         Assert.Equal(new WindowSize(width, height, false), new WindowSize(1100, 720, false).Fit(1000, 540, freeWidth, freeHeight));
 
     [Fact]
-    public void A_saved_size_below_the_smallest_is_raised() => // SC-1
+    public void A_saved_size_below_the_smallest_is_raised() => // SM-1
         Assert.Equal(new WindowSize(1000, 540, true), new WindowSize(10, 10, true).Fit(1000, 540, 1920, 1032));
 
     [Fact]
-    public void The_size_is_remembered() // SC-4
+    public void The_size_is_remembered() // SM-4
     {
         new AppSettings { Game = PoeGame.PoE2, Window = new(1234.5, 700, true) }.Save();
 

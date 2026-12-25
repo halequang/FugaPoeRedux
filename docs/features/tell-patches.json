@@ -1,0 +1,11 @@
+{
+  "area": "core",
+  "name": "Say which patches are in the game",
+  "files": ["PoeRedux.Core/Services/GameIndex.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
+  "status": "planned",
+  "priority": "later",
+  "source": "Analysis of a real PoE 2 install, 2026-12-23",
+  "spec": "docs/product/parts/14-what-a-real-install-showed.md",
+  "verify": "Tests for TP-1 to TP-6 on generated installs, with and without the backup. Then on a copy of a real install.",
+  "evidence": null
+}

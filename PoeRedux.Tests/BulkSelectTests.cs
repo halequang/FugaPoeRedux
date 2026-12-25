@@ -7,7 +7,7 @@ using Xunit;
 
 namespace PoeRedux.Tests;
 
-/// <summary>Actions for all shown rows. The BS rules are in docs/product/requirements.md.</summary>
+/// <summary>Actions for all shown rows. The BS rules are in docs/product/parts.</summary>
 public sealed class BulkSelectTests
 {
     private const string Dangerous = ModColorDefaults.Dangerous, Neutral = ModColorDefaults.Neutral;

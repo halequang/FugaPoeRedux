@@ -1,0 +1,13 @@
+{
+  "area": "ui",
+  "name": "Find the patch that breaks the game",
+  "files": ["PoeRedux.Core/Services/PatchSearch.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.Search.cs", "PoeRedux.Shell/Views/SearchBar.axaml"],
+  "status": "passing",
+  "priority": "next",
+  "source": "#48 #59 #68",
+  "spec": "docs/product/parts/09-after-an-update-and-when-something-goes-wrong.md",
+  "verify": "With one bad test patch in each of 18 places, it is named after at most 5 rounds. Tests for FB-2, FB-5, FB-6 and FB-9.",
+  "evidence": "2026-12-23, Windows 11, ./init.sh --all: PatchSearchTests name one bad patch in each of 18 places after at most 5 rounds of halves. FindBadPatchTests run the search in the window on a generated _.index.bin and Content.ggpk for FB-1 to FB-10. The panel was looked at with --render @find at 1000x540. Not tried in a real game.",
+  "notes": "`PatchSearch` decides what to try next and is saved in `GameSettings.Search`; `MainWindowViewModel.Search.cs` runs the rounds as ordinary Apply and Restore, and `SearchBar` asks. The `--render` id `@find` draws it.",
+  "open": "`find-bad-patch` in a real game: play one search to the end, with any patch as the \"bad\" one."
+}

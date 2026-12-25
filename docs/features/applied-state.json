@@ -1,0 +1,12 @@
+{
+  "area": "ui",
+  "name": "Show what is applied",
+  "files": ["PoeRedux.Core/Services/AppSettings.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
+  "status": "unverified",
+  "priority": "next",
+  "source": "Gap analysis 2026-12-22, from the code",
+  "spec": "docs/product/parts/01-backups-and-runs.md",
+  "verify": "The cases of AS-1 to AS-6, in the window.",
+  "evidence": "2026-12-23, Windows 11, SDK 10.0.405: ./init.sh --render passes, 624 tests; render checked by eye. AppliedStateTests (9) on the real window: AS-1 (remembered per install, kept after a new start, another install makes no claim), AS-2 (zoom 2.4 to 3.0 waits, back to 2.4 clears; switches on and off), AS-3 (Apply stays enabled, highlighted only when something waits or nothing is known), AS-4 (a game update makes Camera wait), AS-5 (Restore clears, a failed Apply changes nothing), AS-6 (a patch that found nothing is not remembered), no claim without a memory. Not done: a real install.",
+  "notes": "`AppliedState` (in `GameSettings.Applied`, saved as \"applied\") remembers per install what the last Apply wrote; `PatchItemViewModel.Waits` and `MainWindowViewModel.ApplyHighlighted` show what waits. Restore clears it; files left patched clear it to null (no claim)."
+}

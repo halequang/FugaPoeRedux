@@ -2,7 +2,7 @@
 
 Six more features, found by checking how the app works today, are in [requirements.md](requirements.md). Its first one, `backup-per-install`, prevents losing originals and goes before everything here.
 
-What to build next, and why. Each feature is also in [feature_list.json](../../feature_list.json) under the same id.
+What to build next, and why. Each feature is also in [docs/features](../features/README.md), in the file with its id.
 
 **Written:** 2026-12-22, for version 1.2.4. **Status:** the owner approved starting with `reapply-notice`. The other priorities are proposals.
 
@@ -47,7 +47,7 @@ Sizes compare the features with each other. They are guesses until someone looks
 
 **Story.** As a player I want to hide clutter but still see what can kill me, without learning folder paths.
 
-Rules and tests: [requirements.md](requirements.md#part-6-the-roadmaps-next-features-in-detail).
+Rules and tests: [Part 6](parts/06-the-roadmaps-next-features-in-detail.md).
 
 ### `reapply-notice`: say when an update removed the patches
 
@@ -69,13 +69,13 @@ When the app opens, it compares the backup list with the game index. If files it
 
 **Story.** As a Steam user I want the app to find my game, because I have no `Content.ggpk` and do not know what `_.index.bin` is.
 
-Rules and tests: [requirements.md](requirements.md#part-6-the-roadmaps-next-features-in-detail).
+Rules and tests: [Part 6](parts/06-the-roadmaps-next-features-in-detail.md).
 
 ### `corpse-boss-revive`: keep revived bosses visible
 
 **Story.** As a player I must see the boss I am fighting.
 
-Rules and tests: [requirements.md](requirements.md#part-6-the-roadmaps-next-features-in-detail).
+Rules and tests: [Part 6](parts/06-the-roadmaps-next-features-in-detail.md).
 
 ## Next
 
@@ -83,7 +83,7 @@ Rules and tests: [requirements.md](requirements.md#part-6-the-roadmaps-next-feat
 
 **Story.** As a player I want to be told what is wrong and what to do, before anything changes.
 
-Rules and tests: [requirements.md](requirements.md#part-6-the-roadmaps-next-features-in-detail).
+Rules and tests: [Part 6](parts/06-the-roadmaps-next-features-in-detail.md).
 
 ### `league-icons`: encounters on the minimap
 
@@ -128,7 +128,7 @@ Without an icon are only helpers: rune lights, fuses, controllers. So by the rul
 
 **Story.** As a player with a problem I want to send what is needed without searching for log files.
 
-Rules and tests: [requirements.md](requirements.md#part-9-after-an-update-and-when-something-goes-wrong).
+Rules and tests: [Part 9](parts/09-after-an-update-and-when-something-goes-wrong.md).
 
 ### `folder-search`: find a folder by name
 
@@ -136,7 +136,7 @@ Rules and tests: [requirements.md](requirements.md#part-9-after-an-update-and-wh
 
 **Not included.** A list from skill names to folders. The upstream author declined it in #40, because nobody knows which file belongs to which skill.
 
-Rules and tests: [requirements.md](requirements.md#part-9-after-an-update-and-when-something-goes-wrong).
+Rules and tests: [Part 9](parts/09-after-an-update-and-when-something-goes-wrong.md).
 
 ### `find-bad-patch`: find the patch that breaks the game
 
@@ -150,7 +150,7 @@ Rules and tests: [requirements.md](requirements.md#part-9-after-an-update-and-wh
 3. It repeats with the half that is left. With 18 patches this takes about 5 rounds.
 4. A last round without that patch confirms it. The app names it and offers to leave it off.
 
-Rules and tests: [requirements.md](requirements.md#part-9-after-an-update-and-when-something-goes-wrong).
+Rules and tests: [Part 9](parts/09-after-an-update-and-when-something-goes-wrong.md).
 
 ## Later
 
@@ -158,7 +158,7 @@ Rules and tests: [requirements.md](requirements.md#part-9-after-an-update-and-wh
 
 **Story.** As a player I want to keep several sets of patches and give one to a friend.
 
-Rules and tests: [requirements.md](requirements.md#part-11-the-routine-after-each-update).
+Rules and tests: [Part 11](parts/11-the-routine-after-each-update.md).
 
 Evidence is thin: #23 and #43 only.
 
@@ -170,7 +170,7 @@ Evidence is thin: #23 and #43 only.
 
 **Story.** As a player I want to apply my saved settings after an update without opening the window.
 
-Rules and tests: [requirements.md](requirements.md#part-11-the-routine-after-each-update).
+Rules and tests: [Part 11](parts/11-the-routine-after-each-update.md).
 
 **Not included.** Running at Windows start, or by itself after an update.
 

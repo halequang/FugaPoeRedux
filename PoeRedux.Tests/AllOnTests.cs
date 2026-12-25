@@ -5,7 +5,7 @@ using Xunit;
 
 namespace PoeRedux.Tests;
 
-/// <summary>The "All on" button of a column. Rule numbers are from docs/product/requirements.md.</summary>
+/// <summary>The "All on" button of a column. Rule numbers are from docs/product/parts.</summary>
 public sealed class AllOnTests
 {
     private const string BlackScreen = "black-screen";

@@ -1,0 +1,9 @@
+{
+  "area": "patch",
+  "name": "Delirium",
+  "games": ["PoE1", "PoE2"],
+  "files": ["PoeRedux.Core/Patches/Delirium.cs"],
+  "status": "unverified",
+  "verify": "Enter a Delirium mirror: no fog or ash. In PoE 2 the second fog layer is gone too.",
+  "evidence": null
+}

@@ -8,7 +8,7 @@ using static PoeRedux.Tests.TextPatch;
 
 namespace PoeRedux.Tests;
 
-/// <summary>The check of all patches on a real game before a release. The GK rules are in docs/product/requirements.md.</summary>
+/// <summary>The check of all patches on a real game before a release. The GK rules are in docs/product/parts.</summary>
 public class GameCheckTests
 {
     private const string A = "metadata/a.ot", B = "metadata/b.ot", Shader = "shaders/postprocessuber.hlsl";

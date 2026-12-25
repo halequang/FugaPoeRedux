@@ -7,7 +7,7 @@ using Xunit;
 
 namespace PoeRedux.Tests;
 
-/// <summary>The color sets of Color Mods. The CC rules are in docs/product/requirements.md.</summary>
+/// <summary>The color sets of Color Mods. The CC rules are in docs/product/parts.</summary>
 public class ClearColorsTests
 {
     // What a color becomes for each form of color blindness at full strength, in linear RGB (Machado and others, 2009).

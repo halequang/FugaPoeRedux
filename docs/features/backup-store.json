@@ -1,0 +1,8 @@
+{
+  "area": "core",
+  "name": "Backup store",
+  "files": ["PoeRedux.Core/Services/BackupManager.cs"],
+  "status": "passing",
+  "verify": "dotnet run scripts/check.cs, line 'backup store keeps originals'",
+  "evidence": "2026-12-22, macOS: check.cs passed."
+}

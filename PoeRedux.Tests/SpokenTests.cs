@@ -16,7 +16,7 @@ using Xunit;
 
 namespace PoeRedux.Tests;
 
-/// <summary>What a screen reader is told, and moving with the keyboard, in the real window without a screen. The SP rules are in docs/product/requirements.md.</summary>
+/// <summary>What a screen reader is told, and moving with the keyboard, in the real window without a screen. The SP rules are in docs/product/parts.</summary>
 [Collection(Window)]
 public sealed class SpokenTests(SpokenTests.Session session)
 {

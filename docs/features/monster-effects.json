@@ -1,0 +1,11 @@
+{
+  "area": "core",
+  "name": "Hide only what monsters cast",
+  "files": ["PoeRedux.Core/Patches/Effects.cs", "PoeRedux.Core/Patches/Particles.cs", "PoeRedux.Shell/ViewModels/SettingsViewModels.cs"],
+  "status": "planned",
+  "priority": "later",
+  "source": "#5, #36, #44, #60",
+  "spec": "docs/product/parts/18-more-speed-with-a-number.md",
+  "verify": "After speed-check shows a gain: tests for ME-1 to ME-5, then a crowded map in the game.",
+  "evidence": null
+}

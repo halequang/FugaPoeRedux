@@ -7,7 +7,7 @@ using static PoeRedux.Tests.TestGame;
 
 namespace PoeRedux.Tests;
 
-/// <summary>Stopping a run. The CA rules are in docs/product/requirements.md.</summary>
+/// <summary>Stopping a run. The CA rules are in docs/product/parts.</summary>
 public class CancelTests
 {
     private const int Count = 600; // more than two steps of the progress

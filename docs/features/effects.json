@@ -1,0 +1,9 @@
+{
+  "area": "patch",
+  "name": "Effects",
+  "games": ["PoE1", "PoE2"],
+  "files": ["PoeRedux.Core/Patches/Effects.cs"],
+  "status": "unverified",
+  "verify": "Skill, buff and monster effects are gone. Boss warnings and dangerous ground in the kept folders still show.",
+  "evidence": null
+}

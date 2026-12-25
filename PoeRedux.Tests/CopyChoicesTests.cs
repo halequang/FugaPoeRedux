@@ -7,7 +7,7 @@ using Xunit;
 
 namespace PoeRedux.Tests;
 
-/// <summary>Taking the choices of one game along to the other. The CG rules are in docs/product/requirements.md.</summary>
+/// <summary>Taking the choices of one game along to the other. The CG rules are in docs/product/parts.</summary>
 public sealed class CopyChoicesTests : IAsyncDisposable
 {
     private readonly string _folder = Path.Combine(Path.GetTempPath(), "poeredux-copy-" + Guid.NewGuid().ToString("N"));

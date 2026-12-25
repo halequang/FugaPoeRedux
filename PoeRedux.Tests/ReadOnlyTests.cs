@@ -8,7 +8,7 @@ using static PoeRedux.Tests.TextPatch;
 
 namespace PoeRedux.Tests;
 
-/// <summary>Game files with the Read-only attribute. The RO rules are in docs/product/requirements.md.</summary>
+/// <summary>Game files with the Read-only attribute. The RO rules are in docs/product/parts.</summary>
 public class ReadOnlyTests
 {
     private const string Shaders = "shaders/minimap_visibility_pixel.hlsl";

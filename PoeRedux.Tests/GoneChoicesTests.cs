@@ -9,7 +9,7 @@ using Xunit;
 
 namespace PoeRedux.Tests;
 
-/// <summary>Kept folders and colored lines that a game update removed. The GC rules are in docs/product/requirements.md.</summary>
+/// <summary>Kept folders and colored lines that a game update removed. The GC rules are in docs/product/parts.</summary>
 public class GoneChoicesTests
 {
     private const string Boss = "metadata/effects/test_boss", Moved = "metadata/effects/moved_boss", Other = "metadata/effects/test_other";

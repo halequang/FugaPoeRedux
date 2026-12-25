@@ -10,7 +10,7 @@ using static PoeRedux.Tests.TextPatch;
 
 namespace PoeRedux.Tests;
 
-/// <summary>What a new version brings. The UN rules are in docs/product/requirements.md.</summary>
+/// <summary>What a new version brings. The UN rules are in docs/product/parts.</summary>
 public sealed class UpdateNotesTests : IDisposable
 {
     private const string A = "metadata/a.ot", Body = "## PoE Redux v1.2.6\n\n### Changelog\n- **Delirium**: Works again.\n\n### Installation\n1. Download it\n";
@@ -105,7 +105,9 @@ public sealed class UpdateNotesTests : IDisposable
         var folder = new DirectoryInfo(AppContext.BaseDirectory);
         while (!File.Exists(Path.Combine(folder.FullName, "CHANGELOG.md")))
             folder = folder.Parent!;
-        foreach (var version in File.ReadAllText(Path.Combine(folder.FullName, "CHANGELOG.md")).ReplaceLineEndings("\n").Split("\n## ").Skip(1))
+        var next = "next\n" + string.Concat(Directory.GetFiles(Path.Combine(folder.FullName, "docs/changes"), "*.md")
+            .Where(f => Path.GetFileName(f) != "README.md").Order(StringComparer.Ordinal).Select(File.ReadAllText));
+        foreach (var version in File.ReadAllText(Path.Combine(folder.FullName, "CHANGELOG.md")).ReplaceLineEndings("\n").Split("\n## ").Skip(1).Append(next))
         {
             var changes = version[(version.IndexOf('\n') + 1)..];
             var text = ReleaseNotes.Of($"### Changelog\n{changes}\n### Installation\nx")!;

@@ -1,0 +1,8 @@
+{
+  "area": "core",
+  "name": "Apply and Restore original",
+  "files": ["PoeRedux.Core/Services/PatchRunner.cs", "PoeRedux.Core/Services/PatchIndex.cs", "PoeRedux.Core/Services/PatchArchive.cs"],
+  "status": "unverified",
+  "verify": "On a copy of a game install, for .index.bin and .ggpk: Apply, Apply again (0 files changed), turn a patch off and Apply (its files are restored), Restore original, then compare file hashes with the untouched copy.",
+  "evidence": "Partial. 2026-12-22, macOS: 23 tests passed on a generated .index.bin install, with a stand-in for Oodle. 2026-12-24, Windows 11: the owner applied 17 patches to a standalone PoE 2 (Content.ggpk). The log ended with Done after 28 seconds: 71,928 files written, 0 restored, 115 replaced by the game since the Apply before. The log does not name the build; it was most likely a8bdcf8, made four minutes earlier. The game started the next day. Not tried: Restore on a real install, Apply again without a change, and comparing hashes with an untouched copy."
+}

@@ -5,7 +5,7 @@ namespace PoeRedux.Patches;
 
 /// <summary>
 /// Reads values from the settings file. One that is there but not valid is left out, and named to the caller for the
-/// log. The SR rules are in docs/product/requirements.md.
+/// log. The SR rules are in docs/product/parts.
 /// </summary>
 internal static class SavedValue
 {

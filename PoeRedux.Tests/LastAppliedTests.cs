@@ -8,7 +8,7 @@ using static PoeRedux.Tests.TextPatch;
 
 namespace PoeRedux.Tests;
 
-/// <summary>When patches were last applied. The LR rules are in docs/product/requirements.md.</summary>
+/// <summary>When patches were last applied. The LR rules are in docs/product/parts.</summary>
 public class LastAppliedTests : IDisposable
 {
     private const string A = "metadata/a.ot", B = "metadata/b.ot";

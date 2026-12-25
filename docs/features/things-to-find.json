@@ -1,0 +1,11 @@
+{
+  "area": "core",
+  "name": "Show things to find",
+  "files": ["PoeRedux.Core/Patches/Effects.cs", "PoeRedux.Core/Patches/Particles.cs", "PoeRedux.Shell/ViewModels/SettingsViewModels.cs"],
+  "status": "planned",
+  "priority": "next",
+  "source": "#22, #75, and a count on a real PoE 2 install, 2026-12-23",
+  "spec": "docs/product/parts/17-what-players-look-for-and-proof-that-it-works.md",
+  "verify": "First the look in the game under Check first. Then tests for TH-1 to TH-6.",
+  "evidence": null
+}

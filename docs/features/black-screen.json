@@ -1,0 +1,9 @@
+{
+  "area": "patch",
+  "name": "Black Screen",
+  "games": ["PoE1", "PoE2"],
+  "files": ["PoeRedux.Core/Patches/BlackScreen.cs"],
+  "status": "unverified",
+  "verify": "The game screen is black. Experimental.",
+  "evidence": null
+}

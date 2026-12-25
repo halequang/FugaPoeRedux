@@ -1,0 +1,12 @@
+{
+  "area": "safety",
+  "name": "When the backup was last good",
+  "files": ["PoeRedux.Core/Services/LastBackupCheck.cs", "PoeRedux.Core/Services/AppSettings.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs", "PoeRedux.Shell/Views/MainWindow.axaml"],
+  "status": "passing",
+  "priority": "later",
+  "source": "docs/product/window-additions.md",
+  "spec": "docs/product/window-additions.md",
+  "verify": "Tests for BC-8 to BC-11. A backup with the date opens in 1.2.4.",
+  "evidence": "2026-12-24, macOS: 1289 tests, none failed (39 skipped), and scripts/check.cs passed. LastBackupCheckTests cover BC-8 to BC-11 on generated installs: a restart, an Apply with and without a new original, a Restore, a damaged original, a stopped check and settings that are not valid. The files of the backup are the same after a check, so an older version finds what it knows; 1.2.4 itself was not started. --render @menu was looked at in both languages at 1000 by 540, with a made-up date. Not tried on a real install.",
+  "notes": "The menu says when the backup was last good (`LastBackupCheck`, `GameSettings.CheckOf`, saved as \"checks\"; `MainWindowViewModel.LastGood`). `Covers` compares the archives, so an Apply does not have to clear it."
+}

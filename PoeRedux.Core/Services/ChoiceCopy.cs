@@ -5,7 +5,7 @@ namespace PoeRedux.Services;
 
 /// <summary>
 /// Takes the choices of one game along to the other: which patches are on, and the options that mean the same in both.
-/// The CG rules are in docs/product/requirements.md.
+/// The CG rules are in docs/product/parts.
 /// </summary>
 public sealed class ChoiceCopy
 {

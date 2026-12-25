@@ -1,0 +1,11 @@
+{
+  "area": "ui",
+  "name": "What the game wrote",
+  "files": ["PoeRedux.Core/Services/ProblemReport.cs", "PoeRedux.Shell/Views/ReportDialog.axaml"],
+  "status": "planned",
+  "priority": "later",
+  "source": "docs/design/ui-ux-design.md, and #28, #59 and #68",
+  "spec": "docs/product/logs-and-crashes.md",
+  "verify": "First the kinds of lines in a real Client.txt of each game. Then tests for GL-1 to GL-6: no chat, no names, and unknown lines left out.",
+  "evidence": null
+}

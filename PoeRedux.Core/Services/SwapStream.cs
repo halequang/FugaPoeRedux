@@ -4,7 +4,7 @@ namespace PoeRedux.Services;
 
 /// <summary>
 /// _.index.bin, whose new version is written to a file beside it and takes its place in one step when it is flushed. Until then
-/// the game has the old index, whole. The WI rules are in docs/product/requirements.md.
+/// the game has the old index, whole. The WI rules are in docs/product/parts.
 /// </summary>
 internal sealed class SwapStream : Stream
 {

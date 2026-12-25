@@ -1,0 +1,11 @@
+{
+  "area": "ui",
+  "name": "Default to Vietnamese on Vietnamese Windows when no language is saved",
+  "files": ["PoeRedux.Shell/Program.cs", "PoeRedux.Core/Services/Phrase.cs"],
+  "status": "unverified",
+  "priority": "next",
+  "source": "docs/product/requirements.md",
+  "spec": "docs/product/parts/32-small-additions.md",
+  "verify": "Tests for FL-1 and FL-2: vi-VN UI culture selects Vietnamese on first run while keeping en-US data culture.",
+  "evidence": "Already built as LG-2 of two-languages, found on 2026-12-25 when it was to be started. TwoLanguagesTests cover the choice by the language of Windows. Open: the exe starts in Vietnamese on a Vietnamese Windows."
+}

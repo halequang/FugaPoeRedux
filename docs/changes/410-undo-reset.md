@@ -1,0 +1,1 @@
+- **Undo reset**: After Reset, the button takes it back until you change something else. Reset is off when nothing differs from the defaults.

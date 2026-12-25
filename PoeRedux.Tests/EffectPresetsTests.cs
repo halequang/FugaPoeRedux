@@ -7,7 +7,7 @@ using Xunit;
 
 namespace PoeRedux.Tests;
 
-/// <summary>Clean, Safe and Custom in Effects and Particles. The EP rules are in docs/product/requirements.md.</summary>
+/// <summary>Clean, Safe and Custom in Effects and Particles. The EP rules are in docs/product/parts.</summary>
 public class EffectPresetsTests
 {
     private const string Cast = "metadata/effects/spells/monsters_effects/test_rune/x";

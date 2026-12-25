@@ -1,0 +1,11 @@
+{
+  "area": "ui",
+  "name": "Hide more, knowing what it costs",
+  "files": ["PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
+  "status": "planned",
+  "priority": "later",
+  "source": "docs/design/ui-ux-design.md",
+  "spec": "docs/product/parts/21-the-new-design.md",
+  "verify": "Test for MF-1. The owner plays a boss and a map in each game, and the frames are measured.",
+  "evidence": null
+}

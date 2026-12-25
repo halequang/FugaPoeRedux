@@ -1,0 +1,1 @@
+- **Window place**: The window opens where you left it. If that monitor is gone, it opens in the middle of the main one.

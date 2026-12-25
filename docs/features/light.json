@@ -1,0 +1,9 @@
+{
+  "area": "patch",
+  "name": "Light",
+  "games": ["PoE1", "PoE2"],
+  "files": ["PoeRedux.Core/Patches/EnvironmentLayers.cs"],
+  "status": "unverified",
+  "verify": "Sun, character light, reflections and bounced light are off, each by its own switch.",
+  "evidence": null
+}

@@ -1,0 +1,13 @@
+{
+  "area": "core",
+  "name": "One backup per install",
+  "files": ["PoeRedux.Core/Services/BackupManager.cs", "PoeRedux.Core/Services/PatchRunner.cs"],
+  "status": "unverified",
+  "priority": "now",
+  "source": "Gap analysis 2026-12-22, confirmed by a run",
+  "spec": "docs/product/parts/01-backups-and-runs.md",
+  "verify": "Tests for BI-1 to BI-5 with two TestGame installs and a 1.2.4 backup. Then Steam and standalone on one PC.",
+  "evidence": "Partial. 2026-12-22, macOS: InstallTests (12) passed for BI-1 to BI-5 on generated .index.bin installs. The window gave a 1.2.4 backup to the install it patched and showed the other as untouched. Not tried on real installs or a .ggpk.",
+  "notes": "Each install has its own backup (`BackupStore.Find`, `Open`; `GameIndex.Check`). `PatchRunner.Run` and `Restore` now take the store. How it differs from the plan is in `requirements.md`.",
+  "open": "`backup-per-install` with Steam and standalone on one PC. The owner will have to test it."
+}

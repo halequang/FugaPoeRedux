@@ -1,0 +1,12 @@
+{
+  "area": "ui",
+  "name": "Say if a new version can help",
+  "files": ["PoeRedux.Shell/ViewModels/MainWindowViewModel.cs", "PoeRedux.Core/Services/GitHubUpdateChecker.cs"],
+  "status": "passing",
+  "priority": "later",
+  "source": "Gap analysis 2026-12-22, from the code",
+  "spec": "docs/product/parts/03-when-a-patch-cannot-do-its-job.md",
+  "verify": "Tests for the texts of KO-1 to KO-3 without a network.",
+  "evidence": "2026-12-23, Windows 11: KnownOutdatedTests passed for KO-1 to KO-4 with set answers and no network. The status bar with the button was drawn and looked at. After the merge with the shared branch, 2026-12-23, macOS: all tests pass, the texts are also in Vietnamese.",
+  "notes": "`AppliedNotice` takes the answer of the version check, and `Notice.NeedsUpdate` shows the button \"Update\"."
+}

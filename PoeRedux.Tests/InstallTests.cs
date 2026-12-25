@@ -7,7 +7,7 @@ using static PoeRedux.Tests.TextPatch;
 
 namespace PoeRedux.Tests;
 
-/// <summary>Several installs of one game on a PC. The BI rules are in docs/product/requirements.md.</summary>
+/// <summary>Several installs of one game on a PC. The BI rules are in docs/product/parts.</summary>
 public class InstallTests
 {
     private const string A = "metadata/a.ot";

@@ -7,7 +7,7 @@ using static PoeRedux.Tests.TextPatch;
 
 namespace PoeRedux.Tests;
 
-/// <summary>Files the game replaced: patch them again, or accept it. The UP rules are in docs/product/requirements.md.</summary>
+/// <summary>Files the game replaced: patch them again, or accept it. The UP rules are in docs/product/parts.</summary>
 public class UndoneOnPurposeTests
 {
     private const string A = "metadata/a.ot", B = "metadata/b.ot";

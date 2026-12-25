@@ -1,0 +1,13 @@
+{
+  "area": "safety",
+  "name": "Name a read-only game file and offer to change it",
+  "files": ["PoeRedux.Core/Services/Preflight.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.ReadOnly.cs"],
+  "status": "unverified",
+  "priority": "next",
+  "source": "docs/product/requirements.md",
+  "spec": "docs/product/parts/06-the-roadmaps-next-features-in-detail.md",
+  "verify": "Tests for RO-1 and RO-2, with no file of the game or the backup changed. On Windows, by hand with a copy of an install.",
+  "evidence": "2026-12-23, macOS, SDK 10.0.405: ReadOnlyTests pass on _.index.bin and Content.ggpk. A read-only game file, and a read-only PoeRedux bundle, stops the run and is named; game files and backups are unchanged. One click clears it and finishes the Apply, the Restore or the round of a search, and a read-only file of another install stays as it is. The trimmed exe builds. @readonly was looked at in both languages at 1000x540. Not done: Windows, where the attribute really blocks writing.",
+  "notes": "`Preflight` stops at a read-only game file or `PoeRedux_N` bundle (`ReadOnlyFilesException`), and `MainWindowViewModel.ReadOnly.cs` clears it and runs again. A new command that starts a run must set `_again`. The render id is `@readonly`.",
+  "open": "`read-only-file-guard` on Windows with a copy of a real install: the attribute on `_.index.bin`, then on a `PoeRedux_N.bundle.bin`."
+}

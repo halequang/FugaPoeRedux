@@ -1,6 +1,6 @@
 # Small helpers for the new window
 
-Eight small features, seven written on 2026-12-23 and one on the day after, for moments that the [design](../design/ui-ux-design.md) leaves to the player: waiting for a long Apply, starting the game, bringing a list of items along. What is built says so in its section. The design itself has its features already: [Part 21](requirements.md#part-21-the-new-design), [redesign-additions.md](redesign-additions.md) and [logs-and-crashes.md](logs-and-crashes.md).
+Eight small features, seven written on 2026-12-23 and one on the day after, for moments that the [design](../design/ui-ux-design.md) leaves to the player: waiting for a long Apply, starting the game, bringing a list of items along. What is built says so in its section. The design itself has its features already: [Part 21](parts/21-the-new-design.md), [redesign-additions.md](redesign-additions.md) and [logs-and-crashes.md](logs-and-crashes.md).
 
 They come from 48 ideas that another tool wrote on these days. The others are built, planned already, or left out: see the end. `read-only-file-guard` was built that day. No player has asked for these eight, so none of them goes before the design.
 

@@ -1,0 +1,1 @@
+- **Paste a list of uniques**: "Paste list" in Unique Items turns on every unique named in the clipboard, and says which names it did not find. Undo takes it back. "Copy list" copies yours for others.

@@ -7,7 +7,7 @@ using static PoeRedux.Tests.TextPatch;
 
 namespace PoeRedux.Tests;
 
-/// <summary>Bytes in PoE Redux's bundles that it did not write. The UB rules are in docs/product/requirements.md.</summary>
+/// <summary>Bytes in PoE Redux's bundles that it did not write. The UB rules are in docs/product/parts.</summary>
 public class UnknownBytesTests
 {
     private const string A = "metadata/a.ot", B = "metadata/b.ot", C = "metadata/c.ot";

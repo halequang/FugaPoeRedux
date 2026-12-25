@@ -1,0 +1,12 @@
+{
+  "area": "patch",
+  "name": "Atlas Highlight",
+  "games": ["PoE2"],
+  "files": ["PoeRedux.Core/Patches/AtlasFog.cs"],
+  "status": "planned",
+  "priority": "later",
+  "source": "#76",
+  "spec": "docs/product/roadmap.md",
+  "verify": "Chosen maps stand out on the Atlas at every zoom level. Wait for the upstream pull request announced in #76.",
+  "evidence": null
+}
