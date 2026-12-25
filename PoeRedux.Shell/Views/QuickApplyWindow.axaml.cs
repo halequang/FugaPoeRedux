@@ -16,10 +16,20 @@ public partial class QuickApplyWindow : Window
     public QuickApplyWindow()
     {
         InitializeComponent();
+        DataContextChanged += (_, _) =>
+        {
+            if (ViewModel is { } vm)
+                Taskbar = new TaskbarProgress(vm.Model, new WindowsTaskbarButton(() => TryGetPlatformHandle()?.Handle ?? 0),
+                    () => IsActive && WindowState != WindowState.Minimized, toldTheEnd: true);
+        };
+        Activated += (_, _) => Taskbar?.Seen();
         Opened += async (_, _) => await RunAsync();
         Closing += OnClosing;
         Closed += (_, _) => _closed = true;
     }
+
+    /// <summary>What the button on the taskbar shows.</summary>
+    public TaskbarProgress? Taskbar { get; private set; }
 
     private QuickApplyViewModel? ViewModel => DataContext as QuickApplyViewModel;
 
@@ -34,6 +44,8 @@ public partial class QuickApplyWindow : Window
             Close();
             return;
         }
+        // The result of this window: a missing file or a question ends it without an error of a run (TK-2).
+        Taskbar?.End(vm.Result?.Kind);
         CloseButton.Focus();
         if (vm.Result is not { Kind: NoticeKind.Success })
             return;
