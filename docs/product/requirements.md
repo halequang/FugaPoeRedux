@@ -1640,7 +1640,7 @@ A file with bytes that PoeRedux did not write counts as replaced by the game tod
 - **WI-5** Repair writes what the journal holds, so the last run is finished, then checks that every file in the backup list can be read. If that fails, the text says to verify the game files. The backup stays in both cases.
 - **WI-6** Repair does nothing if the game was updated or verified since. The app then deletes the journal and says nothing. It knows by the sectors: each must hold its old bytes or its new ones.
 - **WI-7** A file left over from an unfinished run is deleted by the next run that finishes.
-- **WI-8** If the new index cannot take the old one's place, because another program holds it, nothing has changed and the run says so.
+- **WI-8** If the new index cannot take the old one's place, because another program holds it, the run tries again for 2 seconds. The old index is open again between the tries, and if another program took or changed it, there is no other try. When the run gives up, nothing has changed and it says so. Once the new index is in place the run counts as done, also when it cannot be opened again: its bundles stay.
 
 **Accepted when**
 - *Given* a run stopped at any byte of the index, *when* the game is opened, *then* every file has its old bytes or every file has its new ones. For `Content.ggpk`, this holds after Repair.
