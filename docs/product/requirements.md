@@ -1547,6 +1547,8 @@ From the [roadmap](roadmap.md), where #55 is the reason.
 - `--updated`, from the app's own update, still opens the window.
 - The window opens with the game it showed last, whatever game a shortcut applied to.
 - "Remove PoeRedux's files" leaves the shortcut on the desktop.
+- Once the result shows, the small window gives up the lock of `one-window`, so that PoeRedux can be opened beside it.
+- A run that failed while it wrote shows its own error, and says to repair the game in PoeRedux when that is needed. "Nothing was applied" is only for a run that did not start.
 
 **Depends on** `one-window` for QA-5. `apply-preflight` makes QA-2 more useful: the game is often still open.
 

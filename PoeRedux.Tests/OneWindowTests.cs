@@ -86,6 +86,17 @@ public sealed class OneWindowTests : IDisposable
     }
 
     [Fact]
+    public void After_a_shortcut_has_ended_its_window_does_not_answer_any_more() // QA-6
+    {
+        using var small = First();
+        var shown = 0;
+        small.Listen(() => { shown++; return Task.CompletedTask; });
+        small.Dispose(); // as App does with the result; the end of the process does it again
+        First().Dispose();
+        Assert.Equal(0, shown);
+    }
+
+    [Fact]
     public async Task A_start_after_an_update_waits_for_the_old_window_to_close() // SU-8
     {
         var old = First();

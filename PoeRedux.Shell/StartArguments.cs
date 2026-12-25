@@ -12,8 +12,12 @@ public static class StartArguments
     public static readonly Phrase Usage = T("PoeRedux does not know what to do with this. Nothing was changed.\n\nPoeRedux.exe opens the window.\n"
         + "PoeRedux.exe --apply poe1 applies your saved patches to Path of Exile 1.\nPoeRedux.exe --apply poe2 applies them to Path of Exile 2.");
 
+    /// <summary>The folder of <c>--data</c>, which only a Debug build knows: its shortcuts must not reach the player's own game.</summary>
+    public static string? DataFolder { get; set; }
+
     /// <summary>The arguments that apply the saved patches of <paramref name="game"/>.</summary>
-    public static string ApplyTo(PoeGame game) => $"{Apply} {(game == PoeGame.PoE1 ? "poe1" : "poe2")}";
+    public static string ApplyTo(PoeGame game) => (DataFolder is { } folder ? $"--data \"{folder}\" " : "")
+        + $"{Apply} {(game == PoeGame.PoE1 ? "poe1" : "poe2")}";
 
     /// <summary>Whether the app knows <paramref name="args"/> (QA-1).</summary>
     /// <param name="apply">The game to apply the saved patches to, or null to open the window.</param>

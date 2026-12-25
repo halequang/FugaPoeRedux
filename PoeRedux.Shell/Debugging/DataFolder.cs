@@ -13,7 +13,7 @@ internal static class DataFolder
 {
     public static void Use(string folder)
     {
-        folder = Directory.CreateDirectory(folder).FullName;
+        folder = StartArguments.DataFolder = Path.TrimEndingDirectorySeparator(Directory.CreateDirectory(folder).FullName);
         AppSettings.FilePath = Path.Combine(folder, "settings.json");
         BackupStore.BackupDirectory = Path.Combine(folder, "backups");
         RunLog.LogDirectory = Path.Combine(folder, "logs");

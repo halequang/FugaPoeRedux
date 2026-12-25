@@ -29,6 +29,12 @@ public partial class App : Application
             quick.MainWindow = window;
             QuickExitCode = 1;
             window.Closed += (_, _) => QuickExitCode = model.ExitCode;
+            // Its result may say to open PoeRedux, and nothing runs any more that two copies could disturb.
+            model.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(QuickApplyViewModel.Result))
+                    Program.Window?.Dispose();
+            };
             window.Opened += (_, _) => Program.Window?.Listen(() => Dispatcher.UIThread.InvokeAsync(window.BringToFront).GetTask());
         }
         else if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)

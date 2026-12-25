@@ -52,15 +52,22 @@ public sealed partial class QuickApplyViewModel : ObservableObject, IWindowServi
     /// <summary>0 when the patches were applied, also with a warning, and else 1 (QA-4).</summary>
     public int ExitCode { get; private set; } = 1;
 
+    /// <summary>The player ended it before anything was written.</summary>
+    public bool WasStopped { get; private set; }
+
     public async Task RunAsync()
     {
         var applied = await Model.ApplySavedAsync(() => _stopped);
-        ExitCode = applied ? 0 : 1;
-        Result = applied ? Model.Notice!
+        ExitCode = applied == true ? 0 : 1;
+        // A stop can come too late to have an effect, so the end of the run counts and not the click.
+        WasStopped = _question is null && (applied is null ? _stopped : applied == false && MainWindowViewModel.StoppedText.Equals(Model.Notice?.Text));
+        var result = applied == true ? Model.Notice!
             : _question is { } question ? new Notice(NoticeKind.Error, T($"Nothing was applied. PoeRedux has a question first: {question} Open PoeRedux and click Apply."))
-            : _stopped ? new Notice(NoticeKind.Warning, MainWindowViewModel.StoppedText)
-            : Model.NotAppliedReason is { } reason ? new Notice(NoticeKind.Error, T($"Nothing was applied. {reason}"))
+            : WasStopped ? new Notice(NoticeKind.Warning, MainWindowViewModel.StoppedText)
+            : applied is null && Model.NotAppliedReason is { } reason ? new Notice(NoticeKind.Error, T($"Nothing was applied. {reason}"))
             : Model.Notice!; // the error of the run
+        // The button for that is in the main window.
+        Result = Model.OffersRepair ? new Notice(result.Kind, result.Text.TrimPeriod() + ". " + T("Open PoeRedux and click Repair the game.")) : result;
     }
 
     /// <summary>Stops the run and says whether it still could: not while the index is saved (QA-8).</summary>

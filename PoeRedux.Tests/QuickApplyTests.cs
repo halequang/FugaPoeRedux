@@ -20,6 +20,7 @@ public class QuickApplyTests : IDisposable
     {
         Phrase.Language = Language.English;
         (AppSettings.FilePath, RunLog.LogDirectory, Shortcut.Folder, Preflight.LargeBackup) = _before;
+        (SwapStream.BeforeSwap, HeldStream.BeforeWrite, StartArguments.DataFolder) = (null, null, null);
         GC.SuppressFinalize(this);
     }
 
@@ -212,6 +213,91 @@ public class QuickApplyTests : IDisposable
         quick.Model.IsBusy = false;
         await quick.RunAsync();
         Assert.Equal(0, quick.ExitCode);
+    }
+
+    [Fact]
+    public async Task A_stop_that_came_too_late_does_not_hide_how_the_save_failed() // QA-8
+    {
+        using var game = Game();
+        Save(game.IndexPath);
+        var quick = new QuickApplyViewModel(PoeGame.PoE1, () => null, _ => [Append("1", A, B)]);
+        void Fail()
+        {
+            quick.Model.CanCancel = true; // the window has not heard yet that the index is being saved
+            Assert.True(quick.Stop());
+            throw new IOException("The disk failed.");
+        }
+        SwapStream.BeforeSwap = Fail;
+        HeldStream.BeforeWrite = _ => Fail();
+
+        await quick.RunAsync();
+
+        Assert.Equal((1, "error", false), (quick.ExitCode, quick.Kind, quick.WasStopped));
+        Assert.Contains("The disk failed", quick.Text);
+        Assert.DoesNotContain("No game file was changed", quick.Text);
+    }
+
+    [Fact]
+    public async Task A_write_that_failed_half_way_names_the_error_and_leads_to_the_repair() // QA-3
+    {
+        using var game = Game();
+        if (!game.IndexPath.EndsWith(".ggpk", StringComparison.Ordinal))
+            return; // only an archive can be left half written
+        Save(game.IndexPath);
+        HeldStream.BeforeWrite = i => { if (i == 1) throw new IOException("The disk failed."); };
+
+        var quick = await Run();
+
+        Assert.Equal((1, "error"), (quick.ExitCode, quick.Kind));
+        Assert.Contains("The disk failed", quick.Text);
+        Assert.EndsWith("Open PoeRedux and click Repair the game.", quick.Text);
+        Assert.DoesNotContain("Nothing was applied", quick.Text);
+
+        HeldStream.BeforeWrite = null;
+        quick = await Run(); // the next click does not start
+        Assert.StartsWith("Nothing was applied.", quick.Text);
+        Assert.EndsWith("Open PoeRedux and click Repair the game.", quick.Text);
+    }
+
+    [Fact]
+    public async Task A_shortcut_is_not_made_for_choices_that_are_not_saved() // QA-7
+    {
+        using var game = Game();
+        Save(game.IndexPath);
+        var folder = Shortcut.Folder = Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(BackupStore.BackupDirectory)!, "Desktop")).FullName;
+        var window = new MainWindowViewModel(checkForUpdate: false, checkOodle: () => null, catalog: _ => [Append("1", A, B)]);
+        await window.InstallCheck;
+        window.Groups.Single().Items.Single().IsSelected = false;
+        File.Delete(AppSettings.FilePath);
+        Directory.CreateDirectory(AppSettings.FilePath); // nothing can be written there
+
+        for (var i = 0; i < 2; i++) // the second time the save itself says nothing any more
+        {
+            window.CreateShortcutCommand.Execute(null);
+            Assert.StartsWith("The shortcut was not made", window.StatusText);
+            Assert.Empty(Directory.GetFiles(folder));
+        }
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("/no/such/desktop")]
+    public async Task Without_a_desktop_no_shortcut_is_made(string desktop) // QA-7
+    {
+        using var game = Game();
+        Save(game.IndexPath);
+        Shortcut.Folder = desktop;
+        var window = new MainWindowViewModel(checkForUpdate: false, checkOodle: () => null, catalog: _ => [Append("1", A, B)]);
+        await window.InstallCheck;
+        window.CreateShortcutCommand.Execute(null);
+        Assert.Equal("The shortcut could not be made: your desktop folder was not found", window.StatusText);
+    }
+
+    [Fact]
+    public void A_shortcut_of_a_test_window_stays_in_its_folder()
+    {
+        StartArguments.DataFolder = "/a test/data";
+        Assert.Equal("--data \"/a test/data\" --apply poe2", StartArguments.ApplyTo(PoeGame.PoE2));
     }
 
     [Fact]
