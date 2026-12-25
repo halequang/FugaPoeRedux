@@ -118,13 +118,13 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 
 ## Known faults
 
-- Twice on 2026-12-25, a trimmed test build of `quick-apply` merged with `main` closed its window but its process stayed (more than 5 s; one was still there minutes later). Neither had run an Apply. It did not come back in 48 starts, half of them of `main` alone, so the cause is not known. While such a process stays, a new start may only say that PoeRedux does not answer.
+- Twice on 2026-12-25, a trimmed test build of `quick-apply` merged with `main` closed its window but its process stayed (more than 5 s; one was still there minutes later). Neither had run an Apply. It did not come back in 48 starts, half of them of `main` alone, so the cause is not known. Once more the same day, in a Debug build: a shortcut was made from the menu by UI automation, and 10 s after the window was closed the process still ran. It did not come back in 15 more starts, of which some did not reach the menu entry. While such a process stays, a new start may only say that PoeRedux does not answer.
 - A file just written was sometimes in use on Windows: the backup list, and `settings.json.tmp`, each stopped a test once on 2026-12-23. `BusyFile` now tries again: 2 s in a run, 0.3 s for the settings and for deleting. The cause is still not known: leftover timers and checks of the tests were measured and ruled out, and a virus scanner is a guess. If a file of a run stays in use for longer, the run stops as before, and the error names it.
 - After a version without `patched-elsewhere` patched a restored game, another Windows account is not warned.
 
 ## Not checked
 
-- `quick-apply` on a copy of a real install after a game update, from the shortcut itself.
+- `quick-apply` after a real game update, and on PoE 2. On a copy of the real PoE 1 the shortcut worked on 2026-12-25.
 - `gold-style`: the owner looks at the window on Windows, in both languages. Then take a new `Images/window.png` for the README there: it still shows the old look, and needs a real game file.
 - `read-only-file-guard` on Windows with a copy of a real install: the attribute on `_.index.bin`, then on a `PoeRedux_N.bundle.bin`.
 - `quick-presets`: the owner applies Balanced and looks at it in the game.
