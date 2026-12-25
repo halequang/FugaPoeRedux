@@ -16,6 +16,7 @@ public sealed class FirstSetupTests : IAsyncDisposable
     private readonly (string Settings, string Logs, string Backups) _before = (AppSettings.FilePath, RunLog.LogDirectory, BackupStore.BackupDirectory);
     private readonly Registry _registry = new();
     private MainWindowViewModel? _window;
+    private readonly List<MainWindowViewModel> _windows = [];
 
     public FirstSetupTests()
     {
@@ -26,11 +27,13 @@ public sealed class FirstSetupTests : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        if (_window is not null)
+        // Windows does not delete a file that a check still has open, and a test can open several windows.
+        foreach (var window in _windows)
         {
-            await _window.InstallSearch;
-            await _window.InstallCheck;
-            await _window.SetupCheck;
+            await window.InstallSearch;
+            await window.InstallCheck;
+            await window.SetupMarks;
+            await window.SetupCheck;
         }
         Phrase.Language = Language.English;
         (AppSettings.FilePath, RunLog.LogDirectory, BackupStore.BackupDirectory) = _before;
@@ -83,6 +86,7 @@ public sealed class FirstSetupTests : IAsyncDisposable
     private async Task<MainWindowViewModel> Open(Func<OodleProblem?>? checkOodle = null)
     {
         _window = new MainWindowViewModel(checkForUpdate: false, new GameFinder(_registry, At("ProgramData"), At("Program Files")) { Limit = TimeSpan.FromSeconds(30) }, checkOodle);
+        _windows.Add(_window);
         if (_registry.Wait is null)
             await _window.InstallSearch;
         return _window;
