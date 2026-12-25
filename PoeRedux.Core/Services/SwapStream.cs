@@ -1,3 +1,5 @@
+using PoeRedux.Helpers;
+
 namespace PoeRedux.Services;
 
 /// <summary>
@@ -11,6 +13,7 @@ internal sealed class SwapStream : Stream
 
     private readonly string _path;
     private FileStream _file;
+    private (long Length, DateTime Written) _opened; // the index that the new one is made from
     private FileStream? _new;
 
     public SwapStream(string path)
@@ -18,6 +21,7 @@ internal sealed class SwapStream : Stream
         // Replacing a link would leave the file it points to as it was.
         _path = File.ResolveLinkTarget(path, returnFinalTarget: true)?.FullName ?? Path.GetFullPath(path);
         _file = Open();
+        _opened = Look(_file);
     }
 
     private string NewPath => _path + NewSuffix;
@@ -40,15 +44,7 @@ internal sealed class SwapStream : Stream
             _new.Flush(flushToDisk: true);
             _new.Dispose();
             BeforeSwap?.Invoke();
-            _file.Dispose();
-            try
-            {
-                File.Move(NewPath, _path, overwrite: true);
-            }
-            finally
-            {
-                _file = Open();
-            }
+            Swap();
             _new = null;
         }
         catch
@@ -56,6 +52,52 @@ internal sealed class SwapStream : Stream
             DropNew(); // the old index is still there, whole (WI-8)
             throw;
         }
+        Reopen();
+    }
+
+    // Another program can hold one of the two files for a moment. Between the tries the old index is open again, so that nobody
+    // changes it meanwhile: the new one, made from the old, would then undo that change.
+    private void Swap()
+    {
+        Exception? taken = null;
+        BusyFile.Try(() =>
+        {
+            _file.Dispose();
+            try
+            {
+                BusyFile.Move(NewPath, _path, overwrite: true, TimeSpan.Zero);
+            }
+            catch (Exception)
+            {
+                // Somebody can still come first while it is closed. Then it is theirs, and there is no other try.
+                try { _file = Open(); }
+                catch (Exception e)
+                {
+                    taken = e;
+                    return;
+                }
+                if (Look(_file) == _opened)
+                    throw;
+                // ERROR_SHARING_VIOLATION, for the advice to close the game and retry.
+                taken = new IOException($"Another program changed '{_path}' during the run.", unchecked((int)0x80070020));
+            }
+        }, BusyFile.RunPatience);
+        if (taken is not null)
+            throw taken;
+    }
+
+    private static (long Length, DateTime Written) Look(FileStream file) => (file.Length, File.GetLastWriteTimeUtc(file.SafeFileHandle));
+
+    // The game has the new index already, so an error here must not end the run: it would delete the new bundles (WI-2).
+    // The stream then stays closed, and only this run could still use it.
+    private void Reopen()
+    {
+        try
+        {
+            BusyFile.Try(() => _file = Open(), BusyFile.RunPatience);
+            _opened = Look(_file);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }
 
     private void DropNew()
