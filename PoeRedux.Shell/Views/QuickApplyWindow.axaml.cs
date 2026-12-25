@@ -28,8 +28,8 @@ public partial class QuickApplyWindow : Window
         if (ViewModel is not { } vm)
             return;
         await vm.RunAsync();
-        // A stop that came too late is told, not hidden.
-        if (_closes && vm.ExitCode != 0)
+        // How a run ended that could not be stopped any more is told, not hidden.
+        if (_closes && vm.WasStopped)
         {
             Close();
             return;

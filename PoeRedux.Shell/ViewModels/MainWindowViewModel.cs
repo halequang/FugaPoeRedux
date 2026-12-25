@@ -957,10 +957,11 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>Takes the choices from the window and writes them when they changed (SC-2).</summary>
-    public void SaveSettings()
+    /// <returns>Whether the file has them now.</returns>
+    public bool SaveSettings()
     {
         if (IsRemoved)
-            return; // it would bring the folder back
+            return false; // it would bring the folder back
         _savePending = false;
         _saveTimer.Change(Timeout.Infinite, Timeout.Infinite);
         var saved = _settings.For(Game);
@@ -968,16 +969,21 @@ public partial class MainWindowViewModel : ObservableObject
         saved.CaptureFrom(_patches, Items.Where(i => i.IsSelected).Select(i => i.Id));
         // Choices that were only out of reach at the start stay in the file until the player makes new ones (SC-5).
         if (_settings.WasUnreadable && !_playerChanged)
-            return;
-        try { _settings.Save(); }
+            return false;
+        try
+        {
+            _settings.Save();
+            return true;
+        }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             // Settings are a convenience: never stop Apply or the close for them, and say so once (SC-3).
             // A run's own result comes first; the next save says it.
             if (_saveProblemShown || IsBusy || Notice is not (null or { Kind: NoticeKind.Success }))
-                return;
+                return false;
             _saveProblemShown = true;
             Notice = new Notice(NoticeKind.Warning, T($"Your choices cannot be saved: {Of(e)}"));
+            return false;
         }
     }
 

@@ -8,12 +8,12 @@ namespace PoeRedux.ViewModels;
 // Applying the saved choices from a shortcut, and making that shortcut. The QA rules are in docs/product/requirements.md.
 public partial class MainWindowViewModel
 {
-    /// <summary>Applies the saved choices as the button Apply does, with every check before it (QA-2), and says whether the run came to its end.</summary>
+    /// <summary>Applies the saved choices as the button Apply does, with every check before it (QA-2), and says whether the run came to its end, or null when it did not start.</summary>
     /// <param name="stopped">Whether the player gave up while the game file was looked at.</param>
-    internal async Task<bool> ApplySavedAsync(Func<bool> stopped)
+    internal async Task<bool?> ApplySavedAsync(Func<bool> stopped)
     {
         await InstallCheck;
-        return !stopped() && CanApply() && await ApplyPatchesAsync([.. Items.Where(i => i.IsSelected).Select(i => i.Patch)]);
+        return stopped() || !CanApply() ? null : await ApplyPatchesAsync([.. Items.Where(i => i.IsSelected).Select(i => i.Patch)]);
     }
 
     /// <summary>Why <see cref="ApplySavedAsync"/> did not start, or null when it could.</summary>
@@ -33,14 +33,25 @@ public partial class MainWindowViewModel
     [RelayCommand(CanExecute = nameof(IsIdle))]
     private void CreateShortcut()
     {
-        SaveSettings(); // it applies what is saved
+        // It applies what is saved.
+        if (!SaveSettings())
+        {
+            Notice = new Notice(NoticeKind.Error, T("The shortcut was not made, because your choices could not be saved. Try again, or start PoeRedux again"));
+            return;
+        }
+        // Windows gives no name for a desktop that is on a drive out of reach.
+        if (!Directory.Exists(Shortcut.Folder))
+        {
+            Notice = new Notice(NoticeKind.Error, T("The shortcut could not be made: your desktop folder was not found"));
+            return;
+        }
         var name = QuickName(Game);
         try
         {
             Shortcut.Create(name, System.Environment.ProcessPath!, StartArguments.ApplyTo(Game));
             Notice = new Notice(NoticeKind.Success, T($"The shortcut \"{name}\" is on your desktop. After a game update, close the game and open it"));
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or COMException)
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or COMException)
         {
             Notice = new Notice(NoticeKind.Error, T($"The shortcut could not be made: {Of(e)}"));
         }
