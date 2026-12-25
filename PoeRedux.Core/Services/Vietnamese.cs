@@ -56,6 +56,7 @@ internal static class Vietnamese
         ["License"] = "Giấy phép",
         ["Remove PoeRedux's files…"] = "Gỡ các tệp của PoeRedux…",
         ["Check the backup"] = "Kiểm tra bản sao lưu",
+        ["Last applied: {0}"] = "Áp dụng lần cuối: {0}",
         ["Check the backup, last good on {0}"] = "Kiểm tra bản sao lưu, còn tốt vào {0}",
         ["Delete the backup…"] = "Xóa bản sao lưu…",
         ["Use {0}"] = "Dùng {0}",

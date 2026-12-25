@@ -1881,12 +1881,12 @@
         "PoeRedux.Core/Services/BackupManager.cs",
         "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
       ],
-      "status": "planned",
+      "status": "passing",
       "priority": "later",
       "source": "docs/product/requirements.md",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for LR-3 and LR-4: LastAppliedUtc persisted on Apply, cleared on Restore, and shown in EN/VI.",
-      "evidence": null
+      "evidence": "2026-12-25, Windows 11, ./init.sh --all: LastAppliedTests cover LR-3 and LR-4 on a generated _.index.bin and Content.ggpk, in English and Vietnamese, also after a crash, Delete backup and a partial Restore. The drawn menu (@menu) was looked at."
     },
     {
       "id": "verify-game-index-action",

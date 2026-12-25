@@ -60,6 +60,7 @@ One section per version, newest first. The release takes the text of its version
 - **Read the game's error**: "Problem in the game?" first asks for the text of the game's error. PoeRedux says if it changed the file that the error names, and with which patch. This needs one Apply with this version.
 - **Questions**: The README answers common questions, such as what to do before and after a game update. The menu … at the top right opens them.
 - **Cancel**: An Apply or Restore can be stopped. The game stays as it was before. Closing the window during a run asks whether to stop it.
+- **Last applied**: The menu "…" says when you last applied patches to this install.
 - **Delete backup**: It says how much space it frees.
 - **Screen readers and keyboard**: Every control has a name, the result of an Apply or Restore is announced, and F6 moves between the patches, the panel and the status bar.
 - **What is in the game**: A patch whose switch or options changed since the last Apply says "not applied yet", and the Apply button stands out only when something waits.

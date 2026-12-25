@@ -699,7 +699,7 @@ internal static class RenderMode
                             continue;
                         case "@menu":
                             // The menu with a backup, opened and closed by keyboard. It prints where the focus is (MN-3, QS-3).
-                            (vm.Notice, vm.PatchedFiles, vm.LastGood) = (null, 50732, new DateTime(2026, 12, 23));
+                            (vm.Notice, vm.PatchedFiles, vm.LastGood, vm.LastApplied) = (null, 50732, new DateTime(2026, 12, 23), new DateTime(2026, 12, 24));
                             var dots = window.FindControl<Button>("MoreButton")!;
                             void Press(Avalonia.Input.Key key)
                             {

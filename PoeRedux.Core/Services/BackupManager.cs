@@ -164,7 +164,24 @@ public sealed class BackupStore
         else if (replacedBy is ReplacedBy.Launcher or ReplacedBy.LauncherAgain)
             PutBack++;
         GameBundles = bundles;
+        LastApplied = DateTime.UtcNow;
     }
+
+    /// <summary>When an Apply last came to its end, in UTC, or null when that is not known or a Restore came after it (LR-3).</summary>
+    public DateTime? LastApplied { get; private set; }
+
+    /// <summary>The patches are out of the game. The list stays only when some files could not be restored, and must say so too.</summary>
+    internal void RecordRestore()
+    {
+        if (LastApplied is null)
+            return;
+        LastApplied = null;
+        Save();
+    }
+
+    // A date that is not valid is only not known: it must not make the whole list count as damaged.
+    private static DateTime? ReadDate(string? text) =>
+        DateTime.TryParseExact(text, "O", CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var date) ? date : null;
 
     /// <summary>Archive paths, oldest first.</summary>
     public List<string> Archives { get; }
@@ -462,7 +479,9 @@ public sealed class BackupStore
             if (repair == BackupRepair.Previous)
                 RebuildFromArchives(entries, archives);
             return new BackupStore(game, folder, manifest.Install, entries, archives)
-                { Id = manifest.Id, GameBundles = manifest.GameBundles, PutBack = Math.Max(0, manifest.PutBack), Repair = repair, _listIsGood = repair == BackupRepair.None };
+                { Id = manifest.Id, GameBundles = manifest.GameBundles, PutBack = Math.Max(0, manifest.PutBack),
+                    // The list before the last save may be from the Apply before.
+                    LastApplied = repair == BackupRepair.None ? ReadDate(manifest.LastAppliedUtc) : null, Repair = repair, _listIsGood = repair == BackupRepair.None };
         }
 
         if (repair == BackupRepair.Rebuilt)
@@ -789,6 +808,7 @@ public sealed class BackupStore
             Id = Id,
             GameBundles = GameBundles,
             PutBack = PutBack,
+            LastAppliedUtc = LastApplied?.ToString("O", CultureInfo.InvariantCulture),
             Files = new SortedDictionary<string, BackupEntry>(_entries, StringComparer.Ordinal),
         };
         // Only for version 1.2.4, which then removes the mark when it restores. This version finds it by itself.
@@ -972,6 +992,7 @@ internal sealed class BackupManifest
     public string? Id { get; set; }
     public string? GameBundles { get; set; }
     public int PutBack { get; set; }
+    public string? LastAppliedUtc { get; set; }
     public SortedDictionary<string, BackupEntry> Files { get; set; } = new(StringComparer.Ordinal);
 }
 

@@ -2607,6 +2607,12 @@ Four features for tracking when patches were last applied, diagnosing corrupt ga
 
 **Accepted when** completing an Apply records `LastAppliedUtc` and displays it across restarts.
 
+**Built** on 2026-12-25. Choices made while building it:
+- The last line of the menu shows the date, as "Check the backup" does, and no relative time such as "3 days ago".
+- An Apply that changes no file counts. One that was stopped or failed does not, and the date before it stays.
+- Delete backup keeps the date, because the patches stay in the game. Every Restore that comes to its end clears it, also when some files stay patched.
+- Nothing is shown for an install that was last patched by a version before this one.
+
 ### `verify-game-index-action`: read-only game index health check
 
 **As** a player whose `Apply` failed with an Oodle or bundle read error, **I want** a read-only **Verify Game Index** check in Diagnostics, **so that** I can confirm whether my game files themselves are damaged before blaming a patch.

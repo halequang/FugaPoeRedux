@@ -114,6 +114,8 @@ public static class PatchRunner
         CancellationToken stop = default)
     {
         var result = Run(index, [], store, progress, preflight: preflight, stop: stop);
+        if (result.UnknownFiles is { Count: > 0 } || store.LostCount > 0)
+            store.RecordRestore(); // else the list goes
         if (result.UnknownFiles is { Count: > 0 })
             return result; // something is wrong with the game, so the originals may be needed again
         if (store.LostCount > 0)
