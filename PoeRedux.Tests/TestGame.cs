@@ -46,7 +46,25 @@ internal sealed class TestGame : IDisposable
     {
         var from = Path.Combine(_folder.FullName, _install);
         _install += " moved";
-        Directory.Move(from, Path.Combine(_folder.FullName, _install));
+        MoveFolder(from, Path.Combine(_folder.FullName, _install));
+    }
+
+    /// <summary>
+    /// Renames a folder. Windows refuses that while another program, such as a virus scanner, has a file in it open, and
+    /// these files were just written. So it is tried again for a short time.
+    /// </summary>
+    public static void MoveFolder(string from, string to)
+    {
+        for (var tries = 1; ; tries++)
+        {
+            try
+            {
+                Directory.Move(from, to);
+                return;
+            }
+            catch (Exception e) when ((e is IOException or UnauthorizedAccessException) && tries < 40 && Directory.Exists(from) && !Directory.Exists(to)) { }
+            Thread.Sleep(50);
+        }
     }
 
     /// <summary>Moves the game into a Steam library, with the file in which Steam lists it.</summary>
@@ -57,7 +75,7 @@ internal sealed class TestGame : IDisposable
         var from = Path.Combine(_folder.FullName, _install);
         _install = Path.Combine("Steam", "steamapps", "common", folder);
         Directory.CreateDirectory(Path.Combine(_folder.FullName, "Steam", "steamapps", "common"));
-        Directory.Move(from, Path.Combine(_folder.FullName, _install));
+        MoveFolder(from, Path.Combine(_folder.FullName, _install));
         File.WriteAllText(Path.Combine(_folder.FullName, "Steam", "steamapps", $"appmanifest_{appId}.acf"),
             $"\"AppState\"\n{{\n\t\"appid\"\t\t\"{appId}\"\n\t\"installdir\"\t\t\"{listed ?? folder}\"\n}}\n");
     }

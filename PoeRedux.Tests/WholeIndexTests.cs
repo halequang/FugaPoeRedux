@@ -77,7 +77,7 @@ public sealed class WholeIndexTests : IDisposable
         Assert.Equal(["a2", "b", LongC + "2"], Texts(game));
 
         Directory.Delete(game.BundleFolder, true);
-        Directory.Move(copy, game.BundleFolder);
+        TestGame.MoveFolder(copy, game.BundleFolder);
         Assert.True(File.Exists(game.IndexPath + SwapStream.NewSuffix));
         Assert.Equal(2, game.OurBundles.Length);
         Assert.Equal(["a1", "b", LongC], Texts(game));
