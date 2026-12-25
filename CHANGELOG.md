@@ -80,6 +80,7 @@ One section per version, newest first. The release takes the text of its version
 - **Power cuts**: If the PC goes off during an Apply or Restore, the game keeps its old files or gets all the new ones. With `Content.ggpk`, PoeRedux may ask you to click **Repair the game** first.
 - **Outdated patches**: When a patch finds nothing in the game, PoeRedux says if a newer version is out, with a link, or that there is none yet.
 - **New mod lines**: Color Mods marks the lines that a league added, with a filter for them, until you click **Mark as seen**.
+- **Apply with one click**: "Create a shortcut" in the menu "…" puts a shortcut on your desktop that applies your saved choices, for after a game update.
 - **Logs**: "Logs" in the menu "…" lists what ran and how it ended, shows each log, and makes a report from the one you choose. After a crash of the app, "Show the log" opens it.
 
 ## 1.2.4

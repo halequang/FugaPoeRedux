@@ -84,7 +84,7 @@ The backup is in your Windows account, and the game is not. Click **Restore orig
 
 **Do I have to click Restore original before a game update?** No. The update replaces the files it changes, and PoeRedux patches the new ones when you apply again.
 
-**What do I do after an update?** Open PoeRedux: the status bar says if the update replaced patched files. Close the game and apply again.
+**What do I do after an update?** Open PoeRedux: the status bar says if the update replaced patched files. Close the game and apply again. For one click instead, choose **Create a shortcut** in the menu **…** once. The shortcut on your desktop applies your saved choices to that game and shows the result in a small window. If something needs your decision, it changes nothing and says to open PoeRedux. `PoeRedux.exe --apply poe1` or `poe2` does the same.
 
 **Will it work in a new league?** Nobody can know before the update is out. Apply again after it: patches that still fit are applied, and PoeRedux names those that fail or find nothing.
 

@@ -32,7 +32,7 @@ On Windows the tests use the real `oo2core.dll`. There is no Oodle for macOS and
 - `PoeRedux.Core/Services`: `PatchRunner` (apply and restore), `PatchIndex` and `PatchArchive` (writing bundles and GGPK), `BackupManager`, `GameIndex` (opening), `GameCheck` (every patch without writing, for `scripts/game-check.cs`), `GameFinder` (installs of Steam, Epic and standalone), `AppSettings`, `RunLog`, `AppUpdater`.
 - `PoeRedux.Core/Data`: readers for the game's table, stat description and icon formats.
 - `PoeRedux.Tests`: xunit tests. They run one at a time, because `BackupStore.BackupDirectory` is static.
-- `PoeRedux.Shell`: views, view models, and `Debugging/RenderMode.cs`, whose `@` ids draw special window states. A Debug build started with `--data <folder>` opens the real window with its settings, backups and logs in that folder: use it to try the app by hand.
+- `PoeRedux.Shell`: views, view models, and `Debugging/RenderMode.cs`, whose `@` ids draw special window states. A Debug build started with `--data <folder>` opens the real window with its settings, backups and logs in that folder: use it to try the app by hand, with `--apply poe1` after the folder for the small window of a shortcut.
 
 ## Safety rules
 

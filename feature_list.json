@@ -494,13 +494,13 @@
       "id": "quick-apply",
       "area": "ui",
       "name": "Apply again with one click",
-      "files": ["PoeRedux.Shell/Program.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
-      "status": "planned",
+      "files": ["PoeRedux.Shell/StartArguments.cs", "PoeRedux.Shell/Shortcut.cs", "PoeRedux.Shell/ViewModels/QuickApplyViewModel.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.Quick.cs", "PoeRedux.Shell/Views/QuickApplyWindow.axaml"],
+      "status": "unverified",
       "priority": "later",
       "source": "#55",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for QA-1, QA-2 and QA-4. On Windows, the shortcut applies the saved patches and shows the result.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-25, Windows 11: QuickApplyTests pass on both kinds of generated install, among 1413 tests. A trimmed release build with --data on a generated game: --apply poe1 applied Camera, closed by itself and returned 0; a missing file and an unknown argument returned 1; with the window open it returned 1 and the game did not change. Shortcut.cs in a trimmed program made a shortcut with the right target and arguments. Not done: a real game, and starting it from the shortcut."
     },
     {
       "id": "all-on-safe",
