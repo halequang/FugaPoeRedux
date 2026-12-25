@@ -1,0 +1,69 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:PoeRedux.Views"
+        xmlns:vm="using:PoeRedux.ViewModels"
+        x:Class="PoeRedux.Views.ProfilesDialog"
+        x:DataType="vm:ProfilesViewModel"
+        Title="{Binding Title}"
+        Width="600" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{StaticResource FloatingBrush}"
+        WindowDecorations="BorderOnly"
+        ExtendClientAreaToDecorationsHint="True">
+  <Grid RowDefinitions="44,Auto">
+    <Border Grid.Row="0" Background="Transparent" PointerPressed="OnTitleBarPressed">
+      <Grid ColumnDefinitions="*,Auto" Margin="20,0,8,0">
+        <TextBlock Classes="title" Text="{Binding Title}" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Classes="caption close" Click="OnCloseClick" ToolTip.Tip="{l:T 'Close'}" AutomationProperties.Name="{l:T 'Close'}" VerticalAlignment="Center">
+          <Path Data="M0,0 L10,10 M10,0 L0,10" />
+        </Button>
+      </Grid>
+    </Border>
+    <StackPanel Grid.Row="1" Margin="20,4,20,20" Spacing="14">
+      <TextBlock Classes="secondary" TextWrapping="Wrap" LineHeight="19"
+                 Text="{l:T 'A profile keeps which patches are on, and all options. Using one changes only the choices in the window, until you click Apply.'}" />
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <TextBox x:Name="NameBox" Text="{Binding NewName}" MaxLength="40" PlaceholderText="{l:T 'Name for your choices, such as Bosses'}"
+                 AutomationProperties.Name="{l:T 'Name of the new profile'}" />
+        <Button x:Name="SaveButton" Grid.Column="1" Classes="primary" Content="{Binding SaveText}" Command="{Binding SaveCommand}" IsDefault="True"
+                ToolTip.Tip="{Binding SaveTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding SaveTip}" />
+      </Grid>
+      <TextBlock Classes="secondary" TextWrapping="Wrap" IsVisible="{Binding !HasRows}" Text="{l:T 'You have no profiles yet.'}" />
+      <!-- A long list scrolls, so that the buttons below stay on a small screen. -->
+      <ScrollViewer MaxHeight="260" IsVisible="{Binding HasRows}">
+        <ItemsControl ItemsSource="{Binding Rows}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ProfileRowViewModel">
+              <Border Background="{StaticResource RaisedBrush}" CornerRadius="6" Padding="12,8" Margin="0,0,0,6">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                    <TextBlock Classes="small secondary" Text="{Binding About}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <Button Content="{l:T 'Use'}" IsEnabled="{Binding CanUse}" AutomationProperties.Name="{Binding UseName}"
+                            Command="{Binding $parent[ItemsControl].((vm:ProfilesViewModel)DataContext).UseCommand}" CommandParameter="{Binding}" />
+                    <Button Content="{l:T 'Export…'}" AutomationProperties.Name="{Binding ExportName}"
+                            Command="{Binding $parent[ItemsControl].((vm:ProfilesViewModel)DataContext).ExportCommand}" CommandParameter="{Binding}" />
+                    <Button Content="{l:T 'Delete…'}" AutomationProperties.Name="{Binding DeleteName}"
+                            Command="{Binding $parent[ItemsControl].((vm:ProfilesViewModel)DataContext).DeleteCommand}" CommandParameter="{Binding}" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasMessage}" VerticalAlignment="Center">
+          <Ellipse Classes="status" Classes.success="{Binding !IsProblem}" Classes.error="{Binding IsProblem}" />
+          <TextBlock MaxWidth="330" Text="{Binding Message}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button Content="{l:T 'Import…'}" Command="{Binding ImportCommand}" ToolTip.Tip="{l:T 'Shows what is in the file before it is added'}" />
+          <Button Content="{l:T 'Close'}" IsCancel="True" Click="OnCloseClick" />
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+  </Grid>
+</Window>

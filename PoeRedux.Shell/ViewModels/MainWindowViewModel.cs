@@ -16,6 +16,10 @@ public interface IWindowServices
     Task<bool> ConfirmAsync(string title, string message, string confirm, string cancel);
     void Open(string pathOrUrl);
 
+    /// <summary>Asks before a new version is installed.</summary>
+    async Task<UpdateAnswer> AskUpdateAsync(UpdateQuestion question) =>
+        await ConfirmAsync(question.Title, question.Message, T("Update"), T("Not now")) ? UpdateAnswer.Update : UpdateAnswer.NotNow;
+
     /// <summary>Saves the choices and the window size now, for the program that is about to start.</summary>
     void SaveState() { }
 
@@ -31,7 +35,22 @@ public interface IWindowServices
 
     /// <summary>Shows what ran, with the log of each run.</summary>
     Task ShowLogsAsync(LogsViewModel logs) => Task.CompletedTask;
+
+    /// <summary>Shows the profiles of the game (PF-1).</summary>
+    Task ShowProfilesAsync(ProfilesViewModel profiles) => Task.CompletedTask;
 }
+
+public enum UpdateAnswer
+{
+    NotNow,
+    Update,
+    /// <summary>Not this version: its button goes away until the next one (UN-6).</summary>
+    Hide,
+}
+
+/// <summary>What is asked before a new version is installed.</summary>
+/// <param name="Notes">What the version changes, or null when the release has no text (UN-5).</param>
+public sealed record UpdateQuestion(string Title, string? Notes, string Message);
 
 /// <summary>The kinds of buttons that the status bar can offer beside Restore original.</summary>
 public enum StatusOffer
@@ -115,6 +134,8 @@ public partial class MainWindowViewModel : ObservableObject
         _updater = updater;
         _catalog = catalog ?? PatchCatalog.Create;
         _finder = finder;
+        // Try works whenever Apply does, so it follows every change of it.
+        ApplyCommand.CanExecuteChanged += (_, _) => TryCommand.NotifyCanExecuteChanged();
         _saveTimer = new Timer(_ => { if (_ui is null) SavePendingNow(); else _ui.Post(_ => SavePendingNow(), null); });
         Phrase.Language = _settings.Language ?? Phrase.SystemLanguage;
         // Before anything opens a game file.
@@ -169,6 +190,13 @@ public partial class MainWindowViewModel : ObservableObject
         set => _settings.Window = value;
     }
 
+    /// <summary>The saved place of the window, set like <see cref="WindowSize"/>.</summary>
+    public WindowPlace? WindowPlace
+    {
+        get => _settings.Place;
+        set => _settings.Place = value;
+    }
+
     public ObservableCollection<PatchGroupViewModel> Groups { get; } = [];
     private IEnumerable<PatchItemViewModel> Items => Groups.SelectMany(g => g.Items);
 
@@ -195,7 +223,7 @@ public partial class MainWindowViewModel : ObservableObject
     public partial PatchItemViewModel? Current { get; set; }
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand), nameof(BrowseCommand), nameof(RemoveFilesCommand), nameof(ReportCommand), nameof(UpdateCommand), nameof(CheckVersionCommand), nameof(ShowLogsCommand), nameof(CreateShortcutCommand), nameof(CopyChoicesCommand), nameof(UndoCopyCommand), nameof(RepairCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand), nameof(BrowseCommand), nameof(RemoveFilesCommand), nameof(ReportCommand), nameof(UpdateCommand), nameof(CheckVersionCommand), nameof(ShowLogsCommand), nameof(CreateShortcutCommand), nameof(CopyChoicesCommand), nameof(UndoCopyCommand), nameof(ShowProfilesCommand), nameof(RepairCommand))]
     [NotifyPropertyChangedFor(nameof(IsIdle), nameof(CanChoose), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(HasDetails), nameof(CanReport), nameof(AsksAboutReplaced), nameof(OffersReleases), nameof(OffersUpdate), nameof(OffersCopyUndo), nameof(OffersRepair))]
     public partial bool IsBusy { get; set; }
 
@@ -225,8 +253,8 @@ public partial class MainWindowViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(BackupText), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(DetailsText))]
     public partial int MissingFiles { get; set; }
 
-    /// <summary>The button for a new version, or null for none.</summary>
-    public string? UpdateText => _update is null ? null : T($"Update {VersionOf(_update)}");
+    /// <summary>The button for a new version, or null for none. A hidden version is still offered where a patch needs it (KO-1).</summary>
+    public string? UpdateText => _update is null || VersionOf(_update) == _settings.HiddenUpdate ? null : T($"Update {VersionOf(_update)}");
 
     /// <summary>The look for a new version at the start; tests wait for it. Nothing else does (KO-4).</summary>
     public Task UpdateCheck { get; private set; } = Task.CompletedTask;
@@ -505,8 +533,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     // They depend on most of the window's state.
     private static readonly string[] FollowEveryChange =
-        [nameof(ApplyTip), nameof(TryTip), nameof(RestoreTip), nameof(DeleteTip), nameof(CheckTip), nameof(ReportTip), nameof(RemoveTip), nameof(VersionTip), nameof(LogsTip), nameof(ShortcutText), nameof(ShortcutTip), nameof(OffersCrashLog), nameof(Offer),
-            nameof(OffersSearch), nameof(OffersHelp), nameof(SpokenStatus),
+        [nameof(ApplyTip), nameof(TryTip), nameof(RestoreTip), nameof(DeleteTip), nameof(CheckTip), nameof(ReportTip), nameof(RemoveTip), nameof(VersionTip), nameof(LogsTip), nameof(ShortcutText), nameof(ShortcutTip), nameof(ProfilesTip), nameof(OffersCrashLog), nameof(Offer),
+            nameof(OffersSearch), nameof(OffersHelp), nameof(OffersStart), nameof(OffersRoundStart), nameof(StartText), nameof(SpokenStatus),
             nameof(ShowsSetup), nameof(ShowsSetupProblem), nameof(ShowsGameStep), nameof(ShowsFileStep), nameof(ShowsGameSwitch), nameof(OffersLookAround),
             nameof(FileStepText), nameof(SetupFoundText), nameof(SetupProblem), nameof(SetupSwitchText), nameof(LauncherText), nameof(PathText), nameof(PathTip)];
 
@@ -818,6 +846,7 @@ public partial class MainWindowViewModel : ObservableObject
         State = InstallState.Known;
         _replaced = 0;
         RefreshWaiting();
+        LookForStart();
         if (PathProblem is null)
             _replacedCheck = CheckReplacedAsync(_replacedCheck, GamePath.Trim(), Game, _backup);
     }
@@ -865,7 +894,7 @@ public partial class MainWindowViewModel : ObservableObject
         }
 
         // What is wrong with a file matters more than that it was found, or than a result from before a switch of game.
-        bool CanReplaceNotice() => Notice is null || Notice == _foundNotice || Notice == _returnedNotice || Notice == _presetNotice;
+        bool CanReplaceNotice() => Notice is null || Notice == _foundNotice || Notice == _returnedNotice || Notice == _presetNotice || Notice == _profileNotice;
     }
 
     internal void ShowReplaced(int count, int stillPatched, ReplacedBy by)
@@ -1244,7 +1273,12 @@ public partial class MainWindowViewModel : ObservableObject
             if (used == 0 && result.FilesRestored == 0)
                 kind = NoticeKind.Warning;
         }
-        return Notice.Of(kind, done, text, [.. things]) with { NeedsUpdate = foundNothing.Count > 0 && update is { IsUpdateAvailable: true } };
+        return Notice.Of(kind, done, text, [.. things]) with
+        {
+            NeedsUpdate = foundNothing.Count > 0 && update is { IsUpdateAvailable: true },
+            // With some patches left out it is still worth a look, but not when nothing came into the game.
+            GameIsReady = kind == NoticeKind.Success || applied > 0,
+        };
 
         static Phrase All(Phrase[] names) => names.Length == 1 ? names[0] : T($"{Join(", ", names.SkipLast(1))} and {names[^1]}");
 
@@ -1343,7 +1377,7 @@ public partial class MainWindowViewModel : ObservableObject
             // "Skipped" and "0 files" would sound as if something was left to do (UP-4). Verified files count as neither.
             if (result.FilesReplacedByGame > 0 || result.FilesRestored == 0)
                 text = T("The patches are out of the game") + (result.FilesRestored > 0 ? ". " + done : Phrase.Empty);
-            return new Notice(NoticeKind.Success, text);
+            return new Notice(NoticeKind.Success, text) { GameIsReady = true };
         }, stoppable: true);
         return finished;
     }
@@ -1674,9 +1708,13 @@ public partial class MainWindowViewModel : ObservableObject
         }
         var version = VersionOf(update);
         var megabytes = Math.Max(1, file.Size / 1_000_000);
-        if (!await window.ConfirmAsync(T($"Update to {version}?"),
-            T($"PoeRedux downloads {megabytes} MB from GitHub, closes and starts again. Your choices and backups stay, and the game is not touched."),
-            T("Update"), T("Not now")) || IsBusy)
+        // The last sentence holds while UpdateNotesTests proves it for the version before (UN-4).
+        var answer = await window.AskUpdateAsync(new UpdateQuestion(T($"Update to {version}?"), update.Notes,
+            T($"PoeRedux downloads {megabytes} MB from GitHub, closes and starts again. Your choices and backups stay, and the game is not touched.")
+                + " " + T("You do not have to restore first.")));
+        if (answer == UpdateAnswer.Hide)
+            HideUpdate(version);
+        if (answer != UpdateAnswer.Update || IsBusy)
             return;
 
         using var log = RunLog.Start("update", version);
@@ -1718,6 +1756,15 @@ public partial class MainWindowViewModel : ObservableObject
             IsBusy = IsDownloading = false;
             Stage = Phrase.Empty;
         }
+    }
+
+    private void HideUpdate(string version)
+    {
+        _settings.HiddenUpdate = version;
+        OnPropertyChanged(nameof(UpdateText));
+        SaveWindowSoon();
+        if (!IsBusy)
+            Notice = new Notice(NoticeKind.Success, T($"The button for {version} is hidden. It comes back with the next version, or when you check for a new version in the menu"));
     }
 
     private void OpenUpdatePage()
@@ -1859,7 +1906,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     private static Phrase Files(int count) => count == 1 ? T("1 file") : T($"{count:N0} files");
 
-    private static Phrase Patches(int count) => count == 1 ? T("1 patch") : T($"{count} patches");
+    internal static Phrase Patches(int count) => count == 1 ? T("1 patch") : T($"{count} patches");
 
     internal async Task LookForUpdateAsync(Func<Task<GitHubUpdateChecker.UpdateInfo?>> look)
     {
@@ -1911,6 +1958,12 @@ public partial class MainWindowViewModel : ObservableObject
         {
             _latest = update;
             _update = update!.IsUpdateAvailable ? update : null; // a release can also be taken back
+            // Who looks for a new version wants the button, also after hiding it.
+            if (_settings.HiddenUpdate is not null)
+            {
+                _settings.HiddenUpdate = null;
+                SaveWindowSoon();
+            }
             OnPropertyChanged(nameof(UpdateText));
         }
         // Something else was said since, or a run started: its result must not be covered. A new version still has its button at the top.

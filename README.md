@@ -45,7 +45,7 @@ PoeRedux is not signed, so Windows does not know who made it:
 - SmartScreen may show **Windows protected your PC**. If the checksum matched, click **More info**, then **Run anyway**. If it did not, click **Don't run**.
 - An antivirus may stop a new version for a while, because few people have run it yet. Do not turn off your antivirus or Windows protection for PoeRedux. If the checksum matched, report the file to your antivirus as a false detection, or wait for a later version.
 
-When there is a new version, an **Update** button shows at the top. PoeRedux looks for one when it opens, and when you choose **Check for a new version** in the menu **…**. PoeRedux asks first, then downloads the new version from the same page, checks it, and starts again. Your choices and backups stay. If its folder cannot be changed, PoeRedux opens the page instead.
+When there is a new version, an **Update** button shows at the top. PoeRedux looks for one when it opens, and when you choose **Check for a new version** in the menu **…**. PoeRedux shows what is new and asks first, and **Hide this version** hides the button until the next one. It then downloads the new version from the same page, checks it, and starts again. Your choices and backups stay. If its folder cannot be changed, PoeRedux opens the page instead.
 
 ## Using it
 
@@ -55,7 +55,11 @@ When there is a new version, an **Update** button shows at the top. PoeRedux loo
 
 Apply always starts from the original files: a patch you turn off gets its files back on the next Apply, and changing a setting does not stack on the earlier result. A game update replaces patched files, so apply again after each update. When PoeRedux opens and finds that patched files were replaced, the status bar says so.
 
+To apply again with one click, choose **Create a shortcut** in the menu **…** once. The shortcut on your desktop applies your saved choices to that game and shows the result in a small window. If something needs your decision, it changes nothing and says to open PoeRedux. `PoeRedux.exe --apply poe1` or `poe2` does the same.
+
 The status bar at the bottom shows the progress of an Apply or Restore, then its result; otherwise it shows how many game files are patched. Its dot is green after a success, yellow after a warning and red after an error.
+
+**Profiles…** in the menu **…** saves your choices under a name and switches between them. The game changes when you click Apply. You can export a profile as a file for a friend, and import one: PoeRedux shows what is in it first.
 
 Settings are saved in `%LOCALAPPDATA%\PoeRedux\settings.json`. Every Apply and Restore writes a log to `%LOCALAPPDATA%\PoeRedux\Logs`; attach it to a bug report. **Logs** in the menu **…** shows them, with how each run ended, and leaves out your Windows user name and the place of the game.
 
@@ -84,7 +88,7 @@ The backup is in your Windows account, and the game is not. Click **Restore orig
 
 **Do I have to click Restore original before a game update?** No. The update replaces the files it changes, and PoeRedux patches the new ones when you apply again.
 
-**What do I do after an update?** Open PoeRedux: the status bar says if the update replaced patched files. Close the game and apply again. For one click instead, choose **Create a shortcut** in the menu **…** once. The shortcut on your desktop applies your saved choices to that game and shows the result in a small window. If something needs your decision, it changes nothing and says to open PoeRedux. `PoeRedux.exe --apply poe1` or `poe2` does the same.
+**What do I do after an update?** Open PoeRedux: the status bar says if the update replaced patched files. Close the game and apply again. The [shortcut](#using-it) does that with one click.
 
 **Will it work in a new league?** Nobody can know before the update is out. Apply again after it: patches that still fit are applied, and PoeRedux names those that fail or find nothing.
 

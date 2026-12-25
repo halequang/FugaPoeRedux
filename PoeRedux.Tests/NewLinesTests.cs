@@ -13,7 +13,11 @@ public sealed class NewLinesTests : IDisposable
     private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("poeredux-tests-");
 
     public NewLinesTests() => AppSettings.FilePath = Path.Combine(_folder.FullName, "settings.json");
-    public void Dispose() => _folder.Delete(true);
+    public void Dispose()
+    {
+        Phrase.Language = Language.English;
+        _folder.Delete(true);
+    }
 
     // A start of the app: what was saved, and a panel that has not read the game yet.
     private static (AppSettings Settings, ColorModsViewModel Panel) Start(PoeGame game = PoeGame.PoE2)
@@ -132,6 +136,45 @@ public sealed class NewLinesTests : IDisposable
         panel.Patch.ResetSettings();
         panel.Reload();
         Assert.Equal(["zzz_new"], New(panel));
+    }
+
+    [Fact]
+    public void Marking_as_seen_is_a_change_to_save() // NL-4, SC-1
+    {
+        var (_, panel) = Start();
+        Read(panel, "a");
+        Read(panel, "a", "b");
+        var changes = 0;
+        panel.Changed += (_, _) => changes++;
+        panel.MarkAsSeenCommand.Execute(null);
+        Assert.True(changes > 0);
+    }
+
+    [Fact]
+    public void Another_profile_keeps_the_marks() // NL-1, PF-1
+    {
+        var (settings, panel) = Start();
+        Read(panel, "a");
+        Read(panel, "a", "b");
+        Close(settings, panel);
+        settings = AppSettings.Load();
+        new Profile("Maps", new HashSet<string> { "camera" }, new Dictionary<string, System.Text.Json.Nodes.JsonObject>()).SwitchTo(settings.For(PoeGame.PoE2));
+        settings.Save();
+
+        (_, panel) = Start();
+        Read(panel, "a", "b");
+        Assert.Equal(["b"], New(panel));
+    }
+
+    [Fact]
+    public void The_marks_follow_the_language() // LG-1
+    {
+        var (_, panel) = Start();
+        Read(panel, "a");
+        Read(panel, "a", "b");
+        Phrase.Language = Language.Vietnamese;
+        panel.Retranslate();
+        Assert.Equal(("1 DÒNG MỚI", "Mới: Text of b", "Mới"), (panel.NewLinesText, panel.Lines[1].SpokenText, LabelConverter.LabelOf(LineFilter.New).ToString()));
     }
 
     [Theory]

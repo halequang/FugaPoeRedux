@@ -49,6 +49,19 @@ internal sealed class TestGame : IDisposable
         Directory.Move(from, Path.Combine(_folder.FullName, _install));
     }
 
+    /// <summary>Moves the game into a Steam library, with the file in which Steam lists it.</summary>
+    /// <param name="listed">The folder that Steam lists, or null for the one the game is in.</param>
+    public void MoveToSteam(string appId, string? listed = null)
+    {
+        const string folder = "Path of Exile";
+        var from = Path.Combine(_folder.FullName, _install);
+        _install = Path.Combine("Steam", "steamapps", "common", folder);
+        Directory.CreateDirectory(Path.Combine(_folder.FullName, "Steam", "steamapps", "common"));
+        Directory.Move(from, Path.Combine(_folder.FullName, _install));
+        File.WriteAllText(Path.Combine(_folder.FullName, "Steam", "steamapps", $"appmanifest_{appId}.acf"),
+            $"\"AppState\"\n{{\n\t\"appid\"\t\t\"{appId}\"\n\t\"installdir\"\t\t\"{listed ?? folder}\"\n}}\n");
+    }
+
     /// <summary>Copies the game over this one, patched files included.</summary>
     public void CopyFrom(TestGame other)
     {

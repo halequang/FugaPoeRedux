@@ -1,0 +1,36 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:PoeRedux.Views"
+        x:Class="PoeRedux.Views.UpdateDialog"
+        Width="560" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{StaticResource FloatingBrush}"
+        WindowDecorations="BorderOnly"
+        ExtendClientAreaToDecorationsHint="True">
+  <Grid RowDefinitions="44,Auto">
+    <Border Grid.Row="0" Background="Transparent" PointerPressed="OnTitleBarPressed">
+      <Grid ColumnDefinitions="*,Auto" Margin="20,0,8,0">
+        <TextBlock x:Name="TitleText" Classes="title" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <Button Grid.Column="1" Classes="caption close" Click="OnCloseClick" ToolTip.Tip="{l:T 'Close'}" AutomationProperties.Name="{l:T 'Close'}" VerticalAlignment="Center">
+          <Path Data="M0,0 L10,10 M10,0 L0,10" />
+        </Button>
+      </Grid>
+    </Border>
+    <StackPanel Grid.Row="1" Margin="20,4,20,20" Spacing="16">
+      <!-- The text of the release, in the language it was written in. A text box, so that the keyboard can scroll it. -->
+      <StackPanel x:Name="NotesPart" Spacing="8">
+        <TextBlock Classes="heading" Text="{l:T 'What is new'}" />
+        <TextBox x:Name="NotesText" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="280" LineHeight="19" Padding="12,8"
+                 VerticalContentAlignment="Top" AutomationProperties.Name="{l:T 'What is new'}" />
+      </StackPanel>
+      <TextBlock x:Name="MessageText" Classes="secondary" TextWrapping="Wrap" LineHeight="19" />
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Button x:Name="HideButton" Classes="text link" Content="{l:T 'Hide this version'}" ToolTip.Tip="{l:T 'Hides the Update button until the next version'}" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+          <Button x:Name="NotNowButton" Content="{l:T 'Not now'}" IsCancel="True" />
+          <Button x:Name="UpdateButton" Classes="primary" Content="{l:T 'Update'}" />
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+  </Grid>
+</Window>

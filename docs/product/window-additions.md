@@ -1,8 +1,8 @@
 # Small helpers for the new window
 
-Seven small features, written on 2026-12-23, for moments that the [design](../design/ui-ux-design.md) leaves to the player: waiting for a long Apply, starting the game, bringing a list of items along. What is built says so in its section. The design itself has its features already: [Part 21](requirements.md#part-21-the-new-design), [redesign-additions.md](redesign-additions.md) and [logs-and-crashes.md](logs-and-crashes.md).
+Eight small features, seven written on 2026-12-23 and one on the day after, for moments that the [design](../design/ui-ux-design.md) leaves to the player: waiting for a long Apply, starting the game, bringing a list of items along. What is built says so in its section. The design itself has its features already: [Part 21](requirements.md#part-21-the-new-design), [redesign-additions.md](redesign-additions.md) and [logs-and-crashes.md](logs-and-crashes.md).
 
-They come from 36 ideas that another tool wrote on that day. The others are built, planned already, or left out: see the end. `read-only-file-guard` was built that day. No player has asked for these seven, so none of them goes before the design.
+They come from 48 ideas that another tool wrote on these days. The others are built, planned already, or left out: see the end. `read-only-file-guard` was built that day. No player has asked for these eight, so none of them goes before the design.
 
 | | Feature | Size | Needs first |
 |---|---|---|---|
@@ -13,6 +13,7 @@ They come from 36 ideas that another tool wrote on that day. The others are buil
 | **5** | `check-now` | S | `quiet-status` |
 | **6** | `last-backup-check` | S | `quiet-status` |
 | **7** | `start-game` | S | `quiet-status` |
+| **8** | `window-position-remember` | S | `small-screens` |
 
 A warning for dark mod colors is one more rule for `clear-colors`, below. Every new text is in English and Vietnamese (`two-languages`).
 
@@ -28,6 +29,8 @@ A warning for dark mod colors is one more rule for `clear-colors`, below. Every 
 
 **Accepted when**
 - *Given* a minimized window, *when* an Apply runs on a copy, *then* the button fills, and flashes at the end.
+
+**Built** on 2026-12-24, in `Taskbar.cs`. The button shows whole percents. A question that PoeRedux asks counts as its window: answering it ends the flashing. Nobody has seen it on a real taskbar yet.
 - *Given* the window in front, *then* nothing flashes.
 
 **Check first.** Avalonia seems to have nothing for this, so it needs Windows' own `ITaskbarList3` and `FlashWindowEx`. Check it in the trimmed exe (`./init.sh --publish`), because Debug does not show such faults.
@@ -67,6 +70,8 @@ A warning for dark mod colors is one more rule for `clear-colors`, below. Every 
 - *Given* no file, *then* the report is made as today.
 
 **Check first.** Players in the game's forum name `production_Config.ini` (PoE 1) and `poe2_production_Config.ini` (PoE 2), in Documents under My Games, with the line `renderer_type`. Compare that with a real file of each game before building.
+
+**Built** 2026-12-25 (`GameGraphics`). Both file names were found on a real PC. The PoE 2 file has `renderer_type=DirectX12`; the PoE 1 file there has no such line, so its report says "not known". The values `DirectX11` and `Vulkan`, and the line in PoE 1, are still to be compared with a real file. Only the three known names are ever written, so a strange value cannot carry anything else into the report.
 
 **Relation.** Goes on with the rules of `problem-report`. `named-file` tells the player what an error means; this helps the person who reads it.
 
@@ -126,6 +131,29 @@ A warning for dark mod colors is one more rule for `clear-colors`, below. Every 
 
 **Relation.** "Problem in the game?" keeps its place (ST-5). If both do not fit in Vietnamese at 1000 by 540, this one goes into the menu.
 
+**Built** on 2026-12-24. Still open: the owner starts both games with it. Choices made while building it:
+- Both fit, so the button is in the status bar, to the right of "Problem in the game?".
+- An install counts as Steam's when Steam's own file for the game (`appmanifest_238960.acf`) lies in the library and names this folder. A copy of the game beside it gets no button, because Steam would start the other one.
+- An Apply with a warning offers it too, when at least one patch came into the game. A Restore that left files to verify does not.
+- In the search for a bad patch it is in the panel, before the answers.
+
+### `window-position-remember`: open where the window was
+
+**As** a player with two monitors, **I want** the app to open where I left it, **so that** I do not move it off the game each time.
+
+**Rules**
+- **WP-1** The place of the window is saved with its size, and only when the player moved it. A maximized window opens maximized on the same screen.
+- **WP-2** If the title bar would not be on a screen that is connected now, the window opens in the middle of the main screen, as today.
+- **WP-3** The size is made to fit the screen that the window opens on, with the scaling of that screen (`small-screens`).
+- **WP-4** An older version still reads the settings, and a place that is not valid is ignored.
+
+**Accepted when** *given* a place on a monitor that is gone, *then* the whole title bar is on the main screen. *Given* two monitors with 100 and 150 percent, *then* the window opens on the one where it was closed.
+
+**Built** on 2026-12-24. Still open: two monitors with different scaling on a real Windows PC. Choices made while building it:
+- A title bar that is partly off a screen moves in, until all of it shows. The bottom of the window may stay below the screen.
+- A place on a monitor that is gone stays saved until the player moves the window, so it counts again when the monitor is back.
+- The place has its own name in the settings, `windowPlace`. Older versions read the size as before.
+
 ## One more rule for `clear-colors`
 
 - **CC-6** When the player picks a color with a contrast below 3 to 1 on black, the panel says that it is hard to read. It does not forbid it. The standard colors, with 4.1 at the lowest, give no warning.
@@ -133,6 +161,8 @@ A warning for dark mod colors is one more rule for `clear-colors`, below. Every 
 CC-4 compares colors with each other only, so a dark grey for Dangerous gives no word today.
 
 ## Left out
+
+Since this table was written, `main` built `last-applied-timestamp` and `large-backup-confirm`. The rows about ideas of Parts 30 to 32 are reasons for the owner to weigh, not a decision: those ideas are still in [requirements.md](requirements.md).
 
 | Idea | Why |
 |---|---|
@@ -148,7 +178,14 @@ CC-4 compares colors with each other only, so a dark grey for Dangerous gives no
 | The mode and the preset in the log | After `basic-mode` |
 | A warning about OneDrive and network drives | Try first whether they cause a fault |
 | Fog and ash of Delirium apart, reset of all patches, marks on kept folders, color themes for the minimap, quick choices for monster icons, time left | Nobody has asked. A time that jumps is worse than none |
+| Vietnamese on a Vietnamese Windows, a button that removes missing uniques, timings beside the saved baseline | Built: LG-2, "Remove missing", and `scripts/benchmark.cs` |
+| Going on with a Restore that stopped at a locked file | There is no half Restore: the index changes in one step at the end. A stopped one is run again from its start |
+| A report file from `scripts/game-check.cs` | It prints one already, without a path of the PC. `> report.txt` saves it |
+| When the last Apply was | "Logs" in the menu has the date of each run |
+| A check of the game's index | Apply says when a file is missing or damaged. Only the launcher can check and mend all of them |
+| A question before a large backup | Try says how much room it needs, and Apply stops when there is too little. A question at each large Apply is in the way |
+| The number of dangerous lines in the summary of Color Mods, keys for Basic, Advanced and the language | Nobody has asked. The panel has the number for each group, and the keyboard reaches the switches |
 
 ## Decisions for the owner
 
-1. **Which first?** Recommended: `see-progress`. It needs nothing else. `paste-uniques` is built.
+1. **Which first?** `see-progress` and `paste-uniques` are built.

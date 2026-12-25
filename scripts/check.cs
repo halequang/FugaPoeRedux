@@ -34,6 +34,7 @@ Check("backup store keeps originals and discards uncommitted ones", Backups);
 Check("feature_list.json matches the catalog", FeatureList);
 Check("README, PatchNotes and column table cover every patch", Tables);
 Check("play-check.md has every patch once", PlayCheck);
+Check("README promises no speed that nobody measured", SpeedCheck);
 
 Console.WriteLine(failures == 0 ? "All checks passed." : $"{failures} check(s) failed.");
 return failures == 0 ? 0 : 1;
@@ -182,9 +183,16 @@ IEnumerable<string> FeatureList()
             yield return $"{id}: unknown status {status}";
         if (status == "passing" && string.IsNullOrWhiteSpace((string?)f["evidence"]))
             yield return $"{id}: passing without evidence";
-        if (status == "planned" && !((string?)f["spec"] is { } spec && File.Exists(Path.Combine(root, spec))
-                && File.ReadAllText(Path.Combine(root, spec)).Contains($"### `{id}`", StringComparison.Ordinal)))
-            yield return $"{id}: planned without a section in its spec";
+        // Also after a feature is built: its section holds the rules that the tests name. Only the oldest features have none.
+        if ((string?)f["spec"] is not { } spec)
+        {
+            if (status == "planned")
+                yield return $"{id}: planned without a spec";
+        }
+        else if (!File.Exists(Path.Combine(root, spec)))
+            yield return $"{id}: its spec {spec} does not exist";
+        else if (!File.ReadLines(Path.Combine(root, spec)).Any(l => l.StartsWith($"### `{id}`", StringComparison.Ordinal)))
+            yield return $"{id}: {spec} has no section \"### `{id}`\"";
         foreach (var file in f["files"]!.AsArray().Select(n => (string)n!))
             if (!Path.Exists(Path.Combine(root, file)))
                 yield return $"{id}: no such file {file}";
@@ -223,6 +231,15 @@ IEnumerable<string> PlayCheck()
     }
     foreach (var id in patches.Except(seen)) yield return $"{file} has no line for {id}";
     foreach (var id in seen.GroupBy(i => i).Where(g => g.Count() > 1).Select(g => g.Key)) yield return $"{file} has {id} twice";
+}
+
+// MS-5: README.md may name a gain only after a session has put results into speed-check.md. PlainNotesTests looks at the patch texts.
+IEnumerable<string> SpeedCheck()
+{
+    if (!File.ReadAllText(Path.Combine(root, "docs/harness/speed-check.md")).Contains("Nothing measured yet.", StringComparison.Ordinal)) yield break;
+    foreach (var line in File.ReadLines(Path.Combine(root, "README.md")))
+        if (Regex.Match(line, @"\b(faster|smoother|fps|frame ?rate|frames per second|performance)\b", RegexOptions.IgnoreCase) is { Success: true } word)
+            yield return $"README.md says \"{word.Value}\", and docs/harness/speed-check.md has no result";
 }
 
 IEnumerable<string> Tables()

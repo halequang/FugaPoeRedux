@@ -32,7 +32,7 @@ The source is the public issue list of the upstream project, `Gineticus/PoeRedux
 | **Built** | `problem-report` | Reports lack what is needed to fix them | S |
 | **Built** | `folder-search` | Kept folders need paths nobody knows | M |
 | **Next** | `find-bad-patch` | Finding the patch that breaks the game is manual | M |
-| **Later** | `profiles` | Settings cannot be shared or switched | M |
+| **Built** | `profiles` | Settings cannot be shared or switched | M |
 | **Later** | `mute-sounds` | Some sounds annoy | M |
 | **Built** | `quick-apply` | Applying again after each update takes several steps | S |
 | **Later** | `atlas-highlight` | Wanted maps are easy to scroll past | L |

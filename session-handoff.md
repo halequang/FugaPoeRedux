@@ -20,6 +20,9 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `find-game`: without a game file, `GameFinder` looks for installs, and the window fills in the one it finds or lists several (`MainWindowViewModel.FindInstallAsync`).
 - App code, `start-check`: at the start the app loads Oodle once (`OodleCheck`). If that fails, it says what is missing and keeps Apply and Restore off (`MainWindowViewModel.OodleProblem`).
 - Release, `safe-release`: `check.yml` runs `./init.sh` on Windows for every pushed branch. A tag makes a draft with the text from `CHANGELOG.md`, after `scripts/release.cs` compared it with `Version`.
+- App code, `window-position-remember`: `WindowPlace` has the decisions, `MainWindow.KeepPlace` and `PlaceToSave` feed it. It looks a moment after a move, because Windows moves a window before it says that it is maximized or minimized.
+- App code, `start-game`: "Start PoE 2" after a run that worked (`MainWindowViewModel.Start.cs`, `GameFinder.SteamLink`). `Notice.GameIsReady` marks such a run, so a new command that patches or restores has to set it. The render id is `@start`; with a path to any file it also shows "Problem in the game?". The owner still has to start both games with it from Steam on Windows, and to look that an Epic or standalone install has no button.
+- `TryCommand` follows `ApplyCommand` (constructor of `MainWindowViewModel`): "Try" stayed grey after the first game file was chosen, until a restart.
 - App code, `small-screens`: the window opens no larger than the free part of the screen, can be 540 high, and its size is saved once the user changes it (`WindowSize`, `MainWindow.FitToScreen`).
 - App code, `true-log`: a log names the version of the app and of Windows, each stage when it starts (`RunLog.Stages`, flushed to the drive) and the files each patch planned (`PatchResult.Planned`). An error that ends the app gets its own log (`RunLog.Crash`, from `Program`), and the next start says so once. `--data <folder> --crash` tries it in a Debug build. On branch `feature/true-log`.
 - App code, `undone-on-purpose`: the notice about replaced files has the buttons "Apply again" and "Leave it" (`AsksAboutReplaced`). "Leave it" is Restore, and asks first when files are still patched (`InstallCheck.StillPatched`). The render id is `@replaced`.
@@ -27,10 +30,14 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `leave-clean`: `Removal` restores every install and deletes the app's files; `RemoveFilesAsync` asks, and `Program.Main` deletes the lock file last. A new kind of file in the app's folder must be added to `Removal.DeleteFiles`. The render id is `@remove`.
 - Patches, `corpse-boss-revive`: Corpses and Black Screen draw a monster again in `on_revive`, not only in the action Revive, which Kulemak never starts.
 - Core, `whole-index`: `SwapStream` swaps `_.index.bin` in one step, `HeldStream` and `UnfinishedRun` keep a journal for `Content.ggpk`. A finished run deletes unused `Folders/PoeRedux_N` files.
+- `check-feature-spec-links`: `scripts/check.cs` now looks for the section of every feature in its `spec`, also after it is built. Who moves or renames a section changes `spec` too.
+- App code, `update-notes`: `UpdateDialog` asks before an update, with the text from `ReleaseNotes.Of`. `UpdateNotesTests` has the proof for "You do not have to restore first": keep it in line with the backup format of the last release. The render id is `@notes`.
+- Tests of the window have no UI thread, so two of its tasks can overlap there that never do in the app. `FindGameTests` failed by chance because of that until its window got `OneAtATime`; use the same for a test where the order matters.
+- App code, `profiles`: "Profiles…" in the menu (`ProfilesDialog`, `ProfilesViewModel`, `Profile`, `ProfileFile`), saved per game in `settings.json`. An import goes through the patches of the catalog, which leave out what they do not accept. The render id is `@profiles`. Not tried: export and import between two PCs, and the file dialogs of Windows.
 - App code, `recent-logs`: "Logs" in the menu (`LogsDialog`, `LogsViewModel`, `RunLog.Recent`). An action in `RunLog.Ending` promises to say how it ended, so every way out of it must call `RunLog.End`; without that it shows as "Not finished". The render id is `@logs`.
 - App code, `check-now`: the menu "…" asks for a new version (`MainWindowViewModel.CheckVersionAsync`). `AnswerVersion` puts the answer before the question about replaced files, so that its buttons stay. On 2026-12-24 the project on GitHub had no release, so the app says that GitHub gave no answer.
 - App code, `known-outdated`: `AppliedNotice` takes the answer of the version check, and `Notice.NeedsUpdate` shows the button "Update".
-- Color Mods, `new-lines`: `LineMemory` keeps the keys of all lines a game was seen with, per game under `lines` in the settings.
+- Color Mods, `new-lines`: `LineMemory` keeps the keys of all lines a game was seen with, per game under `lines` in the settings. A profile does not have them. The render id is `@newlines`.
 - App code, `checked-originals`: an original is compared with its hash before it is used (`BackupStore.ReadOriginal`), and a new archive is read back before the game changes (`BackupSession.Commit`). Apply stops on damage; Restore puts back the rest and lists the damaged files as lost.
 - App code, `patched-elsewhere`: Apply adds a small file to the game's index that names the backup (`InstallMark`), and Restore changes it to "restored". `BackupStore.CheckMark` refuses a game whose backup is not in this Windows account, and asks when an older version left no mark.
 - App code, `unknown-bytes`: bytes in PoE Redux's bundles that it did not write are damage, not a game update (`PatchRunner.Decide`). Apply stops; Restore puts the originals back and keeps the backup, and `BackupStore.IsDone` ends that.
@@ -47,6 +54,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `paste-uniques`: Unique Items reads and writes a list of names (`NameList`, `UniqueItemsViewModel.Paste`, `NamesToCopy`). Only the view touches the clipboard, on a click. The render id is `@pastelist`.
 - App code, `gold-style`: all colors are in `App.axaml`; `GoldStyleTests` fails for a color anywhere else and for text below 4.5 to 1. Add a new pair of text and ground to its table. "About PoeRedux…" (`AboutDialog`) has the credit and the license, and must stay. `MainWindow.FitBrand` hides the name beside the mark in a narrow window with an update. The render id is `@about`. Tests that open the window join the collection `SpokenTests.Window`: a second session of Avalonia in the process ends it. The owner still has to look at it on Windows.
 - App code, `zoom-preview`: `ZoomSketch` is drawn in Basic and in the panel of Camera. The render id is `@zoom`; it also moves the slider with the arrow keys. The owner still has to compare it with the game at 1.2 and 2.4.
+- App code, `see-progress`: `TaskbarProgress` in `Taskbar.cs` follows the progress of the view model, and `WindowsTaskbarButton` tells Windows. It uses generated COM code, because a trimmed build has none of .NET's own. The owner still has to look at it on Windows with the release exe: minimize during an Apply on a copy, then make one fail.
 - App code, `first-setup`: a game that never had a file gets the setup, the game and then its file (`MainWindowViewModel.Setup.cs`, `SetupView`). `SetupPath` is only a candidate until Continue sets `GamePath`. The header shows the path with "Change" in place of the box and Browse. The render id is `@setup`, with an empty path; the other ids close the setup first.
 - Planned: the rest of Part 21 of `requirements.md`, from `docs/design/ui-ux-design.md`.
 - App code, `keep-together`: Effects and Particles offer to keep a folder in both lists, and a row says when the other patch still hides half of it (`FoldersViewModel.Pair`, `FolderSweepPatch.PartnerId`). The `--render` id `@kept` draws it. Merged into `main`.
@@ -63,6 +71,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `missing-uniques`, MU-6 and MU-7: four uniques made Apply fail when selected. A unique whose model is not in the game is now left out (`UniqueCatalog.WithoutModel`), and a double slash in a model path is read as one. `game-check` passes on both games. Merged into `main`.
 - App code, `apply-preflight`: before Apply and Restore, `Preflight` checks that the game file is free and the folder can be written (`BeforeOpening`), then in `PatchRunner.Run` that the bundles exist and there is room. Its errors keep Windows' error for the log.
 - Harness, `play-check`: `docs/harness/play-check.md` is the list for one session in the game, in seven rounds. `scripts/check.cs` fails for a patch that is not in it.
+- Harness, `speed-check`: `docs/harness/speed-check.md` says how to measure what each patch gains, in nine rounds. The owner measures; then replace "Nothing measured yet." there, and only then may the README name a gain. `scripts/check.cs` holds this.
 - App code, `one-bad-patch`: a patch that throws in `Collect` is taken out of the plan (`PatchPlan.Drop`) and reported in `PatchResult.Failed`; the others are applied. `ErrorAdvice.IsOfPatch` decides which errors stop the run instead.
 - App code, `full-result`: `Notice` holds the paragraph, a short text and the details (`Notice.Of`). `MainWindow.FitStatus` measures if the paragraph fits. New results should give their warnings as things to `Notice.Of`, not in one string.
 - App code, `backup-check`: `BackupStore.MissingCount` tells at the start that archives are not there, and `BackupCheck.Run` compares every original. `BackupEntry.Missing` counts as lost, but the list keeps the name of the archive.
@@ -82,6 +91,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `bulk-select`: Color Mods and Unique Items switch all shown rows at once, with an undo (`BulkViewModel`, `BulkBar`). The `--render` id `@bulk` draws it and needs a real game file, which it only reads. Merged into `main`.
 - App code, `why-off`: `ApplyTip`, `RestoreTip` and `DeleteTip` in `MainWindowViewModel` give the first reason a button is off; `OnPropertyChanged` raises them on every change. The buttons use `ToolTip.ShowOnDisabled` and `AutomationProperties.HelpText`.
 - App code, `problem-report`: "Copy report" shows a text for an issue (`ProblemReport`, `RunLog.ForReport`, `ReportDialog`). The `--render` id `@report` draws it.
+- App code, `report-graphics`: the report names the renderer, the graphics card and the free space (`GameGraphics`). Tests read a made-up Documents folder, which `AppFolder.StayOut` sets. On branch `feature/report-graphics`.
 - App code, `folder-names`: the lists of Effects, Particles and Microtransactions are in groups with plain names (`FolderNames`, `FolderGroupViewModel`). A new built-in folder needs a line in `FolderNames.cs`. The `--render` id `@groups` draws it. Merged into `main`.
 - App code, `plain-notes`: `PatchNotes.For` returns a `PatchNote(Plain, Details)`; a loss in a plain text needs a source in a comment above it (`PlainNotesTests`). The details open with the `ToggleButton.details` style in `Theme.axaml`.
 - App code, `fresh-icons`: the icon list is read again when the game file changed (`IconCatalog.LoadAsync`), also when the user comes back to the window (`SettingsViewModel.LookAgain`). The old icons stay until the new ones are read. On branch `feature/fresh-icons`.
@@ -106,19 +116,20 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 
 ## Known faults
 
+- Twice on 2026-12-25, a trimmed test build of `quick-apply` merged with `main` closed its window but its process stayed (more than 5 s; one was still there minutes later). Neither had run an Apply. It did not come back in 48 starts, half of them of `main` alone, so the cause is not known. While such a process stays, a new start may only say that PoeRedux does not answer.
 - A file just written was sometimes in use on Windows: the backup list, and `settings.json.tmp`, each stopped a test once on 2026-12-23. `BusyFile` now tries again: 2 s in a run, 0.3 s for the settings and for deleting. The cause is still not known: leftover timers and checks of the tests were measured and ruled out, and a virus scanner is a guess. If a file of a run stays in use for longer, the run stops as before, and the error names it.
 - After a version without `patched-elsewhere` patched a restored game, another Windows account is not warned.
 
 ## Not checked
 
-- `quick-apply` on a copy of a real install after a game update, from the shortcut itself. Also a click on the menu entry: a test runs its command, but no hand has clicked it.
-- `new-lines`: a real league update. Open Color Mods before it and again after it; only the added lines should be marked "New".
+- `quick-apply` on a copy of a real install after a game update, from the shortcut itself.
 - `gold-style`: the owner looks at the window on Windows, in both languages. Then take a new `Images/window.png` for the README there: it still shows the old look, and needs a real game file.
 - `read-only-file-guard` on Windows with a copy of a real install: the attribute on `_.index.bin`, then on a `PoeRedux_N.bundle.bin`.
 - `quick-presets`: the owner applies Balanced and looks at it in the game.
 - `basic-mode` on Windows: the slider with the mouse and the arrow keys, and the cards with a screen reader.
 - `quiet-status` on Windows, and with a screen reader.
 - **`self-update` with a real release.** It needs two published releases of the fork: install the first by hand, then click Update. GitHub runs the test that replaces a running program on Windows, but not with the real exe.
+- `new-lines`: a real league update. Open Color Mods before it and again after it; only the added lines should be marked "New".
 - `recent-installs` by hand: switch between two real installs with the list.
 - `spoken-status` with Narrator: does it read each name, and the result of an Apply on a copy?
 - `whole-index` on a copy of a real install of each kind: Apply and Restore, then end the process during "Saving index…" and look for **Repair the game**. Then start the game. No real power cut was tried.
@@ -134,6 +145,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - `launcher-loop` on a copy of a real install: apply and verify twice, and once with a real game update in between. Not known: whether a launcher that repairs the game always leaves the names and sizes of the bundles alone.
 - `named-file` with a real error of the game, and how long an Apply takes to save its record on a real install.
 - `problem-report` by hand: Copy, and the button that opens the issue page.
+- `report-graphics` with a PoE 1 settings file that has the line `renderer_type`, and with DirectX 11 and Vulkan in either game.
 - `backup-check` with a copy of a real backup: how long it takes, and that Stop answers at once.
 - `bulk-select` in the real window: click "Move to…" and choose a group. The menu must close.
 - `undone-on-purpose` on a copy of a real install: apply, verify in the launcher, start PoeRedux, "Leave it". The notice must be gone at the next start.
@@ -150,6 +162,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - `unknown-bytes` with a real index. In the tests the real Oodle did not open a half-written index file, so the test builds one that opens.
 - **`patched-elsewhere`: whether PoE 1 starts with the extra file `metadata/poeredux/install.ot` in the index.** Every Apply adds it now. The standalone PoE 2 does (2026-12-23). Also with two Windows accounts on a copy of a game.
 - `checked-originals` on a real install: change a byte in a copy of the backup, then Restore on a copy of the game.
+- `window-position-remember` on Windows with two monitors at 100 and 150 percent: close on each, normal, maximized and minimized, and open again. Then with the second one unplugged.
 - `small-screens` on Windows at 1366x768 and 125%: the title bar and Apply must both be visible. Also the saved size, also after maximizing.
 - The first line of a log written by the release exe: it must say v1.2.4.
 - `safe-release`: `check.yml` runs on GitHub, but `release.yml` never ran. It needs a tag in a test repository.

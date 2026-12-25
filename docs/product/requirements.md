@@ -1279,6 +1279,13 @@ Five more gaps, found on 2026-12-23, and rules for three features of the roadmap
 
 **Relation.** Since `self-update`, the check asks the fork's releases.
 
+**Built** on 2026-12-24, and not yet seen with a real release. Choices made while building it:
+- The part of the release under "Changelog" is shown, without the steps to install by hand. A release without that heading is shown whole.
+- "As today" in UN-5 is the question of `self-update` without a text. A release whose file cannot be checked still opens the page (SU-2).
+- "Hide this version" is in the question. "Check for a new version" in the menu brings the button back, and a patch that needs the new version still offers it (KO-1).
+- The text is in the language of the release, which is English.
+- The proof for UN-4 is a test with a backup as 1.2.4 wrote it. After each release that changes the backup, write the format of the version before into it.
+
 ### `problem-report`: one click for a useful report
 
 From the [roadmap](roadmap.md), where #50, #61, #69 and #70 are the reason.
@@ -1466,7 +1473,7 @@ Two more gaps, and rules for two features of the roadmap, written on 2026-12-23.
 | **Next** | `why-off` | S |
 | **Next** | `undone-on-purpose` | S |
 | **Built** | `quick-apply` | M |
-| **Later** | `profiles` | M |
+| **Built** | `profiles` | M |
 
 ### `why-off`: a button that is off says why
 
@@ -1546,6 +1553,14 @@ From the [roadmap](roadmap.md), where #55 is the reason.
 ### `profiles`: save, switch and share settings
 
 From the [roadmap](roadmap.md), where #23 and #43 are the reason. The evidence is thin.
+
+**Built** on 2026-12-24, and not yet tried between two PCs. Choices made while building it:
+
+- A saved profile holds the options of all patches, also of those that are off. Switching back then loses nothing. An option that is not in it goes to its default.
+- An exported file holds only the options of the patches that are on. The others would do nothing for the one who gets it.
+- The choices of a player with nothing on and no option changed are not kept as "Before the switch".
+- Saving under a name that is there replaces that profile, and the button says "Replace" before the click.
+- An older version keeps the choices that were used last (PF-9), but deletes the profiles when it saves.
 
 **As** a player, **I want** one set of patches for mapping and one for bosses, and to give mine to a friend, **so that** nobody sets everything twice.
 
@@ -2158,7 +2173,7 @@ Two features about the frame rate, from the upstream issues, the patched files a
 
 | | Feature | Can hide a danger | Size |
 |---|---|---|---|
-| **Next** | `speed-check` | No | S |
+| **Built** | `speed-check` | No | S |
 | **Later** | `monster-effects` | Yes, by its purpose | S |
 
 **Looked at, and not proposed.**
@@ -2180,6 +2195,13 @@ Two features about the frame rate, from the upstream issues, the patched files a
 **Accepted when**
 - *Given* the page, *when* the owner follows it for one game, *then* each patch of MS-3 has a gain, "no difference" or "not measured".
 - *Given* a patch without a measurement, *then* neither the README nor its description promises speed.
+
+**Built** on 2026-12-25: [speed-check.md](../harness/speed-check.md). Nobody has measured with it yet. Choices made while building it:
+
+- The page names CapFrameX, with its overlay off, so that nothing is put into the game.
+- A gain counts only when it is bigger than the noise: the difference between the two rounds without patches, or between the runs in one of them. If these two rounds differ by more than 10%, no number of that scene counts.
+- Clean and Safe are an extra round, for EP-8 of `effect-presets`.
+- `scripts/check.cs` fails when the README promises speed while the page has no result.
 
 **Relation.** `play-check` looks whether a patch works, this one whether it pays. EP-8 of `effect-presets` waits for its number, and so does the claim in #60 that silence is faster.
 
@@ -2542,7 +2564,7 @@ Closed on 2026-12-23: [`trusted-download`](#trusted-download-know-that-the-file-
 
 ---
 
-*Parts 30 to 32 are ideas from 2026-12-24 that nobody has sorted yet, as `307dc52` did with Parts 21 to 29 of the same list. Those numbers are gone or used for something else. Look at the code first: `Program.cs` starts in Vietnamese on a Vietnamese Windows already, `benchmark.cs` compares with its baseline, and `check.cs` checks the spec of planned features.*
+*Parts 30 to 32 are ideas from 2026-12-24. The shared branch took ten of them off the plan, for the reasons at the end of [window-additions.md](window-additions.md), while `main` built some of them. Both came together on 2026-12-25: all stay listed here until the owner decides about the ones that are not built.*
 
 ## Part 30: multi-monitor position, game-check export, partial restore, and shortcuts
 
@@ -2555,15 +2577,9 @@ Four features for multi-monitor ergonomics, shareable league-day `game-check` su
 | **3** | `restore-retry-locked-files` | M | `patient-files` |
 | **4** | `preset-hotkey-switch` | S | `two-languages`, `basic-mode` |
 
-### `window-position-remember`: remember window position and clamp to connected screens
+### `window-position-remember`
 
-**As** a player with two monitors, **I want** PoeRedux to reopen where I left it—and move back on-screen if I unplug a monitor, **so that** the title bar is never lost off-screen.
-
-**Rules**
-- **WP-1** Save `WindowPosition` (`X`, `Y`) alongside `WindowSize` when moved/closed while not minimized or maximized.
-- **WP-2** On startup, if the saved rectangle is outside all connected screens' working areas, clamp or center on the primary screen (`small-screens`).
-
-**Accepted when** *given* a saved position on a disconnected monitor, *when* the window opens, *then* its title bar is fully inside the primary screen's working area.
+Built. Its rules are in [window-additions.md](window-additions.md).
 
 ### `game-check-export-report`: export a shareable summary from `scripts/game-check.cs`
 
@@ -2688,6 +2704,8 @@ Four features for clearer mod-color summaries, warning before multi-gigabyte bac
 - **CS-2** Fails with a clear message naming any broken `id` or missing `spec` file.
 
 **Accepted when** `./init.sh` passes with all 168+ features, and fails if a feature's `spec` points to a missing file.
+
+**Built** on 2026-12-24. Before it, only planned features were checked. What counts is the section `### ` with the id, not the id somewhere in the file: other sections name it too. The oldest features have no `spec`, and that is no fault; a planned one needs it.
 
 ### `color-mods-danger-summary`: show dangerous mod count in the Color Mods summary
 

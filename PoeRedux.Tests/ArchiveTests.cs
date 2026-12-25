@@ -221,3 +221,9 @@ public sealed class QuickApplyTestsInGgpk : QuickApplyTests
         base.Dispose();
     }
 }
+
+public sealed class ProfileBytesTestsInGgpk : ProfileBytesTests, IDisposable
+{
+    public ProfileBytesTestsInGgpk() => AsArchive = true;
+    public void Dispose() => AsArchive = false;
+}

@@ -57,6 +57,29 @@ public class TryFirstTests
         throw new ArgumentException(name);
     }
 
+    // A button asks again only when the command says so.
+    [Fact]
+    public async Task The_button_goes_on_and_off_with_Apply()
+    {
+        using var game = new TestGame(Files());
+        var folder = Path.GetDirectoryName(BackupStore.BackupDirectory)!;
+        AppSettings.FilePath = Path.Combine(folder, "settings.json");
+        RunLog.LogDirectory = Path.Combine(folder, "Logs");
+        MainWindowViewModel.SaveDelay = TimeSpan.FromHours(1);
+        var window = new MainWindowViewModel(checkForUpdate: false, checkOodle: () => null, catalog: _ => [Append("1", A)]);
+        var shown = window.TryCommand.CanExecute(null);
+        window.TryCommand.CanExecuteChanged += (_, _) => shown = window.TryCommand.CanExecute(null);
+        Assert.False(shown);
+
+        window.GamePath = game.IndexPath;
+        await window.InstallCheck;
+        var patch = window.Groups.SelectMany(g => g.Items).Single();
+        patch.IsSelected = true;
+        Assert.Equal((true, true), (window.ApplyCommand.CanExecute(null), shown));
+        patch.IsSelected = false;
+        Assert.Equal((false, false), (window.ApplyCommand.CanExecute(null), shown));
+    }
+
     [Theory]
     [MemberData(nameof(Cases))]
     public void Try_writes_nothing(string name) // TF-1

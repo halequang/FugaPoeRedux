@@ -198,6 +198,19 @@ internal static class RenderMode
                             vm.ProgressMax = 23;
                             vm.Progress = 9;
                             break;
+                        case "@notes":
+                            // The question before an update, with the text of CHANGELOG.md when it is run from the repository, then without a text.
+                            var sample = File.Exists("CHANGELOG.md") ? File.ReadAllText("CHANGELOG.md").Split("\n## ")[1] : "- **Camera**: The text of a release.";
+                            foreach (var (name, text) in new[] { ("notes", ReleaseNotes.Of("### Changelog\n" + sample)), ("notes-none", null) })
+                            {
+                                var update = new UpdateDialog(new UpdateQuestion(T($"Update to {"1.2.6"}?"), text,
+                                    T($"PoeRedux downloads {23} MB from GitHub, closes and starts again. Your choices and backups stay, and the game is not touched.") + " " + T("You do not have to restore first.")));
+                                update.Show(window);
+                                await Task.Delay(500);
+                                Save(update, Path.Combine(outDir, $"{game}-{name}-{width}x{height}.png"));
+                                update.Close();
+                            }
+                            continue;
                         case "@safe":
                             // The Effects panel on Safe while Particles is still on Clean, then with both on Safe.
                             var sweeps = vm.Groups.SelectMany(g => g.Items).Where(i => i.Id is "effects" or "particles").ToList();
@@ -258,14 +271,19 @@ internal static class RenderMode
                         case "@newlines":
                             // Lines that a league added to Color Mods, in the whole list and with the filter.
                             vm.Current = vm.Groups.SelectMany(g => g.Items).Single(i => i.Id == "color-mods");
+                            vm.Current.IsSelected = true;
                             var added = (ColorModsViewModel)vm.Current.Settings;
                             ModLine Mod(string key, string text, string category) => new(key, text, category);
-                            List<ModLine> knownLines = [Mod("a", "#% increased Monster Damage", "Monsters"), Mod("b", "Players are Cursed with Vulnerability", "Players")];
-                            added.ShowLines(knownLines);
-                            added.ShowLines([.. knownLines, Mod("c", "Monsters gain #% of their Physical Damage as Extra Fire Damage and steal Power, Frenzy and Endurance Charges on Hit", "Monsters"),
+                            List<ModLine> listed = [Mod("a", "#% increased Monster Damage", "Monsters"), Mod("b", "Players are Cursed with Vulnerability", "Players")];
+                            added.ShowLines(listed);
+                            added.ShowLines([.. listed, Mod("c", "Monsters gain #% of their Physical Damage as Extra Fire Damage and steal Power, Frenzy and Endurance Charges on Hit", "Monsters"),
                                 Mod("d", "Players cannot Regenerate Life", "Players")]);
                             await Task.Delay(500);
                             Save(window, Path.Combine(outDir, $"{game}-newlines-{width}x{height}.png"));
+                            vm.IsVietnamese = true;
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-newlines-vi-{width}x{height}.png"));
+                            vm.IsEnglish = true;
                             added.Filter = LineFilter.New;
                             await Task.Delay(500);
                             Save(window, Path.Combine(outDir, $"{game}-newlines-filter-{width}x{height}.png"));
@@ -501,6 +519,36 @@ internal static class RenderMode
                             Save(window, Path.Combine(outDir, $"{game}-missing-{width}x{height}.png"));
                             vm.MissingFiles = 0;
                             continue;
+                        case "@start":
+                            // Starting the game after an Apply and a Restore, with a result that needs attention, and in the search.
+                            foreach (var on in vm.Groups.SelectMany(g => g.Items))
+                                on.IsSelected = true;
+                            var chosen = vm.Groups.SelectMany(g => g.Items).Select(i => i.Id).ToList();
+                            var round = PatchSearch.Start(path.Length > 0 ? path : "Content.ggpk", chosen);
+                            round.Applied(chosen, null);
+                            var done = T($"{T($"Applied {T($"{vm.SelectedCount} patches")}")}, {T($"{50732:N0} files")} changed");
+                            vm.StartLink = "steam://";
+                            foreach (var (name, show) in new (string, Action)[]
+                            {
+                                ("applied", () => { vm.PatchedFiles = 50732; vm.Notice = new Notice(NoticeKind.Success, done) { GameIsReady = true }; }),
+                                ("warning", () => vm.Notice = new Notice(NoticeKind.Warning, done + ". " + T($"Nothing found for {Known("Color Mods")}: wrong game or outdated PoE Redux")) { GameIsReady = true }),
+                                ("search", () => { vm.Notice = null; vm.ShowSearch(round); }),
+                                ("restored", () => { vm.ShowSearch(null); vm.PatchedFiles = 0; vm.Notice = new Notice(NoticeKind.Success, T($"Restored {T($"{50732:N0} files")}")) { GameIsReady = true }; }),
+                            })
+                            {
+                                show();
+                                foreach (var language in new[] { "en", "vi" })
+                                {
+                                    vm.IsVietnamese = language == "vi";
+                                    vm.IsEnglish = language == "en";
+                                    await Task.Delay(500);
+                                    Save(window, Path.Combine(outDir, $"{game}-start-{name}-{language}-{width}x{height}.png"));
+                                }
+                            }
+                            vm.IsEnglish = true;
+                            vm.StartLink = null;
+                            vm.Notice = null;
+                            continue;
                         case "@find":
                             async Task Draw(string name)
                             {
@@ -713,6 +761,41 @@ internal static class RenderMode
                                 about.Close();
                             }
                             Phrase.Language = languageBefore;
+                            continue;
+                        case "@profiles":
+                            // The list with none and with some, then the question before an import, in both languages.
+                            var profilesBefore = Phrase.Language;
+                            foreach (var language in Enum.GetValues<Services.Language>())
+                            {
+                                Phrase.Language = language;
+                                var choices = new GameSettings { Selected = ["camera", "minimap"] };
+                                async Task DrawProfiles(string part, Action<ProfilesViewModel>? change = null)
+                                {
+                                    var profiles = new ProfilesViewModel(vm.Game, choices, Patches.PatchCatalog.Create, () => { }, _ => { });
+                                    var list = new ProfilesDialog(profiles);
+                                    list.Show(window);
+                                    change?.Invoke(profiles);
+                                    await Task.Delay(500);
+                                    Save(list, Path.Combine(outDir, $"{game}-profiles-{part}-{language}.png"));
+                                    list.Close();
+                                }
+                                await DrawProfiles("none");
+                                choices.Profiles.Add(Profile.Of(new GameSettings { Selected = ["camera", "effects", "particles"] }, "", isBefore: true));
+                                choices.Profiles.Add(Profile.Of(choices, "Maps"));
+                                choices.Profiles.Add(Profile.Of(new GameSettings { Selected = ["camera"] }, "Bosses that hit hard, for the group"));
+                                await DrawProfiles("some", p => { p.NewName = "Maps"; p.SaveCommand.Execute(null); });
+                                for (var i = 0; i < 6; i++)
+                                    choices.Profiles.Add(Profile.Of(new GameSettings(), "Profile " + i));
+                                await DrawProfiles("many", p => p.NewName = "maps");
+                                var file = """{"poeRedux":"profile","game":"GAME","name":"Maps","path":"C:/x","selected":["camera","black-screen","new-one"],"patches":{"camera":{"zoom":2.7},"minimap":{"edgeColor":"no"}}}""".Replace("GAME", vm.Game.ToString(), StringComparison.Ordinal);
+                                var import = ProfileFile.Read(System.Text.Encoding.UTF8.GetBytes(file), vm.Game, Patches.PatchCatalog.Create(vm.Game));
+                                var add = new ConfirmDialog(T("Add this profile?"), ProfilesViewModel.ImportQuestion(import, vm.Game, "Maps (2)"), T("Add"), T("Cancel"));
+                                add.Show(window);
+                                await Task.Delay(500);
+                                Save(add, Path.Combine(outDir, $"{game}-profiles-import-{language}.png"));
+                                add.Close();
+                            }
+                            Phrase.Language = profilesBefore;
                             continue;
                         case "@copy":
                             // The menu, the question before a copy to the other game, and the status bar and menu after it.

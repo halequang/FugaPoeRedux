@@ -185,7 +185,7 @@ public class QuietStatusTests
             [.. view.Descendants().Where(e => e.Name.LocalName == element).Select(e => ((string?)e.Attribute("Command"))?.Split(' ', '}')[1] ?? "")];
 
         // The last line has no command: it only says when patches were last applied (LR-4).
-        Assert.Equal(["CheckBackupCommand", "DeleteBackupCommand", "CopyChoicesCommand", "UndoCopyCommand", "ReportCommand", "CreateShortcutCommand", "CheckVersionCommand", "ShowLogsCommand", "OpenQuestionsCommand", "RemoveFilesCommand", "AboutCommand", ""], Commands("MenuItem"));
+        Assert.Equal(["CheckBackupCommand", "DeleteBackupCommand", "ShowProfilesCommand", "CopyChoicesCommand", "UndoCopyCommand", "ReportCommand", "CreateShortcutCommand", "CheckVersionCommand", "ShowLogsCommand", "OpenQuestionsCommand", "RemoveFilesCommand", "AboutCommand", ""], Commands("MenuItem"));
         var buttons = Commands("Button");
         Assert.DoesNotContain("DeleteBackupCommand", buttons);
         Assert.All(["StopCheckCommand", "OpenRuntimePageCommand", "RetryOodleCommand", "LeaveItCommand", "OpenReleasesCommand", "SwitchToFileGameCommand",
