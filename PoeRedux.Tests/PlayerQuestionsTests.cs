@@ -6,7 +6,7 @@ using Xunit;
 
 namespace PoeRedux.Tests;
 
-/// <summary>The answers in the README and the link to them. The PQ rules are in docs/product/requirements.md.</summary>
+/// <summary>The answers in the README and the link to them. The PQ rules are in docs/product/parts.</summary>
 public class PlayerQuestionsTests
 {
     private sealed class Opened : IWindowServices

@@ -1,0 +1,1 @@
+- **Logs**: "Logs" in the menu "…" lists what ran and how it ended, shows each log, and makes a report from the one you choose. After a crash of the app, "Show the log" opens it.

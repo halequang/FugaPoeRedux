@@ -1,0 +1,13 @@
+{
+  "area": "ui",
+  "name": "Problem report",
+  "files": ["PoeRedux.Core/Services/ProblemReport.cs", "PoeRedux.Shell/Views/ReportDialog.axaml", "PoeRedux.Core/Services/RunLog.cs", "PoeRedux.Shell/Views/MainWindow.axaml"],
+  "status": "unverified",
+  "priority": "next",
+  "source": "#50 #61 #69 #70",
+  "spec": "docs/product/parts/09-after-an-update-and-when-something-goes-wrong.md",
+  "verify": "Tests for RP-2 to RP-5, with a user name in a path and in an error text.",
+  "evidence": "Partial. 2026-12-23, Windows: ProblemReportTests passed for RP-1 to RP-6. The button and the window were drawn and looked at, with the user name hidden. Copying and the issue page were not tried by hand.",
+  "notes": "\"Copy report\" shows a text for an issue (`ProblemReport`, `RunLog.ForReport`, `ReportDialog`). The `--render` id `@report` draws it.",
+  "open": "`problem-report` by hand: Copy, and the button that opens the issue page."
+}

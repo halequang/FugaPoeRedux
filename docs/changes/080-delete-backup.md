@@ -1,0 +1,1 @@
+- **Delete backup**: Files that are still patched are never taken for originals. Apply stops until the game files are verified.

@@ -4,7 +4,7 @@ using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.ViewModels;
 
-// The search for the patch that breaks the game. The FB rules are in docs/product/requirements.md.
+// The search for the patch that breaks the game. The FB rules are in docs/product/parts.
 public partial class MainWindowViewModel
 {
     public static readonly Phrase SearchingText = T("Stop the search first. Your choices are kept.");

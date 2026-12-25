@@ -9,7 +9,7 @@ using static PoeRedux.Tests.TextPatch;
 
 namespace PoeRedux.Tests;
 
-/// <summary>A patch that found nothing: update, or wait. The KO rules are in docs/product/requirements.md.</summary>
+/// <summary>A patch that found nothing: update, or wait. The KO rules are in docs/product/parts.</summary>
 public class KnownOutdatedTests
 {
     private const string A = "metadata/a.ot", Page = "https://example.com/v1.2.6";

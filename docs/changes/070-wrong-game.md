@@ -1,0 +1,1 @@
+- **Wrong game**: Apply is off when the chosen file is from the other game, and one click switches to the right one.

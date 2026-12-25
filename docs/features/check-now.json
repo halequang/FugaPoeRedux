@@ -1,0 +1,12 @@
+{
+  "area": "ui",
+  "name": "Look for a new version now",
+  "files": ["PoeRedux.Shell/ViewModels/MainWindowViewModel.cs", "PoeRedux.Core/Services/GitHubUpdateChecker.cs"],
+  "status": "passing",
+  "priority": "later",
+  "source": "docs/product/window-additions.md",
+  "spec": "docs/product/window-additions.md",
+  "verify": "Tests for CU-1 to CU-3 with made-up replies.",
+  "evidence": "2026-12-24, macOS: ./init.sh --render passes. CheckNowTests has CU-1 to CU-3 with made-up replies: newest, newer, no release, a release without a version, and no network. The menu was looked at in English and Vietnamese.",
+  "notes": "The menu \"…\" asks for a new version (`MainWindowViewModel.CheckVersionAsync`). `AnswerVersion` puts the answer before the question about replaced files, so that its buttons stay. On 2026-12-24 the project on GitHub had no release, so the app says that GitHub gave no answer."
+}

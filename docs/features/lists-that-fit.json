@@ -1,0 +1,12 @@
+{
+  "area": "ui",
+  "name": "Only folders that this game has",
+  "files": ["PoeRedux.Shell/ViewModels/SettingsViewModels.cs", "PoeRedux.Shell/Views/FoldersView.axaml", "PoeRedux.Shell/ViewModels/FolderSearch.cs", "PoeRedux.Core/Services/GameFolders.cs", "PoeRedux.Core/Patches/Infrastructure/ChoiceMemory.cs"],
+  "status": "passing",
+  "priority": "later",
+  "source": "Analysis of a real PoE 2 install, 2026-12-23",
+  "spec": "docs/product/parts/15-knowing-before-it-matters.md",
+  "verify": "Tests for LF-1 to LF-5. Then look at the list with a real file of each game.",
+  "evidence": "2026-12-23, Windows 11: ListsThatFitTests and the full suite passed. Drawn with --render @fit from both real games, only reading: PoE 1 has all built-in folders, PoE 2 lacks 56 of 169 in Effects and 32 of 123 in Particles. A separate count gave the same. After the merge with the shared branch, 2026-12-23, macOS: all tests pass, the texts are also in Vietnamese.",
+  "notes": "Built-in folders that the game does not have are in the group \"Not in this game\" (`FoldersViewModel.Missing`, `PatchFolders.Missing`, `ChoiceMemory.IsAbsent`). The panel never reads the game unasked. The `--render` id `@fit` draws it and needs a real game file, which it only reads."
+}

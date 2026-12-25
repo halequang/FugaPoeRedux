@@ -1,0 +1,1 @@
+- **Launcher undoes the patches**: The notice about replaced files now tells a game update from a launcher that puts its own files back. If that happens again after the next Apply, it says that applying again will not help.

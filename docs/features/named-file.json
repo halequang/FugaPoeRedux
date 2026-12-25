@@ -1,0 +1,13 @@
+{
+  "area": "ui",
+  "name": "What the game's error means",
+  "files": ["PoeRedux.Core/Services/GameError.cs", "PoeRedux.Core/Services/BackupManager.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.GameError.cs", "PoeRedux.Shell/Views/SearchBar.axaml", "PoeRedux.Core/Services/PatchRunner.cs", "PoeRedux.Core/Services/ProblemReport.cs"],
+  "status": "passing",
+  "priority": "next",
+  "source": "docs/design/ui-ux-design.md, and #28, #59 and #68",
+  "spec": "docs/product/logs-and-crashes.md",
+  "verify": "Tests for NF-1 to NF-8 with the four error texts of the spec, and for a file that two patches changed.",
+  "evidence": "2026-12-23, macOS: NamedFileTests cover NF-1 to NF-8 on a generated _.index.bin and Content.ggpk, with the four error texts of the spec and a file that several patches changed. All tests, scripts/check.cs and the release build pass. The panel was looked at with --render @gameerror at 1000x540. Not tried with a real error of the game.",
+  "notes": "\"Problem in the game?\" first asks for the game's error (`GameError`, `MainWindowViewModel.GameError.cs`, the first bar in `SearchBar`). Each Apply saves which patches changed each file in `poeN.patched-by.json` (`BackupStore.SavePatches`, `PatchesOf`). The `--render` id `@gameerror` draws it.",
+  "open": "`named-file` with a real error of the game, and how long an Apply takes to save its record on a real install."
+}

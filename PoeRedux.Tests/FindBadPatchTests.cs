@@ -7,7 +7,7 @@ using static PoeRedux.Tests.TestGame;
 
 namespace PoeRedux.Tests;
 
-/// <summary>The search for the patch that breaks the game, in the window and on a game. The FB rules are in docs/product/requirements.md.</summary>
+/// <summary>The search for the patch that breaks the game, in the window and on a game. The FB rules are in docs/product/parts.</summary>
 public class FindBadPatchTests
 {
     private const int Count = 6;

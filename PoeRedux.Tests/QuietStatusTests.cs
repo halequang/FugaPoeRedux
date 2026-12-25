@@ -11,7 +11,7 @@ namespace PoeRedux.Tests;
 
 /// <summary>
 /// One place for the buttons that fit the state, and the menu for the rest. The QS rules are in
-/// docs/product/requirements.md, the MN and ST rules in docs/design/ui-ux-design.md.
+/// docs/product/parts, the MN and ST rules in docs/design/ui-ux-design.md.
 /// </summary>
 public class QuietStatusTests
 {

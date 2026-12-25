@@ -1,0 +1,13 @@
+{
+  "area": "core",
+  "name": "Checks before Apply",
+  "files": ["PoeRedux.Core/Services/PatchRunner.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
+  "status": "unverified",
+  "priority": "next",
+  "source": "#69 #70",
+  "spec": "docs/product/parts/06-the-roadmaps-next-features-in-detail.md",
+  "verify": "A test for each row of AP-1, with no file changed. On Windows, Apply with the game running.",
+  "evidence": "2026-12-23, Windows 11, SDK 10.0.405: PreflightTests (13) pass with ./init.sh. Each row of AP-1 made in a test (a file held open as the game holds it, for _.index.bin and Content.ggpk; a read-only game file; a missing bundle; too little room) gives its message, and the game files and backups are unchanged, with no test file left. AP-3 with one drive for both parts, AP-5, AP-6 and AP-8 too. Not done: Apply with the real game running, and a folder that Windows denies by its rights.",
+  "notes": "Before Apply and Restore, `Preflight` checks that the game file is free and the folder can be written (`BeforeOpening`), then in `PatchRunner.Run` that the bundles exist and there is room. Its errors keep Windows' error for the log.",
+  "open": "`apply-preflight` with the real game running, for `_.index.bin` and `Content.ggpk`: does the game hold its file so that the first check fires?"
+}

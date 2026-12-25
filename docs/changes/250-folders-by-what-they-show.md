@@ -1,0 +1,1 @@
+- **Folders by what they show**: The kept folders of Effects, Particles and Microtransactions are in groups such as Bosses, Ground and Leagues, many with a plain name above the path. Search finds the names too.

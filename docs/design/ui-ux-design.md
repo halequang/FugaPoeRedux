@@ -236,7 +236,7 @@ The mark is the pixel gamepad.
 3. `first-setup`, then `gold-style`.
 4. `max-fps`: a preset that hides more, after the tests in PR-6.
 
-Their rules are in [Part 21](../product/requirements.md#part-21-the-new-design).
+Their rules are in [Part 21](../product/parts/21-the-new-design.md).
 
 **Accepted when**
 - *Given* own patches, zoom and colors, *when* a preset and then Custom are clicked, *then* the saved settings are the same as before.

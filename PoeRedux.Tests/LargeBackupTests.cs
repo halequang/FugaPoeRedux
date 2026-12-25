@@ -7,7 +7,7 @@ using static PoeRedux.Tests.TestGame;
 
 namespace PoeRedux.Tests;
 
-/// <summary>The question before a large backup. The BW rules are in docs/product/requirements.md.</summary>
+/// <summary>The question before a large backup. The BW rules are in docs/product/parts.</summary>
 public sealed class LargeBackupTests : IDisposable
 {
     private const string First = "metadata/a.ot", Second = "metadata/b.ot";

@@ -1,0 +1,1 @@
+- **Presets at a glance**: Balanced and Info Only say what they show and what they hide. Custom counts your patches, and says when one of them may hide dangers.

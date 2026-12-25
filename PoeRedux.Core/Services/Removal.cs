@@ -16,7 +16,7 @@ public sealed record PatchedInstall(PoeGame Game, string? Path, int Files, bool 
 /// <summary>An install that could not be restored, so that nothing of it may be deleted.</summary>
 public sealed class NotRestoredException(Phrase said) : SaidException(said);
 
-/// <summary>Takes PoeRedux off the PC: every install is restored, then its own files go. The LC rules are in docs/product/requirements.md.</summary>
+/// <summary>Takes PoeRedux off the PC: every install is restored, then its own files go. The LC rules are in docs/product/parts.</summary>
 public static class Removal
 {
     /// <summary>The app's own folder, with the settings.</summary>

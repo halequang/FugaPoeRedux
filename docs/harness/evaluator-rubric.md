@@ -19,7 +19,7 @@ Any failure means **reject**, whatever the scores.
 | Evidence | Claimed only | Automatic checks only, where the game or Windows was needed | Everything claimed was observed, with date and game |
 | Recovery | Can lose an original | Safe, but a failure leaves the user without a message | Safe, and the failure is reported and logged |
 | Scope | Unrelated changes | Small extras | Only what was asked |
-| Clarity | Next reader cannot follow | Readable, but docs lag | Code, README and handoff agree |
+| Clarity | Next reader cannot follow | Readable, but docs lag | Code, README and the file in `docs/features` agree |
 
 **Accept**: 8 or more, with no 0. **Revise**: anything else that passes the gates.
 

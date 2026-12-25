@@ -1,0 +1,13 @@
+{
+  "area": "ui",
+  "name": "The graphics setting in the report",
+  "files": ["PoeRedux.Core/Services/GameGraphics.cs", "PoeRedux.Core/Services/ProblemReport.cs", "PoeRedux.Tests/ReportGraphicsTests.cs"],
+  "status": "unverified",
+  "priority": "later",
+  "source": "docs/product/window-additions.md",
+  "spec": "docs/product/window-additions.md",
+  "verify": "Tests for RP-7 to RP-10 with made-up account lines. The file name and the line are compared with a real file of each game.",
+  "evidence": "Partial. 2026-12-25, Windows 11: 1379 tests, none failed (1 skipped). ReportGraphicsTests cover RP-7 to RP-10 with made-up account lines. The file names were compared with real files of both games, and the line with that of PoE 2 (DirectX12). The release exe builds. --render @report was looked at in English. Open: a PoE 1 file that has the line renderer_type, the real values for DirectX 11 and Vulkan, and a report from the release exe.",
+  "notes": "The report names the renderer, the graphics card and the free space (`GameGraphics`). Tests read a made-up Documents folder, which `AppFolder.StayOut` sets.",
+  "open": "`report-graphics` with a PoE 1 settings file that has the line `renderer_type`, and with DirectX 11 and Vulkan in either game."
+}

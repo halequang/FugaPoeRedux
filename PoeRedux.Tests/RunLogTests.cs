@@ -7,7 +7,7 @@ using static PoeRedux.Tests.TextPatch;
 
 namespace PoeRedux.Tests;
 
-/// <summary>What a log says. The TL rules are in docs/product/requirements.md.</summary>
+/// <summary>What a log says. The TL rules are in docs/product/parts.</summary>
 public sealed class RunLogTests : IDisposable
 {
     private readonly string _before = RunLog.LogDirectory;

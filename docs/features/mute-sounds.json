@@ -1,0 +1,12 @@
+{
+  "area": "patch",
+  "name": "Mute Sounds",
+  "games": ["PoE1", "PoE2"],
+  "files": ["PoeRedux.Core/Patches/Infrastructure/PatchCatalog.cs"],
+  "status": "planned",
+  "priority": "later",
+  "source": "#16 #60",
+  "spec": "docs/product/roadmap.md",
+  "verify": "The chosen sounds are silent, and boss warnings are not.",
+  "evidence": null
+}

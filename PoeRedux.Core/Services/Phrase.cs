@@ -14,7 +14,7 @@ public enum Language
 /// <summary>
 /// A text for the window. It keeps its English words and the values in them, and becomes a string in the language that is
 /// chosen when it is shown, so that a click on the language also changes the last result. The LG rules are in
-/// docs/product/requirements.md.
+/// docs/product/parts.
 /// </summary>
 /// <remarks>
 /// Write <c>T("Close")</c> or <c>T($"Found {count} installs")</c>: a test finds each of these in the source and fails when

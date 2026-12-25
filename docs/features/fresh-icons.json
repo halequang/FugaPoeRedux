@@ -1,0 +1,12 @@
+{
+  "area": "ui",
+  "name": "Icon list follows game updates",
+  "files": ["PoeRedux.Shell/ViewModels/IconPickerViewModel.cs", "PoeRedux.Tests/FreshIconsTests.cs"],
+  "status": "passing",
+  "priority": "later",
+  "spec": "docs/product/parts/09-after-an-update-and-when-something-goes-wrong.md",
+  "verify": "A test that replaces the game file and reads the list again.",
+  "evidence": "2026-12-23, macOS: ./init.sh passed with FreshIconsTests, which replace the game file of a generated install and read the list again (FI-1 to FI-4). The mark for an icon that is gone is tested, but was not seen: --render on macOS does not draw the open picker. A real game update was not tried.",
+  "notes": "The icon list is read again when the game file changed (`IconCatalog.LoadAsync`), also when the user comes back to the window (`SettingsViewModel.LookAgain`). The old icons stay until the new ones are read.",
+  "open": "`fresh-icons` with a real update: leave the app open with Monster Icons shown, let the game update, come back to the window. Also how long the second read takes after an Apply, and how the picker shows an icon that is gone: `--render` on macOS does not draw the open picker."
+}

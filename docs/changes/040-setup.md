@@ -1,0 +1,1 @@
+- **Setup**: At the first start PoeRedux asks for the game and then for its file, and shows the installs it found. "Look around first" skips it, and **Change** at the top chooses another file later.

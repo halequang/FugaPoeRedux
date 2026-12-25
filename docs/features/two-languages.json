@@ -1,0 +1,13 @@
+{
+  "area": "ui",
+  "name": "English and Vietnamese",
+  "files": ["PoeRedux.Shell/ViewModels/MainWindowViewModel.cs", "PoeRedux.Shell/Views/MainWindow.axaml", "PoeRedux.Shell/Program.cs", "PoeRedux.Shell/ViewModels/PatchNotes.cs", "PoeRedux.Core/Services/AppSettings.cs", "PoeRedux.Core/Services/Phrase.cs", "PoeRedux.Core/Services/Vietnamese.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.Language.cs", "PoeRedux.Shell/Views/TExtension.cs", "PoeRedux.Tests/TwoLanguagesTests.cs"],
+  "status": "in_progress",
+  "priority": "next",
+  "source": "docs/design/ui-ux-design.md",
+  "spec": "docs/product/parts/21-the-new-design.md",
+  "verify": "Tests for LG-1 to LG-7: each state of the status bar in both languages, and the same bytes from an Apply in each. A trimmed build. A Vietnamese speaker reads every text.",
+  "evidence": "Partial. 2026-12-23, macOS: ./init.sh passes with 911 tests, 0 failed, 34 skipped, with TwoLanguagesTests for LG-1 to LG-7 (the same game files, settings and log after an Apply in each language). The trimmed Windows exe builds. Most --render states were looked at in Vietnamese at 1100x720 and 1000x540, drawn with Tahoma because Segoe UI is not on a Mac. Open: a Vietnamese speaker reads every text, and the exe starts in Vietnamese on a Vietnamese Windows.",
+  "notes": "Every text of the window is a `Phrase` (`T(...)`, `{l:T ...}`), and `Vietnamese.cs` has the Vietnamese. `MainWindowViewModel.Language.cs` changes it. The program's culture stays en-US. `POEREDUX_RENDER_LANGUAGE=vi` draws the `--render` states in Vietnamese, and `@language` changes it in the open window.",
+  "open": "A Vietnamese speaker reads every text in `Vietnamese.cs` before a release, and the release exe on a Vietnamese Windows starts in Vietnamese."
+}

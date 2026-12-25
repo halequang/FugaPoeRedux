@@ -1,0 +1,13 @@
+{
+  "area": "core",
+  "name": "Read the game file once",
+  "files": ["PoeRedux.Core/Services/GameLists.cs", "PoeRedux.Shell/ViewModels/ColorModsViewModel.cs", "PoeRedux.Shell/ViewModels/UniqueItemsViewModel.cs", "PoeRedux.Shell/ViewModels/IconPickerViewModel.cs", "PoeRedux.Tests/OpenOnceTests.cs"],
+  "status": "unverified",
+  "priority": "later",
+  "source": "Measured on a real PoE 2 install, 2026-12-23",
+  "spec": "docs/product/parts/19-names-instead-of-paths-and-less-in-each-others-way.md",
+  "verify": "Tests for OO-1 to OO-5. Then the time for all three lists on the same PC and file.",
+  "evidence": "Partial. 2026-12-25, Windows 11: OpenOnceTests and MissingUniquesTests cover OO-1 to OO-5 on generated installs. Timed on real standalone files, only reading: all three lists together in 1.8 to 1.9 s for PoE 2 (4.4 to 5.0 s one after another) and 1.2 to 1.3 s for PoE 1. The panels were drawn with the real PoE 2 file. Open: a look at the real window after an Apply.",
+  "notes": "The lists of Color Mods, Unique Items and the icons share one opening of the game file (`GameLists`). A new panel with such a list sets `ReadsList` and `Reading`, and reads through `GameLists.ReadAsync`. The window asks for them inside `GameLists.Together`, so that the file opens once whatever its size.",
+  "open": "`open-once` in the real window: with Color Mods open, apply, go to another panel and back. The lines must stay the whole time."
+}

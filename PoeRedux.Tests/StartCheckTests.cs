@@ -7,18 +7,18 @@ using static PoeRedux.Tests.TextPatch;
 
 namespace PoeRedux.Tests;
 
-/// <summary>A PC on which Oodle cannot be loaded. The ST rules are in docs/product/requirements.md.</summary>
+/// <summary>A PC on which Oodle cannot be loaded. The RT rules are in docs/product/parts.</summary>
 public sealed class StartCheckTests
 {
     private const string A = "metadata/a.ot";
     private static readonly OodleProblem NoRuntime = OodleCheck.Run(() => throw new DllNotFoundException("0x8007007E"), () => false)!;
 
     [Fact]
-    public void Oodle_loads_the_way_the_check_does_it() => // ST-2; the stand-in on macOS and Linux
+    public void Oodle_loads_the_way_the_check_does_it() => // RT-2; the stand-in on macOS and Linux
         Assert.Null(OodleCheck.Run(OodleCheck.Load, () => false));
 
     [Fact]
-    public void A_missing_runtime_is_told_from_a_broken_download() // ST-3
+    public void A_missing_runtime_is_told_from_a_broken_download() // RT-3
     {
         Assert.True(NoRuntime.NeedsRuntime);
         Assert.Contains("Visual C++ runtime", NoRuntime.Text);
@@ -34,7 +34,7 @@ public sealed class StartCheckTests
         Assert.Throws<InvalidOperationException>(() => OodleCheck.Run(() => throw new InvalidOperationException(), () => false));
 
     [Fact]
-    public async Task Nothing_opens_the_game_until_it_works() // ST-3, ST-4, ST-6
+    public async Task Nothing_opens_the_game_until_it_works() // RT-3, RT-4, RT-6
     {
         using var game = new TestGame(new Dictionary<string, byte[]> { [A] = Text("a") });
         game.Apply(Append("1", A));
@@ -77,7 +77,7 @@ public sealed class StartCheckTests
     }
 
     [Fact]
-    public void The_button_opens_a_page_of_microsoft_and_no_file() // ST-5
+    public void The_button_opens_a_page_of_microsoft_and_no_file() // RT-5
     {
         using var game = new TestGame(new Dictionary<string, byte[]> { [A] = Text("a") });
         var opened = new Opened();

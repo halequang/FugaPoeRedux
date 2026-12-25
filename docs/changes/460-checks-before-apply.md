@@ -1,0 +1,1 @@
+- **Checks before Apply**: Before anything changes, the app says if the game is still open, the folder cannot be written, a game file is missing or a drive is too full, and how much room is needed.

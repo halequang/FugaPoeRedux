@@ -1,6 +1,6 @@
 # Play check
 
-One session in the game that shows whether the patches work. The tests cannot see that: they never start a game. The rules are in [requirements.md](../product/requirements.md#play-check-one-session-that-proves-the-patches).
+One session in the game that shows whether the patches work. The tests cannot see that: they never start a game. The rules are in [Part 17](../product/parts/17-what-players-look-for-and-proof-that-it-works.md#play-check-one-session-that-proves-the-patches).
 
 It is written for PoE 2. For PoE 1, leave out Atlas Fog and the lines marked "PoE 2". A result counts only for the game it was seen in.
 
@@ -147,4 +147,4 @@ Kulemak (corpse-boss-revive):
 Restore at the end:
 ```
 
-Whoever enters it: put date, game, version, launcher and what was seen into `evidence` in `feature_list.json`. A patch offered for both games is `passing` only when it was seen in both; until then its evidence starts with "Partial".
+Whoever enters it: put date, game, version, launcher and what was seen into `evidence` in the file of the patch in `docs/features`. A patch offered for both games is `passing` only when it was seen in both; until then its evidence starts with "Partial".

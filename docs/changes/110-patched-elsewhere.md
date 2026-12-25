@@ -1,0 +1,1 @@
+- **Patched elsewhere**: After a new Windows, or in a second Windows account, the app notices that the game is still patched. Apply is off until the game is restored or its files are verified.

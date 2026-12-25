@@ -16,7 +16,7 @@ public sealed class ReadOnlyFilesException(Phrase said, IReadOnlyList<string> fi
 
 /// <summary>
 /// What is checked before a run writes anything, so that the player can fix it and go on. The AP rules are in
-/// docs/product/requirements.md; the texts are those of <see cref="ErrorAdvice"/>, which covers what still fails during the run.
+/// docs/product/parts; the texts are those of <see cref="ErrorAdvice"/>, which covers what still fails during the run.
 /// </summary>
 /// <param name="gamePath">Content.ggpk or Bundles2\_.index.bin.</param>
 /// <param name="restoring">Whether the run is a Restore, for the end of each message (AP-5).</param>

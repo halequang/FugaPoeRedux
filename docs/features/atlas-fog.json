@@ -1,0 +1,9 @@
+{
+  "area": "patch",
+  "name": "Atlas Fog",
+  "games": ["PoE2"],
+  "files": ["PoeRedux.Core/Patches/AtlasFog.cs"],
+  "status": "unverified",
+  "verify": "Open the Atlas: no fog hides it.",
+  "evidence": "Partial. 2026-12-23, Windows: the owner looked in PoE 2 and reported all eight patches of round 1 of play-check.md as right. The game file was last changed at 09:45 that day, so an earlier version had patched it, with other patches on too, and not the build of 2de4f30 as first noted here. The patch is only for PoE 2."
+}

@@ -7,7 +7,7 @@ using Xunit;
 
 namespace PoeRedux.Tests;
 
-/// <summary>Mod lines that a league added. The NL rules are in docs/product/requirements.md.</summary>
+/// <summary>Mod lines that a league added. The NL rules are in docs/product/parts.</summary>
 public sealed class NewLinesTests : IDisposable
 {
     private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("poeredux-tests-");

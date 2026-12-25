@@ -7,7 +7,7 @@ using Xunit;
 
 namespace PoeRedux.Tests;
 
-/// <summary>Finding a folder of the game by name. The FS rules are in docs/product/requirements.md.</summary>
+/// <summary>Finding a folder of the game by name. The FS rules are in docs/product/parts.</summary>
 public class FolderSearchTests
 {
     private const string Boss = "metadata/effects/test_ritual/boss";

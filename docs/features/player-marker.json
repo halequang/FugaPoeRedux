@@ -1,0 +1,11 @@
+{
+  "area": "patch",
+  "name": "Own marker on the minimap",
+  "files": ["PoeRedux.Core/Patches/Minimap.cs"],
+  "status": "planned",
+  "priority": "later",
+  "source": "#58",
+  "spec": "docs/product/parts/07-what-players-asked-for.md",
+  "verify": "First find the file that draws the marker. Then screenshots of both games, alone and in a party.",
+  "evidence": null
+}

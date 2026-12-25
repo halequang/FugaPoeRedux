@@ -1,0 +1,9 @@
+{
+  "area": "patch",
+  "name": "Color Mods",
+  "games": ["PoE1", "PoE2"],
+  "files": ["PoeRedux.Core/Patches/ColorMods.cs", "PoeRedux.Core/Patches/ModColors/ModLineCatalog.cs", "PoeRedux.Core/Patches/ModColors/ModColorDefaults.cs"],
+  "status": "unverified",
+  "verify": "Hover a map or waystone with an enabled mod: the line has its group's color. The panel lists lines read from the installed game.",
+  "evidence": "Partial. 2026-12-23, Windows: the owner looked in PoE 2 and reported all eight patches of round 1 of play-check.md as right. The game file was last changed at 09:45 that day, so an earlier version had patched it, with other patches on too, and not the build of 2de4f30 as first noted here. PoE 1 was not looked at."
+}

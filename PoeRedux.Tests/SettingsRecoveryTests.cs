@@ -9,7 +9,7 @@ using static PoeRedux.Tests.TextPatch;
 
 namespace PoeRedux.Tests;
 
-/// <summary>Settings that could not be read, or only in part. The SR rules are in docs/product/requirements.md.</summary>
+/// <summary>Settings that could not be read, or only in part. The SR rules are in docs/product/parts.</summary>
 public sealed class SettingsRecoveryTests : IAsyncDisposable
 {
     private const string A = "metadata/a.ot";

@@ -1,0 +1,1 @@
+- **Unique Items**: Four uniques made every Apply fail when they were selected. Hide of the Vendigo in PoE 1 now works. Gatecrasher, Silver Wolves Heirloom and Zalatl's Ire in PoE 2 are left out, because the game has no model for them.

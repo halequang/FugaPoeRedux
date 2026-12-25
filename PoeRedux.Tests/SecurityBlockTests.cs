@@ -9,7 +9,7 @@ using static PoeRedux.Tests.TextPatch;
 
 namespace PoeRedux.Tests;
 
-/// <summary>A security program that blocks a file. The SB rules are in docs/product/requirements.md.</summary>
+/// <summary>A security program that blocks a file. The SB rules are in docs/product/parts.</summary>
 public class SecurityBlockTests
 {
     private const string A = "metadata/a.ot";

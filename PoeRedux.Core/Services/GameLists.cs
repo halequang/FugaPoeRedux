@@ -2,7 +2,7 @@ namespace PoeRedux.Services;
 
 /// <summary>
 /// Reads lists for the panels. Opening the game file takes longer than reading a list, so lists that are asked for while
-/// it is open share that opening. The OO rules are in docs/product/requirements.md.
+/// it is open share that opening. The OO rules are in docs/product/parts.
 /// </summary>
 public static class GameLists
 {

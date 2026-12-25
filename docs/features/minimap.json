@@ -1,0 +1,9 @@
+{
+  "area": "patch",
+  "name": "Minimap",
+  "games": ["PoE1", "PoE2"],
+  "files": ["PoeRedux.Core/Patches/Minimap.cs"],
+  "status": "unverified",
+  "verify": "Enter a new area: the whole layout shows at once, with the chosen boundary, floor and edge colors.",
+  "evidence": "Partial. 2026-12-23, Windows: the whole layout shows at once in a new area. The owner looked in the standalone PoE 2, with other patches on too, applied by a version after 1.2.4. PoE 1 was not looked at. The colors were not checked. Later that day the owner looked again in PoE 2 and reported all eight patches of round 1 of play-check.md as right. The game file was last changed at 09:45 that day, so an earlier version had patched it, with other patches on too, and not the build of 2de4f30 as first noted here."
+}

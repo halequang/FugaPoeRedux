@@ -13,7 +13,7 @@ public sealed record GameFolder(string Path, int Files, int MoreFiles, IReadOnly
 /// <param name="Missing">The entries of the built-in lists that match no file of the patch in this game (LF-1).</param>
 public sealed record PatchFolders(IReadOnlyList<GameFolder> Folders, IReadOnlySet<string> Missing);
 
-/// <summary>The folders to choose from in a <see cref="FolderSweepPatch"/>. The FS rules are in docs/product/requirements.md.</summary>
+/// <summary>The folders to choose from in a <see cref="FolderSweepPatch"/>. The FS rules are in docs/product/parts.</summary>
 public static class GameFolders
 {
     /// <summary>How many folders a search shows (FS-6).</summary>

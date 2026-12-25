@@ -1,0 +1,13 @@
+{
+  "area": "core",
+  "name": "Notice after a game update",
+  "files": ["PoeRedux.Core/Services/PatchIndex.cs", "PoeRedux.Core/Services/BackupManager.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
+  "status": "unverified",
+  "priority": "now",
+  "source": "#41 #61 #65 #67",
+  "spec": "docs/product/roadmap.md",
+  "verify": "On a real install of each game: the notice shows after an update or Verify integrity, also with the game running, does not delay the window, and is gone after Apply and Restore.",
+  "evidence": "Partial. 2026-12-22, macOS: ReplacedFilesTests passed. The window showed the notice on a generated updated install and not on an unchanged one. 0.26 s on a generated index of 900,000 files. It no longer shows on a second, unpatched install (InstallTests). Not tried on a real install or a .ggpk.",
+  "notes": "When the app opens, the status bar says if the game replaced patched files (`GameIndex.CountReplaced`, `MainWindowViewModel.CheckReplaced`).",
+  "open": "`reapply-notice` on a real install. The owner will test it."
+}

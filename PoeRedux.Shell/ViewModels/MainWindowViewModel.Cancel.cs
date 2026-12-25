@@ -5,7 +5,7 @@ using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.ViewModels;
 
-// Stopping an Apply or a Restore. The CA rules are in docs/product/requirements.md.
+// Stopping an Apply or a Restore. The CA rules are in docs/product/parts.
 public partial class MainWindowViewModel
 {
     public static readonly Phrase StoppedText = T("Stopped. No game file was changed.");

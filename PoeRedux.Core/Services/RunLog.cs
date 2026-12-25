@@ -27,7 +27,7 @@ public sealed record LoggedRun(string Name, DateTime When, string Action, string
 
 /// <summary>
 /// A plain-text record of one apply or restore, in %LOCALAPPDATA%\PoeRedux\Logs. Attach it to a bug report.
-/// The newest <see cref="Keep"/> logs of runs are kept, and as many others. The TL rules are in docs/product/requirements.md.
+/// The newest <see cref="Keep"/> logs of runs are kept, and as many others. The TL rules are in docs/product/parts.
 /// </summary>
 public sealed partial class RunLog : IDisposable
 {

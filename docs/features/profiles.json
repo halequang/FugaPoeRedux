@@ -1,0 +1,12 @@
+{
+  "area": "ui",
+  "name": "Profiles",
+  "files": ["PoeRedux.Core/Services/Profile.cs", "PoeRedux.Core/Services/AppSettings.cs", "PoeRedux.Shell/ViewModels/ProfilesViewModel.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.Profiles.cs", "PoeRedux.Shell/Views/ProfilesDialog.axaml"],
+  "status": "unverified",
+  "priority": "later",
+  "source": "#23 #43",
+  "spec": "docs/product/parts/11-the-routine-after-each-update.md",
+  "verify": "Tests for the PF rules. Export on one PC, import and apply on another.",
+  "evidence": "2026-12-24, macOS: ./init.sh --render --publish passes, 1346 tests (40 skipped). ProfilesTests cover PF-1 to PF-9, and ProfileBytesTests the same bytes from an exported file, in both kinds of install. --render @profiles was looked at in English and Vietnamese. Not tried: export on one PC and import on another, the file dialogs, and the release exe on Windows.",
+  "notes": "\"Profiles…\" in the menu (`ProfilesDialog`, `ProfilesViewModel`, `Profile`, `ProfileFile`), saved per game in `settings.json`. An import goes through the patches of the catalog, which leave out what they do not accept. The render id is `@profiles`. Not tried: export and import between two PCs, and the file dialogs of Windows."
+}

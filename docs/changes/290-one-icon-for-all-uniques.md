@@ -1,0 +1,1 @@
+- **One icon for all uniques**: "Icon for all" in Unique Items sets the icon of every unique without one of its own. "Use for all" makes them all the same, and can be undone.

@@ -1,0 +1,1 @@
+- **Screen readers and keyboard**: Every control has a name, the result of an Apply or Restore is announced, and F6 moves between the patches, the panel and the status bar.

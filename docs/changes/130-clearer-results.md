@@ -1,0 +1,1 @@
+- **Clearer results**: The app names patches with nothing chosen, and unique items that the game does not have.

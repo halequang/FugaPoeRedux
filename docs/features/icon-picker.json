@@ -1,0 +1,8 @@
+{
+  "area": "ui",
+  "name": "Icon picker",
+  "files": ["PoeRedux.Shell/Views/IconPickerView.axaml", "PoeRedux.Shell/ViewModels/IconPickerViewModel.cs", "PoeRedux.Core/Data/MinimapIconSheet.cs"],
+  "status": "unverified",
+  "verify": "RenderMode with a real game path and monster-icons @iconpicker @iconsearch: every icon has its picture and the search filters them.",
+  "evidence": null
+}

@@ -3,7 +3,7 @@
 
 // Harness check: dotnet run scripts/check.cs
 // Runs the real patch catalog, settings and backup code without a game install, and checks that
-// feature_list.json, the README and the UI tables agree with the catalog. Exit code 1 on any failure.
+// docs/features, the README and the UI tables agree with the catalog. Exit code 1 on any failure.
 
 using PoeRedux.Models;
 using PoeRedux.Patches;
@@ -31,7 +31,9 @@ Check("changed settings survive a save and load", SettingsRoundTrip);
 Check("invalid settings are ignored", InvalidSettings);
 Check("settings file round trip", SettingsFile);
 Check("backup store keeps originals and discards uncommitted ones", Backups);
-Check("feature_list.json matches the catalog", FeatureList);
+Check("docs/features matches the catalog", FeatureList);
+Check("every rule number is given once", RuleNumbers);
+Check("every unreleased change is one line in docs/changes", Changes);
 Check("README, PatchNotes and column table cover every patch", Tables);
 Check("play-check.md has every patch once", PlayCheck);
 Check("README promises no speed that nobody measured", SpeedCheck);
@@ -164,20 +166,25 @@ static IEnumerable<string> Backups()
     finally { dir.Delete(true); }
 }
 
+// Every feature has its own file, docs/features/<id>.json, so that two branches do not meet in one.
+IReadOnlyList<(string Id, JsonObject Fields)> Features() =>
+    Directory.GetFiles(Path.Combine(root, "docs/features"), "*.json").Order(StringComparer.Ordinal)
+        .Select(f => (Path.GetFileNameWithoutExtension(f), JsonNode.Parse(File.ReadAllText(f))!.AsObject())).ToList();
+
 IEnumerable<string> FeatureList()
 {
-    var list = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "feature_list.json")))!;
-    var statuses = list["statuses"]!.AsObject().Select(s => s.Key).ToHashSet();
-    var features = list["features"]!.AsArray().Select(f => f!.AsObject()).ToList();
+    // The table in the README there: | `planned` | what it means |
+    var statuses = Regex.Matches(File.ReadAllText(Path.Combine(root, "docs/features/README.md")), @"^\| `([a-z_]+)` \|", RegexOptions.Multiline)
+        .Select(m => m.Groups[1].Value).ToHashSet();
+    var features = Features();
 
-    foreach (var id in features.GroupBy(f => (string)f["id"]!).Where(g => g.Count() > 1).Select(g => g.Key))
-        yield return "duplicate id: " + id;
-    if (features.Count(f => (string)f["status"]! == "in_progress") > 1)
+    if (features.Count(f => (string)f.Fields["status"]! == "in_progress") > 1)
         yield return "more than one feature is in_progress";
 
-    foreach (var f in features)
+    foreach (var (id, f) in features)
     {
-        var id = (string)f["id"]!;
+        if (f.ContainsKey("id"))
+            yield return $"{id}: the name of the file is the id, so leave the field out";
         var status = (string)f["status"]!;
         if (!statuses.Contains(status))
             yield return $"{id}: unknown status {status}";
@@ -198,8 +205,8 @@ IEnumerable<string> FeatureList()
                 yield return $"{id}: no such file {file}";
     }
 
-    var listed = features.Where(f => (string)f["area"]! == "patch" && (string)f["status"]! != "planned").ToDictionary(
-        f => (string)f["id"]!, f => f["games"]!.AsArray().Select(g => (string)g!).ToHashSet());
+    var listed = features.Where(f => (string)f.Fields["area"]! == "patch" && (string)f.Fields["status"]! != "planned").ToDictionary(
+        f => f.Id, f => f.Fields["games"]!.AsArray().Select(g => (string)g!).ToHashSet());
     foreach (var (game, patches) in catalogs)
     {
         var ids = patches.Select(p => p.Id).ToHashSet();
@@ -210,13 +217,35 @@ IEnumerable<string> FeatureList()
     }
 }
 
+// SF-5: tests name a rule by its number alone. A second feature may go on with the numbers of a code, but not repeat one.
+IEnumerable<string> RuleNumbers() =>
+    from file in Directory.GetFiles(Path.Combine(root, "docs"), "*.md", SearchOption.AllDirectories)
+    from line in File.ReadLines(file)
+    let rule = Regex.Match(line, @"^\s*- \*\*([A-Z]{2}-[0-9]+)\*\*")
+    where rule.Success
+    group Path.GetRelativePath(root, file).Replace('\\', '/') by rule.Groups[1].Value into places
+    where places.Count() > 1
+    select $"{places.Key} is given {places.Count()} times: {string.Join(", ", places)}";
+
+// SF-3: scripts/release.cs puts these together for a release.
+IEnumerable<string> Changes()
+{
+    var folder = Path.Combine(root, "docs/changes");
+    if (!File.Exists(Path.Combine(folder, "README.md"))) yield return "docs/changes/README.md is gone; without it the folder goes too";
+    foreach (var file in Directory.GetFiles(folder).Where(f => Path.GetFileName(f) != "README.md"))
+    {
+        if (!Regex.IsMatch(Path.GetFileName(file), @"\A[0-9]{3}-[a-z0-9-]+\.md\z")) yield return $"docs/changes/{Path.GetFileName(file)}: name it like 350-short-title.md";
+        if (!Regex.IsMatch(File.ReadAllText(file).Trim(), @"\A- \*\*[^*\n]+\*\*: [^\r\n]+\z")) yield return $"docs/changes/{Path.GetFileName(file)} is not one line like \"- **Title**: What is new.\"";
+    }
+    if (File.ReadLines(Path.Combine(root, "CHANGELOG.md")).Any(l => l.StartsWith("## Unreleased", StringComparison.Ordinal))) yield return "CHANGELOG.md has a section Unreleased; its lines belong into docs/changes";
+}
+
 // Tables of patches start with "| Patch", and the looks that a planned feature waits for with "| For".
 IEnumerable<string> PlayCheck()
 {
     const string file = "docs/harness/play-check.md";
     var patches = catalogs.Values.SelectMany(p => p).Select(p => p.Id).ToHashSet();
-    var features = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "feature_list.json")))!["features"]!.AsArray()
-        .Select(f => (string)f!["id"]!).ToHashSet();
+    var features = Features().Select(f => f.Id).ToHashSet();
     var seen = new List<string>();
     var known = patches;
     foreach (var line in File.ReadLines(Path.Combine(root, file)))

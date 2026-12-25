@@ -137,7 +137,7 @@ None of this opens your game files. The code can be built and tested on macOS an
 | `PoeRedux.Shell` | The window, made with Avalonia. |
 | `PoeRedux.Tests` | The tests. They run on a small generated game, not a real one. |
 
-Before you change the code, read [AGENTS.md](AGENTS.md): it has the safety rules and the steps for adding a patch. Changes in each version are in [CHANGELOG.md](CHANGELOG.md).
+Before you change the code, read [AGENTS.md](AGENTS.md): it has the safety rules and the steps for adding a patch. Changes in each version are in [CHANGELOG.md](CHANGELOG.md), and those of the next one in [docs/changes](docs/changes/README.md).
 
 ## License
 

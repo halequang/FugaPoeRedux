@@ -11,7 +11,7 @@ using static PoeRedux.Tests.TestGame;
 
 namespace PoeRedux.Tests;
 
-/// <summary>The window in English and Vietnamese. The LG rules are in docs/product/requirements.md.</summary>
+/// <summary>The window in English and Vietnamese. The LG rules are in docs/product/parts.</summary>
 public sealed partial class TwoLanguagesTests : IDisposable
 {
     private const string A = "metadata/a.ot", B = "metadata/b.ot";

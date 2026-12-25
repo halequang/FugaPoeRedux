@@ -9,7 +9,7 @@ using static PoeRedux.Tests.TextPatch;
 
 namespace PoeRedux.Tests;
 
-/// <summary>The other game's file, and installs patched under the wrong game. The WG rules are in docs/product/requirements.md.</summary>
+/// <summary>The other game's file, and installs patched under the wrong game. The WG rules are in docs/product/parts.</summary>
 public class WrongGameTests
 {
     private const string A = "metadata/a.ot", B = "metadata/b.ot";

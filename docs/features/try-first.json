@@ -1,0 +1,12 @@
+{
+  "area": "core",
+  "name": "See what Apply would do",
+  "files": ["PoeRedux.Core/Services/PatchRunner.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
+  "status": "unverified",
+  "priority": "later",
+  "source": "Gap analysis 2026-12-23, read in the code",
+  "spec": "docs/product/parts/15-knowing-before-it-matters.md",
+  "verify": "Tests for TF-1 to TF-6 that compare the numbers with those of the Apply that follows.",
+  "evidence": "2026-12-23, Windows 11, SDK 10.0.405: ./init.sh --render passes, 1017 tests; render checked by eye (\"Try\" left of Apply). TryFirstTests, also on Content.ggpk: TF-1 (game and every backup file byte for byte the same after Try, in six states: first apply, same again, other patches, a patch that finds nothing, an added object, a file the game replaced; a damaged list is not set aside), TF-2 to TF-4 (the numbers equal those of the Apply that follows in all six; room of the new originals), TF-5 (a damaged original stops Try with the message of Apply, nothing changed), TF-6 (a stopped token, and Cancel in the window). Removing the early return in PatchRunner makes 12 of them fail. Not done: Try on a real install. After the merge with the shared branch, 2026-12-23, macOS: all tests pass, the texts are also in Vietnamese.",
+  "notes": "`PatchRunner.Try` is `Run` with `trying`, which returns before the first write (and skips the bundle staging in `PrepareObjects`). It needs `BackupStore.OpenToTry`, which reads like `Open` but never saves or sets a list aside. A step added to `Run` before `BeginSession` must not write. `TryCommand` follows `ApplyCommand` (constructor of `MainWindowViewModel`): \"Try\" stayed grey after the first game file was chosen, until a restart."
+}

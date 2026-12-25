@@ -1,0 +1,1 @@
+- **Damaged backup**: Originals are checked before they are used. Restore puts back the good ones and says which files are still patched.

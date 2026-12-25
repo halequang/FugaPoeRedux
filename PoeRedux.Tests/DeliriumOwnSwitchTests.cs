@@ -5,7 +5,7 @@ using Xunit;
 
 namespace PoeRedux.Tests;
 
-/// <summary>Only the Delirium switch decides about the fog. The DO rules are in docs/product/requirements.md.</summary>
+/// <summary>Only the Delirium switch decides about the fog. The DO rules are in docs/product/parts.</summary>
 public class DeliriumOwnSwitchTests
 {
     private const string OtherObject = "metadata/effects/test/x.ao", OtherEmitter = "metadata/effects/test/x.pet";

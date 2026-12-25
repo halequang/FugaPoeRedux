@@ -7,7 +7,7 @@ using static PoeRedux.Tests.TextPatch;
 
 namespace PoeRedux.Tests;
 
-/// <summary>The checks before Apply and Restore write. The AP rules are in docs/product/requirements.md.</summary>
+/// <summary>The checks before Apply and Restore write. The AP rules are in docs/product/parts.</summary>
 public class PreflightTests
 {
     private const string A = "metadata/a.ot";

@@ -1,0 +1,13 @@
+{
+  "area": "core",
+  "name": "Cancel a run",
+  "files": ["PoeRedux.Core/Services/PatchRunner.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
+  "status": "unverified",
+  "priority": "later",
+  "source": "Gap analysis 2026-12-22, from the code",
+  "spec": "docs/product/parts/01-backups-and-runs.md",
+  "verify": "Tests for CA-2 in each stage, for .index.bin and .ggpk. In the window, a run stops within 2 seconds.",
+  "evidence": "Partial. 2026-12-23, Windows 11, ./init.sh --all: CancelTests stop an Apply at 9 places and a Restore at 4, on a generated _.index.bin and Content.ggpk; all files and the backup are the same as before, and the next Apply works. A generated game with 40,000 files stopped in less than 0.3 seconds in every stage. Not tried: the time on a real game, and closing the window by hand. After the merge with the shared branch, 2026-12-23, macOS: all tests pass, the texts are also in Vietnamese.",
+  "notes": "`PatchRunner.Run` and `Restore` take a token that works until `BackupSession.Commit` has renamed the archive; `MainWindowViewModel.Cancel.cs` has the button and `StopRunAsync`, which closing the window uses. The `--render` id `@busy` draws it.",
+  "open": "`cancel-apply` on a real game: Cancel must answer within 2 seconds, also while the index is read. And close the window during an Apply: it asks, stops and closes."
+}

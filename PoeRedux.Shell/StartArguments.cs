@@ -4,7 +4,7 @@ using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux;
 
-/// <summary>What the exe was started with. The QA rules are in docs/product/requirements.md.</summary>
+/// <summary>What the exe was started with. The QA rules are in docs/product/parts.</summary>
 public static class StartArguments
 {
     public const string Apply = "--apply";

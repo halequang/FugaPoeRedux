@@ -1,0 +1,1 @@
+- **Basic and Advanced**: Basic shows what most players need on four cards: zoom, map, mod colors and a clearer screen. Advanced has every patch, as before. Both show the same choices, and Basic names what else is on. If you used PoeRedux before, it opens in Advanced.

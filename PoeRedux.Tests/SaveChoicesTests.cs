@@ -6,7 +6,7 @@ using Xunit;
 
 namespace PoeRedux.Tests;
 
-/// <summary>Choices are saved as they are made. The SC rules are in docs/product/requirements.md.</summary>
+/// <summary>Choices are saved as they are made. The SC rules are in docs/product/parts.</summary>
 public sealed class SaveChoicesTests : IAsyncDisposable
 {
     private readonly string _folder = Path.Combine(Path.GetTempPath(), "poeredux-save-" + Guid.NewGuid().ToString("N"));

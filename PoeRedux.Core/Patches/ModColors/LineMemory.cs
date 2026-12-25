@@ -4,7 +4,7 @@ namespace PoeRedux.Patches.ModColors;
 
 /// <summary>
 /// The mod lines a game was seen with, so that those a league adds stand out until the player has seen them. The NL rules are
-/// in docs/product/requirements.md.
+/// in docs/product/parts.
 /// </summary>
 public sealed class LineMemory
 {

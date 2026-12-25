@@ -1,0 +1,1 @@
+- **Check the backup**: The app says when part of the backup is missing, and "Check the backup" in the menu "…" compares every original with what was saved. A backup on a drive that was away works again once the drive is back.

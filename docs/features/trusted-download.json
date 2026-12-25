@@ -1,0 +1,13 @@
+{
+  "area": "release",
+  "name": "Checksum and download help",
+  "files": [".github/workflows/release.yml", "README.md"],
+  "status": "unverified",
+  "priority": "now",
+  "source": "Gap analysis 2026-12-22, from the code",
+  "spec": "docs/product/parts/05-getting-the-app-and-understanding-it.md",
+  "verify": "The SHA-256 in a release matches its exe. One person installs it on Windows with only the README.",
+  "evidence": "Partial. 2026-12-23, Windows 11: the checksum step of release.yml, run in Git Bash on a test file, gave the hash Get-FileHash gives, and scripts/release.cs wrote the notes for v1.2.4. release.yml did not run on GitHub, and no one installed the app with only the README.",
+  "notes": "The release lists the SHA-256 of its exe, and the README says how to check it.",
+  "open": "`trusted-download`: `release.yml` with a tag in a test repository, and what SmartScreen really shows."
+}

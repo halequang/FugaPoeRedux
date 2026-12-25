@@ -10,7 +10,7 @@ using Xunit;
 
 namespace PoeRedux.Tests;
 
-/// <summary>Named sets of choices. The PF rules are in docs/product/requirements.md.</summary>
+/// <summary>Named sets of choices. The PF rules are in docs/product/parts.</summary>
 public sealed class ProfilesTests : IAsyncDisposable
 {
     private readonly string _folder = Path.Combine(Path.GetTempPath(), "poeredux-profiles-" + Guid.NewGuid().ToString("N"));

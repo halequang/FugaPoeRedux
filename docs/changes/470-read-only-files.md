@@ -1,0 +1,1 @@
+- **Read-only files**: If a game file is read-only, the app names it before anything changes, and one click clears that and runs again.

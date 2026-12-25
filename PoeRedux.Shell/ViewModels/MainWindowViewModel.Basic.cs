@@ -17,7 +17,7 @@ public sealed partial class AdvancedLinkViewModel(string text, Action open)
     private void Open() => open();
 }
 
-// The window with four cards. The MO rules are in docs/design/ui-ux-design.md, the BM rules in docs/product/requirements.md.
+// The window with four cards. The MO rules are in docs/design/ui-ux-design.md, the BM rules in docs/product/parts.
 // Its controls are the rows of Advanced themselves: nothing here holds a choice of its own (MO-1, BM-2).
 public partial class MainWindowViewModel
 {

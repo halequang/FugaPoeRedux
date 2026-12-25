@@ -7,7 +7,7 @@ namespace PoeRedux.Services;
 
 /// <summary>
 /// The text a player can add to an issue: what ran, with what choices, and the newest log. It is only made here, never
-/// sent. The RP rules are in docs/product/requirements.md.
+/// sent. The RP rules are in docs/product/parts.
 /// </summary>
 /// <param name="Patches">The patches that are on.</param>
 /// <param name="Says">What the app tells the player now.</param>

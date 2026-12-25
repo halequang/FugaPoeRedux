@@ -1,0 +1,11 @@
+{
+  "area": "core",
+  "name": "Lists and names in the game language",
+  "files": ["PoeRedux.Core/Patches/ModColors/ModLineCatalog.cs", "PoeRedux.Core/Data/StatDescriptionFile.cs", "PoeRedux.Core/Patches/UniqueItems.cs"],
+  "status": "planned",
+  "priority": "later",
+  "source": "Gap analysis 2026-12-22, from the code",
+  "spec": "docs/product/parts/05-getting-the-app-and-understanding-it.md",
+  "verify": "Tests for OL-2, OL-4 and OL-5 on generated tables. Then a client in another language for OL-3.",
+  "evidence": null
+}

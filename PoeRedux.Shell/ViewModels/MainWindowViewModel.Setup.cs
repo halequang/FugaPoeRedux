@@ -32,7 +32,7 @@ public sealed partial class SetupInstall(FoundInstall install, Action<FoundInsta
     }
 }
 
-// The game, then its file. The WZ and HD rules are in docs/design/ui-ux-design.md, the SW rules in docs/product/requirements.md.
+// The game, then its file. The WZ and HD rules are in docs/design/ui-ux-design.md, the SW rules in docs/product/parts.
 public partial class MainWindowViewModel
 {
     // The setup is not brought back for a game that the player only wants to look at, until the next start.

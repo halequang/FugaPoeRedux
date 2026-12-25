@@ -7,7 +7,7 @@ using Xunit;
 
 namespace PoeRedux.Tests;
 
-/// <summary>The count of dangerous lines on the tile of Color Mods. The CD rules are in docs/product/requirements.md.</summary>
+/// <summary>The count of dangerous lines on the tile of Color Mods. The CD rules are in docs/product/parts.</summary>
 public sealed class DangerCountTests : IDisposable
 {
     public void Dispose() => Phrase.Language = Language.English;

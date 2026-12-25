@@ -1,0 +1,8 @@
+{
+  "area": "ui",
+  "name": "Main window",
+  "files": ["PoeRedux.Shell/Views/MainWindow.axaml", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs", "PoeRedux.Shell/Debugging/RenderMode.cs"],
+  "status": "passing",
+  "verify": "./init.sh --render, then look at the PNGs in artifacts/render",
+  "evidence": "2026-12-22, macOS: PoE 1 with camera and color-mods, and PoE 2 with camera, minimap and @success, drew correctly. No game path, so lists read from the game were empty."
+}

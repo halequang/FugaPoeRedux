@@ -4,7 +4,7 @@ using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.ViewModels;
 
-// Ready sets of patches. The PR rules are in docs/design/ui-ux-design.md, the QP rules in docs/product/requirements.md.
+// Ready sets of patches. The PR rules are in docs/design/ui-ux-design.md, the QP rules in docs/product/parts.
 public partial class MainWindowViewModel
 {
     /// <summary>

@@ -7,7 +7,7 @@ using Xunit;
 
 namespace PoeRedux.Tests;
 
-/// <summary>Kept folders by what they show. The FN rules are in docs/product/requirements.md.</summary>
+/// <summary>Kept folders by what they show. The FN rules are in docs/product/parts.</summary>
 public sealed class FolderNamesTests
 {
     private const string Own = "metadata/effects/test_boss", Kulemak = "metadata/effects/spells/monsters_effects/league_abyss/kulemak";

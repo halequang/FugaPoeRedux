@@ -8,7 +8,7 @@ using Xunit;
 
 namespace PoeRedux.Tests;
 
-/// <summary>"Hide only" in Effects and Particles. The HO rules are in docs/product/requirements.md.</summary>
+/// <summary>"Hide only" in Effects and Particles. The HO rules are in docs/product/parts.</summary>
 public class HideOnlyTests
 {
     private const string Skill = "metadata/effects/spells/test_nova", Longer = "metadata/effects/spells/test_nova_big", Other = "metadata/effects/spells/test_skill";

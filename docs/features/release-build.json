@@ -1,0 +1,8 @@
+{
+  "area": "release",
+  "name": "Windows release exe",
+  "files": ["PoeRedux.Shell/PoeRedux.Shell.csproj", ".github/workflows/release.yml"],
+  "status": "unverified",
+  "verify": "./init.sh --publish, then start artifacts/publish/out/PoeRedux.exe on Windows: trimming faults show only there.",
+  "evidence": null
+}

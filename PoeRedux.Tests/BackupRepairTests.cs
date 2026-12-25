@@ -8,7 +8,7 @@ using static PoeRedux.Tests.TextPatch;
 
 namespace PoeRedux.Tests;
 
-/// <summary>A damaged list of the backup. The BR rules are in docs/product/requirements.md.</summary>
+/// <summary>A damaged list of the backup. The BR rules are in docs/product/parts.</summary>
 public class BackupRepairTests
 {
     private const string A = "metadata/a.ot", B = "metadata/b.ot", C = "metadata/c.ot";

@@ -1,0 +1,1 @@
+- **Saved at once**: Choices are saved shortly after each change, not only on Apply or close, so a crash does not lose them. A failed save says so once.

@@ -2,7 +2,7 @@ using PoeRedux.Services;
 
 namespace PoeRedux.ViewModels;
 
-// The language of the window. The LG rules are in docs/product/requirements.md.
+// The language of the window. The LG rules are in docs/product/parts.
 public partial class MainWindowViewModel
 {
     public bool IsEnglish { get => Phrase.Language == Language.English; set => ChooseLanguage(value, Language.English); }

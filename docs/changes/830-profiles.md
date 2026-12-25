@@ -1,0 +1,1 @@
+- **Profiles**: "Profiles…" in the menu "…" saves your choices under a name, such as one set for maps and one for bosses, and switches between them. The game changes with the next Apply. A profile can be exported as a file, and PoeRedux shows what is in one before it adds it.

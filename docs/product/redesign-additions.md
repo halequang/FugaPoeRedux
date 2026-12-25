@@ -1,6 +1,6 @@
 # What the second prototype adds
 
-On 2026-12-23 at 18:23 the prototype in `artifacts/ui-ux-prototype.html` was redesigned. It was run in a browser and compared with the approved [design](../design/ui-ux-design.md). Most of it has a feature already: [Part 21](requirements.md#part-21-the-new-design) and [logs-and-crashes.md](logs-and-crashes.md). This file has only the rest. `preset-summary` and `zoom-preview` are built.
+On 2026-12-23 at 18:23 the prototype in `artifacts/ui-ux-prototype.html` was redesigned. It was run in a browser and compared with the approved [design](../design/ui-ux-design.md). Most of it has a feature already: [Part 21](parts/21-the-new-design.md) and [logs-and-crashes.md](logs-and-crashes.md). This file has only the rest. `preset-summary` and `zoom-preview` are built.
 
 ## What to do with each new part
 

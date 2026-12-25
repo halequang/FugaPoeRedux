@@ -1,0 +1,9 @@
+{
+  "area": "patch",
+  "name": "Microtransactions",
+  "games": ["PoE1", "PoE2"],
+  "files": ["PoeRedux.Core/Patches/Mtx.cs"],
+  "status": "unverified",
+  "verify": "Shop effects are gone. Portals, waypoints and map devices still show.",
+  "evidence": null
+}

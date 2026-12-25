@@ -1,0 +1,9 @@
+{
+  "area": "patch",
+  "name": "Particles",
+  "games": ["PoE1", "PoE2"],
+  "files": ["PoeRedux.Core/Patches/Particles.cs"],
+  "status": "unverified",
+  "verify": "Particles and trails are gone, and effects in the kept folders still show.",
+  "evidence": null
+}

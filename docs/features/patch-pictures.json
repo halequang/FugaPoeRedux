@@ -1,0 +1,11 @@
+{
+  "area": "ui",
+  "name": "Pictures of what a patch does",
+  "files": ["PoeRedux.Shell/Views/MainWindow.axaml", "PoeRedux.Shell/ViewModels/PatchNotes.cs"],
+  "status": "planned",
+  "priority": "next",
+  "source": "Gap analysis 2026-12-23, from the code and the window",
+  "spec": "docs/product/parts/08-seeing-it-reaching-it-and-doing-it-once.md",
+  "verify": "Pictures taken by the owner. One person who does not know the app says what they show.",
+  "evidence": null
+}

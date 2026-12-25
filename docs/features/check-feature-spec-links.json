@@ -1,0 +1,12 @@
+{
+  "area": "harness",
+  "name": "Verify feature_list.json spec paths and IDs in scripts/check.cs",
+  "files": ["scripts/check.cs"],
+  "status": "passing",
+  "priority": "next",
+  "source": "docs/product/requirements.md",
+  "spec": "docs/product/parts/32-small-additions.md",
+  "verify": "Run dotnet run scripts/check.cs for CS-1 and CS-2.",
+  "evidence": "2026-12-24, macOS: dotnet run scripts/check.cs passes for every feature with a spec (CS-1). With three faults put into the list, a missing file, a file without the section and a planned feature without a spec, it named each id and ended with exit code 1 (CS-2).",
+  "notes": "`scripts/check.cs` now looks for the section of every feature in its `spec`, also after it is built. Who moves or renames a section changes `spec` too."
+}

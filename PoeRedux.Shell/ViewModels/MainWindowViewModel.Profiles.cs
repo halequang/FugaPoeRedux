@@ -4,7 +4,7 @@ using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.ViewModels;
 
-// Named sets of choices. The PF rules are in docs/product/requirements.md.
+// Named sets of choices. The PF rules are in docs/product/parts.
 public partial class MainWindowViewModel
 {
     private Notice? _profileNotice;

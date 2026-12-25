@@ -1,6 +1,6 @@
 namespace PoeRedux.Patches.ModColors;
 
-/// <summary>How far apart two colors look. The CC rules are in docs/product/requirements.md.</summary>
+/// <summary>How far apart two colors look. The CC rules are in docs/product/parts.</summary>
 public static class ColorSight
 {
     /// <summary>Colors closer than this are easy to mix up in a line of text.</summary>

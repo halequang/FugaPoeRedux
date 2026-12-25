@@ -1,0 +1,1 @@
+- **Apply with one click**: "Create a shortcut" in the menu "…" puts a shortcut on your desktop that applies your saved choices, for after a game update.

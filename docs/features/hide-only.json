@@ -1,0 +1,13 @@
+{
+  "area": "core",
+  "name": "Hide only the chosen effects",
+  "files": ["PoeRedux.Core/Patches/Infrastructure/FolderSweepPatch.cs", "PoeRedux.Shell/ViewModels/SettingsViewModels.cs"],
+  "status": "unverified",
+  "priority": "next",
+  "source": "#5 #21 #36 #44 #45",
+  "spec": "docs/product/parts/07-what-players-asked-for.md",
+  "verify": "Tests for HO-2 to HO-5 on a generated install. HO-6 in the game.",
+  "evidence": "2026-12-23, Windows 11: HideOnlyTests (12) and the full suite passed. Drawn with --render @hideonly, with a search in the real PoE 1 files, only reading. HO-6 is open: nobody looked in the game, so no ready-made entry is offered.",
+  "notes": "Effects and Particles have a fourth choice that hides only a list of folders (`FolderSweepPatch.HidesOnly`, `Hidden`, `Listed`). `IPatchSettings.SettingsInUse` leaves out the list that waits, for `applied-state`. The `--render` id `@hideonly` draws it.",
+  "open": "`hide-only` in a game: hide one skill in Effects and Particles, such as `metadata/effects/spells/shock_nova`, and look that it is gone and nothing else is. Only then can it become a ready-made entry (HO-6)."
+}

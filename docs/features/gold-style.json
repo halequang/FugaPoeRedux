@@ -1,0 +1,13 @@
+{
+  "area": "ui",
+  "name": "The look of FunGaming VN",
+  "files": ["PoeRedux.Shell/App.axaml", "PoeRedux.Shell/Styles/Theme.axaml", "PoeRedux.Shell/Views/MainWindow.axaml", "PoeRedux.Shell/Views/AboutDialog.axaml", "PoeRedux.Tests/GoldStyleTests.cs"],
+  "status": "unverified",
+  "priority": "next",
+  "source": "docs/design/ui-ux-design.md",
+  "spec": "docs/product/parts/21-the-new-design.md",
+  "verify": "A test for the contrast in GS-2. All states drawn in both languages and both sizes, then seen by the owner on Windows.",
+  "evidence": "2026-12-24, macOS: 1307 tests, none failed (39 skipped), and scripts/check.cs passed. GoldStyleTests cover GS-1, GS-2, GS-4 and GS-5: the contrast of each pair, over the whole gold button, and every visible text of the window, the setup and the dialogs. GS-3: no font was added, Segoe UI and Consolas stay. The release exe builds without warnings and has 23.6 MB. --render drew the states in both languages at 1100 by 720 and 1000 by 540; most were looked at. Open: the owner has to look at it on Windows.",
+  "notes": "All colors are in `App.axaml`; `GoldStyleTests` fails for a color anywhere else and for text below 4.5 to 1. Add a new pair of text and ground to its table. \"About PoeRedux…\" (`AboutDialog`) has the credit and the license, and must stay. `MainWindow.FitBrand` hides the name beside the mark in a narrow window with an update. The render id is `@about`. Tests that open the window join the collection `SpokenTests.Window`: a second session of Avalonia in the process ends it. The owner still has to look at it on Windows.",
+  "open": "`gold-style`: the owner looks at the window on Windows, in both languages. Then take a new `Images/window.png` for the README there: it still shows the old look, and needs a real game file."
+}

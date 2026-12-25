@@ -1,0 +1,9 @@
+{
+  "area": "patch",
+  "name": "Screen Filters",
+  "games": ["PoE1", "PoE2"],
+  "files": ["PoeRedux.Core/Patches/PostProcess.cs"],
+  "status": "unverified",
+  "verify": "No dark screen edges, background blur or gray-out.",
+  "evidence": "Partial. 2026-12-23, Windows: no dark screen edges. The owner looked in the standalone PoE 2, with other patches on too, applied by a version after 1.2.4. PoE 1 was not looked at. Blur and gray-out were not checked."
+}

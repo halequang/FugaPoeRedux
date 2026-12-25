@@ -1,0 +1,11 @@
+{
+  "area": "ui",
+  "name": "Say where the zoom breaks the picture",
+  "files": ["PoeRedux.Core/Patches/Camera.cs", "PoeRedux.Shell/ViewModels/SettingsViewModels.cs"],
+  "status": "planned",
+  "priority": "next",
+  "source": "#73",
+  "spec": "docs/product/parts/07-what-players-asked-for.md",
+  "verify": "ZL-1 measured in both games. Tests for ZL-2, ZL-4 and ZL-5.",
+  "evidence": null
+}

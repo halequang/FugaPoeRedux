@@ -1,0 +1,1 @@
+- **Report a problem**: After an error, and in Details, "Copy report" shows a text for a bug report: versions, graphics (renderer, card and free space on the drive of the game), patches, options and the newest log, without your Windows user name. You read it first, and nothing is sent.

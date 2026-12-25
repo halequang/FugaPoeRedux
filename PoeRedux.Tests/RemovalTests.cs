@@ -7,7 +7,7 @@ using static PoeRedux.Tests.TextPatch;
 
 namespace PoeRedux.Tests;
 
-/// <summary>Taking PoeRedux off the PC. The LC rules are in docs/product/requirements.md.</summary>
+/// <summary>Taking PoeRedux off the PC. The LC rules are in docs/product/parts.</summary>
 public class RemovalTests
 {
     private const string A = "metadata/a.ot";

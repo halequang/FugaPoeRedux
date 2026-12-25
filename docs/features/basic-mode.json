@@ -1,0 +1,13 @@
+{
+  "area": "ui",
+  "name": "Four cards instead of 18 patches",
+  "files": ["PoeRedux.Shell/ViewModels/MainWindowViewModel.Basic.cs", "PoeRedux.Shell/Views/BasicView.axaml", "PoeRedux.Shell/Views/ZoomSketch.cs", "PoeRedux.Shell/Views/MainWindow.axaml", "PoeRedux.Core/Services/AppSettings.cs"],
+  "status": "passing",
+  "priority": "next",
+  "source": "docs/design/ui-ux-design.md",
+  "spec": "docs/product/parts/21-the-new-design.md",
+  "verify": "Tests for MO-1 to MO-10, FD-1 to FD-3 and BM-1 to BM-6. The window drawn at 1000 by 540 in both languages.",
+  "evidence": "2026-12-23, macOS: ./init.sh --all with 1010 tests passed and the trimmed exe built. BasicModeTests cover MO-1 to MO-3, MO-5, MO-6, MO-8 to MO-10, FD-1 to FD-3, BM-1 to BM-4 and BM-6; the texts of MO-4 and MO-7 are in BasicView.axaml, and BM-5 is the same status bar. --render @basic and @basic-level were looked at in English (PoE 1) and Vietnamese (both games) at 1000 by 540, and at 1280 by 860. Not drawn: the marks 'not applied yet' and the line about backups, which need a patched game. Not tried on Windows.",
+  "notes": "Basic and Advanced (`MainWindowViewModel.Basic.cs`, `BasicView.axaml`, `ZoomSketch.cs`; `AppSettings.Mode`, saved as `uiMode`). A panel names what needs the player with `SettingsViewModel.Attention`. The render ids are `@basic` and `@basic-level`.",
+  "open": "`basic-mode` on Windows: the slider with the mouse and the arrow keys, and the cards with a screen reader."
+}

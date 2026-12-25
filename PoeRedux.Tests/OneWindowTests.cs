@@ -3,7 +3,7 @@ using Xunit;
 
 namespace PoeRedux.Tests;
 
-/// <summary>A second start of the app. The OW rules are in docs/product/requirements.md; the window itself was tried by hand.</summary>
+/// <summary>A second start of the app. The OW rules are in docs/product/parts; the window itself was tried by hand.</summary>
 public sealed class OneWindowTests : IDisposable
 {
     private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("poeredux-tests-");

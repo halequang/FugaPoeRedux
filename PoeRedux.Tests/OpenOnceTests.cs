@@ -8,7 +8,7 @@ using static PoeRedux.Tests.MissingUniquesTests;
 
 namespace PoeRedux.Tests;
 
-/// <summary>The lists of the panels share one opening of the game file. The OO rules are in docs/product/requirements.md.</summary>
+/// <summary>The lists of the panels share one opening of the game file. The OO rules are in docs/product/parts.</summary>
 public sealed class OpenOnceTests : IDisposable
 {
     private readonly List<string> _opened = [];

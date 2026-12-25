@@ -10,7 +10,7 @@ public enum NoticeKind
     Error,
 }
 
-/// <summary>What the status bar says after a run or an error. The FR rules are in docs/product/requirements.md.</summary>
+/// <summary>What the status bar says after a run or an error. The FR rules are in docs/product/parts.</summary>
 /// <param name="Text">All of it in one paragraph, with long lists cut. Shown when it fits.</param>
 public sealed record Notice(NoticeKind Kind, Phrase Text)
 {

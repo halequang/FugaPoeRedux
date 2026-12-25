@@ -2,7 +2,7 @@ using System.Text.Json.Nodes;
 
 namespace PoeRedux.Services;
 
-/// <summary>What the game is tried with. The FB rules are in docs/product/requirements.md.</summary>
+/// <summary>What the game is tried with. The FB rules are in docs/product/parts.</summary>
 public enum SearchStep
 {
     /// <summary>All patches, after the game files were verified (FB-1).</summary>

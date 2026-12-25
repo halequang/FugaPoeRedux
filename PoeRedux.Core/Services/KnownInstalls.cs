@@ -4,7 +4,7 @@ using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.Services;
 
-/// <summary>An install to choose from. The RI rules are in docs/product/requirements.md.</summary>
+/// <summary>An install to choose from. The RI rules are in docs/product/parts.</summary>
 /// <param name="Path">Its game file.</param>
 /// <param name="HasBackup">PoeRedux has a backup of it, so it is patched.</param>
 /// <param name="Exists">False when the game file is not there now, as with a drive that is unplugged.</param>

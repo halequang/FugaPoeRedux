@@ -5,7 +5,7 @@ using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.ViewModels;
 
-// The list of installs beside the path. The RI rules are in docs/product/requirements.md.
+// The list of installs beside the path. The RI rules are in docs/product/parts.
 public partial class MainWindowViewModel
 {
     /// <summary>The installs of this game to choose from, filled when the list opens.</summary>

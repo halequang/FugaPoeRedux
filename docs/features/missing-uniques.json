@@ -1,0 +1,13 @@
+{
+  "area": "core",
+  "name": "Removed uniques do not block Apply",
+  "files": ["PoeRedux.Core/Patches/UniqueItems.cs", "PoeRedux.Shell/ViewModels/UniqueItemsViewModel.cs"],
+  "status": "unverified",
+  "priority": "now",
+  "source": "Gap analysis 2026-12-22, confirmed by a run",
+  "spec": "docs/product/parts/03-when-a-patch-cannot-do-its-job.md",
+  "verify": "Tests for MU-1 to MU-7 with generated tables. Then a real install with a made-up name in the settings.",
+  "evidence": "Partial. 2026-12-22, macOS: MissingUniquesTests (10) passed for MU-1 to MU-5 with generated PoE 1 tables. The panel and the result line were drawn and viewed. 2026-12-23, Windows 11: tests for MU-6 and MU-7 passed, and game-check planned all uniques on real PoE 1 and PoE 2 files without writing. No Apply on a real install yet.",
+  "notes": "Unique Items leaves out selected items that the game does not have (`UniqueItems.Missing`). The Apply result is made in `MainWindowViewModel.AppliedNotice`. App code, `missing-uniques`, MU-6 and MU-7: four uniques made Apply fail when selected. A unique whose model is not in the game is now left out (`UniqueCatalog.WithoutModel`), and a double slash in a model path is read as one. `game-check` passes on both games.",
+  "open": "`missing-uniques` on a real install, with a made-up name in the settings. Hide of the Vendigo in PoE 1: drop it with Unique Items on. Its model must look right, and its name and icon must show."
+}

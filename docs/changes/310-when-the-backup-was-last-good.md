@@ -1,0 +1,1 @@
+- **When the backup was last good**: "Check the backup" in the menu "…" shows the day of the last check that found every original good. The date goes away when an Apply adds originals, or when a check finds a problem or is stopped.

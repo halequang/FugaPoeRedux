@@ -5,7 +5,7 @@ using Xunit;
 
 namespace PoeRedux.Tests;
 
-/// <summary>Each patch says what the player gets and gives up. The PN rules are in docs/product/requirements.md.</summary>
+/// <summary>Each patch says what the player gets and gives up. The PN rules are in docs/product/parts.</summary>
 public class PlainNotesTests
 {
     public static TheoryData<string> Ids() => [.. Enum.GetValues<PoeGame>().SelectMany(PatchCatalog.Create).Select(p => p.Id).Distinct()];

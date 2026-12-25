@@ -1,0 +1,12 @@
+{
+  "area": "core",
+  "name": "Say when nothing is chosen",
+  "files": ["PoeRedux.Core/Patches/Infrastructure/IPatch.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
+  "status": "unverified",
+  "priority": "now",
+  "source": "Gap analysis 2026-12-22, confirmed by a run",
+  "spec": "docs/product/parts/02-choosing-patches-a-new-league-and-leaving.md",
+  "verify": "Tests for NC-1 to NC-5 with an empty Unique Items, Environment and Color Mods.",
+  "evidence": "Partial. 2026-12-22, macOS: NothingChosenTests (10) passed for NC-1 to NC-5, for every patch with choices in both games. The window showed it for Environment and Unique Items. Not tried on a real install.",
+  "notes": "A patch that is on with no option chosen (`IPatch.NothingChosen`) says so in its row and in the Apply result, and is not reported as \"nothing found\"."
+}

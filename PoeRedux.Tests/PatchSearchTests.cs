@@ -4,7 +4,7 @@ using Xunit;
 
 namespace PoeRedux.Tests;
 
-/// <summary>Which patches are tried next, without a game. The FB rules are in docs/product/requirements.md.</summary>
+/// <summary>Which patches are tried next, without a game. The FB rules are in docs/product/parts.</summary>
 public class PatchSearchTests
 {
     private static string[] Ids(int count) => [.. Enumerable.Range(1, count).Select(i => "p" + i)];

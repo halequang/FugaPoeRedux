@@ -1,0 +1,13 @@
+{
+  "area": "ui",
+  "name": "Mark new mod lines",
+  "files": ["PoeRedux.Shell/ViewModels/ColorModsViewModel.cs", "PoeRedux.Core/Services/AppSettings.cs"],
+  "status": "unverified",
+  "priority": "later",
+  "source": "Gap analysis 2026-12-22, from the code; #46 #57",
+  "spec": "docs/product/parts/02-choosing-patches-a-new-league-and-leaving.md",
+  "verify": "Tests for NL-1 to NL-4 with two generated line lists. Then a real league update.",
+  "evidence": "2026-12-23, Windows 11: NewLinesTests passed for NL-1 to NL-5, with a restart in between. The panel was drawn with marks and with the filter, and looked at. The real lists of both games were read once to count them. 2026-12-24, macOS, after the merge with two-languages, gold-style and profiles: ./init.sh --all passes, NewLinesTests also cover the Vietnamese texts, saving and a switch of profile, and the panel was looked at in both languages. Not yet seen with a real league update.",
+  "notes": "`LineMemory` keeps the keys of all lines a game was seen with, per game under `lines` in the settings. A profile does not have them. The render id is `@newlines`.",
+  "open": "`new-lines`: a real league update. Open Color Mods before it and again after it; only the added lines should be marked \"New\"."
+}

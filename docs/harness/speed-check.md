@@ -1,6 +1,6 @@
 # Speed check
 
-One session in the game that measures which patches make it faster, and by how much. The rules are in [requirements.md](../product/requirements.md#speed-check-measure-what-each-patch-gives). Whether a patch works at all is the question of [play-check.md](play-check.md).
+One session in the game that measures which patches make it faster, and by how much. The rules are in [Part 18](../product/parts/18-more-speed-with-a-number.md#speed-check-measure-what-each-patch-gives). Whether a patch works at all is the question of [play-check.md](play-check.md).
 
 There are 9 rounds. Each has 6 runs of one minute, so 54 minutes are only measuring; closing the game, Apply and loading come on top. A result counts only for the game and the PC it was measured on.
 

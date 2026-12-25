@@ -7,7 +7,7 @@ using Xunit;
 
 namespace PoeRedux.Tests;
 
-/// <summary>Taking back a Reset. The UR rules are in docs/product/requirements.md.</summary>
+/// <summary>Taking back a Reset. The UR rules are in docs/product/parts.</summary>
 public class UndoResetTests
 {
     private static SettingsViewModel Panel(IPatch patch, PoeGame game) => SettingsViewModel.For(patch, new IconCatalog(game));

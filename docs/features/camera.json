@@ -1,0 +1,9 @@
+{
+  "area": "patch",
+  "name": "Camera",
+  "games": ["PoE1", "PoE2"],
+  "files": ["PoeRedux.Core/Patches/Camera.cs"],
+  "status": "unverified",
+  "verify": "Enter an area: the starting zoom matches the setting and no scripted camera move plays.",
+  "evidence": "Partial. 2026-12-23, Windows: at zoom 2.4 the view is farther away, and the camera does not move by itself. The owner looked in the standalone PoE 2, with other patches on too, applied by a version after 1.2.4. PoE 1 was not looked at. No other zoom was tried. Later that day the owner looked again in PoE 2 and reported all eight patches of round 1 of play-check.md as right. The game file was last changed at 09:45 that day, so an earlier version had patched it, with other patches on too, and not the build of 2de4f30 as first noted here."
+}

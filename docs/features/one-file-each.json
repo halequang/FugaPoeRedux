@@ -1,0 +1,11 @@
+{
+  "area": "harness",
+  "name": "Features that do not share a file",
+  "files": ["docs/features", "docs/changes", "docs/product/parts", "scripts/check.cs", "scripts/release.cs"],
+  "status": "passing",
+  "priority": "next",
+  "source": "35 of the last 40 commits changed the same file, 2026-12-23",
+  "spec": "docs/product/parts/19-names-instead-of-paths-and-less-in-each-others-way.md",
+  "verify": "A script finds every feature, rule and evidence again after the move. Two test branches that each finish a feature merge without a conflict.",
+  "evidence": "2026-12-25, Windows 11: a script compared the files with main at 889df97: 137 features, 1915 lines of requirements, 91 changes and 172 lines of the handoff. Nothing is missing but nine outdated lines of the handoff, left out on purpose. In a clone, two branches that each finished a planned feature and added a change merged without a conflict. There scripts/release.cs refused a tag while changes waited, and --collect made the same text as the old section Unreleased. check.cs failed for an unknown status, a missing patch, a rule number given twice and a change with a wrong name."
+}

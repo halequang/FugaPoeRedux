@@ -7,7 +7,7 @@ namespace PoeRedux.Tests;
 
 /// <summary>
 /// A damaged list with game updates in between: a list made from the archives must still never write an old original over
-/// an update, nor take a patched file for an original. The BR rules are in docs/product/requirements.md.
+/// an update, nor take a patched file for an original. The BR rules are in docs/product/parts.
 /// </summary>
 public class BackupRepairUpdateTests
 {

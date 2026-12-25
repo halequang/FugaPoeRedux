@@ -1,0 +1,13 @@
+{
+  "area": "ui",
+  "name": "Search for kept folders",
+  "files": ["PoeRedux.Core/Services/GameFolders.cs", "PoeRedux.Shell/ViewModels/FolderSearch.cs", "PoeRedux.Shell/Views/FoldersView.axaml", "PoeRedux.Shell/ViewModels/SettingsViewModels.cs"],
+  "status": "unverified",
+  "priority": "next",
+  "source": "#40 #45 #75",
+  "spec": "docs/product/parts/09-after-an-update-and-when-something-goes-wrong.md",
+  "verify": "Tests for FS-1 to FS-7. With the game running, typing 'ritual' lists folders, and a click keeps one.",
+  "evidence": "Partial. 2026-12-23, Windows: FolderSearchTests passed for FS-1 to FS-8 on a generated install. With PoE 2 running (standalone), a drawn window found 125 folders for 'ritual' in Effects after 10 s of reading, kept one, and left the game file unchanged. PoE 1 and a hand on the real window are open.",
+  "notes": "The box of Effects, Particles and Microtransactions finds folders of the game (`GameFolders`, `FolderSource`, `FoldersViewModel.Search`). `RunAsync` waits for its read. The `--render` id `@search` draws it, and with a real game file prints how long the read took.",
+  "open": "`folder-search` with PoE 1, and by hand in the window."
+}

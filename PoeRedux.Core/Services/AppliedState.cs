@@ -5,7 +5,7 @@ namespace PoeRedux.Services;
 
 /// <summary>
 /// The patches that the last successful Apply put into one install, with their options. The AS rules are in
-/// docs/product/requirements.md. It is a memory of the app, not a reading of the game: an update of the game shows up
+/// docs/product/parts. It is a memory of the app, not a reading of the game: an update of the game shows up
 /// only through the replaced files that the window counts (AS-4).
 /// </summary>
 public sealed class AppliedState

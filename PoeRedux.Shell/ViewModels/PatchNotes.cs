@@ -7,7 +7,7 @@ namespace PoeRedux.ViewModels;
 public sealed record PatchNote(string Plain, string Details);
 
 /// <summary>
-/// The text of each patch, above its settings. The PN rules are in docs/product/requirements.md: a loss is named only
+/// The text of each patch, above its settings. The PN rules are in docs/product/parts: a loss is named only
 /// when it was seen in the game or reported, with the source beside it, and no gain in speed is claimed until someone
 /// measured it. Issue numbers are of the upstream project, Gineticus/PoeRedux, read on 2026-12-22. Every file and value
 /// in the details was checked in both games on 18 Nov 2026, the Monster Icons ones on 4 Dec 2026.

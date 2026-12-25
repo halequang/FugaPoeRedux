@@ -1,0 +1,1 @@
+- **Files in use**: If another program holds the game's index (`_.index.bin`), the backup list, a new backup or the settings for a moment, PoeRedux tries again for a short time instead of stopping.

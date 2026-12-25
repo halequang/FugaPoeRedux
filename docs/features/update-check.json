@@ -1,0 +1,8 @@
+{
+  "area": "core",
+  "name": "Update check",
+  "files": ["PoeRedux.Core/Services/GitHubUpdateChecker.cs"],
+  "status": "unverified",
+  "verify": "Run a build with a lower Version than the latest release: the update button appears and opens the release. Offline, the app starts without an error.",
+  "evidence": null
+}

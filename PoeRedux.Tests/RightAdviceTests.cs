@@ -7,7 +7,7 @@ using static PoeRedux.Tests.TextPatch;
 
 namespace PoeRedux.Tests;
 
-/// <summary>The next step after an error. The RA rules are in docs/product/requirements.md.</summary>
+/// <summary>The next step after an error. The RA rules are in docs/product/parts.</summary>
 public class RightAdviceTests
 {
     private const string A = "metadata/a.ot";

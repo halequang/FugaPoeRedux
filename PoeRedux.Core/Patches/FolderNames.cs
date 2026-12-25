@@ -22,7 +22,7 @@ public enum FolderGroup
 public sealed record FolderName(FolderGroup Group, string? Name);
 
 /// <summary>
-/// Groups and plain names for the folders of the built-in lists. The FN rules are in docs/product/requirements.md.
+/// Groups and plain names for the folders of the built-in lists. The FN rules are in docs/product/parts.
 /// Only the panels use it: it changes neither the settings nor what is patched.
 /// </summary>
 /// <remarks>

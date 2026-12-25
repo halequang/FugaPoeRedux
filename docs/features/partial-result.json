@@ -1,0 +1,13 @@
+{
+  "area": "core",
+  "name": "Say which parts found nothing",
+  "files": ["PoeRedux.Core/Patches/Infrastructure/SwitchPatch.cs", "PoeRedux.Core/Patches/Infrastructure/PartReport.cs", "PoeRedux.Core/Patches/Minimap.cs", "PoeRedux.Core/Patches/MonsterIcons.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
+  "status": "passing",
+  "priority": "next",
+  "source": "Gap analysis 2026-12-22, confirmed by a run",
+  "spec": "docs/product/parts/03-when-a-patch-cannot-do-its-job.md",
+  "verify": "Tests for PA-1 to PA-5. Then the defaults on real files of both games report nothing.",
+  "evidence": "2026-12-23, Windows 11: PartialResultTests passed. ./init.sh --publish passed with 548 tests. game-check, which now fails when a part finds nothing with every option on, passed read-only on PoE 1 and PoE 2. No Apply was run on a real install.",
+  "notes": "Apply and the panels name the parts of a patch that found nothing (`PartReport`, `IPatchParts`, `SwitchPatch.LookForParts`). `game-check` fails for such a part. The `--render` id `@parts` draws it.",
+  "open": "`partial-result` after an Apply on a real install. `game-check` ran it on both games without writing. How much longer an Apply takes was not measured."
+}

@@ -7,7 +7,7 @@ using static PoeRedux.Tests.TextPatch;
 
 namespace PoeRedux.Tests;
 
-/// <summary>A run that stops leaves the old game or the new one. The WI rules are in docs/product/requirements.md.</summary>
+/// <summary>A run that stops leaves the old game or the new one. The WI rules are in docs/product/parts.</summary>
 public sealed class WholeIndexTests : IDisposable
 {
     private const string A = "metadata/a.ot", B = "metadata/b.ot", C = "metadata/c.ot";

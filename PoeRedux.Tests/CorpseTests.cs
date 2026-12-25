@@ -5,7 +5,7 @@ using Xunit;
 
 namespace PoeRedux.Tests;
 
-/// <summary>Bodies vanish, and whoever returns is drawn. The CB rules are in docs/product/requirements.md.</summary>
+/// <summary>Bodies vanish, and whoever returns is drawn. The CB rules are in docs/product/parts.</summary>
 public class CorpseTests
 {
     private const string Monster = "metadata/monsters/monster.ot";

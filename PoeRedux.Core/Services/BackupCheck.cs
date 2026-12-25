@@ -1,6 +1,6 @@
 namespace PoeRedux.Services;
 
-/// <summary>What a look at every original in the backup found. The BC rules are in docs/product/requirements.md.</summary>
+/// <summary>What a look at every original in the backup found. The BC rules are in docs/product/parts.</summary>
 /// <param name="Good">Originals with the bytes that were backed up.</param>
 /// <param name="Missing">Files whose original is not in the backup folder.</param>
 /// <param name="Damaged">Files whose original has other bytes, or cannot be unpacked.</param>

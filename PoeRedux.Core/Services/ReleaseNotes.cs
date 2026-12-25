@@ -4,7 +4,7 @@ namespace PoeRedux.Services;
 
 /// <summary>
 /// The text of a release as plain text (UN-3). It comes from GitHub, so nothing of it is loaded, opened or run: a link
-/// becomes its words, and a picture goes away. The UN rules are in docs/product/requirements.md.
+/// becomes its words, and a picture goes away. The UN rules are in docs/product/parts.
 /// </summary>
 public static partial class ReleaseNotes
 {

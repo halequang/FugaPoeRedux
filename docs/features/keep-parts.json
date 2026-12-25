@@ -1,0 +1,11 @@
+{
+  "area": "core",
+  "name": "Keep what a kept effect uses",
+  "files": ["PoeRedux.Core/Patches/Effects.cs", "PoeRedux.Core/Patches/Particles.cs", "PoeRedux.Core/Patches/Infrastructure/PatchPlan.cs"],
+  "status": "planned",
+  "priority": "later",
+  "source": "Gap analysis 2026-12-23, read in the code",
+  "spec": "docs/product/parts/13-a-kept-effect-that-is-still-hidden.md",
+  "verify": "First the count on both real games. Then tests for KP-1 to KP-8, and the benchmark.",
+  "evidence": null
+}

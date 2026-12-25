@@ -1,0 +1,1 @@
+- **New mod lines**: Color Mods marks the lines that a league added, with a filter for them, until you click **Mark as seen**.

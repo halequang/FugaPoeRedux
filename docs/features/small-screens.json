@@ -1,0 +1,13 @@
+{
+  "area": "ui",
+  "name": "The whole window fits",
+  "files": ["PoeRedux.Shell/Views/MainWindow.axaml", "PoeRedux.Shell/Views/MainWindow.axaml.cs", "PoeRedux.Core/Services/AppSettings.cs"],
+  "status": "unverified",
+  "priority": "now",
+  "source": "Gap analysis 2026-12-23, from the code and the window",
+  "spec": "docs/product/parts/08-seeing-it-reaching-it-and-doing-it-once.md",
+  "verify": "The window on Windows at 1366x768 and 125%, with and without the list of installs.",
+  "evidence": "Partial. 2026-12-23, macOS: WindowSizeTests (11) passed for SM-1, SM-2 and the saved size. All panels and the list of installs were drawn at 1000x540 with Apply visible. A real window kept its size and its maximized state after closing. Not seen on a small Windows screen.",
+  "notes": "The window opens no larger than the free part of the screen, can be 540 high, and its size is saved once the user changes it (`WindowSize`, `MainWindow.FitToScreen`).",
+  "open": "`small-screens` on Windows at 1366x768 and 125%: the title bar and Apply must both be visible. Also the saved size, also after maximizing."
+}

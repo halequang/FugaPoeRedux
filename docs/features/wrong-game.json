@@ -1,0 +1,13 @@
+{
+  "area": "core",
+  "name": "Notice the other game's file",
+  "files": ["PoeRedux.Core/Services/GameIndex.cs", "PoeRedux.Core/Services/BackupManager.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
+  "status": "unverified",
+  "priority": "now",
+  "source": "Gap analysis 2026-12-22, confirmed by a run",
+  "spec": "docs/product/parts/04-around-the-game-file.md",
+  "verify": "Tests for WG-1 to WG-6 with a generated install of each game. Then a real file of each game.",
+  "evidence": "Partial. 2026-12-22, macOS: WrongGameTests (15) passed for WG-1 to WG-6 on generated installs, and six planted bugs each failed one. The window was drawn and viewed with a PoE 2 file, clean and patched as PoE 1. Not tried with a real file of either game.",
+  "notes": "Apply is off for a file of the other game (`GameIndex.GameOf`, `MainWindowViewModel.WrongGameText`), and `BackupStore.CheckOtherGame` stops work on an install patched under the other game.",
+  "open": "`wrong-game` with a real file of each game: do this first. With the right game chosen, Apply must be on."
+}

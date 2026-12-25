@@ -5,7 +5,7 @@ using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.ViewModels;
 
-// Taking the choices of one game along to the other. The CG rules are in docs/product/requirements.md.
+// Taking the choices of one game along to the other. The CG rules are in docs/product/parts.
 public partial class MainWindowViewModel
 {
     private static PoeGame OtherThan(PoeGame game) => game == PoeGame.PoE1 ? PoeGame.PoE2 : PoeGame.PoE1;
