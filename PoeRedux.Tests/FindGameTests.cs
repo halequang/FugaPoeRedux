@@ -17,13 +17,15 @@ public sealed class FindGameTests : IAsyncDisposable
 
     private MainWindowViewModel? _window;
 
-    // Windows does not delete a file that the window's check still has open.
+    // Windows does not delete a file that a check of the window still has open. The setup has a check of its own.
     public async ValueTask DisposeAsync()
     {
         if (_window is not null)
         {
             await _window.InstallSearch;
             await _window.InstallCheck;
+            await _window.SetupMarks;
+            await _window.SetupCheck;
         }
         Directory.Delete(_pc, true);
     }
