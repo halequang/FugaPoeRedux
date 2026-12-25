@@ -27,6 +27,9 @@ public sealed partial record ProblemReport(PoeGame Game, string GamePath, IReadO
         var text = new StringBuilder();
         text.AppendLine($"PoE Redux {GitHubUpdateChecker.GetCurrentVersion()}, {System.Environment.OSVersion.VersionString}");
         text.AppendLine($"Game: {Game}, {Launcher(GamePath) ?? "launcher not known"}, {(GamePath.Length > 0 ? GamePath : "no game file chosen")}");
+        text.AppendLine($"Renderer: {GameGraphics.Renderer(Game)}");
+        text.AppendLine($"Graphics card: {GameGraphics.Cards()}");
+        text.AppendLine($"Free space on the drive of the game: {GameGraphics.Room(GamePath)}");
         text.AppendLine($"Patched files: {PatchedFiles}{(LostFiles > 0 ? $", and {LostFiles} without a backup" : "")}");
         text.AppendLine($"The app says: {Says}");
         if (!string.IsNullOrWhiteSpace(GameError))
