@@ -37,7 +37,7 @@ On Windows the tests use the real `oo2core.dll`. There is no Oodle for macOS and
 ## Safety rules
 
 - Never run Apply, Restore or Delete backup on a real game install unless the user asks for it. Use a copy.
-- Never touch `%LOCALAPPDATA%\PoeRedux`. Its backups can be the only way to undo a patch.
+- Never touch `%LOCALAPPDATA%\PoeRedux`. Its backups can be the only way to undo a patch. Tests and scripts that write call `AppFolder.StayOut` first; after it, setting a path to that folder throws. Do not work around it.
 - Pushing a `v*.*.*` tag builds a release as a draft, and the owner publishes it by hand. Push one only when the user asks. Before it, set `Version` in `PoeRedux.Shell.csproj`, give `CHANGELOG.md` a section for it, and run `dotnet run scripts/release.cs -- v1.2.5 artifacts/notes.md` with the new tag.
 
 ## Invariants

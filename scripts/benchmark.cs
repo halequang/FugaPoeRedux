@@ -39,6 +39,7 @@ var temp = Directory.CreateTempSubdirectory("poeredux-bench-");
 var results = new JsonObject();
 try
 {
+    AppFolder.StayOut(temp.FullName);
     BackupStore.BackupDirectory = temp.FullName;
     Measure("stat-descriptions-parse", () => StatDescriptionFile.Parse(descriptions).Descriptions.Count);
     Measure("dat64-read-strings", () =>
