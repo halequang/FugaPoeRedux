@@ -2162,7 +2162,7 @@ Two features about the frame rate, from the upstream issues, the patched files a
 
 | | Feature | Can hide a danger | Size |
 |---|---|---|---|
-| **Next** | `speed-check` | No | S |
+| **Built** | `speed-check` | No | S |
 | **Later** | `monster-effects` | Yes, by its purpose | S |
 
 **Looked at, and not proposed.**
@@ -2184,6 +2184,13 @@ Two features about the frame rate, from the upstream issues, the patched files a
 **Accepted when**
 - *Given* the page, *when* the owner follows it for one game, *then* each patch of MS-3 has a gain, "no difference" or "not measured".
 - *Given* a patch without a measurement, *then* neither the README nor its description promises speed.
+
+**Built** on 2026-12-25: [speed-check.md](../harness/speed-check.md). Nobody has measured with it yet. Choices made while building it:
+
+- The page names CapFrameX, with its overlay off, so that nothing is put into the game.
+- A gain counts only when it is bigger than the noise: the difference between the two rounds without patches, or between the runs in one of them. If these two rounds differ by more than 10%, no number of that scene counts.
+- Clean and Safe are an extra round, for EP-8 of `effect-presets`.
+- `scripts/check.cs` fails when the README promises speed while the page has no result.
 
 **Relation.** `play-check` looks whether a patch works, this one whether it pays. EP-8 of `effect-presets` waits for its number, and so does the claim in #60 that silence is faster.
 

@@ -27,6 +27,7 @@ Graded 2026-12-22 on top of 1883ad3, on macOS, without a game install.
 
 - `GameIndex.GameOf` tells the two games apart by table paths known only from the code. If it is wrong for a real file, Apply is off for it.
 - Deleting the whole backup folder by hand while patches are applied cannot be noticed: the next Apply takes patched files for originals.
+- What each patch does to the frame rate is not measured: `speed-check.md` says how, and nobody has done it.
 - CI runs only on release tags, so nothing checks an ordinary push.
 - A comment in `MonsterIcons.cs` cites `Agents/docs/game/legion.md`, which is not in this repository.
 - `dotnet format whitespace` reports two files: `UniqueItems.cs` and `GitHubUpdateChecker.cs`.

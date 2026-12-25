@@ -33,6 +33,7 @@ Check("backup store keeps originals and discards uncommitted ones", Backups);
 Check("feature_list.json matches the catalog", FeatureList);
 Check("README, PatchNotes and column table cover every patch", Tables);
 Check("play-check.md has every patch once", PlayCheck);
+Check("README promises no speed that nobody measured", SpeedCheck);
 
 Console.WriteLine(failures == 0 ? "All checks passed." : $"{failures} check(s) failed.");
 return failures == 0 ? 0 : 1;
@@ -229,6 +230,15 @@ IEnumerable<string> PlayCheck()
     }
     foreach (var id in patches.Except(seen)) yield return $"{file} has no line for {id}";
     foreach (var id in seen.GroupBy(i => i).Where(g => g.Count() > 1).Select(g => g.Key)) yield return $"{file} has {id} twice";
+}
+
+// MS-5: README.md may name a gain only after a session has put results into speed-check.md. PlainNotesTests looks at the patch texts.
+IEnumerable<string> SpeedCheck()
+{
+    if (!File.ReadAllText(Path.Combine(root, "docs/harness/speed-check.md")).Contains("Nothing measured yet.", StringComparison.Ordinal)) yield break;
+    foreach (var line in File.ReadLines(Path.Combine(root, "README.md")))
+        if (Regex.Match(line, @"\b(faster|smoother|fps|frame ?rate|frames per second|performance)\b", RegexOptions.IgnoreCase) is { Success: true } word)
+            yield return $"README.md says \"{word.Value}\", and docs/harness/speed-check.md has no result";
 }
 
 IEnumerable<string> Tables()

@@ -1413,15 +1413,17 @@
       "area": "harness",
       "name": "Measure what each patch gives",
       "files": [
+        "docs/harness/speed-check.md",
+        "scripts/check.cs",
         "docs/harness/quality-document.md",
         "README.md"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "next",
       "source": "#7, #27, #36, #60; nobody has measured it",
       "spec": "docs/product/requirements.md",
       "verify": "The owner follows the page for one game: every patch of MS-3 has a result, and the two rounds without patches agree.",
-      "evidence": null
+      "evidence": "2026-12-25, macOS: the page is written, and scripts/check.cs fails when a promise of speed is put into the README. Not done: the measurement itself, in either game."
     },
     {
       "id": "monster-effects",
