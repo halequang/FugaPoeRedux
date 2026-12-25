@@ -85,7 +85,16 @@ public sealed class TaskbarProgress
         Button.Flash();
     }
 
-    /// <summary>The player has the window in front: how the last run ended is no longer news (TK-2).</summary>
+    /// <summary>A question is about to open. A run waits for its answer, so a player who is elsewhere is called (TK-2).</summary>
+    public void Asking()
+    {
+        if (!_vm.IsBusy || _flashes || _inFront())
+            return;
+        _flashes = true;
+        Button.Flash();
+    }
+
+    /// <summary>The player has the window in front: a question or how the last run ended is no longer news (TK-2).</summary>
     public void Seen()
     {
         if (_flashes)

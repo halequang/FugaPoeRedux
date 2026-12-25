@@ -23,7 +23,7 @@ A warning for dark mod colors is one more rule for `clear-colors`, below. Every 
 
 **Rules**
 - **TK-1** While files are checked, written, restored or downloaded, the button on the taskbar shows the same progress as the status bar.
-- **TK-2** When the run ends and the window is not in front, the button flashes until the player opens the window. After an error it is red until then.
+- **TK-2** When the run ends and the window is not in front, the button flashes until the player opens the window. After an error it is red until then. It flashes in the same way when a run stops to ask something, such as before a large backup.
 - **TK-3** If Windows refuses, nothing is shown and the run goes on. It never causes an error.
 - **TK-4** No sound, and no message outside the window.
 
@@ -162,7 +162,7 @@ CC-4 compares colors with each other only, so a dark grey for Dangerous gives no
 
 ## Left out
 
-Since this table was written, `main` built `last-applied-timestamp` and `large-backup-confirm`. The rows about ideas of Parts 30 to 32 are reasons for the owner to weigh, not a decision: those ideas are still in [requirements.md](requirements.md).
+Of the ideas in Parts 30 to 32 of [requirements.md](requirements.md), three were left out here at first and are built: `last-applied-timestamp`, `large-backup-confirm` and `first-run-language-detect`, which is LG-2 of `two-languages`. `color-mods-danger-summary` is on the plan again. The owner left out the other six on 2026-12-25.
 
 | Idea | Why |
 |---|---|
@@ -181,10 +181,8 @@ Since this table was written, `main` built `last-applied-timestamp` and `large-b
 | Vietnamese on a Vietnamese Windows, a button that removes missing uniques, timings beside the saved baseline | Built: LG-2, "Remove missing", and `scripts/benchmark.cs` |
 | Going on with a Restore that stopped at a locked file | There is no half Restore: the index changes in one step at the end. A stopped one is run again from its start |
 | A report file from `scripts/game-check.cs` | It prints one already, without a path of the PC. `> report.txt` saves it |
-| When the last Apply was | "Logs" in the menu has the date of each run |
 | A check of the game's index | Apply says when a file is missing or damaged. Only the launcher can check and mend all of them |
-| A question before a large backup | Try says how much room it needs, and Apply stops when there is too little. A question at each large Apply is in the way |
-| The number of dangerous lines in the summary of Color Mods, keys for Basic, Advanced and the language | Nobody has asked. The panel has the number for each group, and the keyboard reaches the switches |
+| Keys for Basic, Advanced and the language | Nobody has asked. The keyboard reaches the switches |
 
 ## Decisions for the owner
 
