@@ -37,7 +37,7 @@ public partial class PatchItemViewModel : ObservableObject
     public string Details => Known(_note.Details);
 
     /// <summary>Short state shown at the end of the row, such as "zoom 2.4".</summary>
-    public string Summary => (IsSelected && Patch.NothingChosen ? T("nothing chosen") : Settings.Summary) is var text && Waits
+    public string Summary => (IsSelected && Patch.NothingChosen ? T("nothing chosen") : Waits ? Settings.ShortSummary : Settings.Summary) is var text && Waits
         ? (text.Length > 0 ? T($"{text} · not applied yet") : T("not applied yet"))
         : text;
 

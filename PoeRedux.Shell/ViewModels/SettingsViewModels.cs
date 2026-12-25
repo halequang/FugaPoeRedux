@@ -27,6 +27,9 @@ public abstract partial class SettingsViewModel : ObservableObject
 
     public virtual string Summary => "";
 
+    /// <summary>The summary where "not applied yet" follows it: the tile has no room for more than a few words before that.</summary>
+    public virtual string ShortSummary => Summary;
+
     // The options from before the last Reset, until another change makes them stale (UR-2). The panel lives
     // only as long as its game is shown and the app is open, so a game switch or a close drops it too.
     private JsonObject? _beforeReset;

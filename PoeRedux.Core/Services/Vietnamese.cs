@@ -611,6 +611,7 @@ internal static class Vietnamese
 
         // Color Mods
         ["{0} lines"] = "{0} dòng",
+        ["{0} lines · {1} dangerous"] = "{0} dòng · {1} nguy hiểm",
         ["Players"] = "Người chơi",
         ["Area"] = "Khu vực",
         ["Rewards"] = "Phần thưởng",

@@ -181,7 +181,14 @@ public sealed partial class ColorModsViewModel : BulkViewModel
     public string TierLine { get; }
 
     public int ColoredLines => Lines.Count == 0 ? Patch.Choices.Values.Count(c => c.Enabled) : Lines.Count(l => l.IsOn);
-    public override string Summary => T($"{ColoredLines} lines");
+
+    // As ColoredLines: before the game is read, the choices count.
+    private int DangerousLines => Lines.Count == 0
+        ? Patch.Choices.Values.Count(c => c is { Enabled: true, Group: ModColorDefaults.Dangerous })
+        : Lines.Count(l => l.IsOn && l.Group.Id == ModColorDefaults.Dangerous);
+
+    public override string Summary => DangerousLines is > 0 and var dangerous ? T($"{ColoredLines} lines · {dangerous} dangerous") : ShortSummary;
+    public override string ShortSummary => T($"{ColoredLines} lines");
 
     public IReadOnlyList<LineFilter> Filters { get; } = Enum.GetValues<LineFilter>();
 
