@@ -43,13 +43,15 @@ public sealed class TaskbarProgress
 {
     private readonly MainWindowViewModel _vm;
     private readonly Func<bool> _inFront;
+    private readonly bool _toldTheEnd;
     private (TaskbarState State, double Part) _shown;
     private bool _ran, _waits, _flashes;
 
     /// <param name="inFront">Whether the player has the window, or a question of it, in front.</param>
-    public TaskbarProgress(MainWindowViewModel vm, ITaskbarButton button, Func<bool> inFront)
+    /// <param name="toldTheEnd">The window calls <see cref="End"/> itself, because the view model does not know how it ended.</param>
+    public TaskbarProgress(MainWindowViewModel vm, ITaskbarButton button, Func<bool> inFront, bool toldTheEnd = false)
     {
-        (_vm, Button, _inFront) = (vm, button, inFront);
+        (_vm, Button, _inFront, _toldTheEnd) = (vm, button, inFront, toldTheEnd);
         vm.PropertyChanged += OnChanged;
     }
 
@@ -83,8 +85,15 @@ public sealed class TaskbarProgress
         if (!_ran)
             return;
         _ran = false;
+        if (!_toldTheEnd)
+            End(_vm.Notice?.Kind);
+    }
+
+    /// <summary>It is over: a player who is elsewhere is called, and sees an error in red (TK-2).</summary>
+    public void End(NoticeKind? kind)
+    {
         var seen = IsWatched();
-        Show((!seen && _vm.Notice is { Kind: NoticeKind.Error } ? TaskbarState.Error : TaskbarState.None, 0));
+        Show((!seen && kind == NoticeKind.Error ? TaskbarState.Error : TaskbarState.None, 0));
         if (seen)
             return;
         _flashes = true;

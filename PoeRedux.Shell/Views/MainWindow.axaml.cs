@@ -356,7 +356,7 @@ public partial class MainWindow : Window, IWindowServices
     }
 
     public async Task<UpdateAnswer> AskUpdateAsync(UpdateQuestion question) =>
-        await new UpdateDialog(question).ShowDialog<UpdateAnswer>(this);
+        await Asks(new UpdateDialog(question)).ShowDialog<UpdateAnswer>(this);
 
     private void OnReportClick(object? sender, RoutedEventArgs e)
     {
@@ -367,19 +367,19 @@ public partial class MainWindow : Window, IWindowServices
     public Task ShowReportAsync(string report, string issuePage) =>
         Asks(new ReportDialog(report, () => Open(issuePage))).ShowDialog(this);
 
-    // A question keeps this window from coming to the front itself.
+    // For every dialog: while it is open, this window does not come to the front itself.
     private Window Asks(Window dialog)
     {
         dialog.Activated += (_, _) => Taskbar?.Seen();
         return dialog;
     }
 
-    public Task ShowAboutAsync() => new AboutDialog().ShowDialog(this);
+    public Task ShowAboutAsync() => Asks(new AboutDialog()).ShowDialog(this);
 
     public Task ShowLogsAsync(LogsViewModel logs) =>
-        new LogsDialog(logs, Open).ShowDialog(this);
+        Asks(new LogsDialog(logs, Open)).ShowDialog(this);
 
-    public Task ShowProfilesAsync(ProfilesViewModel profiles) => new ProfilesDialog(profiles).ShowDialog(this);
+    public Task ShowProfilesAsync(ProfilesViewModel profiles) => Asks(new ProfilesDialog(profiles)).ShowDialog(this);
 
     public void Open(string pathOrUrl)
     {
