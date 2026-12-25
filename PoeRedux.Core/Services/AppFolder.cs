@@ -18,6 +18,7 @@ public static class AppFolder
         AppSettings.FilePath = Path.Combine(folder, "settings.json");
         RunLog.LogDirectory = Path.Combine(folder, "Logs");
         BackupStore.BackupDirectory = Path.Combine(folder, "Backups");
+        GameGraphics.Documents = Path.Combine(folder, "Documents"); // the games' settings, which are only read
         _closed = true;
     }
 

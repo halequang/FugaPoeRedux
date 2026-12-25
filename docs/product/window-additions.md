@@ -68,6 +68,8 @@ A warning for dark mod colors is one more rule for `clear-colors`, below. Every 
 
 **Check first.** Players in the game's forum name `production_Config.ini` (PoE 1) and `poe2_production_Config.ini` (PoE 2), in Documents under My Games, with the line `renderer_type`. Compare that with a real file of each game before building.
 
+**Built** 2026-12-25 (`GameGraphics`). Both file names were found on a real PC. The PoE 2 file has `renderer_type=DirectX12`; the PoE 1 file there has no such line, so its report says "not known". The values `DirectX11` and `Vulkan`, and the line in PoE 1, are still to be compared with a real file. Only the three known names are ever written, so a strange value cannot carry anything else into the report.
+
 **Relation.** Goes on with the rules of `problem-report`. `named-file` tells the player what an error means; this helps the person who reads it.
 
 ### `known-installs`: which install is patched already

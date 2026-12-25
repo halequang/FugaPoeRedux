@@ -81,6 +81,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `bulk-select`: Color Mods and Unique Items switch all shown rows at once, with an undo (`BulkViewModel`, `BulkBar`). The `--render` id `@bulk` draws it and needs a real game file, which it only reads. Merged into `main`.
 - App code, `why-off`: `ApplyTip`, `RestoreTip` and `DeleteTip` in `MainWindowViewModel` give the first reason a button is off; `OnPropertyChanged` raises them on every change. The buttons use `ToolTip.ShowOnDisabled` and `AutomationProperties.HelpText`.
 - App code, `problem-report`: "Copy report" shows a text for an issue (`ProblemReport`, `RunLog.ForReport`, `ReportDialog`). The `--render` id `@report` draws it.
+- App code, `report-graphics`: the report names the renderer, the graphics card and the free space (`GameGraphics`). Tests read a made-up Documents folder, which `AppFolder.StayOut` sets. On branch `feature/report-graphics`.
 - App code, `folder-names`: the lists of Effects, Particles and Microtransactions are in groups with plain names (`FolderNames`, `FolderGroupViewModel`). A new built-in folder needs a line in `FolderNames.cs`. The `--render` id `@groups` draws it. Merged into `main`.
 - App code, `plain-notes`: `PatchNotes.For` returns a `PatchNote(Plain, Details)`; a loss in a plain text needs a source in a comment above it (`PlainNotesTests`). The details open with the `ToggleButton.details` style in `Theme.axaml`.
 - App code, `fresh-icons`: the icon list is read again when the game file changed (`IconCatalog.LoadAsync`), also when the user comes back to the window (`SettingsViewModel.LookAgain`). The old icons stay until the new ones are read. On branch `feature/fresh-icons`.
@@ -132,6 +133,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - `launcher-loop` on a copy of a real install: apply and verify twice, and once with a real game update in between. Not known: whether a launcher that repairs the game always leaves the names and sizes of the bundles alone.
 - `named-file` with a real error of the game, and how long an Apply takes to save its record on a real install.
 - `problem-report` by hand: Copy, and the button that opens the issue page.
+- `report-graphics` with a PoE 1 settings file that has the line `renderer_type`, and with DirectX 11 and Vulkan in either game.
 - `backup-check` with a copy of a real backup: how long it takes, and that Stop answers at once.
 - `bulk-select` in the real window: click "Move to…" and choose a group. The menu must close.
 - `undone-on-purpose` on a copy of a real install: apply, verify in the launcher, start PoeRedux, "Leave it". The notice must be gone at the next start.
