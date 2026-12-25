@@ -78,7 +78,8 @@ internal sealed class SwapStream : Stream
                 }
                 if (Look(_file) == _opened)
                     throw;
-                taken = new IOException($"Another program changed '{_path}' during the run.");
+                // ERROR_SHARING_VIOLATION, for the advice to close the game and retry.
+                taken = new IOException($"Another program changed '{_path}' during the run.", unchecked((int)0x80070020));
             }
         }, BusyFile.RunPatience);
         if (taken is not null)

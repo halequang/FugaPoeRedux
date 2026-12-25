@@ -127,7 +127,12 @@ public class BusyFileTests
             other = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
             File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddMinutes(1));
         };
-        try { Assert.Contains(path, Assert.Throws<IOException>(stream.Flush).Message); }
+        try
+        {
+            var error = Assert.Throws<IOException>(stream.Flush);
+            Assert.Contains(path, error.Message);
+            Assert.Equal(ErrorAdvice.InUse, ErrorAdvice.For(error, path));
+        }
         finally
         {
             SwapStream.BeforeSwap = null;
@@ -136,6 +141,33 @@ public class BusyFileTests
 
         using var now = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
         Assert.Equal("old", new StreamReader(now).ReadToEnd());
+        Assert.False(File.Exists(path + SwapStream.NewSuffix));
+    }
+
+    [Fact]
+    public void An_index_that_cannot_be_opened_between_the_tries_gets_no_other_try() // WI-8
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows refuses to replace a read-only file.");
+        using var folder = new TempFolder();
+        var path = Path.Combine(folder.Path, "_.index.bin");
+        File.WriteAllText(path, "old");
+        using var stream = new SwapStream(path);
+        stream.Write("new"u8);
+        Task? free = null;
+        // Read-only refuses the swap and the opening after it, as a program does that came first. A later try would succeed.
+        SwapStream.BeforeSwap = () =>
+        {
+            File.SetAttributes(path, FileAttributes.ReadOnly);
+            free = Task.Delay(300).ContinueWith(_ => File.SetAttributes(path, FileAttributes.Normal), TaskScheduler.Default);
+        };
+        try { Assert.Throws<UnauthorizedAccessException>(stream.Flush); }
+        finally
+        {
+            SwapStream.BeforeSwap = null;
+            free?.Wait(TimeSpan.FromSeconds(10), CancellationToken.None);
+        }
+
+        Assert.Equal("old", File.ReadAllText(path));
         Assert.False(File.Exists(path + SwapStream.NewSuffix));
     }
 
