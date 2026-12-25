@@ -477,8 +477,8 @@
         <Panel Grid.Column="4" IsVisible="{Binding !ShowsSetup}">
           <StackPanel Orientation="Horizontal" Spacing="6" Margin="6,0,0,0" VerticalAlignment="Center" IsVisible="{Binding !OffersCancel}">
             <Button Classes="text" Content="{l:T 'Try'}" Command="{Binding TryCommand}" VerticalAlignment="Center"
-                    ToolTip.Tip="{l:T 'Shows what Apply would change, without changing anything'}"
-                    AutomationProperties.HelpText="{l:T 'Shows what Apply would change, without changing anything'}" />
+                    ToolTip.Tip="{Binding TryTip}" ToolTip.ShowOnDisabled="True"
+                    AutomationProperties.HelpText="{Binding TryTip}" />
             <Button Classes.primary="{Binding ApplyHighlighted}" VerticalAlignment="Center"
                     Content="{Binding ApplyText}" Command="{Binding ApplyCommand}"
                     HotKey="Ctrl+Enter" ToolTip.Tip="{Binding ApplyTip}" ToolTip.ShowOnDisabled="True"

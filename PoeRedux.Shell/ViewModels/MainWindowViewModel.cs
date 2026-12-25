@@ -469,6 +469,9 @@ public partial class MainWindowViewModel : ObservableObject
         : IsSearching ? SearchingText
         : ApplyProblem ?? (ShowsSetup ? ChooseGameText : null) ?? NoPatchText + (HasBackup ? TakeOutText : Phrase.Empty);
 
+    /// <summary>The tooltip of Try: what it does, or while it is off, why. It is off when Apply is, for the same reasons (WO-2).</summary>
+    public string? TryTip => CanApply() ? T("Shows what Apply would change, without changing anything") : ApplyTip;
+
     /// <summary>The tooltip of Restore original: what it does, or while it is off, why (WO-2).</summary>
     public string RestoreTip => CanRestore() ? T("Puts the backed-up originals back into the game and deletes the backup")
         : IsBusy ? BusyText
@@ -499,7 +502,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     // They depend on most of the window's state.
     private static readonly string[] FollowEveryChange =
-        [nameof(ApplyTip), nameof(RestoreTip), nameof(DeleteTip), nameof(CheckTip), nameof(ReportTip), nameof(RemoveTip), nameof(VersionTip), nameof(LogsTip), nameof(OffersCrashLog), nameof(Offer),
+        [nameof(ApplyTip), nameof(TryTip), nameof(RestoreTip), nameof(DeleteTip), nameof(CheckTip), nameof(ReportTip), nameof(RemoveTip), nameof(VersionTip), nameof(LogsTip), nameof(OffersCrashLog), nameof(Offer),
             nameof(OffersSearch), nameof(OffersHelp), nameof(SpokenStatus),
             nameof(ShowsSetup), nameof(ShowsSetupProblem), nameof(ShowsGameStep), nameof(ShowsFileStep), nameof(ShowsGameSwitch), nameof(OffersLookAround),
             nameof(FileStepText), nameof(SetupFoundText), nameof(SetupProblem), nameof(SetupSwitchText), nameof(LauncherText), nameof(PathText), nameof(PathTip)];
