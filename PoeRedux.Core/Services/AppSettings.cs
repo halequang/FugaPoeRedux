@@ -33,9 +33,7 @@ public sealed class AppSettings
 
     private const int Version = 1;
 
-    public static string FilePath { get; set; } = Path.Combine(
-        System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData),
-        "PoeRedux", "settings.json");
+    public static string FilePath { get; set => field = AppFolder.Check(value); } = Path.Combine(AppFolder.Real, "settings.json");
 
     public PoeGame Game { get; set; } = PoeGame.PoE1;
 
