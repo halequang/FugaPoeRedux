@@ -36,6 +36,7 @@ public class WhyOffTests
 
         Assert.Equal(MainWindowViewModel.ChooseGameText, window.StatusText);
         Assert.Equal(window.PathProblem, window.ApplyTip);
+        Assert.Equal(window.ApplyTip, window.TryTip); // off for the same reason
         Assert.Equal(window.PathProblem, window.RestoreTip);
         Assert.Equal(MainWindowViewModel.NoBackupText, window.DeleteTip);
     }
@@ -100,6 +101,7 @@ public class WhyOffTests
 
     [Theory]
     [InlineData("ApplyCommand", "ApplyTip")]
+    [InlineData("TryCommand", "TryTip")]
     [InlineData("RestoreCommand", "RestoreTip")]
     [InlineData("DeleteBackupCommand", "DeleteTip")]
     [InlineData("CheckBackupCommand", "CheckTip")] // MN-2, also the next two
