@@ -37,6 +37,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `recent-logs`: "Logs" in the menu (`LogsDialog`, `LogsViewModel`, `RunLog.Recent`). An action in `RunLog.Ending` promises to say how it ended, so every way out of it must call `RunLog.End`; without that it shows as "Not finished". The render id is `@logs`.
 - App code, `check-now`: the menu "…" asks for a new version (`MainWindowViewModel.CheckVersionAsync`). `AnswerVersion` puts the answer before the question about replaced files, so that its buttons stay. On 2026-12-24 the project on GitHub had no release, so the app says that GitHub gave no answer.
 - App code, `known-outdated`: `AppliedNotice` takes the answer of the version check, and `Notice.NeedsUpdate` shows the button "Update".
+- Color Mods, `new-lines`: `LineMemory` keeps the keys of all lines a game was seen with, per game under `lines` in the settings. A profile does not have them. The render id is `@newlines`.
 - App code, `checked-originals`: an original is compared with its hash before it is used (`BackupStore.ReadOriginal`), and a new archive is read back before the game changes (`BackupSession.Commit`). Apply stops on damage; Restore puts back the rest and lists the damaged files as lost.
 - App code, `patched-elsewhere`: Apply adds a small file to the game's index that names the backup (`InstallMark`), and Restore changes it to "restored". `BackupStore.CheckMark` refuses a game whose backup is not in this Windows account, and asks when an older version left no mark.
 - App code, `unknown-bytes`: bytes in PoE Redux's bundles that it did not write are damage, not a game update (`PatchRunner.Decide`). Apply stops; Restore puts the originals back and keeps the backup, and `BackupStore.IsDone` ends that.
@@ -121,6 +122,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - `basic-mode` on Windows: the slider with the mouse and the arrow keys, and the cards with a screen reader.
 - `quiet-status` on Windows, and with a screen reader.
 - **`self-update` with a real release.** It needs two published releases of the fork: install the first by hand, then click Update. GitHub runs the test that replaces a running program on Windows, but not with the real exe.
+- `new-lines`: a real league update. Open Color Mods before it and again after it; only the added lines should be marked "New".
 - `recent-installs` by hand: switch between two real installs with the list.
 - `spoken-status` with Narrator: does it read each name, and the result of an Apply on a copy?
 - `whole-index` on a copy of a real install of each kind: Apply and Restore, then end the process during "Saving index…" and look for **Repair the game**. Then start the game. No real power cut was tried.

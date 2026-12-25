@@ -70,6 +70,10 @@ public class ColorMods : IPatch, IPatchSettings, IGameChoices
     /// <summary>The colored lines of the last run. Null when nothing is colored, or the game has no descriptions where they should be.</summary>
     public ChoiceSearch? Search { get; private set; }
     public ChoiceMemory Memory { get; } = new();
+
+    /// <summary>Which lines the game had when its list was read. It is no option: a Reset keeps it.</summary>
+    public LineMemory Listed { get; } = new();
+
     public bool IsDefaultChoice(string choice) => _defaults.ContainsKey(choice);
 
     /// <summary>Colored lines that the game no longer has.</summary>

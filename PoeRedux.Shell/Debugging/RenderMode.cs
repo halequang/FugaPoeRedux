@@ -7,6 +7,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using PoeRedux.Models;
 using PoeRedux.Patches;
+using PoeRedux.Patches.ModColors;
 using PoeRedux.Services;
 using PoeRedux.ViewModels;
 using PoeRedux.Views;
@@ -266,6 +267,27 @@ internal static class RenderMode
                             sets.Flyout.Hide();
                             colors.IsStandard = true;
                             colors.Filter = LineFilter.All;
+                            continue;
+                        case "@newlines":
+                            // Lines that a league added to Color Mods, in the whole list and with the filter.
+                            vm.Current = vm.Groups.SelectMany(g => g.Items).Single(i => i.Id == "color-mods");
+                            vm.Current.IsSelected = true;
+                            var added = (ColorModsViewModel)vm.Current.Settings;
+                            ModLine Mod(string key, string text, string category) => new(key, text, category);
+                            List<ModLine> listed = [Mod("a", "#% increased Monster Damage", "Monsters"), Mod("b", "Players are Cursed with Vulnerability", "Players")];
+                            added.ShowLines(listed);
+                            added.ShowLines([.. listed, Mod("c", "Monsters gain #% of their Physical Damage as Extra Fire Damage and steal Power, Frenzy and Endurance Charges on Hit", "Monsters"),
+                                Mod("d", "Players cannot Regenerate Life", "Players")]);
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-newlines-{width}x{height}.png"));
+                            vm.IsVietnamese = true;
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-newlines-vi-{width}x{height}.png"));
+                            vm.IsEnglish = true;
+                            added.Filter = LineFilter.New;
+                            await Task.Delay(500);
+                            Save(window, Path.Combine(outDir, $"{game}-newlines-filter-{width}x{height}.png"));
+                            added.Filter = LineFilter.All;
                             continue;
                         case "@kept":
                             // The notes of the Effects panel: a folder that only Effects keeps, one just removed, and a typed folder of Particles.

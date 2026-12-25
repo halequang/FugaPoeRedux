@@ -266,6 +266,9 @@ public sealed class GameSettings
     /// <summary>Which choices of a patch the game had, per patch id, as <see cref="ChoiceMemory"/> wrote them.</summary>
     private readonly Dictionary<string, JsonObject> _memories = new(StringComparer.Ordinal);
 
+    // The mod lines this game was seen with, as LineMemory wrote them.
+    private JsonObject? _lines;
+
     /// <summary>Copies the saved options into <paramref name="patches"/>.</summary>
     /// <param name="ignored">Gets each saved value that is not valid, with its name.</param>
     public void ApplyTo(IEnumerable<IPatch> patches, Action<string>? ignored = null)
@@ -288,6 +291,8 @@ public sealed class GameSettings
         {
             if (patch is IGameChoices choices)
                 choices.Memory.Load(_memories.GetValueOrDefault(patch.Id));
+            if (patch is ColorMods mods)
+                mods.Listed.Load(_lines);
         }
     }
 
@@ -302,6 +307,8 @@ public sealed class GameSettings
                 PatchSettings[patch.Id] = saved;
             if (patch is IGameChoices choices && choices.Memory.ToJson() is { } memory)
                 _memories[patch.Id] = memory;
+            if (patch is ColorMods mods)
+                _lines = mods.Listed.ToJson();
         }
         Selected = selectedIds.ToHashSet(StringComparer.Ordinal);
     }
@@ -321,6 +328,8 @@ public sealed class GameSettings
             json["found"] = ById(_memories);
         if (Profiles.Count > 0)
             json["profiles"] = new JsonArray([.. Profiles.Select(p => (JsonNode?)p.ToJson())]);
+        if (_lines is not null)
+            json["lines"] = _lines.DeepClone();
         if (Applied is not null)
             json["applied"] = Applied.ToJson();
         if (_checks.Count > 0)
@@ -356,6 +365,7 @@ public sealed class GameSettings
         Read(settings.PatchSettings, json["patches"], "patches", ignored);
         // What the app noted for itself is no choice of the player, so it is left out without a word.
         Read(settings._memories, json["found"], "found", null);
+        settings._lines = (json["lines"] as JsonObject)?.DeepClone().AsObject();
         if (json["profiles"] is JsonArray profiles)
         {
             foreach (var saved in profiles)
