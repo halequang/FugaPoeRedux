@@ -19,6 +19,10 @@ public sealed class SeeProgressTests(SpokenTests.Session session)
         public void Show(TaskbarState state, double part) => _told.Add(state == TaskbarState.Part ? $"{part * 100:0}%" : state.ToString());
         public void Flash() => _told.Add("flash");
         public void StopFlashing() => _told.Add("still");
+        public bool IsForeground() => Foreground;
+
+        /// <summary>False while another program is in front, whatever Avalonia says.</summary>
+        public bool Foreground { get; set; } = true;
 
         /// <summary>What it was told since the last time.</summary>
         public string Told()
@@ -136,13 +140,31 @@ public sealed class SeeProgressTests(SpokenTests.Session session)
         Step(vm, 1, 2);
         Assert.Equal("50%", button.Told());
         taskbar.Asking();
-        taskbar.Asking(); // flashes already
-        Assert.Equal("flash", button.Told());
+        taskbar.Asking(); // Windows may have ended the first by itself
+        Assert.Equal("flash, flash", button.Told());
         taskbar.Seen();
         Assert.Equal("still", button.Told()); // and the progress stays
         End(vm, NoticeKind.Success);
         Assert.Equal("None, flash", button.Told());
     });
+
+    [Fact]
+    public Task A_question_behind_another_program_keeps_calling() => Run((vm, button, taskbar) => // TK-2: seen on Windows
+    {
+        vm.IsBusy = true;
+        Step(vm, 1, 2);
+        Assert.Equal("50%", button.Told());
+        button.Foreground = false;
+        taskbar.Asking();
+        taskbar.Seen(); // it opened, and Avalonia calls it active
+        Assert.Equal("flash", button.Told());
+        button.Foreground = true;
+        taskbar.Seen();
+        Assert.Equal("still", button.Told());
+        button.Foreground = false;
+        End(vm, NoticeKind.Error);
+        Assert.Equal("Error, flash", button.Told());
+    }, inFront: true);
 
     [Fact]
     public Task A_question_calls_nobody_who_watches() => Run((vm, button, taskbar) => // TK-2

@@ -27,6 +27,12 @@ public interface ITaskbarButton
     void Flash();
 
     void StopFlashing();
+
+    /// <summary>
+    /// Whether this program is the one in front. Avalonia also calls a window active that opened behind another program,
+    /// as a question does during a run.
+    /// </summary>
+    bool IsForeground();
 }
 
 /// <summary>
@@ -77,7 +83,7 @@ public sealed class TaskbarProgress
         if (!_ran)
             return;
         _ran = false;
-        var seen = _inFront();
+        var seen = IsWatched();
         Show((!seen && _vm.Notice is { Kind: NoticeKind.Error } ? TaskbarState.Error : TaskbarState.None, 0));
         if (seen)
             return;
@@ -88,15 +94,20 @@ public sealed class TaskbarProgress
     /// <summary>A question is about to open. A run waits for its answer, so a player who is elsewhere is called (TK-2).</summary>
     public void Asking()
     {
-        if (!_vm.IsBusy || _flashes || _inFront())
+        // Also when it flashes: Windows may have ended that by itself.
+        if (!_vm.IsBusy || IsWatched())
             return;
         _flashes = true;
         Button.Flash();
     }
 
+    private bool IsWatched() => _inFront() && Button.IsForeground();
+
     /// <summary>The player has the window in front: a question or how the last run ended is no longer news (TK-2).</summary>
     public void Seen()
     {
+        if (!Button.IsForeground())
+            return; // active, but behind another program; Windows says it again when the player comes
         if (_flashes)
             Button.StopFlashing();
         _flashes = false;
@@ -145,6 +156,20 @@ public sealed partial class WindowsTaskbarButton(Func<nint> window) : ITaskbarBu
     public void Flash() => Try(hwnd => Flash(hwnd, 0x2 | 0xC));
 
     public void StopFlashing() => Try(hwnd => Flash(hwnd, 0));
+
+    public bool IsForeground()
+    {
+        if (!OperatingSystem.IsWindows())
+            return true;
+        _ = GetWindowThreadProcessId(GetForegroundWindow(), out var process);
+        return process == (uint)System.Environment.ProcessId;
+    }
+
+    [LibraryImport("user32.dll")]
+    private static partial nint GetForegroundWindow();
+
+    [LibraryImport("user32.dll")]
+    private static partial uint GetWindowThreadProcessId(nint window, out uint process);
 
     private static void Flash(nint hwnd, uint flags)
     {

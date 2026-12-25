@@ -30,7 +30,7 @@ A warning for dark mod colors is one more rule for `clear-colors`, below. Every 
 **Accepted when**
 - *Given* a minimized window, *when* an Apply runs on a copy, *then* the button fills, and flashes at the end.
 
-**Built** on 2026-12-24, in `Taskbar.cs`. The button shows whole percents. A question that PoeRedux asks counts as its window: answering it ends the flashing. Nobody has seen it on a real taskbar yet.
+**Built** on 2026-12-24, in `Taskbar.cs`. The button shows whole percents. A question that PoeRedux asks counts as its window: answering it ends the flashing. Whether the window is in front is what Windows says: Avalonia also calls a question active that opened behind another program (seen on Windows 11 on 2026-12-25). Nobody has seen it on a real taskbar yet.
 - *Given* the window in front, *then* nothing flashes.
 
 **Check first.** Avalonia seems to have nothing for this, so it needs Windows' own `ITaskbarList3` and `FlashWindowEx`. Check it in the trimmed exe (`./init.sh --publish`), because Debug does not show such faults.
