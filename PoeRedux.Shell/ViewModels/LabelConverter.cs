@@ -21,6 +21,7 @@ public sealed class LabelConverter : IMultiValueConverter
         LineFilter.All => T("All lines"),
         LineFilter.Colored => T("Colored"),
         LineFilter.NotColored => T("Not colored"),
+        LineFilter.New => T("New"),
         UniqueFilter.All => T("All items"),
         UniqueFilter.Selected => T("Selected"),
         UniqueFilter.Unselected => T("Unselected"),
