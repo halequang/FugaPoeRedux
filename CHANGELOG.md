@@ -82,6 +82,7 @@ One section per version, newest first. The release takes the text of its version
 - **Outdated patches**: When a patch finds nothing in the game, PoeRedux says if a newer version is out, with a link, or that there is none yet.
 - **Logs**: "Logs" in the menu "…" lists what ran and how it ended, shows each log, and makes a report from the one you choose. After a crash of the app, "Show the log" opens it.
 - **Profiles**: "Profiles…" in the menu "…" saves your choices under a name, such as one set for maps and one for bosses, and switches between them. The game changes with the next Apply. A profile can be exported as a file, and PoeRedux shows what is in one before it adds it.
+- **New mod lines**: Color Mods marks the lines that a league added, with a filter for them, until you click **Mark as seen**.
 
 ## 1.2.4
 
