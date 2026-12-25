@@ -93,6 +93,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `recent-installs`: the arrow beside "Change" lists installs (`KnownInstalls`, `MainWindowViewModel.Installs.cs`, `GameSettings.Recent`). The `--render` id `@recent` draws it. Two of about 30 drawings with `@recent` were complete but did not exit; the cause was not found, and `dotnet-stack` was ready but it did not happen again. Not seen without `@recent`. Merged into `main`.
 - App code, `one-unique-icon`: `UniqueItems.Icon` is the icon for all, `OwnIcons` those picked by hand, also when equal. The `--render` id `@uniqueicon` draws it and needs a real game file. An exception in a drawing leaves the process running. Merged into `main`.
 - Tests, `fix/tests-stay-out`: on 2026-12-23 at 20:54 a test run overwrote the owner's real `settings.json` and left a log there. `AppFolder.StayOut` now moves settings, logs, backups and the lock to a temporary folder before any test, and refuses the real one. The exact test was not found; it was probably an unfinished one. Merged into `main`.
+- App code, `large-backup-confirm`: `PatchRunner.Run` calls `Preflight.ConfirmBackup` after all other checks and right before the first write. The run waits on its own thread while the window asks (`MainWindowViewModel.LargeBackup.cs`), and the game file stays open meanwhile. The render id is `@largebackup`. Merged into `main`.
 
 ## In progress
 

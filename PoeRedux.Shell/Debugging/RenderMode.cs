@@ -661,6 +661,21 @@ internal static class RenderMode
                             Save(dialog, Path.Combine(outDir, $"{game}-confirm.png"));
                             dialog.Close();
                             continue;
+                        case "@largebackup":
+                            vm.IsBusy = false;
+                            var spokenBefore = Phrase.Language;
+                            foreach (var language in Enum.GetValues<Services.Language>())
+                            {
+                                Phrase.Language = language;
+                                var large = new ConfirmDialog(MainWindowViewModel.LargeBackupTitle(1_288_490_189), MainWindowViewModel.LargeBackupText(1_288_490_189, @"C:\Backups"),
+                                    T("Back up and apply"), T("Cancel"));
+                                large.Show(window);
+                                await Task.Delay(700);
+                                Save(large, Path.Combine(outDir, $"{game}-largebackup-{language}.png"));
+                                large.Close();
+                            }
+                            Phrase.Language = spokenBefore;
+                            continue;
                         case "@about":
                             var languageBefore = Phrase.Language;
                             foreach (var language in Enum.GetValues<Services.Language>())
