@@ -127,8 +127,9 @@ public partial class MainWindowViewModel : ObservableObject
     /// <param name="catalog">Replaces <see cref="PatchCatalog.Create"/> in tests.</param>
     /// <param name="updater">Installs new versions, or null to only open their page.</param>
     /// <param name="update">Replaces the question to GitHub in tests.</param>
+    /// <param name="quick">For a shortcut: the game to apply to, whatever game the window showed last.</param>
     public MainWindowViewModel(bool checkForUpdate, GameFinder? finder = null, Func<OodleProblem?>? checkOodle = null, Func<PoeGame, List<IPatch>>? catalog = null,
-        AppUpdater? updater = null, Func<Task<GitHubUpdateChecker.UpdateInfo?>>? update = null)
+        AppUpdater? updater = null, Func<Task<GitHubUpdateChecker.UpdateInfo?>>? update = null, PoeGame? quick = null)
     {
         _updater = updater;
         _catalog = catalog ?? PatchCatalog.Create;
@@ -140,8 +141,10 @@ public partial class MainWindowViewModel : ObservableObject
         // Before anything opens a game file.
         _checkOodle = checkOodle ?? OodleCheck.Run;
         CheckOodle();
-        LoadGame(_settings.Game);
-        CrashCheck = ShowCrashAsync();
+        var last = _settings.Game;
+        LoadGame(quick ?? last);
+        _settings.Game = last; // a shortcut does not change what the window opens with
+        CrashCheck = quick is null ? ShowCrashAsync() : Task.CompletedTask; // that is for the window to tell
         _askForUpdate = update ?? (() => GitHubUpdateChecker.CheckForUpdatesAsync(GitHubUpdateChecker.Owner, GitHubUpdateChecker.Repository));
         if (checkForUpdate)
             UpdateCheck = LookForUpdateAsync(_askForUpdate);
@@ -220,7 +223,7 @@ public partial class MainWindowViewModel : ObservableObject
     public partial PatchItemViewModel? Current { get; set; }
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand), nameof(BrowseCommand), nameof(RemoveFilesCommand), nameof(ReportCommand), nameof(UpdateCommand), nameof(CheckVersionCommand), nameof(ShowLogsCommand), nameof(CopyChoicesCommand), nameof(UndoCopyCommand), nameof(ShowProfilesCommand), nameof(RepairCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RestoreCommand), nameof(LeaveItCommand), nameof(DeleteBackupCommand), nameof(CheckBackupCommand), nameof(BrowseCommand), nameof(RemoveFilesCommand), nameof(ReportCommand), nameof(UpdateCommand), nameof(CheckVersionCommand), nameof(ShowLogsCommand), nameof(CreateShortcutCommand), nameof(CopyChoicesCommand), nameof(UndoCopyCommand), nameof(ShowProfilesCommand), nameof(RepairCommand))]
     [NotifyPropertyChangedFor(nameof(IsIdle), nameof(CanChoose), nameof(StatusText), nameof(StatusKind), nameof(ShownStatus), nameof(HasDetails), nameof(CanReport), nameof(AsksAboutReplaced), nameof(OffersReleases), nameof(OffersUpdate), nameof(OffersCopyUndo), nameof(OffersRepair))]
     public partial bool IsBusy { get; set; }
 
@@ -530,7 +533,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     // They depend on most of the window's state.
     private static readonly string[] FollowEveryChange =
-        [nameof(ApplyTip), nameof(TryTip), nameof(RestoreTip), nameof(DeleteTip), nameof(CheckTip), nameof(ReportTip), nameof(RemoveTip), nameof(VersionTip), nameof(LogsTip), nameof(ProfilesTip), nameof(OffersCrashLog), nameof(Offer),
+        [nameof(ApplyTip), nameof(TryTip), nameof(RestoreTip), nameof(DeleteTip), nameof(CheckTip), nameof(ReportTip), nameof(RemoveTip), nameof(VersionTip), nameof(LogsTip), nameof(ShortcutText), nameof(ShortcutTip), nameof(ProfilesTip), nameof(OffersCrashLog), nameof(Offer),
             nameof(OffersSearch), nameof(OffersHelp), nameof(OffersStart), nameof(OffersRoundStart), nameof(StartText), nameof(SpokenStatus),
             nameof(ShowsSetup), nameof(ShowsSetupProblem), nameof(ShowsGameStep), nameof(ShowsFileStep), nameof(ShowsGameSwitch), nameof(OffersLookAround),
             nameof(FileStepText), nameof(SetupFoundText), nameof(SetupProblem), nameof(SetupSwitchText), nameof(LauncherText), nameof(PathText), nameof(PathTip)];

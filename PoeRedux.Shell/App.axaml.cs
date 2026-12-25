@@ -12,11 +12,26 @@ public partial class App : Application
     /// <summary>The player removed PoeRedux's files: only the file that the running app held open is left.</summary>
     internal static bool WasRemoved { get; private set; }
 
+    /// <summary>The game that a shortcut applies the saved choices to, or null for the main window (QA-1).</summary>
+    internal static Models.PoeGame? QuickGame { get; set; }
+
+    /// <summary>What the process returns after such a run (QA-4).</summary>
+    internal static int? QuickExitCode { get; private set; }
+
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
     public override void OnFrameworkInitializationCompleted()
     {
-        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime quick && QuickGame is { } game)
+        {
+            var model = new QuickApplyViewModel(game);
+            var window = new QuickApplyWindow { DataContext = model };
+            quick.MainWindow = window;
+            QuickExitCode = 1;
+            window.Closed += (_, _) => QuickExitCode = model.ExitCode;
+            window.Opened += (_, _) => Program.Window?.Listen(() => Dispatcher.UIThread.InvokeAsync(window.BringToFront).GetTask());
+        }
+        else if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var window = new MainWindow { DataContext = new MainWindowViewModel() };
             desktop.MainWindow = window;

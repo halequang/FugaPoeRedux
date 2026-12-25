@@ -136,12 +136,15 @@ public sealed class OneWindow : IDisposable
     });
 
     /// <summary>Tells the user why no window opens, without one of PoeRedux's own.</summary>
-    public static void SayNoAnswer()
+    public static void SayNoAnswer() => Say(NoAnswerText);
+
+    /// <summary>Shows a warning without one of PoeRedux's own windows.</summary>
+    internal static void Say(Phrase text)
     {
         if (OperatingSystem.IsWindows())
-            MessageBox(0, NoAnswerText, "PoeRedux", 0x10030); // a warning, in front
+            MessageBox(0, text, "PoeRedux", 0x10030); // a warning, in front
         else
-            Console.Error.WriteLine(NoAnswerText);
+            Console.Error.WriteLine(text);
     }
 
     public void Dispose()

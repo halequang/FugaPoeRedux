@@ -82,6 +82,7 @@ One section per version, newest first. The release takes the text of its version
 - **Bosses that return**: With Corpses or Black Screen on, a boss that came back to life could stay invisible, such as Kulemak in PoE 2 (#74). Apply again to get the fix.
 - **Power cuts**: If the PC goes off during an Apply or Restore, the game keeps its old files or gets all the new ones. With `Content.ggpk`, PoeRedux may ask you to click **Repair the game** first.
 - **Outdated patches**: When a patch finds nothing in the game, PoeRedux says if a newer version is out, with a link, or that there is none yet.
+- **Apply with one click**: "Create a shortcut" in the menu "…" puts a shortcut on your desktop that applies your saved choices, for after a game update.
 - **Dangerous mods**: The tile of Color Mods says how many of the colored lines are dangerous.
 - **Logs**: "Logs" in the menu "…" lists what ran and how it ended, shows each log, and makes a report from the one you choose. After a crash of the app, "Show the log" opens it.
 - **Profiles**: "Profiles…" in the menu "…" saves your choices under a name, such as one set for maps and one for bosses, and switches between them. The game changes with the next Apply. A profile can be exported as a file, and PoeRedux shows what is in one before it adds it.

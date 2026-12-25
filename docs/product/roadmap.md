@@ -34,7 +34,7 @@ The source is the public issue list of the upstream project, `Gineticus/PoeRedux
 | **Next** | `find-bad-patch` | Finding the patch that breaks the game is manual | M |
 | **Built** | `profiles` | Settings cannot be shared or switched | M |
 | **Later** | `mute-sounds` | Some sounds annoy | M |
-| **Later** | `quick-apply` | Applying again after each update takes several steps | S |
+| **Built** | `quick-apply` | Applying again after each update takes several steps | S |
 | **Later** | `atlas-highlight` | Wanted maps are easy to scroll past | L |
 
 Sizes compare the features with each other. They are guesses until someone looks at the game files.

@@ -50,6 +50,7 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 - App code, `basic-mode`: Basic and Advanced (`MainWindowViewModel.Basic.cs`, `BasicView.axaml`, `ZoomSketch.cs`; `AppSettings.Mode`, saved as `uiMode`). A panel names what needs the player with `SettingsViewModel.Attention`. The render ids are `@basic` and `@basic-level`.
 - App code, `known-installs`: step 2 of the setup marks installs that PoeRedux patched (`BackupStore.PatchedAmong`, `SetupInstall.IsPatched`, `SetupMarks`). The list beside the path keeps its own word "patched", which counts any backup.
 - App code, `last-backup-check`: the menu says when the backup was last good (`LastBackupCheck`, `GameSettings.CheckOf`, saved as "checks"; `MainWindowViewModel.LastGood`). `Covers` compares the archives, so an Apply does not have to clear it.
+- App code, `quick-apply`: `StartArguments` reads the command line, and any other argument than those it knows now ends with a message. `QuickApplyWindow` is the small window; the `--render` id `@quick` draws it. `Shortcut.cs` uses generated COM code, because the release is trimmed.
 - App code, `last-applied-timestamp`: `BackupStore.LastApplied`, saved in the backup list as `lastAppliedUtc`, set in `RecordApply` and cleared in `RecordRestore`; the last line of the menu shows it. `@menu` draws it.
 - App code, `paste-uniques`: Unique Items reads and writes a list of names (`NameList`, `UniqueItemsViewModel.Paste`, `NamesToCopy`). Only the view touches the clipboard, on a click. The render id is `@pastelist`.
 - App code, `gold-style`: all colors are in `App.axaml`; `GoldStyleTests` fails for a color anywhere else and for text below 4.5 to 1. Add a new pair of text and ground to its table. "About PoeRedux…" (`AboutDialog`) has the credit and the license, and must stay. `MainWindow.FitBrand` hides the name beside the mark in a narrow window with an update. The render id is `@about`. Tests that open the window join the collection `SpokenTests.Window`: a second session of Avalonia in the process ends it. The owner still has to look at it on Windows.
@@ -116,11 +117,13 @@ The current state for the next session. Rewrite it each time; git keeps the hist
 
 ## Known faults
 
+- Twice on 2026-12-25, a trimmed test build of `quick-apply` merged with `main` closed its window but its process stayed (more than 5 s; one was still there minutes later). Neither had run an Apply. It did not come back in 48 starts, half of them of `main` alone, so the cause is not known. While such a process stays, a new start may only say that PoeRedux does not answer.
 - A file just written was sometimes in use on Windows: the backup list, and `settings.json.tmp`, each stopped a test once on 2026-12-23. `BusyFile` now tries again: 2 s in a run, 0.3 s for the settings and for deleting. The cause is still not known: leftover timers and checks of the tests were measured and ruled out, and a virus scanner is a guess. If a file of a run stays in use for longer, the run stops as before, and the error names it.
 - After a version without `patched-elsewhere` patched a restored game, another Windows account is not warned.
 
 ## Not checked
 
+- `quick-apply` on a copy of a real install after a game update, from the shortcut itself.
 - `gold-style`: the owner looks at the window on Windows, in both languages. Then take a new `Images/window.png` for the README there: it still shows the old look, and needs a real game file.
 - `read-only-file-guard` on Windows with a copy of a real install: the attribute on `_.index.bin`, then on a `PoeRedux_N.bundle.bin`.
 - `quick-presets`: the owner applies Balanced and looks at it in the game.
