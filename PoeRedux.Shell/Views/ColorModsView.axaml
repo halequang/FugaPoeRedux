@@ -221,6 +221,12 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </StackPanel>
+          <!-- Lines that the game got since the list was first read. -->
+          <Grid ColumnDefinitions="*,Auto" Margin="6,10,6,4" IsVisible="{Binding HasNewLines}">
+            <TextBlock Classes="group" Text="{Binding NewLinesText}" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Classes="text link" Padding="0" Content="{l:T 'Mark as seen'}" Command="{Binding MarkAsSeenCommand}"
+                    ToolTip.Tip="{l:T 'Takes the mark off all new lines'}" />
+          </Grid>
           <TextBlock Classes="secondary" Margin="6,8" IsVisible="{Binding HasNoMatches}"
                      Text="{Binding EmptyMessage}" TextWrapping="Wrap" />
           <ItemsControl ItemsSource="{Binding Categories}">
@@ -234,14 +240,20 @@
                         <Border Classes="modline">
                           <Grid ColumnDefinitions="Auto,*,Auto">
                             <CheckBox Grid.Column="0" IsChecked="{Binding IsOn}" VerticalAlignment="Center" Margin="0,0,10,0"
-                                      AutomationProperties.Name="{Binding Text}" />
+                                      AutomationProperties.Name="{Binding SpokenText}" />
                             <Button Grid.Column="1" Classes="text" HorizontalAlignment="Stretch"
                                     HorizontalContentAlignment="Left" Padding="0" MinHeight="0" VerticalAlignment="Center"
                                     AutomationProperties.Name="{Binding ShowName}"
                                     Command="{Binding $parent[UserControl].((vm:ColorModsViewModel)DataContext).SelectLineCommand}"
                                     CommandParameter="{Binding}">
-                              <TextBlock Text="{Binding Text}" Foreground="{Binding Brush}" TextWrapping="Wrap"
-                                         FontSize="12" LineHeight="16" />
+                              <Grid ColumnDefinitions="Auto,*">
+                                <Border Background="{StaticResource DeepBrush}" CornerRadius="4" Padding="5,0" Margin="0,0,8,0"
+                                        VerticalAlignment="Center" IsVisible="{Binding IsNew}">
+                                  <TextBlock Text="{l:T 'New'}" Foreground="{StaticResource AccentBrush}" FontSize="11" LineHeight="16" />
+                                </Border>
+                                <TextBlock Grid.Column="1" Text="{Binding Text}" Foreground="{Binding Brush}" TextWrapping="Wrap"
+                                           FontSize="12" LineHeight="16" />
+                              </Grid>
                             </Button>
                             <Button Grid.Column="2" Classes="grouppick" Margin="8,0,0,0" VerticalAlignment="Center"
                                     ToolTip.Tip="{l:T 'Group'}"
