@@ -61,6 +61,19 @@ public abstract partial class SettingsViewModel : ObservableObject
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>
+    /// Raised when a list from the game file was read. The player changed nothing, so an undo stays, and lost settings are
+    /// not taken for replaced ones.
+    /// </summary>
+    public event EventHandler? ListRead;
+
+    protected void NotifyListRead()
+    {
+        OnPropertyChanged(nameof(Summary));
+        OnPropertyChanged(nameof(CanReset));
+        ListRead?.Invoke(this, EventArgs.Empty);
+    }
+
     [RelayCommand]
     private void Reset()
     {

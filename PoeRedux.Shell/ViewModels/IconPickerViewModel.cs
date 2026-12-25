@@ -147,7 +147,7 @@ public sealed class IconCatalog(PoeGame game)
     public Task LoadAsync(string? path)
     {
         // A game update changes the file, and with it the list.
-        var modified = path is null ? (DateTime?)null : File.GetLastWriteTimeUtc(path);
+        var modified = path is null ? (DateTime?)null : GameLists.TimeOf(path);
         if (path != null && path == _path && modified == _modified)
             return _loading;
         var sameFile = path == _path;

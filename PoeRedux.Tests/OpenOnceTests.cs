@@ -202,6 +202,61 @@ public sealed class OpenOnceTests : IDisposable
     }
 
     [Fact]
+    public async Task A_change_made_while_the_lines_are_read_can_still_be_undone() // OO-5, BS-4, UR-2
+    {
+        using var game = new TestGame(Files("a", "b"));
+        var mods = new ColorModsViewModel(new ColorMods(PoeGame.PoE2));
+        await mods.LoadAsync(game.IndexPath);
+        Update(game, "a", "b", "c");
+        var reading = mods.LoadAsync(game.IndexPath);
+        mods.TurnOnShownCommand.Execute(null);
+        await reading;
+
+        Assert.True(mods.CanUndoBulk);
+        mods.UndoBulkCommand.Execute(null);
+        Assert.All(mods.Lines, l => Assert.False(l.IsOn));
+
+        mods.Lines[0].IsOn = true;
+        mods.ResetCommand.Execute(null);
+        File.SetLastWriteTimeUtc(game.IndexPath, DateTime.UtcNow.AddMinutes(2));
+        await mods.LoadAsync(game.IndexPath);
+        Assert.Equal("Undo reset", mods.ResetText);
+        mods.ResetCommand.Execute(null);
+        Assert.True(mods.Lines[0].IsOn);
+    }
+
+    [Theory]
+    [InlineData("color-mods")]
+    [InlineData("monster-icons")]
+    [InlineData("unique-items")]
+    public async Task Looking_at_a_list_never_saves_over_settings_that_were_out_of_reach(string id) // SC-5
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows refuses a locked file");
+        using var game = new TestGame(Files("a", "b"));
+        AppSettings.FilePath = Path.Combine(Path.GetDirectoryName(BackupStore.BackupDirectory)!, "settings.json");
+        var settings = new AppSettings { Game = PoeGame.PoE2 };
+        settings.For(PoeGame.PoE2).Path = game.IndexPath;
+        settings.For(PoeGame.PoE2).Selected = ["camera"];
+        settings.Save();
+        var before = File.ReadAllText(AppSettings.FilePath);
+        MainWindowViewModel window;
+        using (new FileStream(AppSettings.FilePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            window = new MainWindowViewModel(checkForUpdate: false);
+        window.IsPoe2 = true;
+        window.GamePath = game.IndexPath;
+        await window.InstallCheck;
+        var items = window.Groups.SelectMany(g => g.Items).ToList();
+        typeof(MainWindowViewModel).GetField("_playerChanged", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+            .SetValue(window, false); // as when the one install was filled in at the start
+
+        window.Current = items.Single(i => i.Id == id);
+        await Task.WhenAll(items.Select(i => i.Settings.Reading));
+        window.SaveSettings();
+
+        Assert.Equal(before, File.ReadAllText(AppSettings.FilePath));
+    }
+
+    [Fact]
     public async Task Lines_that_can_no_longer_be_read_go_away_with_a_reason() // OO-3, OO-5
     {
         using var game = new TestGame(Files("a", "b"));

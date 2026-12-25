@@ -19,6 +19,16 @@ public static class GameLists
     private static readonly Lock Gate = new();
     private static readonly List<Opening> Open = [];
 
+    /// <summary>
+    /// When the file was changed, or the earliest time when Windows does not say, such as for a drive that was just removed.
+    /// Reading the file then gives the error, which the panel shows.
+    /// </summary>
+    public static DateTime TimeOf(string path)
+    {
+        try { return File.GetLastWriteTimeUtc(path); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return DateTime.MinValue; }
+    }
+
     // Openings that wait until this thread has asked for all it needs, or null.
     [ThreadStatic]
     private static List<Opening>? _held;
@@ -75,7 +85,7 @@ public static class GameLists
                 else done.SetResult(result);
             });
 
-        var modified = File.GetLastWriteTimeUtc(path);
+        var modified = TimeOf(path);
         lock (Gate)
         {
             if (Open.Find(o => o.IsFor(path, modified)) is { } open)

@@ -216,7 +216,7 @@ public sealed partial class ColorModsViewModel : BulkViewModel
 
     public override Task LoadAsync(string? path)
     {
-        var source = path is null ? ((string, DateTime)?)null : (path, File.GetLastWriteTimeUtc(path));
+        var source = path is null ? ((string, DateTime)?)null : (path, GameLists.TimeOf(path));
         if (source == _source)
             return _reading;
         // The lines of the same game stay until the new ones are there (OO-5).
@@ -229,7 +229,10 @@ public sealed partial class ColorModsViewModel : BulkViewModel
     {
         WhyEmpty = path is null ? T("Choose the game file to load mods.") : T("Reading mod lines…");
         if (!keep)
+        {
             SetLines([]);
+            ShowGone(); // the undo of a bulk change goes with the lines
+        }
         if (path is null)
             return;
         try
@@ -267,6 +270,11 @@ public sealed partial class ColorModsViewModel : BulkViewModel
     public override void ShowGone()
     {
         base.ShowGone();
+        RefreshGone();
+    }
+
+    private void RefreshGone()
+    {
         OnPropertyChanged(nameof(GoneLines));
         OnPropertyChanged(nameof(HasGoneLines));
     }
@@ -316,9 +324,9 @@ public sealed partial class ColorModsViewModel : BulkViewModel
         SelectedLine = selected is null ? null : lines.FirstOrDefault(l => l.Key == selected);
         OnPropertyChanged(nameof(Lines));
         OnPropertyChanged(nameof(ColoredLines));
-        ShowGone();
+        RefreshGone();
         Rebuild();
-        NotifyChanged();
+        NotifyListRead();
     }
 
     [CommunityToolkit.Mvvm.Input.RelayCommand]
