@@ -55,6 +55,17 @@ internal static class Vietnamese
         ["Based on PoeRedux by Gineticus"] = "Dựa trên PoeRedux của Gineticus",
         ["License"] = "Giấy phép",
         ["Remove PoeRedux's files…"] = "Gỡ các tệp của PoeRedux…",
+        // The shortcut that applies the saved choices
+        ["Apply PoE 1 patches"] = "Áp dụng các mục cho PoE 1",
+        ["Apply PoE 2 patches"] = "Áp dụng các mục cho PoE 2",
+        ["Create a shortcut for {0}"] = "Tạo lối tắt cho {0}",
+        ["Puts a shortcut on your desktop that applies your saved choices with one click"] = "Đặt một lối tắt trên màn hình nền để áp dụng các lựa chọn đã lưu bằng một lần nhấp",
+        ["The shortcut \"{0}\" is on your desktop. After a game update, close the game and open it"] = "Lối tắt \"{0}\" đã có trên màn hình nền. Sau khi game cập nhật, hãy đóng game rồi mở lối tắt",
+        ["The shortcut could not be made: {0}"] = "Không tạo được lối tắt: {0}",
+        ["Nothing was applied. {0}"] = "Chưa áp dụng gì. {0}",
+        ["Nothing was applied. PoeRedux has a question first: {0} Open PoeRedux and click Apply."] = "Chưa áp dụng gì. PoeRedux cần hỏi trước: {0} Hãy mở PoeRedux và nhấp Áp dụng.",
+        ["PoeRedux does not know what to do with this. Nothing was changed.\n\nPoeRedux.exe opens the window.\nPoeRedux.exe --apply poe1 applies your saved patches to Path of Exile 1.\nPoeRedux.exe --apply poe2 applies them to Path of Exile 2."]
+            = "PoeRedux không hiểu lệnh này. Chưa thay đổi gì.\n\nPoeRedux.exe mở cửa sổ.\nPoeRedux.exe --apply poe1 áp dụng các mục đã lưu cho Path of Exile 1.\nPoeRedux.exe --apply poe2 áp dụng cho Path of Exile 2.",
         ["Check the backup"] = "Kiểm tra bản sao lưu",
         ["Last applied: {0}"] = "Áp dụng lần cuối: {0}",
         ["Check the backup, last good on {0}"] = "Kiểm tra bản sao lưu, còn tốt vào {0}",

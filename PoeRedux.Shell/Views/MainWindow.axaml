@@ -200,6 +200,9 @@
                 <MenuItem Header="{Binding UndoCopyText}" Command="{Binding UndoCopyCommand}" IsVisible="{Binding HasCopy}" />
                 <MenuItem Header="{l:T 'Copy report'}" Command="{Binding ReportCommand}" ToolTip.Tip="{Binding ReportTip}"
                           ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding ReportTip}" />
+                <MenuItem Header="{Binding ShortcutText}" Command="{Binding CreateShortcutCommand}" ToolTip.Tip="{Binding ShortcutTip}"
+                          IsVisible="{x:Static vm:MainWindowViewModel.OffersShortcut}"
+                          ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding ShortcutTip}" />
                 <MenuItem Header="{l:T 'Check for a new version'}" Command="{Binding CheckVersionCommand}" ToolTip.Tip="{Binding VersionTip}"
                           ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding VersionTip}" />
                 <MenuItem Header="{l:T 'Logs'}" Command="{Binding ShowLogsCommand}" ToolTip.Tip="{Binding LogsTip}"

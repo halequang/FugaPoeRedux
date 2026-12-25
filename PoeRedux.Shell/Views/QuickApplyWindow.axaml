@@ -1,0 +1,43 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:PoeRedux.Views"
+        xmlns:vm="using:PoeRedux.ViewModels"
+        x:Class="PoeRedux.Views.QuickApplyWindow"
+        x:DataType="vm:QuickApplyViewModel"
+        Title="{Binding Title}"
+        Icon="avares://PoeRedux/Assets/icon.ico"
+        Width="440" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource FloatingBrush}"
+        WindowDecorations="BorderOnly"
+        ExtendClientAreaToDecorationsHint="True">
+  <Grid RowDefinitions="44,Auto">
+    <Border Grid.Row="0" Background="Transparent" PointerPressed="OnTitleBarPressed">
+      <Grid ColumnDefinitions="*,Auto" Margin="20,0,8,0">
+        <TextBlock Classes="title" Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <Button Grid.Column="1" Classes="caption close" Click="OnCloseClick" ToolTip.Tip="{l:T 'Close'}" AutomationProperties.Name="{l:T 'Close'}" VerticalAlignment="Center">
+          <Path Data="M0,0 L10,10 M10,0 L0,10" />
+        </Button>
+      </Grid>
+    </Border>
+    <StackPanel Grid.Row="1" Margin="20,4,20,20" Spacing="16">
+      <Grid ColumnDefinitions="Auto,*">
+        <Ellipse Classes="status" VerticalAlignment="Top" Margin="0,6,0,0"
+                 Classes.busy="{Binding IsRunning}"
+                 Classes.success="{Binding Kind, Converter={x:Static vm:EqualsConverter.Instance}, ConverterParameter=success}"
+                 Classes.warning="{Binding Kind, Converter={x:Static vm:EqualsConverter.Instance}, ConverterParameter=warning}"
+                 Classes.error="{Binding Kind, Converter={x:Static vm:EqualsConverter.Instance}, ConverterParameter=error}" />
+        <!-- A result can name many things. -->
+        <ScrollViewer Grid.Column="1" MaxHeight="260" Margin="10,0,0,0">
+          <TextBlock Classes="number secondary" Text="{Binding Text}" TextWrapping="Wrap" LineHeight="19" />
+        </ScrollViewer>
+      </Grid>
+      <ProgressBar IsVisible="{Binding IsRunning}" AutomationProperties.Name="{Binding Title}" Maximum="{Binding Model.ProgressMax}" Value="{Binding Model.Progress}"
+                   IsIndeterminate="{Binding Model.ProgressIsIndeterminate}" Height="4" MinHeight="4" Foreground="{StaticResource AccentBrush}" />
+      <Panel HorizontalAlignment="Right">
+        <Button Content="{l:T 'Cancel'}" Click="OnCloseClick" IsVisible="{Binding IsRunning}" />
+        <Button x:Name="CloseButton" Content="{l:T 'Close'}" Click="OnCloseClick" IsCancel="True" IsVisible="{Binding !IsRunning}" />
+      </Panel>
+    </StackPanel>
+  </Grid>
+</Window>

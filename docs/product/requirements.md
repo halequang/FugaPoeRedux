@@ -1472,7 +1472,7 @@ Two more gaps, and rules for two features of the roadmap, written on 2026-12-23.
 |---|---|---|
 | **Next** | `why-off` | S |
 | **Next** | `undone-on-purpose` | S |
-| **Later** | `quick-apply` | M |
+| **Built** | `quick-apply` | M |
 | **Built** | `profiles` | M |
 
 ### `why-off`: a button that is off says why
@@ -1540,6 +1540,13 @@ From the [roadmap](roadmap.md), where #55 is the reason.
 **Accepted when**
 - *Given* saved patches and a game that was updated, *when* the shortcut is clicked, *then* the game holds the same bytes as after Apply in the window.
 - *Given* the file of the other game, a missing file or no patch chosen, *when* it is run, *then* nothing changed, the reason shows, and the exit code is 1.
+
+**Built** on 2026-12-25. `QuickApplyViewModel` runs the window's own Apply (`MainWindowViewModel.ApplySavedAsync`), so the checks are the same. Choices made while building it:
+- Only two things ask: a game that may still be patched, and more than 1 GB of new originals. The first shortcut run on a new install can meet the second.
+- Cancel and closing the small window stop the run without a question, and wait while the index is saved.
+- `--updated`, from the app's own update, still opens the window.
+- The window opens with the game it showed last, whatever game a shortcut applied to.
+- "Remove PoeRedux's files" leaves the shortcut on the desktop.
 
 **Depends on** `one-window` for QA-5. `apply-preflight` makes QA-2 more useful: the game is often still open.
 

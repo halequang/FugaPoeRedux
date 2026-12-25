@@ -212,6 +212,16 @@ public sealed class TryFirstTestsInGgpk : TryFirstTests, IDisposable
     public void Dispose() => AsArchive = false;
 }
 
+public sealed class QuickApplyTestsInGgpk : QuickApplyTests
+{
+    public QuickApplyTestsInGgpk() => AsArchive = true;
+    public override void Dispose()
+    {
+        AsArchive = false;
+        base.Dispose();
+    }
+}
+
 public sealed class ProfileBytesTestsInGgpk : ProfileBytesTests, IDisposable
 {
     public ProfileBytesTestsInGgpk() => AsArchive = true;

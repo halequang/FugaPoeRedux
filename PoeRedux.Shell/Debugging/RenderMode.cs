@@ -689,6 +689,31 @@ internal static class RenderMode
                             }
                             vm.OodleProblem = null;
                             continue;
+                        case "@quick":
+                            // The small window of a shortcut in both languages: during the run, and with a long result.
+                            foreach (var language in Enum.GetValues<Language>())
+                            {
+                                Phrase.SystemLanguage = language; // the model takes it from here
+                                var quick = new QuickApplyViewModel(vm.Game, () => null);
+                                quick.Model.Stage = T($"Checking {1200:N0}/{4800:N0}");
+                                (quick.Model.ProgressMax, quick.Model.Progress) = (4800, 1200);
+                                var small = new QuickApplyWindow();
+                                small.Show(); // without its model it does not start a run
+                                small.DataContext = quick;
+                                foreach (var (name, result) in new (string, Notice?)[]
+                                {
+                                    ("run", null),
+                                    ("done", new Notice(NoticeKind.Success, T($"{T($"Applied {T($"{3} patches")}")}, {T($"{50732:N0} files")} changed"))),
+                                    ("refused", new Notice(NoticeKind.Error, T($"Nothing was applied. PoeRedux has a question first: {MainWindowViewModel.LargeBackupTitle(3L << 30)} Open PoeRedux and click Apply."))),
+                                })
+                                {
+                                    quick.Result = result;
+                                    await Task.Delay(300);
+                                    Save(small, Path.Combine(outDir, $"{game}-quick-{name}-{language}.png"));
+                                }
+                                small.Close();
+                            }
+                            continue;
                         case "@windows":
                             // What every player sees, in both languages and at the smallest and the usual size, for init.sh. Needs an empty path.
                             foreach (var (name, show) in new (string, Action)[]
