@@ -36,8 +36,12 @@ public class FolderSearchTests
 
     private static async Task<FoldersViewModel> SearchAsync(FoldersViewModel panel, TestGame game, string text)
     {
-        await panel.LoadAsync(game.IndexPath);
-        panel.NewFolder = text;
+        // The end of the read changes the same rows as the typing.
+        await OneAtATime.Do(() =>
+        {
+            panel.LoadAsync(game.IndexPath);
+            panel.NewFolder = text;
+        });
         await panel.Reading;
         return panel;
     }
@@ -179,7 +183,7 @@ public class FolderSearchTests
 
         var broken = game.IndexPath + ".broken.bin";
         File.WriteAllText(broken, "no index");
-        await panel.LoadAsync(broken);
+        await OneAtATime.Do(() => panel.LoadAsync(broken));
         await panel.Reading;
         Assert.StartsWith("Cannot read the folders of the game: ", panel.SearchNote);
 
