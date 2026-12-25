@@ -229,30 +229,10 @@ public sealed class FindGameTests : IAsyncDisposable
         settings.For(PoeGame.PoE1).Selected = ["camera"];
         settings.Save();
         var before = SynchronizationContext.Current;
+        // Without it, the check of a found file can end in the middle of the search that found it.
         SynchronizationContext.SetSynchronizationContext(new OneAtATime());
         try { return _window = new MainWindowViewModel(checkForUpdate: false, finder ?? Finder()); }
         finally { SynchronizationContext.SetSynchronizationContext(before); }
-    }
-
-    // As the window's thread does. Without it, the check of a found file can end in the middle of the search that found it.
-    private sealed class OneAtATime : SynchronizationContext
-    {
-        private readonly Lock _lock = new();
-        private Task _last = Task.CompletedTask;
-
-        public override void Post(SendOrPostCallback d, object? state)
-        {
-            lock (_lock)
-                _last = _last.ContinueWith(_ => Run(d, state), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
-        }
-
-        private void Run(SendOrPostCallback d, object? state)
-        {
-            var before = Current;
-            SetSynchronizationContext(this);
-            try { d(state); }
-            finally { SetSynchronizationContext(before); }
-        }
     }
 
     private string[] Logs => Directory.Exists(At("Logs")) ? Directory.GetFiles(At("Logs")) : [];

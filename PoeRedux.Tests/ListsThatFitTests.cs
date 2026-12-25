@@ -33,6 +33,13 @@ public class ListsThatFitTests
         public void Next() => _posted.Take(TestContext.Current.CancellationToken)();
     }
 
+    // The end of the read changes the same rows as the click.
+    private static async Task CheckAsync(FoldersViewModel panel)
+    {
+        await OneAtATime.Do(() => panel.CheckCommand.Execute(null));
+        await panel.Reading;
+    }
+
     private static string[] Shown(FoldersViewModel panel) => [.. panel.FolderGroups.SelectMany(g => g.Rows).Select(r => r.Folder).Order(StringComparer.Ordinal)];
 
     private static void Apply(TestGame game, params IPatch[] patches) => ChoiceMemory.Remember(patches, game.Apply(patches));
@@ -44,8 +51,7 @@ public class ListsThatFitTests
         var (effects, particles) = Panels();
         var all = effects.Patch.Kept.Count;
         await effects.LoadAsync(game.IndexPath);
-        effects.CheckCommand.Execute(null);
-        await effects.Reading;
+        await CheckAsync(effects);
 
         Assert.Equal([Quest, Cloud, Items], Shown(effects));
         Assert.Equal((3, "3", all - 3, false), (effects.KeptCount, effects.ListCount, effects.Missing.Count, effects.Missing.IsOpen));
@@ -87,8 +93,7 @@ public class ListsThatFitTests
         effects.NewFolder = Own;
         effects.AddCommand.Execute(null);
         await effects.LoadAsync(game.IndexPath);
-        effects.CheckCommand.Execute(null);
-        await effects.Reading;
+        await CheckAsync(effects);
         Assert.Contains(Own, Shown(effects));
         Assert.Equal("Custom, 4 kept", effects.Summary);
 
@@ -135,15 +140,13 @@ public class ListsThatFitTests
         var good = File.ReadAllBytes(game.IndexPath);
         File.WriteAllBytes(game.IndexPath, [1, 2, 3]);
         await effects.LoadAsync(game.IndexPath);
-        effects.CheckCommand.Execute(null);
-        await effects.Reading;
+        await CheckAsync(effects);
         Assert.StartsWith("Cannot read the folders of the game: ", effects.CheckNote);
         Assert.True(effects.CanCheck);
         Assert.Empty(effects.Missing.Rows);
 
         File.WriteAllBytes(game.IndexPath, good);
-        effects.CheckCommand.Execute(null);
-        await effects.Reading;
+        await CheckAsync(effects);
         Assert.Null(effects.CheckNote);
         Assert.NotEmpty(effects.Missing.Rows);
     }
@@ -155,8 +158,7 @@ public class ListsThatFitTests
         var (effects, _) = Panels();
         var before = game.Apply([Panels().Effects.Patch]);
         await effects.LoadAsync(game.IndexPath);
-        effects.CheckCommand.Execute(null);
-        await effects.Reading;
+        await CheckAsync(effects);
         var after = game.Apply([effects.Patch]);
         Assert.Equal(before.FilesChecked, after.FilesChecked);
         Assert.Equal(0, after.FilesWritten);
