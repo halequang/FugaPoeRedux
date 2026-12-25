@@ -47,7 +47,7 @@
   </Style>
 
   <!-- Icons are open strokes, drawn at 16 x 16. -->
-  <!-- The status dot in the status bar: grey when idle, accent while working, then the result's color. -->
+  <!-- The status dot in the status bar: grey when idle, white while working, then the result's color. -->
   <Style Selector="Ellipse.status">
     <Setter Property="Width" Value="8" />
     <Setter Property="Height" Value="8" />
@@ -57,7 +57,7 @@
   <Style Selector="Ellipse.status.success"><Setter Property="Fill" Value="{StaticResource SuccessBrush}" /></Style>
   <Style Selector="Ellipse.status.warning"><Setter Property="Fill" Value="{StaticResource WarningBrush}" /></Style>
   <Style Selector="Ellipse.status.error"><Setter Property="Fill" Value="{StaticResource DangerBrush}" /></Style>
-  <Style Selector="Ellipse.status.busy"><Setter Property="Fill" Value="{StaticResource AccentBrush}" /></Style>
+  <Style Selector="Ellipse.status.busy"><Setter Property="Fill" Value="{StaticResource TextBrush}" /></Style>
 
   <Style Selector="Path.icon">
     <Setter Property="Width" Value="16" />
@@ -99,19 +99,23 @@
   </Style>
 
   <Style Selector="Button.primary">
-    <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+    <Setter Property="Background" Value="{StaticResource PrimaryBrush}" />
     <Setter Property="Foreground" Value="{StaticResource AccentInkBrush}" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Padding" Value="16,0" />
   </Style>
   <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource AccentHoverColor}" />
+    <Setter Property="Background" Value="{StaticResource PrimaryHoverBrush}" />
     <Setter Property="Foreground" Value="{StaticResource AccentInkBrush}" />
     <Setter Property="BorderBrush" Value="Transparent" />
   </Style>
   <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{StaticResource AccentPressedColor}" />
     <Setter Property="Foreground" Value="{StaticResource AccentInkBrush}" />
+  </Style>
+  <!-- A gold line would not show on gold (AC-1). -->
+  <Style Selector="Button.primary:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{StaticResource TextBrush}" />
   </Style>
   <Style Selector="Button.primary:disabled /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{StaticResource AccentDeepBrush}" />
@@ -245,28 +249,43 @@
     <Setter Property="Background" Value="{StaticResource DangerBrush}" />
     <Setter Property="Foreground" Value="{StaticResource DeepBrush}" />
   </Style>
+  <!-- What a question asks about, also a copy or an update, so it is orange: red is for what went wrong. -->
   <Style Selector="Button.danger">
-    <Setter Property="Background" Value="#3A2A20" />
-    <Setter Property="Foreground" Value="#F2B48A" />
+    <Setter Property="Background" Value="{StaticResource WarningDeepBrush}" />
+    <Setter Property="Foreground" Value="{StaticResource WarningBrush}" />
   </Style>
   <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="#3A2A20" />
-    <Setter Property="Foreground" Value="#F2B48A" />
-    <Setter Property="BorderBrush" Value="#F2B48A" />
+    <Setter Property="Background" Value="{StaticResource WarningDeepBrush}" />
+    <Setter Property="Foreground" Value="{StaticResource WarningBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource WarningBrush}" />
+  </Style>
+
+  <!-- The frame round a row of segments. -->
+  <Style Selector="Border.segments">
+    <Setter Property="Padding" Value="2" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Background" Value="{StaticResource PanelBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource AccentMutedBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
   </Style>
 
   <!-- PoE 1 / PoE 2 switch: two radio buttons drawn as one segmented control. -->
   <Style Selector="RadioButton.segment">
     <Setter Property="Template">
       <ControlTemplate>
-        <Border Name="Segment" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" Padding="10,0" Height="26" CornerRadius="5">
-          <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center"
+        <Border Name="Segment" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" Padding="10,0" CornerRadius="5">
+          <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"
                             Foreground="{TemplateBinding Foreground}" />
         </Border>
       </ControlTemplate>
     </Setter>
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="Foreground" Value="{StaticResource SecondaryTextBrush}" />
     <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="RadioButton.segment /template/ Border#Segment">
+    <Setter Property="Height" Value="26" />
   </Style>
   <Style Selector="RadioButton.segment:pointerover">
     <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
@@ -282,6 +301,18 @@
   </Style>
   <Style Selector="RadioButton.segment:focus-visible /template/ Border#Segment">
     <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+  </Style>
+
+  <!-- A segment with two more lines, as wide as its place. -->
+  <Style Selector="RadioButton.preset">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="RadioButton.preset /template/ Border#Segment">
+    <Setter Property="Height" Value="34" />
+  </Style>
+  <Style Selector="RadioButton.preset TextBlock.warning">
+    <Setter Property="Foreground" Value="{StaticResource WarningBrush}" />
   </Style>
 
   <!-- A patch tile: clicking it shows its settings on the right; its switch decides whether Apply uses it. -->
@@ -309,8 +340,11 @@
   <Style Selector="RadioButton.tile:focus-visible /template/ Border#Tile">
     <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
   </Style>
+  <Style Selector="RadioButton.tile:checked:focus-visible /template/ Border#Tile">
+    <Setter Property="BorderBrush" Value="{StaticResource TextBrush}" />
+  </Style>
 
-  <!-- Switch: a 34 x 19 track with a 13 px knob. Off: grey track, grey knob on the left. On: ice-blue track,
+  <!-- Switch: a 34 x 19 track with a 13 px knob. Off: grey track, grey knob on the left. On: gold track,
        dark knob on the right. No motion; keyboard focus draws an accent line round the track. -->
   <Style Selector="ToggleSwitch">
     <Setter Property="Cursor" Value="Hand" />
@@ -330,7 +364,7 @@
     </Setter>
   </Style>
   <Style Selector="ToggleSwitch:pointerover /template/ Border#Track">
-    <Setter Property="Background" Value="#4A4D55" />
+    <Setter Property="Background" Value="{StaticResource HairlineBrush}" />
   </Style>
   <Style Selector="ToggleSwitch:pointerover /template/ Border#Knob">
     <Setter Property="Background" Value="{StaticResource TextBrush}" />
@@ -351,7 +385,7 @@
     <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
   </Style>
   <Style Selector="ToggleSwitch:checked:focus-visible /template/ Border#Track">
-    <Setter Property="BorderBrush" Value="{StaticResource AccentInkBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource TextBrush}" />
   </Style>
   <Style Selector="ToggleSwitch:disabled">
     <Setter Property="Opacity" Value="0.4" />
@@ -377,6 +411,12 @@
     <Setter Property="Background" Value="{StaticResource DeepBrush}" />
     <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
     <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <!-- The hint in an empty field. The theme draws it at half strength, too faint to read. Its template wins over a style
+       without a state, so ":empty" has to be there. -->
+  <Style Selector="TextBox:empty /template/ TextBlock#PART_Placeholder">
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
   </Style>
   <Style Selector="TextBox.path">
     <Setter Property="FontFamily" Value="{StaticResource PathFont}" />
@@ -414,8 +454,8 @@
 
   <!-- The game's item tooltip: near-black body, warm header. -->
   <Style Selector="Border.tooltip">
-    <Setter Property="Background" Value="#050505" />
-    <Setter Property="BorderBrush" Value="#4A4236" />
+    <Setter Property="Background" Value="{StaticResource GameTooltipBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource GameTooltipLineBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="6" />
     <Setter Property="ClipToBounds" Value="True" />
@@ -478,7 +518,7 @@
     </Setter>
   </Style>
   <Style Selector="CheckBox:pointerover /template/ Border#Box">
-    <Setter Property="BorderBrush" Value="#5A5E66" />
+    <Setter Property="BorderBrush" Value="{StaticResource SecondaryTextBrush}" />
   </Style>
   <Style Selector="CheckBox:checked /template/ Border#Box">
     <Setter Property="Background" Value="{StaticResource AccentBrush}" />
@@ -493,6 +533,9 @@
   </Style>
   <Style Selector="CheckBox:focus-visible /template/ Border#Box">
     <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+  </Style>
+  <Style Selector="CheckBox:checked:focus-visible /template/ Border#Box">
+    <Setter Property="BorderBrush" Value="{StaticResource TextBrush}" />
   </Style>
   <Style Selector="CheckBox:disabled">
     <Setter Property="Opacity" Value="0.4" />

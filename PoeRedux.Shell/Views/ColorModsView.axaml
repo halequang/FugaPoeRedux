@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:PoeRedux.Views"
              xmlns:vm="using:PoeRedux.ViewModels"
              xmlns:views="using:PoeRedux.Views"
              x:Class="PoeRedux.Views.ColorModsView"
@@ -75,9 +76,9 @@
     <!-- The preview: lines as the game prints them on the item. A short window hides it, for the list. -->
     <Border x:Name="Preview" Grid.Row="0" Classes="tooltip" Margin="0,0,0,10">
       <StackPanel>
-        <Border Background="#1A1714" Height="26" CornerRadius="5,5,0,0">
+        <Border Background="{StaticResource GameTooltipHeaderBrush}" Height="26" CornerRadius="5,5,0,0">
           <TextBlock Text="{Binding ItemName}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                     Foreground="#D8CFC0" FontSize="12" />
+                     Foreground="{StaticResource GameTooltipTextBrush}" FontSize="12" />
         </Border>
         <ItemsControl ItemsSource="{Binding PreviewLines}" Margin="12,8,12,10">
           <ItemsControl.ItemTemplate>
@@ -97,8 +98,8 @@
       </ItemsControl.ItemsPanel>
       <ItemsControl.DataTemplates>
         <DataTemplate DataType="vm:ModGroupViewModel">
-          <Button Classes="modchip" Margin="0,0,6,6" ToolTip.Tip="Change the color of this group"
-                  AutomationProperties.Name="{Binding Name, StringFormat='{}{0} color'}">
+          <Button Classes="modchip" Margin="0,0,6,6" ToolTip.Tip="{l:T 'Change the color of this group'}"
+                  AutomationProperties.Name="{Binding ColorName}">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <Border Width="10" Height="10" CornerRadius="2" Background="{Binding Brush}" VerticalAlignment="Center" />
               <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
@@ -116,24 +117,24 @@
         </DataTemplate>
         <!-- The last chip: sets for all five groups at once. -->
         <DataTemplate DataType="vm:ColorModsViewModel">
-          <Button Classes="modchip" Margin="0,0,6,6" ToolTip.Tip="Change all five colors, also to a set for color blindness"
-                  AutomationProperties.Name="Colors of all groups">
+          <Button Classes="modchip" Margin="0,0,6,6" ToolTip.Tip="{l:T 'Change all five colors, also to a set for color blindness'}"
+                  AutomationProperties.Name="{l:T 'Colors of all groups'}">
             <StackPanel Orientation="Horizontal" Spacing="6">
-              <TextBlock Text="Colors" VerticalAlignment="Center" />
+              <TextBlock Text="{l:T 'Colors'}" VerticalAlignment="Center" />
               <Path Data="M0,0 L3,3 L6,0" Stroke="{StaticResource SecondaryTextBrush}" StrokeThickness="1.3"
                     StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center" />
             </StackPanel>
             <Button.Flyout>
               <Flyout Placement="BottomEdgeAlignedLeft">
                 <StackPanel Spacing="10">
-                  <TextBlock Text="Colors of all groups" Classes="heading" />
+                  <TextBlock Text="{l:T 'Colors of all groups'}" Classes="heading" />
                   <Border CornerRadius="7" Padding="2" Background="{StaticResource StageBrush}">
                     <StackPanel Orientation="Horizontal" Spacing="2">
-                      <RadioButton Classes="segment" Content="Standard" IsChecked="{Binding IsStandard}" />
-                      <RadioButton Classes="segment" Content="Easy to tell apart" IsChecked="{Binding IsClear}"
-                                   ToolTip.Tip="Five colors that also differ with color blindness" />
-                      <RadioButton Classes="segment" Content="Custom" IsChecked="{Binding IsOwn}" IsEnabled="{Binding CanOwn}"
-                                   ToolTip.Tip="Change the color of a group to make your own set" ToolTip.ShowOnDisabled="True" />
+                      <RadioButton Classes="segment" Content="{l:T 'Standard'}" IsChecked="{Binding IsStandard}" />
+                      <RadioButton Classes="segment" Content="{l:T 'Easy to tell apart'}" IsChecked="{Binding IsClear}"
+                                   ToolTip.Tip="{l:T 'Five colors that also differ with color blindness'}" />
+                      <RadioButton Classes="segment" Content="{l:T 'Custom'}" IsChecked="{Binding IsOwn}" IsEnabled="{Binding CanOwn}"
+                                   ToolTip.Tip="{l:T 'Change the color of a group to make your own set'}" ToolTip.ShowOnDisabled="True" />
                     </StackPanel>
                   </Border>
                 </StackPanel>
@@ -148,12 +149,19 @@
     </StackPanel>
 
     <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,0,0,6">
-      <TextBox Text="{Binding Search}" PlaceholderText="Find a mod line" AutomationProperties.Name="Find a mod line" />
+      <TextBox Text="{Binding Search}" PlaceholderText="{l:T 'Find a mod line'}" AutomationProperties.Name="{l:T 'Find a mod line'}" />
       <ComboBox Grid.Column="1" Margin="6,0,0,0" ItemsSource="{Binding Filters}" SelectedItem="{Binding Filter}"
-                Width="112" VerticalAlignment="Stretch" AutomationProperties.Name="Filter mod lines">
+                Width="112" VerticalAlignment="Stretch" AutomationProperties.Name="{l:T 'Filter mod lines'}">
         <ComboBox.ItemTemplate>
           <DataTemplate x:DataType="vm:LineFilter">
-            <TextBlock Text="{Binding Converter={x:Static vm:LabelConverter.Instance}}" />
+            <TextBlock>
+              <TextBlock.Text>
+                <MultiBinding Converter="{x:Static vm:LabelConverter.Instance}">
+                  <Binding />
+                  <l:T Text="All lines" />
+                </MultiBinding>
+              </TextBlock.Text>
+            </TextBlock>
           </DataTemplate>
         </ComboBox.ItemTemplate>
       </ComboBox>
@@ -161,8 +169,8 @@
 
     <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto" Margin="6,0,6,8">
       <views:BulkBar />
-      <Button Grid.Column="1" Classes="text link" Padding="0" Margin="12,0,0,0" Content="Move to…" IsEnabled="{Binding HasShown}"
-              AutomationProperties.Name="Move all shown lines to a group">
+      <Button Grid.Column="1" Classes="text link" Padding="0" Margin="12,0,0,0" Content="{l:T 'Move to…'}" IsEnabled="{Binding HasShown}"
+              AutomationProperties.Name="{l:T 'Move all shown lines to a group'}">
         <Button.Flyout>
           <Flyout Placement="BottomEdgeAlignedLeft" FlyoutPresenterClasses="menu">
             <ItemsControl ItemsSource="{Binding Groups}" Width="150">
@@ -182,8 +190,8 @@
           </Flyout>
         </Button.Flyout>
       </Button>
-      <Button Grid.Column="2" Classes="text link" Padding="0" Content="Undo" Command="{Binding UndoBulkCommand}"
-              IsVisible="{Binding CanUndoBulk}" AutomationProperties.Name="Undo the last change of all shown rows" />
+      <Button Grid.Column="2" Classes="text link" Padding="0" Content="{l:T 'Undo'}" Command="{Binding UndoBulkCommand}"
+              IsVisible="{Binding CanUndoBulk}" AutomationProperties.Name="{l:T 'Undo the last change of all shown rows'}" />
     </Grid>
 
     <!-- Every mod line the game has for maps or waystones, plus strongboxes, expeditions and altars. -->
@@ -193,8 +201,8 @@
           <!-- Colored lines that a game update removed or renamed. -->
           <StackPanel IsVisible="{Binding HasGoneLines}">
             <Grid ColumnDefinitions="*,Auto" Margin="6,10,6,4">
-              <TextBlock Classes="group" Text="NO LONGER IN THE GAME" Foreground="{StaticResource WarningBrush}" VerticalAlignment="Center" />
-              <Button Grid.Column="1" Classes="text link" Padding="0" Content="Remove all" Command="{Binding RemoveAllGoneCommand}" />
+              <TextBlock Classes="group" Text="{l:T 'NO LONGER IN THE GAME'}" Foreground="{StaticResource WarningBrush}" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="text link" Padding="0" Content="{l:T 'Remove all'}" Command="{Binding RemoveAllGoneCommand}" />
             </Grid>
             <ItemsControl ItemsSource="{Binding GoneLines}">
               <ItemsControl.ItemTemplate>
@@ -203,8 +211,8 @@
                     <Grid ColumnDefinitions="*,Auto">
                       <SelectableTextBlock Text="{Binding Key}" FontFamily="{StaticResource PathFont}" FontSize="11.5"
                                            VerticalAlignment="Center" TextWrapping="Wrap" />
-                      <Button Grid.Column="1" Classes="icon" ToolTip.Tip="Stop coloring this line"
-                              AutomationProperties.Name="Stop coloring this line" Command="{Binding RemoveCommand}">
+                      <Button Grid.Column="1" Classes="icon" ToolTip.Tip="{l:T 'Stop coloring this line'}"
+                              AutomationProperties.Name="{l:T 'Stop coloring this line'}" Command="{Binding RemoveCommand}">
                         <Path Classes="icon" Data="{StaticResource IconClose}" StrokeThickness="1.3" />
                       </Button>
                     </Grid>
@@ -216,8 +224,8 @@
           <!-- Lines that the game got since the list was first read. -->
           <Grid ColumnDefinitions="*,Auto" Margin="6,10,6,4" IsVisible="{Binding HasNewLines}">
             <TextBlock Classes="group" Text="{Binding NewLinesText}" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" />
-            <Button Grid.Column="1" Classes="text link" Padding="0" Content="Mark as seen" Command="{Binding MarkAsSeenCommand}"
-                    ToolTip.Tip="Takes the mark off all new lines" />
+            <Button Grid.Column="1" Classes="text link" Padding="0" Content="{l:T 'Mark as seen'}" Command="{Binding MarkAsSeenCommand}"
+                    ToolTip.Tip="{l:T 'Takes the mark off all new lines'}" />
           </Grid>
           <TextBlock Classes="secondary" Margin="6,8" IsVisible="{Binding HasNoMatches}"
                      Text="{Binding EmptyMessage}" TextWrapping="Wrap" />
@@ -235,21 +243,21 @@
                                       AutomationProperties.Name="{Binding SpokenText}" />
                             <Button Grid.Column="1" Classes="text" HorizontalAlignment="Stretch"
                                     HorizontalContentAlignment="Left" Padding="0" MinHeight="0" VerticalAlignment="Center"
-                                    AutomationProperties.Name="{Binding Text, StringFormat='Show {0}'}"
+                                    AutomationProperties.Name="{Binding ShowName}"
                                     Command="{Binding $parent[UserControl].((vm:ColorModsViewModel)DataContext).SelectLineCommand}"
                                     CommandParameter="{Binding}">
                               <Grid ColumnDefinitions="Auto,*">
                                 <Border Background="{StaticResource DeepBrush}" CornerRadius="4" Padding="5,0" Margin="0,0,8,0"
                                         VerticalAlignment="Center" IsVisible="{Binding IsNew}">
-                                  <TextBlock Text="New" Foreground="{StaticResource AccentBrush}" FontSize="11" LineHeight="16" />
+                                  <TextBlock Text="{l:T 'New'}" Foreground="{StaticResource AccentBrush}" FontSize="11" LineHeight="16" />
                                 </Border>
                                 <TextBlock Grid.Column="1" Text="{Binding Text}" Foreground="{Binding Brush}" TextWrapping="Wrap"
                                            FontSize="12" LineHeight="16" />
                               </Grid>
                             </Button>
                             <Button Grid.Column="2" Classes="grouppick" Margin="8,0,0,0" VerticalAlignment="Center"
-                                    ToolTip.Tip="Group"
-                                    AutomationProperties.Name="{Binding Group.Name, StringFormat='Group: {0}'}">
+                                    ToolTip.Tip="{l:T 'Group'}"
+                                    AutomationProperties.Name="{Binding GroupText}">
                               <Grid ColumnDefinitions="Auto,*,Auto">
                                 <Border Width="10" Height="10" CornerRadius="2" Background="{Binding Group.Brush}"
                                         VerticalAlignment="Center" />

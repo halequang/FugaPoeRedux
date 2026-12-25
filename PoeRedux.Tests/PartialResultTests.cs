@@ -101,7 +101,7 @@ public sealed class PartialResultTests
         var patch = new Minimap();
         var panel = new MinimapViewModel(patch);
 
-        var text = Apply(game, patch).Text;
+        var text = Apply(game, patch).Text.English;
 
         Assert.Equal(expected, text.Contains(". ") ? text[text.IndexOf(". ", StringComparison.Ordinal)..] : "");
         Assert.Equal(expected.Contains("Whole") ? "Whole minimap: found nothing in the last Apply." : null, panel.RevealNote);

@@ -209,27 +209,28 @@ public class ColorMods : IPatch, IPatchSettings, IGameChoices
         return settings;
     }
 
-    public void LoadSettings(JsonObject settings)
+    public void LoadSettings(JsonObject settings, Action<string>? ignored = null)
     {
         ResetSettings();
-        if (settings["groups"] is JsonObject groups)
+        if (SavedValue.Object(settings["groups"], "groups", ignored) is { } groups)
         {
             foreach (var group in Groups)
             {
-                if (groups[group.Id] is JsonValue v && v.TryGetValue<string>(out var hex) && Rgb.TryParse(hex, out var rgb))
+                if (SavedValue.Read<string>(groups[group.Id], "groups." + group.Id, ignored, out var hex, h => Rgb.TryParse(h, out _)) && Rgb.TryParse(hex, out var rgb))
                     group.Color = rgb;
             }
         }
-        if (settings["lines"] is JsonObject lines)
+        if (SavedValue.Object(settings["lines"], "lines", ignored) is { } lines)
         {
             var groupIds = Groups.Select(g => g.Id).ToHashSet(StringComparer.Ordinal);
             foreach (var (key, node) in lines)
             {
-                if (node is not JsonObject entry)
+                var name = "lines." + key;
+                if (SavedValue.Object(node, name, ignored) is not { } entry)
                     continue;
                 var current = DefaultChoice(key);
-                var enabled = entry["on"] is JsonValue on && on.TryGetValue<bool>(out var b) ? b : current.Enabled;
-                var group = entry["group"] is JsonValue g && g.TryGetValue<string>(out var id) && groupIds.Contains(id) ? id : current.Group;
+                var enabled = SavedValue.Read<bool>(entry["on"], name + ".on", ignored, out var b) ? b : current.Enabled;
+                var group = SavedValue.Read<string>(entry["group"], name + ".group", ignored, out var id, groupIds.Contains) ? id : current.Group;
                 Choices[key] = new ModLineChoice(enabled, group);
             }
         }

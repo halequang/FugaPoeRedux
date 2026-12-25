@@ -1,0 +1,227 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:PoeRedux.Views"
+             xmlns:vm="using:PoeRedux.ViewModels"
+             xmlns:views="using:PoeRedux.Views"
+             x:Class="PoeRedux.Views.BasicView"
+             x:DataType="vm:MainWindowViewModel">
+  <UserControl.Styles>
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{StaticResource PanelBrush}" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="14,10,14,12" />
+      <Setter Property="Margin" Value="0,0,10,8" />
+    </Style>
+    <Style Selector="TextBlock.waits">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="8,0" />
+    </Style>
+    <Style Selector="RadioButton.level">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="Level" Background="{StaticResource RaisedBrush}" BorderBrush="Transparent" BorderThickness="1" CornerRadius="6" Padding="10,7">
+            <ContentPresenter Content="{TemplateBinding Content}" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="RadioButton.level:pointerover /template/ Border#Level">
+      <Setter Property="BorderBrush" Value="{StaticResource HairlineBrush}" />
+    </Style>
+    <Style Selector="RadioButton.level:checked /template/ Border#Level">
+      <Setter Property="Background" Value="{StaticResource AccentDeepBrush}" />
+    </Style>
+    <Style Selector="RadioButton.level:checked TextBlock.levelname">
+      <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+    </Style>
+    <Style Selector="RadioButton.level:focus-visible /template/ Border#Level">
+      <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+    </Style>
+    <Style Selector="RadioButton.level:disabled">
+      <Setter Property="Opacity" Value="0.4" />
+    </Style>
+    <!-- Custom is never clickable, but it has to be seen when it is the level (MO-3). -->
+    <Style Selector="RadioButton.level:checked:disabled">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="Button.zoom">
+      <Setter Property="MinHeight" Value="26" />
+      <Setter Property="Height" Value="26" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="FontFamily" Value="{StaticResource PathFont}" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="Button.zoom.current /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource AccentDeepBrush}" />
+      <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <!-- The links to Advanced work at any time; the choices are off during a run and a search (FD-2, ST-4). -->
+  <ScrollViewer>
+    <StackPanel>
+      <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" IsEnabled="{Binding CanChoose}">
+        <Border Classes="card">
+          <StackPanel Spacing="4">
+              <Grid ColumnDefinitions="*,Auto,Auto" MinHeight="24">
+                <TextBlock Classes="heading" Text="{l:T 'Camera zoom'}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="1" Classes="waits" Text="{l:T 'not applied yet'}" IsVisible="{Binding CameraRow.Waits, FallbackValue=False}" />
+                <ToggleSwitch Grid.Column="2" VerticalAlignment="Center" IsChecked="{Binding CameraRow.IsSelected, FallbackValue=False}" AutomationProperties.Name="{l:T 'Camera zoom'}" />
+              </Grid>
+              <TextBlock Classes="muted" Text="{l:T &quot;Choose the starting zoom. The game's own zooms and pans are removed.&quot;}" TextWrapping="Wrap" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14" Margin="0,2,0,0">
+              <StackPanel Spacing="4">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                  <!-- Its value comes last: before the ends are set it would be cut to the default ones. -->
+                  <Slider Minimum="{x:Static vm:MainWindowViewModel.LowestSliderZoom}" Maximum="{x:Static vm:MainWindowViewModel.HighestSliderZoom}"
+                          SmallChange="0.1" LargeChange="0.3" TickFrequency="0.1" IsSnapToTickEnabled="True" Value="{Binding SliderZoom}"
+                          AutomationProperties.Name="{l:T 'Starting zoom'}" AutomationProperties.HelpText="{Binding ZoomText}" />
+                  <TextBlock Grid.Column="1" Classes="mono" FontSize="13" Text="{Binding ZoomText}" VerticalAlignment="Center" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding Zooms}">
+                  <ItemsControl.Styles>
+                    <Style Selector="ItemsControl > ContentPresenter" x:DataType="vm:ZoomPresetViewModel">
+                      <Setter Property="Grid.Column" Value="{Binding Index}" />
+                    </Style>
+                  </ItemsControl.Styles>
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="6" /></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ZoomPresetViewModel">
+                      <Button Classes="zoom" Classes.current="{Binding IsCurrent}" Content="{Binding Text}" Command="{Binding PickCommand}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+              <!-- Only a drawing: a screen reader has the number (ZP-7). -->
+              <StackPanel Grid.Column="1" Spacing="2" AutomationProperties.AccessibilityView="Raw">
+                <Border Background="{StaticResource DeepBrush}" CornerRadius="6">
+                  <views:ZoomSketch Width="112" Height="62" Zoom="{Binding ShownZoom}" Line="{StaticResource HairlineBrush}" Character="{StaticResource AccentBrush}" />
+                </Border>
+                <TextBlock Classes="muted" Text="{l:T 'Sketch'}" HorizontalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="1" Classes="card">
+          <StackPanel Spacing="2">
+              <Grid ColumnDefinitions="*,Auto,Auto" MinHeight="24">
+                <TextBlock Classes="heading" Text="{l:T 'Map and monsters'}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              </Grid>
+              <TextBlock Classes="muted" Text="{l:T 'See the layout, icons and life bars.'}" TextWrapping="Wrap" />
+              <Grid ColumnDefinitions="*,Auto,Auto" MinHeight="30">
+                <TextBlock Text="{l:T 'Whole minimap'}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="1" Classes="waits" Text="{l:T 'not applied yet'}" IsVisible="{Binding MinimapRow.Waits, FallbackValue=False}" />
+                <ToggleSwitch Grid.Column="2" IsChecked="{Binding MinimapRow.IsSelected, FallbackValue=False}" AutomationProperties.Name="{l:T 'Whole minimap'}" />
+              </Grid>
+              <Grid ColumnDefinitions="*,Auto,Auto" MinHeight="30">
+                <TextBlock Text="{l:T 'Monster &amp; object icons'}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="1" Classes="waits" Text="{l:T 'not applied yet'}" IsVisible="{Binding IconsRow.Waits, FallbackValue=False}" />
+                <ToggleSwitch Grid.Column="2" IsChecked="{Binding IconsRow.IsSelected, FallbackValue=False}" AutomationProperties.Name="{l:T 'Monster &amp; object icons'}" />
+              </Grid>
+              <Grid ColumnDefinitions="*,Auto,Auto" MinHeight="30">
+                <TextBlock Text="{l:T 'Monster Life Bars'}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="1" Classes="waits" Text="{l:T 'not applied yet'}" IsVisible="{Binding LifeBarsRow.Waits, FallbackValue=False}" />
+                <ToggleSwitch Grid.Column="2" IsChecked="{Binding LifeBarsRow.IsSelected, FallbackValue=False}" AutomationProperties.Name="{l:T 'Monster Life Bars'}" />
+              </Grid>
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Row="1" Classes="card">
+          <StackPanel Spacing="4">
+              <Grid ColumnDefinitions="*,Auto,Auto" MinHeight="24">
+                <TextBlock Classes="heading" Text="{l:T 'Color Mods'}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="1" Classes="waits" Text="{l:T 'not applied yet'}" IsVisible="{Binding ColorsRow.Waits, FallbackValue=False}" />
+                <ToggleSwitch Grid.Column="2" VerticalAlignment="Center" IsChecked="{Binding ColorsRow.IsSelected, FallbackValue=False}" AutomationProperties.Name="{l:T 'Color Mods'}" />
+              </Grid>
+              <TextBlock Classes="muted" Text="{l:T 'Colors dangerous and good lines of maps.'}" TextWrapping="Wrap" />
+            <Border Background="{StaticResource DeepBrush}" CornerRadius="6" Padding="10,7" Margin="0,2,0,0">
+              <StackPanel Spacing="2">
+                <TextBlock Classes="example" Text="{Binding DangerousLine}" Foreground="{Binding DangerousGroup.Brush, FallbackValue={x:Null}}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Classes="example" Text="{Binding GoodLine}" Foreground="{Binding GoodGroup.Brush, FallbackValue={x:Null}}" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Row="1" Grid.Column="1" Classes="card">
+          <StackPanel Spacing="4">
+              <Grid ColumnDefinitions="*,Auto,Auto" MinHeight="24">
+                <TextBlock Classes="heading" Text="{l:T 'Clearer screen'}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="1" Classes="waits" Text="{l:T 'not applied yet'}" IsVisible="{Binding LevelWaits}" />
+              </Grid>
+              <TextBlock Classes="muted" Text="{l:T 'Hide visuals that cover the screen.'}" TextWrapping="Wrap" />
+            <UniformGrid Rows="1" ColumnSpacing="6" Margin="0,2">
+                <RadioButton Classes="level" GroupName="level" IsChecked="{Binding IsShowAll}" AutomationProperties.Name="{l:T 'Show all'}"
+                             AutomationProperties.HelpText="{l:T 'Everything visible'}">
+                  <StackPanel>
+                    <TextBlock Classes="levelname" Text="{l:T 'Show all'}" />
+                    <TextBlock Classes="muted" Text="{l:T 'Everything visible'}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </RadioButton>
+                <RadioButton Classes="level" GroupName="level" IsChecked="{Binding IsClearer}" AutomationProperties.Name="{l:T 'Clearer'}"
+                             AutomationProperties.HelpText="{l:T 'No shadows or Delirium fog'}">
+                  <StackPanel>
+                    <TextBlock Classes="levelname" Text="{l:T 'Clearer'}" />
+                    <TextBlock Classes="muted" Text="{l:T 'No shadows or Delirium fog'}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </RadioButton>
+                <RadioButton Classes="level" GroupName="level" IsChecked="{Binding IsLevelCustom}" IsEnabled="False" AutomationProperties.Name="{l:T 'Custom'}"
+                             AutomationProperties.HelpText="{l:T 'Set in Advanced'}">
+                  <StackPanel>
+                    <TextBlock Classes="levelname" Text="{l:T 'Custom'}" />
+                    <TextBlock Classes="muted" Text="{l:T 'Set in Advanced'}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </RadioButton>
+            </UniformGrid>
+            <TextBlock Classes="muted" Text="{l:T 'Hiding skill effects or particles can also hide dangers. Those patches are only in Advanced.'}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <StackPanel Margin="2,0,10,0" Spacing="4">
+        <!-- Patches that are on without a control above, each a link to its panel. -->
+        <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasOthers}" Classes.warning="{Binding OthersWarn}">
+          <Grid.Styles>
+            <Style Selector="Grid.warning > TextBlock"><Setter Property="Foreground" Value="{StaticResource WarningBrush}" /></Style>
+            <Style Selector="Grid.warning Button.link"><Setter Property="Foreground" Value="{StaticResource WarningBrush}" /></Style>
+          </Grid.Styles>
+          <TextBlock Text="{l:T 'Also on in Advanced:'}" Margin="0,4,6,0" />
+          <ItemsControl Grid.Column="1" ItemsSource="{Binding OthersOn}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:AdvancedLinkViewModel">
+                <Button Classes="text link" Content="{Binding Text}" Command="{Binding OpenCommand}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Grid>
+        <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasNeedAdvanced}">
+          <TextBlock Text="{l:T 'Look at in Advanced:'}" Foreground="{StaticResource WarningBrush}" Margin="0,4,6,0" />
+          <ItemsControl Grid.Column="1" ItemsSource="{Binding NeedAdvanced}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:AdvancedLinkViewModel">
+                <Button Classes="text link" Content="{Binding Text}" Command="{Binding OpenCommand}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <TextBlock Classes="muted" Text="{l:T 'Originals are backed up before patching. Restore original works as long as that backup exists.'}"
+                     TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding HasUsableBackup}" />
+          <Button Grid.Column="1" Classes="text link" Content="{Binding AllPatchesText}" Command="{Binding OpenAdvancedCommand}" />
+        </Grid>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

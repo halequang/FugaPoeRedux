@@ -4,6 +4,8 @@ using PoeRedux.Models;
 using PoeRedux.Patches;
 using PoeRedux.Patches.ModColors;
 using System.Collections.ObjectModel;
+using PoeRedux.Services;
+using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.ViewModels;
 
@@ -20,7 +22,12 @@ public sealed partial class ModGroupViewModel : ObservableObject
     }
 
     public string Id => _group.Id;
-    public string Name => _group.Id;
+    public string Name => Known(_group.Id);
+
+    /// <summary>For a screen reader: what the button of the group changes.</summary>
+    public string ColorName => T($"{Name} color");
+
+    public void Retranslate() => OnPropertyChanged("");
 
     [ObservableProperty]
     public partial Color Color { get; set; }
@@ -60,7 +67,7 @@ public sealed partial class ModLineViewModel : ObservableObject
     public bool IsNew => _owner.Patch.Listed.IsNew(Key);
 
     /// <summary>For a screen reader, which does not read the mark beside the text.</summary>
-    public string SpokenText => IsNew ? "New: " + Text : Text;
+    public string SpokenText => IsNew ? T($"New: {Text}") : Text;
 
     private ModLineChoice Choice => _owner.Patch.ChoiceFor(Line.Key);
 
@@ -90,6 +97,11 @@ public sealed partial class ModLineViewModel : ObservableObject
         }
     }
 
+    public string GroupText => T($"Group: {Group.Name}");
+
+    /// <summary>For a screen reader: a click on the line shows it in the preview.</summary>
+    public string ShowName => T($"Show {Text}");
+
     [CommunityToolkit.Mvvm.Input.RelayCommand]
     private void SetGroup(ModGroupViewModel group) => Group = group;
 
@@ -103,6 +115,8 @@ public sealed partial class ModLineViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(IsOn));
         OnPropertyChanged(nameof(Group));
+        OnPropertyChanged(nameof(GroupText));
+        OnPropertyChanged(nameof(ShowName));
         OnPropertyChanged(nameof(Brush));
         OnPropertyChanged(nameof(IsNew));
         OnPropertyChanged(nameof(SpokenText));
@@ -121,7 +135,7 @@ public sealed partial class GoneLineViewModel(string key, ColorModsViewModel own
 public sealed class ModCategoryViewModel(string title, IReadOnlyList<ModLineViewModel> lines)
 {
     /// <summary>Set in capitals, as section headings are.</summary>
-    public string Title { get; } = title.ToUpperInvariant();
+    public string Title { get; } = Known(title).Edit(text => text.ToUpperInvariant());
     public IReadOnlyList<ModLineViewModel> Lines { get; } = lines;
 }
 
@@ -167,7 +181,7 @@ public sealed partial class ColorModsViewModel : BulkViewModel
     public string TierLine { get; }
 
     public int ColoredLines => Lines.Count == 0 ? Patch.Choices.Values.Count(c => c.Enabled) : Lines.Count(l => l.IsOn);
-    public override string Summary => $"{ColoredLines} lines";
+    public override string Summary => T($"{ColoredLines} lines");
 
     public IReadOnlyList<LineFilter> Filters { get; } = Enum.GetValues<LineFilter>();
 
@@ -183,8 +197,10 @@ public sealed partial class ColorModsViewModel : BulkViewModel
     [ObservableProperty]
     public partial bool HasNoMatches { get; set; }
 
-    [ObservableProperty]
-    public partial string EmptyMessage { get; set; } = "Choose the game file to load mods.";
+    public string EmptyMessage => WhyEmpty;
+
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(EmptyMessage))]
+    private partial Phrase WhyEmpty { get; set; } = T("Choose the game file to load mods.");
 
     public override async Task LoadAsync(string? path)
     {
@@ -194,7 +210,7 @@ public sealed partial class ColorModsViewModel : BulkViewModel
 
         int version = ++_version;
         _source = source;
-        EmptyMessage = path is null ? "Choose the game file to load mods." : "Reading mod lines…";
+        WhyEmpty = path is null ? T("Choose the game file to load mods.") : T("Reading mod lines…");
         SetLines([]);
         if (path is null)
             return;
@@ -203,7 +219,7 @@ public sealed partial class ColorModsViewModel : BulkViewModel
             var catalog = await Task.Run(() => Patch.ReadCatalog(path));
             if (version != _version)
                 return;
-            EmptyMessage = "No mod line matches.";
+            WhyEmpty = T("No mod line matches.");
             ShowLines(catalog);
         }
         catch (Exception e)
@@ -211,7 +227,7 @@ public sealed partial class ColorModsViewModel : BulkViewModel
             if (version != _version)
                 return;
             _source = null;
-            EmptyMessage = "Cannot read mod lines: " + e.Message;
+            WhyEmpty = T($"Cannot read mod lines: {Of(e)}");
         }
     }
 
@@ -220,6 +236,13 @@ public sealed partial class ColorModsViewModel : BulkViewModel
         [.. Patch.GoneLines.Except(Lines.Select(l => l.Key), StringComparer.Ordinal).Select(k => new GoneLineViewModel(k, this))];
 
     public bool HasGoneLines => GoneLines.Count > 0;
+
+    internal override Phrase? Attention => GoneLines.Count switch
+    {
+        0 => null,
+        1 => T("1 colored line is no longer in the game"),
+        var count => T($"{count} colored lines are no longer in the game"),
+    };
 
     public override void ShowGone()
     {
@@ -245,7 +268,7 @@ public sealed partial class ColorModsViewModel : BulkViewModel
 
     public int NewLines => Lines.Count(l => l.IsNew);
     public bool HasNewLines => NewLines > 0;
-    public string NewLinesText => NewLines == 1 ? "1 NEW LINE" : $"{NewLines} NEW LINES";
+    public string NewLinesText => NewLines == 1 ? T("1 NEW LINE") : T($"{NewLines} NEW LINES");
 
     private void ShowNew()
     {
@@ -301,10 +324,10 @@ public sealed partial class ColorModsViewModel : BulkViewModel
     {
         get
         {
-            var colors = Patch.Groups.Select(g => (Name: g.Id, g.Color)).Append((Name: "the game's own blue", Color: ColorSight.GameBlue)).ToList();
+            var colors = Patch.Groups.Select(g => (Name: Known(g.Id), g.Color)).Append((Name: T("the game's own blue"), Color: ColorSight.GameBlue)).ToList();
             var pairs = colors.SelectMany((a, i) => colors.Skip(i + 1).Where(b => ColorSight.Difference(a.Color, b.Color) < ColorSight.Close)
-                .Select(b => $"{a.Name} and {b.Name}")).ToList();
-            return pairs.Count == 0 ? null : $"Hard to tell apart: {string.Join(", ", pairs)}.";
+                .Select(b => T($"{a.Name} and {b.Name}"))).ToList();
+            return pairs.Count == 0 ? null : T($"Hard to tell apart: {Join(", ", pairs)}.");
         }
     }
 
@@ -427,6 +450,16 @@ public sealed partial class ColorModsViewModel : BulkViewModel
         foreach (var line in new[] { colored, plain })
             if (line is not null)
                 PreviewLines.Add(line);
+    }
+
+    public override void Retranslate()
+    {
+        base.Retranslate();
+        foreach (var group in Groups)
+            group.Retranslate();
+        foreach (var line in Lines)
+            line.Refresh();
+        Rebuild(); // the headings
     }
 
     public override void Reload()

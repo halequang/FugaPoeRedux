@@ -96,7 +96,7 @@ public sealed class RunLogTests : IDisposable
         using (RunLog.Start(action, "PoE1"))
             RunLog.Crash(new InvalidOperationException());
 
-        Assert.Equal(isRun, RunLog.UnreadCrash()!.EndsWith(" Apply again, or restore the originals.", StringComparison.Ordinal));
+        Assert.Equal(isRun, RunLog.UnreadCrash()!.English.EndsWith(" Apply again, or restore the originals.", StringComparison.Ordinal));
         Assert.Equal(isRun, Newest(action).Contains("The app closed because of an error."));
         Assert.Equal(isRun, Newest("crash").Contains("during: " + action));
 

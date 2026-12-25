@@ -321,6 +321,18 @@
       "evidence": "2026-12-23, Windows 11, SDK 10.0.405: PreflightTests (13) pass with ./init.sh. Each row of AP-1 made in a test (a file held open as the game holds it, for _.index.bin and Content.ggpk; a read-only game file; a missing bundle; too little room) gives its message, and the game files and backups are unchanged, with no test file left. AP-3 with one drive for both parts, AP-5, AP-6 and AP-8 too. Not done: Apply with the real game running, and a folder that Windows denies by its rights."
     },
     {
+      "id": "read-only-file-guard",
+      "area": "safety",
+      "name": "Name a read-only game file and offer to change it",
+      "files": ["PoeRedux.Core/Services/Preflight.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.ReadOnly.cs"],
+      "status": "unverified",
+      "priority": "next",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for RO-1 and RO-2, with no file of the game or the backup changed. On Windows, by hand with a copy of an install.",
+      "evidence": "2026-12-23, macOS, SDK 10.0.405: ReadOnlyTests pass on _.index.bin and Content.ggpk. A read-only game file, and a read-only PoeRedux bundle, stops the run and is named; game files and backups are unchanged. One click clears it and finishes the Apply, the Restore or the round of a search, and a read-only file of another install stays as it is. The trimmed exe builds. @readonly was looked at in both languages at 1000x540. Not done: Windows, where the attribute really blocks writing."
+    },
+    {
       "id": "league-icons",
       "area": "core",
       "name": "League encounter icons",
@@ -452,19 +464,19 @@
       "source": "Gap analysis 2026-12-22, from the code",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for CA-2 in each stage, for .index.bin and .ggpk. In the window, a run stops within 2 seconds.",
-      "evidence": "Partial. 2026-12-23, Windows 11, ./init.sh --all: CancelTests stop an Apply at 9 places and a Restore at 4, on a generated _.index.bin and Content.ggpk; all files and the backup are the same as before, and the next Apply works. A generated game with 40,000 files stopped in less than 0.3 seconds in every stage. Not tried: the time on a real game, and closing the window by hand."
+      "evidence": "Partial. 2026-12-23, Windows 11, ./init.sh --all: CancelTests stop an Apply at 9 places and a Restore at 4, on a generated _.index.bin and Content.ggpk; all files and the backup are the same as before, and the next Apply works. A generated game with 40,000 files stopped in less than 0.3 seconds in every stage. Not tried: the time on a real game, and closing the window by hand. After the merge with the shared branch, 2026-12-23, macOS: all tests pass, the texts are also in Vietnamese."
     },
     {
       "id": "settings-recovery",
       "area": "ui",
       "name": "Say when settings were lost",
-      "files": ["PoeRedux.Core/Services/AppSettings.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
-      "status": "planned",
+      "files": ["PoeRedux.Core/Services/AppSettings.cs", "PoeRedux.Core/Patches/Infrastructure/SavedValue.cs", "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
+      "status": "passing",
       "priority": "later",
       "source": "Gap analysis 2026-12-22, from the code",
       "spec": "docs/product/requirements.md",
       "verify": "With a damaged settings.json the notice shows once and the copy exists. Without the file, no notice shows.",
-      "evidence": null
+      "evidence": "2026-12-23, macOS, SDK 10.0.405: SettingsRecoveryTests (18) pass, among 879 tests; scripts/check.cs passes and the release exe builds. SR-1 with five kinds of damaged file, SR-2 for the file itself and for the options of seven patches, SR-3 with a game that the search finds and whose patched files were replaced. The notice was drawn with --render @settings at 1280x860 and 1000x540 and looked at. On GitHub, Windows with the real Oodle: all 913 tests pass at 1cb9ec5. The release exe was not started."
     },
     {
       "id": "find-bad-patch",
@@ -551,18 +563,6 @@
       "evidence": "2026-12-23, Windows 11: NewLinesTests passed for NL-1 to NL-5, with a restart in between. The panel was drawn with marks and with the filter, and looked at. The real lists of both games were read once to count them. Not yet seen with a real league update."
     },
     {
-      "id": "starter-set",
-      "area": "ui",
-      "name": "Starter set",
-      "files": ["PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"],
-      "status": "planned",
-      "priority": "later",
-      "source": "Gap analysis 2026-12-22, from the code",
-      "spec": "docs/product/requirements.md",
-      "verify": "The cases of SS-1 to SS-4, and one person who never used the app reaches a first Apply.",
-      "evidence": null
-    },
-    {
       "id": "missing-uniques",
       "area": "core",
       "name": "Removed uniques do not block Apply",
@@ -638,7 +638,7 @@
       "source": "Gap analysis 2026-12-22, from the code",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for the texts of KO-1 to KO-3 without a network.",
-      "evidence": "2026-12-23, Windows 11: KnownOutdatedTests passed for KO-1 to KO-4 with set answers and no network. The status bar with the button was drawn and looked at."
+      "evidence": "2026-12-23, Windows 11: KnownOutdatedTests passed for KO-1 to KO-4 with set answers and no network. The status bar with the button was drawn and looked at. After the merge with the shared branch, 2026-12-23, macOS: all tests pass, the texts are also in Vietnamese."
     },
     {
       "id": "one-unique-icon",
@@ -655,7 +655,7 @@
       "source": "Gap analysis 2026-12-22, from the code",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for OI-1 to OI-4, and settings saved by 1.2.4.",
-      "evidence": "2026-12-23, Windows 11: OneUniqueIconTests (7, two with settings as 1.2.4 wrote them) and the full suite passed. The panel drawn with --render @uniqueicon from a real PoE 1 install, only reading."
+      "evidence": "2026-12-23, Windows 11: OneUniqueIconTests (7, two with settings as 1.2.4 wrote them) and the full suite passed. The panel drawn with --render @uniqueicon from a real PoE 1 install, only reading. After the merge with the shared branch, 2026-12-23, macOS: all tests pass, the texts are also in Vietnamese."
     },
     {
       "id": "wrong-game",
@@ -715,7 +715,7 @@
       "source": "Gap analysis 2026-12-22, from the code",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for RI-1 to RI-4. In the window, patch two installs without Browse.",
-      "evidence": "2026-12-23, Windows 11: RecentInstallsTests (7, on loose bundles and on Content.ggpk) and the full suite passed; one patches two generated installs in turn without Browse. The list drawn with --render @recent. Not tried by hand on two real installs."
+      "evidence": "2026-12-23, Windows 11: RecentInstallsTests (7, on loose bundles and on Content.ggpk) and the full suite passed; one patches two generated installs in turn without Browse. The list drawn with --render @recent. Not tried by hand on two real installs. After the merge with the shared branch, 2026-12-23, macOS: all tests pass, the texts are also in Vietnamese."
     },
     {
       "id": "backup-size",
@@ -727,7 +727,7 @@
       "source": "Gap analysis 2026-12-22, from the code",
       "spec": "docs/product/requirements.md",
       "verify": "The number in the dialog matches what the folder shrinks by, for two installs.",
-      "evidence": "2026-12-23, Windows 11, ./init.sh --all: BackupSizeTests compare the number with what the backup folder shrinks by, for a first and a further install; WhyOffTests has the tooltip; the drawn dialog (@confirm) was looked at."
+      "evidence": "2026-12-23, Windows 11, ./init.sh --all: BackupSizeTests compare the number with what the backup folder shrinks by, for a first and a further install; WhyOffTests has the tooltip; the drawn dialog (@confirm) was looked at. After the merge with the shared branch, 2026-12-23, macOS: all tests pass, the texts are also in Vietnamese."
     },
     {
       "id": "safe-release",
@@ -929,7 +929,7 @@
       "source": "Gap analysis 2026-12-23, from the code and the window",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for CG-2 to CG-6 in both directions.",
-      "evidence": "2026-12-23, Windows 11: CopyChoicesTests (7, from PoE 1 and from PoE 2) and the full suite passed. The menu, the question and the status bar drawn with --render @copy."
+      "evidence": "2026-12-23, Windows 11: CopyChoicesTests (7, from PoE 1 and from PoE 2) and the full suite passed. The menu, the question and the status bar drawn with --render @copy. After the merge with the shared branch, 2026-12-23, macOS: all tests pass, the texts are also in Vietnamese."
     },
     {
       "id": "spoken-status",
@@ -943,7 +943,7 @@
       "source": "Gap analysis 2026-12-23, from the code and the window",
       "spec": "docs/product/requirements.md",
       "verify": "The test of SP-5, and Narrator on Windows.",
-      "evidence": "Partial. 2026-12-23, Windows 11, ./init.sh --all: SpokenTests cover SP-1 to SP-5 in the real window without a screen. In the Debug window on a generated game, Windows' accessibility events gave 'Working' and then the result for each of two Applies, and all 60 controls had a name. Not tried: Narrator itself."
+      "evidence": "Partial. 2026-12-23, Windows 11, ./init.sh --all: SpokenTests cover SP-1 to SP-5 in the real window without a screen. In the Debug window on a generated game, Windows' accessibility events gave 'Working' and then the result for each of two Applies, and all 60 controls had a name. Not tried: Narrator itself. After the merge with the shared branch, 2026-12-23, macOS: all tests pass, the texts are also in Vietnamese."
     },
     {
       "id": "gone-choices",
@@ -996,13 +996,14 @@
       "area": "ui",
       "name": "Icon list follows game updates",
       "files": [
-        "PoeRedux.Shell/ViewModels/IconPickerViewModel.cs"
+        "PoeRedux.Shell/ViewModels/IconPickerViewModel.cs",
+        "PoeRedux.Tests/FreshIconsTests.cs"
       ],
-      "status": "planned",
+      "status": "passing",
       "priority": "later",
       "spec": "docs/product/requirements.md",
       "verify": "A test that replaces the game file and reads the list again.",
-      "evidence": null
+      "evidence": "2026-12-23, macOS: ./init.sh passed with FreshIconsTests, which replace the game file of a generated install and read the list again (FI-1 to FI-4). The mark for an icon that is gone is tested, but was not seen: --render on macOS does not draw the open picker. A real game update was not tried."
     },
     {
       "id": "update-notes",
@@ -1111,7 +1112,7 @@
       "priority": "later",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for WI-1 to WI-8 that stop the write at many places, with an index and with a Content.ggpk.",
-      "evidence": "Partial. 2026-12-23, Windows 11: WholeIndexTests passed for WI-1 to WI-8 on a generated game, with an index and with a Content.ggpk, stopped before each write and with old and new sectors mixed. The repair notice was drawn and looked at. Not tried on a copy of a real install, nor with a real power cut."
+      "evidence": "Partial. 2026-12-23, Windows 11: WholeIndexTests passed for WI-1 to WI-8 on a generated game, with an index and with a Content.ggpk, stopped before each write and with old and new sectors mixed. The repair notice was drawn and looked at. Not tried on a copy of a real install, nor with a real power cut. After the merge with the shared branch, 2026-12-23, macOS: all tests pass, the texts are also in Vietnamese."
     },
     {
       "id": "keep-together",
@@ -1146,6 +1147,22 @@
       "spec": "docs/product/requirements.md",
       "verify": "First the count on both real games. Then tests for KP-1 to KP-8, and the benchmark.",
       "evidence": null
+    },
+    {
+      "id": "self-update",
+      "area": "release",
+      "name": "One click to the new version",
+      "files": [
+        "PoeRedux.Core/Services/AppUpdater.cs",
+        "PoeRedux.Core/Services/GitHubUpdateChecker.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
+        "PoeRedux.Shell/Views/MainWindow.axaml"
+      ],
+      "status": "unverified",
+      "priority": "now",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for SU-1 to SU-8. Then two published releases: install the first on Windows by hand and update it with the button.",
+      "evidence": "Partial. 2026-12-23, macOS: SelfUpdateTests passed with a made-up server and program, and the window was drawn during a download. The test that replaces a running program runs only on Windows. Not tried with a real release."
     },
     {
       "id": "delirium-own-switch",
@@ -1287,7 +1304,7 @@
       "source": "Gap analysis 2026-12-23, read in the code",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for TF-1 to TF-6 that compare the numbers with those of the Apply that follows.",
-      "evidence": "2026-12-23, Windows 11, SDK 10.0.405: ./init.sh --render passes, 1017 tests; render checked by eye (\"Try\" left of Apply). TryFirstTests, also on Content.ggpk: TF-1 (game and every backup file byte for byte the same after Try, in six states: first apply, same again, other patches, a patch that finds nothing, an added object, a file the game replaced; a damaged list is not set aside), TF-2 to TF-4 (the numbers equal those of the Apply that follows in all six; room of the new originals), TF-5 (a damaged original stops Try with the message of Apply, nothing changed), TF-6 (a stopped token, and Cancel in the window). Removing the early return in PatchRunner makes 12 of them fail. Not done: Try on a real install."
+      "evidence": "2026-12-23, Windows 11, SDK 10.0.405: ./init.sh --render passes, 1017 tests; render checked by eye (\"Try\" left of Apply). TryFirstTests, also on Content.ggpk: TF-1 (game and every backup file byte for byte the same after Try, in six states: first apply, same again, other patches, a patch that finds nothing, an added object, a file the game replaced; a damaged list is not set aside), TF-2 to TF-4 (the numbers equal those of the Apply that follows in all six; room of the new originals), TF-5 (a damaged original stops Try with the message of Apply, nothing changed), TF-6 (a stopped token, and Cancel in the window). Removing the early return in PatchRunner makes 12 of them fail. Not done: Try on a real install. After the merge with the shared branch, 2026-12-23, macOS: all tests pass, the texts are also in Vietnamese."
     },
     {
       "id": "lists-that-fit",
@@ -1305,7 +1322,7 @@
       "source": "Analysis of a real PoE 2 install, 2026-12-23",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for LF-1 to LF-5. Then look at the list with a real file of each game.",
-      "evidence": "2026-12-23, Windows 11: ListsThatFitTests and the full suite passed. Drawn with --render @fit from both real games, only reading: PoE 1 has all built-in folders, PoE 2 lacks 56 of 169 in Effects and 32 of 123 in Particles. A separate count gave the same."
+      "evidence": "2026-12-23, Windows 11: ListsThatFitTests and the full suite passed. Drawn with --render @fit from both real games, only reading: PoE 1 has all built-in folders, PoE 2 lacks 56 of 169 in Effects and 32 of 123 in Particles. A separate count gave the same. After the merge with the shared branch, 2026-12-23, macOS: all tests pass, the texts are also in Vietnamese."
     },
     {
       "id": "ground-dangers",
@@ -1450,7 +1467,7 @@
       "source": "#75, and the window with a real PoE 2 file, 2026-12-23",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for FN-1 to FN-7. Then the panels of both games in --render.",
-      "evidence": "2026-12-23, Windows 11: FolderNamesTests and the full suite passed, and scripts/check.cs compares the table with the built-in lists of both games. Drawn with --render: PoE 1 with a real game file, only reading, and PoE 2 without one."
+      "evidence": "2026-12-23, Windows 11: FolderNamesTests and the full suite passed, and scripts/check.cs compares the table with the built-in lists of both games. Drawn with --render: PoE 1 with a real game file, only reading, and PoE 2 without one. After the merge with the shared branch, 2026-12-23, macOS: all tests pass, the texts are also in Vietnamese."
     },
     {
       "id": "open-once",
@@ -1467,6 +1484,514 @@
       "source": "Measured on a real PoE 2 install, 2026-12-23",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for OO-1 to OO-5. Then the time for all three lists on the same PC and file.",
+      "evidence": null
+    },
+    {
+      "id": "two-languages",
+      "area": "ui",
+      "name": "English and Vietnamese",
+      "files": [
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
+        "PoeRedux.Shell/Views/MainWindow.axaml",
+        "PoeRedux.Shell/Program.cs",
+        "PoeRedux.Shell/ViewModels/PatchNotes.cs",
+        "PoeRedux.Core/Services/AppSettings.cs",
+        "PoeRedux.Core/Services/Phrase.cs",
+        "PoeRedux.Core/Services/Vietnamese.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.Language.cs",
+        "PoeRedux.Shell/Views/TExtension.cs",
+        "PoeRedux.Tests/TwoLanguagesTests.cs"
+      ],
+      "status": "in_progress",
+      "priority": "next",
+      "source": "docs/design/ui-ux-design.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for LG-1 to LG-7: each state of the status bar in both languages, and the same bytes from an Apply in each. A trimmed build. A Vietnamese speaker reads every text.",
+      "evidence": "Partial. 2026-12-23, macOS: ./init.sh passes with 911 tests, 0 failed, 34 skipped, with TwoLanguagesTests for LG-1 to LG-7 (the same game files, settings and log after an Apply in each language). The trimmed Windows exe builds. Most --render states were looked at in Vietnamese at 1100x720 and 1000x540, drawn with Tahoma because Segoe UI is not on a Mac. Open: a Vietnamese speaker reads every text, and the exe starts in Vietnamese on a Vietnamese Windows."
+    },
+    {
+      "id": "quiet-status",
+      "area": "ui",
+      "name": "One place for what helps now",
+      "files": [
+        "PoeRedux.Shell/Views/MainWindow.axaml",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
+      ],
+      "status": "passing",
+      "priority": "next",
+      "source": "docs/design/ui-ux-design.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for MN-1 to MN-5, ST-5 to ST-8 and QS-1 to QS-4. Each state of the design drawn at 1000 by 540.",
+      "evidence": "2026-12-23, macOS: all tests pass, QuietStatusTests and WhyOffTests cover MN-1, MN-2, ST-5 to ST-7 and QS-2 to QS-4, and FullResultTests covers ST-8. The states with buttons were drawn at 1000 by 540 and looked at, after the merge with two-languages also in Vietnamese, with the longest text. --render @menu opens the menu with Enter: Check the backup has the focus, and Escape gives it back to the button. Not tried on Windows or with a screen reader."
+    },
+    {
+      "id": "quick-presets",
+      "area": "ui",
+      "name": "A good start with one click",
+      "files": [
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.Presets.cs",
+        "PoeRedux.Shell/Views/MainWindow.axaml",
+        "PoeRedux.Core/Services/AppSettings.cs"
+      ],
+      "status": "unverified",
+      "priority": "next",
+      "source": "docs/design/ui-ux-design.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for PR-1 to PR-7 and QP-1 to QP-6 for both games. The owner confirms Balanced in the game.",
+      "evidence": "Partial. 2026-12-23, macOS: QuickPresetsTests cover PR-1 to PR-7 and QP-1 to QP-6 except the rows of applied-state, which AppliedStateTests cover. --render @presets was looked at in English and Vietnamese at 1000 by 540. Open: the owner confirms Balanced in the game."
+    },
+    {
+      "id": "basic-mode",
+      "area": "ui",
+      "name": "Four cards instead of 18 patches",
+      "files": [
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.Basic.cs",
+        "PoeRedux.Shell/Views/BasicView.axaml",
+        "PoeRedux.Shell/Views/ZoomSketch.cs",
+        "PoeRedux.Shell/Views/MainWindow.axaml",
+        "PoeRedux.Core/Services/AppSettings.cs"
+      ],
+      "status": "passing",
+      "priority": "next",
+      "source": "docs/design/ui-ux-design.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for MO-1 to MO-10, FD-1 to FD-3 and BM-1 to BM-6. The window drawn at 1000 by 540 in both languages.",
+      "evidence": "2026-12-23, macOS: ./init.sh --all with 1010 tests passed and the trimmed exe built. BasicModeTests cover MO-1 to MO-3, MO-5, MO-6, MO-8 to MO-10, FD-1 to FD-3, BM-1 to BM-4 and BM-6; the texts of MO-4 and MO-7 are in BasicView.axaml, and BM-5 is the same status bar. --render @basic and @basic-level were looked at in English (PoE 1) and Vietnamese (both games) at 1000 by 540, and at 1280 by 860. Not drawn: the marks 'not applied yet' and the line about backups, which need a patched game. Not tried on Windows."
+    },
+    {
+      "id": "first-setup",
+      "area": "ui",
+      "name": "The game, then its file",
+      "files": [
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.Setup.cs",
+        "PoeRedux.Shell/Views/SetupView.axaml",
+        "PoeRedux.Shell/Views/MainWindow.axaml"
+      ],
+      "status": "unverified",
+      "priority": "next",
+      "source": "docs/design/ui-ux-design.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for WZ-1 to WZ-6 and SW-1 to SW-5, with made-up launcher files and with settings of 1.2.4.",
+      "evidence": "2026-12-23, macOS: all tests pass; FirstSetupTests covers WZ-1 to WZ-6, HD-1 to HD-4 and SW-1 to SW-5, with made-up launcher files and settings as 1.2.4 wrote them. --render @setup drew both steps and seven states at 1000 by 540 in both languages, looked at; Escape closed the step that Change opened. Open: a first start on a Windows PC with each launcher, and a screen reader."
+    },
+    {
+      "id": "gold-style",
+      "area": "ui",
+      "name": "The look of FunGaming VN",
+      "files": [
+        "PoeRedux.Shell/App.axaml",
+        "PoeRedux.Shell/Styles/Theme.axaml",
+        "PoeRedux.Shell/Views/MainWindow.axaml",
+        "PoeRedux.Shell/Views/AboutDialog.axaml",
+        "PoeRedux.Tests/GoldStyleTests.cs"
+      ],
+      "status": "unverified",
+      "priority": "next",
+      "source": "docs/design/ui-ux-design.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "A test for the contrast in GS-2. All states drawn in both languages and both sizes, then seen by the owner on Windows.",
+      "evidence": "2026-12-24, macOS: 1307 tests, none failed (39 skipped), and scripts/check.cs passed. GoldStyleTests cover GS-1, GS-2, GS-4 and GS-5: the contrast of each pair, over the whole gold button, and every visible text of the window, the setup and the dialogs. GS-3: no font was added, Segoe UI and Consolas stay. The release exe builds without warnings and has 23.6 MB. --render drew the states in both languages at 1100 by 720 and 1000 by 540; most were looked at. Open: the owner has to look at it on Windows."
+    },
+    {
+      "id": "max-fps",
+      "area": "ui",
+      "name": "Hide more, knowing what it costs",
+      "files": [
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/design/ui-ux-design.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Test for MF-1. The owner plays a boss and a map in each game, and the frames are measured.",
+      "evidence": null
+    },
+    {
+      "id": "named-file",
+      "area": "ui",
+      "name": "What the game's error means",
+      "files": [
+        "PoeRedux.Core/Services/GameError.cs",
+        "PoeRedux.Core/Services/BackupManager.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.GameError.cs",
+        "PoeRedux.Shell/Views/SearchBar.axaml",
+        "PoeRedux.Core/Services/PatchRunner.cs",
+        "PoeRedux.Core/Services/ProblemReport.cs"
+      ],
+      "status": "passing",
+      "priority": "next",
+      "source": "docs/design/ui-ux-design.md, and #28, #59 and #68",
+      "spec": "docs/product/logs-and-crashes.md",
+      "verify": "Tests for NF-1 to NF-8 with the four error texts of the spec, and for a file that two patches changed.",
+      "evidence": "2026-12-23, macOS: NamedFileTests cover NF-1 to NF-8 on a generated _.index.bin and Content.ggpk, with the four error texts of the spec and a file that several patches changed. All tests, scripts/check.cs and the release build pass. The panel was looked at with --render @gameerror at 1000x540. Not tried with a real error of the game."
+    },
+    {
+      "id": "recent-logs",
+      "area": "ui",
+      "name": "See what ran",
+      "files": [
+        "PoeRedux.Core/Services/RunLog.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
+        "PoeRedux.Shell/Views/MainWindow.axaml"
+      ],
+      "status": "passing",
+      "priority": "later",
+      "source": "docs/design/ui-ux-design.md, and #28, #59 and #68",
+      "spec": "docs/product/logs-and-crashes.md",
+      "verify": "Tests for LW-1 to LW-7: a run that was cut off, a log of an older version, and a user name in a log.",
+      "evidence": "2026-12-24, macOS: ./init.sh --all passes. RecentLogsTests has LW-1 to LW-6: how each run ends, a run cut off by a crash, a log of an older version, and a user name in a log. The window was looked at in English and Vietnamese (LW-7), with every result and without logs."
+    },
+    {
+      "id": "game-log",
+      "area": "ui",
+      "name": "What the game wrote",
+      "files": [
+        "PoeRedux.Core/Services/ProblemReport.cs",
+        "PoeRedux.Shell/Views/ReportDialog.axaml"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/design/ui-ux-design.md, and #28, #59 and #68",
+      "spec": "docs/product/logs-and-crashes.md",
+      "verify": "First the kinds of lines in a real Client.txt of each game. Then tests for GL-1 to GL-6: no chat, no names, and unknown lines left out.",
+      "evidence": null
+    },
+    {
+      "id": "preset-summary",
+      "area": "ui",
+      "name": "What a preset shows and hides",
+      "files": [
+        "PoeRedux.Shell/ViewModels/PresetCard.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.Presets.cs",
+        "PoeRedux.Shell/Views/MainWindow.axaml"
+      ],
+      "status": "passing",
+      "priority": "next",
+      "source": "docs/product/redesign-additions.md",
+      "spec": "docs/product/redesign-additions.md",
+      "verify": "Tests for PB-1 to PB-5 in both languages. Drawn at 1000x540 in Vietnamese.",
+      "evidence": "2026-12-23, macOS: 1054 tests, none failed (34 skipped, 33 of them only for Windows), and scripts/check.cs passed. QuickPresetsTests cover PB-1 to PB-4 in English, PB-1 also in Vietnamese. PB-5: no text names a number for speed. --render at 1000 by 540: @presets was looked at in both languages and @basic in Vietnamese. Every line can be read, also with 'May hide dangers', and Basic does not scroll. Not tried on Windows or with a screen reader."
+    },
+    {
+      "id": "zoom-preview",
+      "area": "ui",
+      "name": "See what a zoom means",
+      "files": [
+        "PoeRedux.Shell/ViewModels/SettingsViewModels.cs",
+        "PoeRedux.Shell/Views/CameraView.axaml",
+        "PoeRedux.Shell/Views/BasicView.axaml",
+        "PoeRedux.Shell/Views/ZoomSketch.cs"
+      ],
+      "status": "unverified",
+      "priority": "next",
+      "source": "docs/product/redesign-additions.md",
+      "spec": "docs/product/redesign-additions.md",
+      "verify": "Tests for ZP-3 to ZP-6, with a zoom of 5.0. The sketch is compared with screenshots at 1.2 and 2.4 in each game.",
+      "evidence": "Partial. 2026-12-24, macOS: 1075 tests, none failed (34 skipped, 33 of them only for Windows). BasicModeTests cover ZP-1, ZP-3, ZP-4 and ZP-6. --render @zoom switched the drawn window between Basic and Advanced at 1.2, 2.4 and 5.0: each zoom stayed, and the arrow keys moved the slider in steps of 0.1. Some of its drawings were looked at in English and Vietnamese at 1000 by 540. Open: the sketch was not compared with screenshots of the game, ZP-5 waits for zoom-limit, and no screen reader was used."
+    },
+    {
+      "id": "patch-filter",
+      "area": "ui",
+      "name": "Only the patches that matter now",
+      "files": [
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
+        "PoeRedux.Shell/Views/MainWindow.axaml"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/redesign-additions.md",
+      "spec": "docs/product/redesign-additions.md",
+      "verify": "Tests for FT-1 to FT-6.",
+      "evidence": null
+    },
+    {
+      "id": "see-progress",
+      "area": "ui",
+      "name": "Progress on the taskbar",
+      "files": [
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
+        "PoeRedux.Shell/Views/MainWindow.axaml.cs"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "docs/product/window-additions.md",
+      "spec": "docs/product/window-additions.md",
+      "verify": "On Windows with the release exe: TK-1 to TK-4 with a minimized window, on a copy of a game.",
+      "evidence": null
+    },
+    {
+      "id": "paste-uniques",
+      "area": "ui",
+      "name": "Paste a list of uniques",
+      "files": [
+        "PoeRedux.Core/Services/NameList.cs",
+        "PoeRedux.Shell/ViewModels/UniqueItemsViewModel.cs",
+        "PoeRedux.Shell/Views/UniqueItemsView.axaml"
+      ],
+      "status": "passing",
+      "priority": "next",
+      "source": "docs/product/window-additions.md",
+      "spec": "docs/product/window-additions.md",
+      "verify": "Tests for UL-1 to UL-6.",
+      "evidence": "2026-12-24, macOS: 1276 tests, none failed (39 skipped), and scripts/check.cs passed. PasteUniquesTests cover UL-1 to UL-6, with a generated game for UL-6. --render @pastelist was looked at in English (PoE 1) and Vietnamese (PoE 2) at 1000 by 540, with made-up rows. Not tried: the clipboard itself, with a click in a real window, and a real game's list."
+    },
+    {
+      "id": "report-graphics",
+      "area": "ui",
+      "name": "The graphics setting in the report",
+      "files": [
+        "PoeRedux.Core/Services/ProblemReport.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/window-additions.md",
+      "spec": "docs/product/window-additions.md",
+      "verify": "Tests for RP-7 to RP-10 with made-up account lines. The file name and the line are compared with a real file of each game.",
+      "evidence": null
+    },
+    {
+      "id": "known-installs",
+      "area": "ui",
+      "name": "Say which install is patched already",
+      "files": [
+        "PoeRedux.Core/Services/BackupManager.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.Setup.cs",
+        "PoeRedux.Shell/Views/SetupView.axaml"
+      ],
+      "status": "passing",
+      "priority": "later",
+      "source": "docs/product/window-additions.md",
+      "spec": "docs/product/window-additions.md",
+      "verify": "Tests for SW-6 to SW-8 with two installs of one game.",
+      "evidence": "2026-12-24, macOS: 1301 tests, none failed (39 skipped), and scripts/check.cs passed. FirstSetupTests cover SW-6 to SW-8 with two installs of one game: before an Apply, after it, after a Restore and after the next Apply; a backup without a patched file; a game file that cannot be read; a damaged backup beside a good one. --render @setup was looked at in both languages at 1000 by 540, with made-up installs. Not tried on a real install. In the run before, FindGameTests.A_found_file_of_the_other_game_is_offered_for_that_game failed once: a race of two notices without a UI thread, older than this feature and still there."
+    },
+    {
+      "id": "check-now",
+      "area": "ui",
+      "name": "Look for a new version now",
+      "files": [
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
+        "PoeRedux.Core/Services/GitHubUpdateChecker.cs"
+      ],
+      "status": "passing",
+      "priority": "later",
+      "source": "docs/product/window-additions.md",
+      "spec": "docs/product/window-additions.md",
+      "verify": "Tests for CU-1 to CU-3 with made-up replies.",
+      "evidence": "2026-12-24, macOS: ./init.sh --render passes. CheckNowTests has CU-1 to CU-3 with made-up replies: newest, newer, no release, a release without a version, and no network. The menu was looked at in English and Vietnamese."
+    },
+    {
+      "id": "last-backup-check",
+      "area": "safety",
+      "name": "When the backup was last good",
+      "files": [
+        "PoeRedux.Core/Services/LastBackupCheck.cs",
+        "PoeRedux.Core/Services/AppSettings.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
+        "PoeRedux.Shell/Views/MainWindow.axaml"
+      ],
+      "status": "passing",
+      "priority": "later",
+      "source": "docs/product/window-additions.md",
+      "spec": "docs/product/window-additions.md",
+      "verify": "Tests for BC-8 to BC-11. A backup with the date opens in 1.2.4.",
+      "evidence": "2026-12-24, macOS: 1289 tests, none failed (39 skipped), and scripts/check.cs passed. LastBackupCheckTests cover BC-8 to BC-11 on generated installs: a restart, an Apply with and without a new original, a Restore, a damaged original, a stopped check and settings that are not valid. The files of the backup are the same after a check, so an older version finds what it knows; 1.2.4 itself was not started. --render @menu was looked at in both languages at 1000 by 540, with a made-up date. Not tried on a real install."
+    },
+    {
+      "id": "start-game",
+      "area": "ui",
+      "name": "Start the game from here",
+      "files": [
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
+        "PoeRedux.Shell/Views/MainWindow.axaml"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/window-additions.md",
+      "spec": "docs/product/window-additions.md",
+      "verify": "Tests for LN-1 to LN-4. The owner starts both games from Steam with it.",
+      "evidence": null
+    },
+    {
+      "id": "window-position-remember",
+      "area": "ui",
+      "name": "Remember window position and clamp to connected screens",
+      "files": [
+        "PoeRedux.Shell/Views/MainWindow.axaml.cs",
+        "PoeRedux.Core/Services/AppSettings.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for WP-1 and WP-2: off-screen saved coordinates clamp inside primary working area.",
+      "evidence": null
+    },
+    {
+      "id": "game-check-export-report",
+      "area": "harness",
+      "name": "Export sanitized Markdown summary from scripts/game-check.cs",
+      "files": [
+        "scripts/game-check.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for GE-1 and GE-2: --out writes summary without local user paths.",
+      "evidence": null
+    },
+    {
+      "id": "restore-retry-locked-files",
+      "area": "safety",
+      "name": "Resume Restore from remaining files after a transient lock error",
+      "games": ["PoE1", "PoE2"],
+      "files": [
+        "PoeRedux.Core/Services/PatchRunner.cs",
+        "PoeRedux.Core/Services/BackupManager.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for RR-1 and RR-2: partial restore preserves remaining entries and completes on retry.",
+      "evidence": null
+    },
+    {
+      "id": "preset-hotkey-switch",
+      "area": "ui",
+      "name": "Keyboard shortcuts for Basic/Advanced (Ctrl+B) and EN/VI (Ctrl+Shift+L)",
+      "files": [
+        "PoeRedux.Shell/Views/MainWindow.axaml",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for PK-1 and PK-2: hotkeys switch mode and language when idle without affecting text inputs.",
+      "evidence": null
+    },
+    {
+      "id": "last-applied-timestamp",
+      "area": "ui",
+      "name": "Record and display when the install was last patched",
+      "games": ["PoE1", "PoE2"],
+      "files": [
+        "PoeRedux.Core/Services/BackupManager.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for LR-3 and LR-4: LastAppliedUtc persisted on Apply, cleared on Restore, and shown in EN/VI.",
+      "evidence": null
+    },
+    {
+      "id": "verify-game-index-action",
+      "area": "diagnostics",
+      "name": "Read-only game index and bundle header health check",
+      "games": ["PoE1", "PoE2"],
+      "files": [
+        "PoeRedux.Core/Services/GameIndex.cs",
+        "PoeRedux.Shell/ViewModels/LogsViewModel.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for GI-1 and GI-2: detects missing/truncated bundle without writing any byte.",
+      "evidence": null
+    },
+    {
+      "id": "unique-items-missing-filter",
+      "area": "patch",
+      "name": "Filter and remove missing uniques after a game update",
+      "games": ["PoE1", "PoE2"],
+      "files": [
+        "PoeRedux.Shell/ViewModels/UniqueItemsViewModel.cs",
+        "PoeRedux.Shell/Views/UniqueItemsView.axaml"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for UM-3 and UM-4: Missing-only filter and Remove missing cleanup.",
+      "evidence": null
+    },
+    {
+      "id": "benchmark-compare",
+      "area": "harness",
+      "name": "Compare Release benchmark timings against saved baseline",
+      "files": [
+        "scripts/benchmark.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Run --save-baseline then --compare and verify delta table output.",
+      "evidence": null
+    },
+    {
+      "id": "first-run-language-detect",
+      "area": "ui",
+      "name": "Default to Vietnamese on Vietnamese Windows when no language is saved",
+      "files": [
+        "PoeRedux.Core/Services/AppSettings.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for FL-1 and FL-2: vi-VN UI culture selects Vietnamese on first run while keeping en-US data culture.",
+      "evidence": null
+    },
+    {
+      "id": "check-feature-spec-links",
+      "area": "harness",
+      "name": "Verify feature_list.json spec paths and IDs in scripts/check.cs",
+      "files": [
+        "scripts/check.cs"
+      ],
+      "status": "planned",
+      "priority": "next",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Run dotnet run scripts/check.cs for CS-1 and CS-2.",
+      "evidence": null
+    },
+    {
+      "id": "color-mods-danger-summary",
+      "area": "ui",
+      "name": "Include Dangerous mod count in Color Mods tile summary",
+      "games": ["PoE1", "PoE2"],
+      "files": [
+        "PoeRedux.Shell/ViewModels/ColorModsViewModel.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for CD-1 and CD-2: shows dangerous count in EN and VI when > 0.",
+      "evidence": null
+    },
+    {
+      "id": "large-backup-confirm",
+      "area": "safety",
+      "name": "Confirm before backing up more than 1 GB of new originals",
+      "games": ["PoE1", "PoE2"],
+      "files": [
+        "PoeRedux.Core/Services/PatchRunner.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
+      ],
+      "status": "planned",
+      "priority": "later",
+      "source": "docs/product/requirements.md",
+      "spec": "docs/product/requirements.md",
+      "verify": "Tests for BW-1 and BW-2: >1 GB new originals prompt once; already backed-up originals skip prompt.",
       "evidence": null
     }
   ]

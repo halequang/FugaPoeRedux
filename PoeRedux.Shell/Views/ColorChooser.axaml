@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:PoeRedux.Views"
              xmlns:primitives="clr-namespace:Avalonia.Controls.Primitives;assembly=Avalonia.Controls.ColorPicker"
              x:Class="PoeRedux.Views.ColorChooser">
   <!-- The spectrum, its brightness slider and the hex code, 210 px wide. The stock ColorView's card is 350 px
@@ -10,13 +11,13 @@
                               ColorModel="Hsva" IsAlphaVisible="False" IsPerceptive="True"
                               ColorComponent="{Binding #Spectrum.ThirdComponent}"
                               HsvColor="{Binding #Spectrum.HsvColor, Mode=TwoWay}"
-                              AutomationProperties.Name="Brightness" />
+                              AutomationProperties.Name="{l:T 'Brightness'}" />
       <primitives:ColorSpectrum Name="Spectrum" Grid.Column="1" CornerRadius="4"
-                                AutomationProperties.Name="Hue and saturation" />
+                                AutomationProperties.Name="{l:T 'Hue and saturation'}" />
     </Grid>
     <Grid ColumnDefinitions="Auto,*">
-      <TextBlock Classes="secondary" Text="Hex" VerticalAlignment="Center" Margin="0,0,10,0" />
-      <TextBox Name="Hex" Grid.Column="1" Classes="path" MaxLength="7" AutomationProperties.Name="Hex code" />
+      <TextBlock Classes="secondary" Text="{l:T 'Hex'}" VerticalAlignment="Center" Margin="0,0,10,0" />
+      <TextBox Name="Hex" Grid.Column="1" Classes="path" MaxLength="7" AutomationProperties.Name="{l:T 'Hex code'}" />
     </Grid>
   </StackPanel>
 </UserControl>

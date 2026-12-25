@@ -29,7 +29,7 @@ On Windows the tests use the real `oo2core.dll`. There is no Oodle for macOS and
 ## Map
 
 - `PoeRedux.Core/Patches`: one class per patch. `Infrastructure/` has `IPatch`, `PatchPlan`, `PatchCatalog` and the base classes `SwitchPatch` and `FolderSweepPatch`.
-- `PoeRedux.Core/Services`: `PatchRunner` (apply and restore), `PatchIndex` and `PatchArchive` (writing bundles and GGPK), `BackupManager`, `GameIndex` (opening), `GameCheck` (every patch without writing, for `scripts/game-check.cs`), `GameFinder` (installs of Steam, Epic and standalone), `AppSettings`, `RunLog`.
+- `PoeRedux.Core/Services`: `PatchRunner` (apply and restore), `PatchIndex` and `PatchArchive` (writing bundles and GGPK), `BackupManager`, `GameIndex` (opening), `GameCheck` (every patch without writing, for `scripts/game-check.cs`), `GameFinder` (installs of Steam, Epic and standalone), `AppSettings`, `RunLog`, `AppUpdater`.
 - `PoeRedux.Core/Data`: readers for the game's table, stat description and icon formats.
 - `PoeRedux.Tests`: xunit tests. They run one at a time, because `BackupStore.BackupDirectory` is static.
 - `PoeRedux.Shell`: views, view models, and `Debugging/RenderMode.cs`, whose `@` ids draw special window states. A Debug build started with `--data <folder>` opens the real window with its settings, backups and logs in that folder: use it to try the app by hand.
@@ -65,19 +65,24 @@ Patches:
 Build:
 
 - Release is fully trimmed. JSON goes through a source-generated context or `JsonNode`, never reflection. Debug does not show trimming faults.
+- `AppUpdater` installs only the asset that `release.yml` makes, with the hash GitHub gives. Keep its name `PoeRedux-<tag>-win-x64.exe` in both places.
 - Keep `CETCompat` false and `AssemblyName` `PoeRedux`; the project file says why.
 
 ## Adding a patch
 
 1. Add the class in `PoeRedux.Core/Patches` and register it in `PatchCatalog`, only for games that have its files.
-2. Add its id to `Columns` in `PatchItemViewModel.cs` and to `PatchNotes.cs`.
+2. Add its id to `Columns` in `PatchItemViewModel.cs`, to `PatchNotes.cs` and to `PresetCard.Word`.
 3. If it has options and is not a `SwitchPatch` or `FolderSweepPatch`, add a view model to `SettingsViewModel.For` and a view.
 4. Add it to the README table, `feature_list.json` and a round of [play-check.md](docs/harness/play-check.md).
 
-`scripts/check.cs` fails when step 2 or 4 is missing.
+`scripts/check.cs` or a test fails when step 2 or 4 is missing.
 
 ## Style
 
-Match the code around you: short comments that give the reason, XML docs on public types, `StringComparison.Ordinal` for game text. `dotnet format` already reports whitespace in `UniqueItems.cs` and `GitHubUpdateChecker.cs`; do not mix that cleanup into other changes.
+Match the code around you: short comments that give the reason, XML docs on public types, `StringComparison.Ordinal` for game text.
+
+A text that the player sees is written as `T("...")` or `T($"...")` in code and `{l:T '...'}` in a view, and gets its Vietnamese in `Vietnamese.cs`. Keep it a `Phrase` for as long as it is stored, so that it follows the language. Log texts stay plain English. `TwoLanguagesTests` fails when a translation is missing.
+
+`dotnet format` already reports whitespace in `UniqueItems.cs` and `GitHubUpdateChecker.cs`; do not mix that cleanup into other changes.
 
 What to build next, and why, is in [docs/product/roadmap.md](docs/product/roadmap.md) and [docs/product/requirements.md](docs/product/requirements.md). The session that tests the patches in the game is in [docs/harness/play-check.md](docs/harness/play-check.md). Quality grades are in [docs/harness/quality-document.md](docs/harness/quality-document.md). Reviews follow [docs/harness/evaluator-rubric.md](docs/harness/evaluator-rubric.md).

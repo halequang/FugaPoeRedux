@@ -93,8 +93,9 @@ public static class GameFolders
         var words = text.ToLowerInvariant().Replace('\\', '/').Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
         return words.Length == 0 ? [] : folders.Where(f =>
         {
-            var name = FolderNames.For(f.Path).Name;
-            return Array.TrueForAll(words, w => f.Path.Contains(w, StringComparison.Ordinal) || name?.Contains(w, StringComparison.OrdinalIgnoreCase) == true);
+            // The English name counts in Vietnamese too: guides and other players use it.
+            var name = FolderNames.For(f.Path).Name is { } known ? known + "\n" + Phrase.Known(known) : "";
+            return Array.TrueForAll(words, w => f.Path.Contains(w, StringComparison.Ordinal) || name.Contains(w, StringComparison.OrdinalIgnoreCase));
         }).ToArray();
     }
 }

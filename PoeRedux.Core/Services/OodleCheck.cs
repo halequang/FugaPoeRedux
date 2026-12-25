@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.Services;
 
@@ -6,7 +7,7 @@ namespace PoeRedux.Services;
 /// <param name="NeedsRuntime">The Visual C++ runtime is what is missing, and <see cref="OodleCheck.RuntimePage"/> has it.</param>
 /// <param name="Error">The error of the loader, for the log.</param>
 /// <param name="Denied">Windows does not let the app load the file that is there, so downloading it again would not help.</param>
-public sealed record OodleProblem(string Text, bool NeedsRuntime, Exception Error, bool Denied = false);
+public sealed record OodleProblem(Phrase Text, bool NeedsRuntime, Exception Error, bool Denied = false);
 
 /// <summary>
 /// Whether Oodle can be loaded, which unpacks and packs every game file. oo2core.dll comes with the app, but imports
@@ -44,8 +45,8 @@ public static class OodleCheck
             if (Is(5)) // ERROR_ACCESS_DENIED
                 return new OodleProblem(ErrorAdvice.MayBeBlocked("oo2core.dll"), false, e, Denied: true);
             return hasRuntime()
-                ? new OodleProblem("oo2core.dll, a part of PoeRedux, cannot be loaded. Download PoeRedux again.", false, e)
-                : new OodleProblem("The Visual C++ runtime that PoeRedux needs is missing.", true, e);
+                ? new OodleProblem(T("oo2core.dll, a part of PoeRedux, cannot be loaded. Download PoeRedux again."), false, e)
+                : new OodleProblem(T("The Visual C++ runtime that PoeRedux needs is missing."), true, e);
         }
     }
 }

@@ -14,7 +14,7 @@ public sealed class AllOnTests
     private static PatchGroupViewModel Effects(PoeGame game, params string[] on)
     {
         var column = PatchCatalog.Create(game).GroupBy(PatchGroupViewModel.ColumnOf).Single(g => g.Any(p => p.Id == BlackScreen));
-        return new PatchGroupViewModel("EFFECTS",
+        return new PatchGroupViewModel(0,
             column.Select(p => new PatchItemViewModel(p, new InfoViewModel(p)) { IsSelected = on.Contains(p.Id) }).ToList());
     }
 

@@ -1,5 +1,6 @@
 using PoeRedux.Helpers;
 using PoeRedux.Models;
+using static PoeRedux.Services.Phrase;
 
 namespace PoeRedux.Services;
 
@@ -13,7 +14,7 @@ public sealed record PatchedInstall(PoeGame Game, string? Path, int Files, bool 
 }
 
 /// <summary>An install that could not be restored, so that nothing of it may be deleted.</summary>
-public sealed class NotRestoredException(string message) : InvalidOperationException(message);
+public sealed class NotRestoredException(Phrase said) : SaidException(said);
 
 /// <summary>Takes PoeRedux off the PC: every install is restored, then its own files go. The LC rules are in docs/product/requirements.md.</summary>
 public static class Removal
@@ -50,19 +51,19 @@ public static class Removal
     public static PatchResult Restore(PatchedInstall install, IProgress<PatchProgress>? progress = null, Action<string>? log = null)
     {
         if (install.Path is not { } path || !File.Exists(path))
-            throw new NotRestoredException("Its game file was not found. If you deleted this game, delete PoeRedux's folder yourself");
+            throw new NotRestoredException(T("Its game file was not found. If you deleted this game, delete PoeRedux's folder yourself"));
         var preflight = new Preflight(path, install.Game, restoring: true, log);
         preflight.BeforeOpening();
         return GameIndex.Use(path, parsePaths: false, index =>
         {
             var store = BackupStore.Open(install.Game, path, index);
             if (store.Entries.Count == 0)
-                throw new NotRestoredException("The chosen game file is not the one this backup is from");
+                throw new NotRestoredException(T("The chosen game file is not the one this backup is from"));
             var result = PatchRunner.Restore(index, store, progress, preflight);
             if (result.UnknownFiles is { Count: > 0 })
-                throw new NotRestoredException("The game's files were damaged: verify them in your launcher");
+                throw new NotRestoredException(T("The game's files were damaged: verify them in your launcher"));
             if (store.LostCount > 0)
-                throw new NotRestoredException("Some files are still patched and have no backup: verify the game files in your launcher");
+                throw new NotRestoredException(T("Some files are still patched and have no backup: verify the game files in your launcher"));
             return result;
         });
     }

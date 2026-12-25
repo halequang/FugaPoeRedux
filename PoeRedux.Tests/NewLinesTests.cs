@@ -107,7 +107,7 @@ public sealed class NewLinesTests : IDisposable
         Read(panel, "a", "b");
         Read(panel, "a", "b", "c");
         Assert.Contains(LineFilter.New, panel.Filters);
-        Assert.Equal("New", LabelConverter.Instance.Convert(LineFilter.New, typeof(string), null, System.Globalization.CultureInfo.InvariantCulture));
+        Assert.Equal("New", LabelConverter.LabelOf(LineFilter.New).In(Language.English));
         panel.Filter = LineFilter.New;
         Assert.Equal(["c"], Shown(panel));
         Assert.Equal("New: Text of c", panel.Lines[2].SpokenText);

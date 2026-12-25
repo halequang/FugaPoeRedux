@@ -1,0 +1,133 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:PoeRedux.Views"
+             xmlns:vm="using:PoeRedux.ViewModels"
+             xmlns:models="using:PoeRedux.Models"
+             x:Class="PoeRedux.Views.SetupView"
+             x:DataType="vm:MainWindowViewModel">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.title">
+      <Setter Property="FontSize" Value="22" />
+      <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <Style Selector="Button.card">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Top" />
+      <Setter Property="Padding" Value="18,16" />
+      <Setter Property="MinHeight" Value="110" />
+    </Style>
+  </UserControl.Styles>
+
+  <ScrollViewer>
+    <!-- During a download or a check of the backup the setup waits. -->
+    <Panel MaxWidth="720" Margin="24,16" VerticalAlignment="Center" IsEnabled="{Binding IsIdle}">
+
+      <!-- Nothing works without Oodle, so it comes before the steps (WZ-5). -->
+      <StackPanel Spacing="16" IsVisible="{Binding ShowsSetupProblem}">
+        <TextBlock Classes="title" Text="{l:T 'This has to be solved first'}" TextWrapping="Wrap" />
+        <Border Classes="panel" Padding="16">
+          <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" LineHeight="20" AutomationProperties.LiveSetting="Polite" />
+        </Border>
+        <Grid ColumnDefinitions="*,Auto">
+          <Button Classes="text link" HorizontalAlignment="Left" Content="{l:T 'Look around first'}" Command="{Binding LookAroundCommand}"
+                  IsVisible="{Binding OffersLookAround}" />
+          <Button HorizontalAlignment="Left" Content="{l:T 'Back'}" Command="{Binding LeaveSetupCommand}" IsVisible="{Binding !OffersLookAround}" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+            <Button Content="{l:T 'Try again'}" Command="{Binding RetryOodleCommand}" IsVisible="{Binding CanRetryOodle}" />
+            <Button Classes="primary" Content="{l:T 'Get it from Microsoft'}" Command="{Binding OpenRuntimePageCommand}" IsVisible="{Binding NeedsRuntime}"
+                    ToolTip.Tip="{l:T &quot;Opens Microsoft's page. Install the X64 version.&quot;}" />
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+
+      <StackPanel x:Name="GameStep" Spacing="16" IsVisible="{Binding ShowsGameStep}">
+        <StackPanel Spacing="4">
+          <TextBlock Classes="secondary" Text="{l:T 'Step 1 of 2'}" />
+          <TextBlock Classes="title" Text="{l:T 'Choose your Path of Exile'}" TextWrapping="Wrap" />
+          <TextBlock Classes="secondary" Text="{l:T 'You can switch between the games at any time.'}" TextWrapping="Wrap" />
+        </StackPanel>
+        <Grid ColumnDefinitions="*,12,*">
+          <Button x:Name="FirstGame" Classes="card" Command="{Binding ChooseGameCommand}" CommandParameter="{x:Static models:PoeGame.PoE1}"
+                  AutomationProperties.Name="Path of Exile 1">
+            <StackPanel Spacing="8">
+              <TextBlock Text="Path of Exile 1" FontSize="16" FontWeight="Medium" />
+              <TextBlock Classes="secondary" Text="{l:T 'Camera zoom, full minimap, map mod colors, icons and less visual clutter.'}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="2" Classes="card" Command="{Binding ChooseGameCommand}" CommandParameter="{x:Static models:PoeGame.PoE2}"
+                  AutomationProperties.Name="Path of Exile 2">
+            <StackPanel Spacing="8">
+              <TextBlock Text="Path of Exile 2" FontSize="16" FontWeight="Medium" />
+              <TextBlock Classes="secondary" Text="{l:T 'The same, plus Atlas fog removal and waystone mod colors.'}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Button>
+        </Grid>
+        <Button Classes="text link" HorizontalAlignment="Left" Content="{l:T 'Look around first'}" Command="{Binding LookAroundCommand}" />
+      </StackPanel>
+
+      <StackPanel x:Name="FileStep" Spacing="16" IsVisible="{Binding ShowsFileStep}">
+        <StackPanel Spacing="4">
+          <TextBlock Classes="secondary" Text="{Binding FileStepText}" />
+          <TextBlock Classes="title" Text="{l:T 'Choose the game file'}" TextWrapping="Wrap" />
+          <TextBlock Classes="secondary" TextWrapping="Wrap">
+            <TextBlock.Text><l:T Text="Choose Content.ggpk (standalone client) or Bundles2\_.index.bin (Steam, Epic)." /></TextBlock.Text>
+          </TextBlock>
+        </StackPanel>
+
+        <StackPanel Spacing="8">
+          <TextBlock Text="{Binding SetupFoundText}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
+                     IsVisible="{Binding SetupFoundText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <ItemsControl ItemsSource="{Binding SetupInstalls}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:SetupInstall">
+                <RadioButton Classes="tile" GroupName="install" IsChecked="{Binding IsChosen}" Margin="0,0,0,6" ToolTip.Tip="{Binding Install.Path}"
+                             AutomationProperties.Name="{Binding Install.Path}" AutomationProperties.HelpText="{Binding Mark}">
+                  <StackPanel Spacing="4" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                      <TextBlock FontWeight="Medium">
+                        <TextBlock.Text>
+                          <MultiBinding Converter="{x:Static vm:LabelConverter.Instance}">
+                            <Binding Path="Install" />
+                            <l:T Text="Standalone" />
+                          </MultiBinding>
+                        </TextBlock.Text>
+                      </TextBlock>
+                      <TextBlock Text="{l:T 'Patched with PoeRedux'}" Foreground="{StaticResource AccentBrush}" IsVisible="{Binding IsPatched}" />
+                    </StackPanel>
+                    <TextBlock Classes="secondary" Text="{Binding Install.Folder}" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </RadioButton>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBox Classes="path" Text="{Binding SetupPath}" VerticalContentAlignment="Center" AutomationProperties.Name="{l:T 'The game file'}"
+                     AutomationProperties.HelpText="{Binding SetupProblem}">
+              <TextBox.PlaceholderText><l:T Text="Content.ggpk or Bundles2\_.index.bin" /></TextBox.PlaceholderText>
+            </TextBox>
+            <Button x:Name="BrowseButton" Grid.Column="1" Margin="8,0,0,0" Command="{Binding BrowseCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Path Classes="icon" Data="{StaticResource IconFolder}" />
+                <TextBlock Text="{l:T 'Browse'}" />
+              </StackPanel>
+            </Button>
+          </Grid>
+          <TextBlock Text="{Binding SetupProblem}" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
+                     IsVisible="{Binding SetupProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <Button Content="{l:T 'Back'}" Command="{Binding LeaveSetupCommand}" />
+          <Button Grid.Column="1" Classes="text link" HorizontalAlignment="Left" Margin="8,0,0,0" Content="{l:T 'Look around first'}"
+                  Command="{Binding LookAroundCommand}" IsVisible="{Binding OffersLookAround}" />
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+            <Button Classes="update" Content="{Binding SetupSwitchText}" Command="{Binding SwitchSetupGameCommand}"
+                    IsVisible="{Binding SetupSwitchText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <Button x:Name="ContinueButton" Classes="primary" Content="{l:T 'Continue to the patches'}" Command="{Binding ContinueSetupCommand}" />
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </Panel>
+  </ScrollViewer>
+</UserControl>

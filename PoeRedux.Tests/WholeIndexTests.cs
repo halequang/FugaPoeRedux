@@ -101,6 +101,7 @@ public sealed class WholeIndexTests : IDisposable
     [Fact]
     public void An_index_that_another_program_holds_stays_as_it_is() // WI-8
     {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows refuses a file that is open.");
         using var game = new TestGame(Files());
         game.Apply(Append("1", A));
         var before = game.Snapshot();

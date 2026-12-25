@@ -41,7 +41,8 @@ public sealed class ProblemReportTests : IDisposable
         var report = Report("Something failed.", patches: [.. patches.Where(p => p.Id is "camera" or "minimap")]);
 
         Assert.StartsWith($"PoE Redux {GitHubUpdateChecker.GetCurrentVersion()}, {Environment.OSVersion.VersionString}", report);
-        Assert.Contains(@"Game: PoE2, standalone, …\Path of Exile 2\Content.ggpk", report);
+        if (OperatingSystem.IsWindows()) // a path of Windows
+            Assert.Contains(@"Game: PoE2, standalone, …\Path of Exile 2\Content.ggpk", report);
         Assert.Contains("Patched files: 5", report);
         Assert.Contains("The app says: Something failed.", report);
         Assert.Contains("- camera {\"zoom\":3.1}", report);
@@ -147,7 +148,7 @@ public sealed class ProblemReportTests : IDisposable
 
         var changed = new List<string?>();
         window.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
-        window.Notice = new Notice(NoticeKind.Error, "It broke.");
+        window.Notice = new Notice(NoticeKind.Error, Phrase.Raw("It broke."));
         Assert.True(window.CanReport);
         Assert.Contains(nameof(window.CanReport), changed);
 
@@ -155,9 +156,9 @@ public sealed class ProblemReportTests : IDisposable
         var (report, page) = Assert.Single(shown.Reports);
         Assert.Contains("The app says: It broke.", report);
         Assert.Contains("- camera", report);
-        Assert.EndsWith("/issues/new", page);
+        Assert.Equal("https://github.com/runninghorseq/FugaPoeRedux/issues/new", page);
 
-        window.Notice = new Notice(NoticeKind.Success, "Fine.");
+        window.Notice = new Notice(NoticeKind.Success, Phrase.Raw("Fine."));
         Assert.False(window.CanReport);
     }
 

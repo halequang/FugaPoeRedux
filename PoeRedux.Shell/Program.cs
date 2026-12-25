@@ -7,7 +7,10 @@ internal static class Program
     [STAThread]
     public static void Main(string[] args)
     {
-        // The window is in English: numbers and percentages follow it, whatever the Windows language.
+        // Before the next lines hide it. Any other language of Windows gets English (LG-2).
+        if (System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "vi")
+            Services.Phrase.SystemLanguage = Services.Language.Vietnamese;
+        // Patches write numbers with this culture, whatever the Windows language. A Phrase has its own for what the window shows (LG-5).
         System.Globalization.CultureInfo.DefaultThreadCurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("en-US");
         System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("en-US");
         System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("en-US");
@@ -24,11 +27,13 @@ internal static class Program
 #endif
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Services.RunLog.Crash(e.ExceptionObject);
         // Before anything reads the settings or the game: two copies would work against each other.
-        switch (OneWindow.Open(TimeSpan.FromSeconds(3), out var window))
+        var updated = args.Contains(Services.AppUpdater.UpdatedArgument);
+        switch (OneWindow.Open(TimeSpan.FromSeconds(updated ? 15 : 3), out var window, updated))
         {
             case OneWindow.Start.Shown:
                 return;
             case OneWindow.Start.NoAnswer:
+                Services.Phrase.Language = Services.AppSettings.SavedLanguage() ?? Services.Phrase.SystemLanguage;
                 OneWindow.SayNoAnswer();
                 return;
         }

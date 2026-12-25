@@ -86,6 +86,21 @@ public sealed class OneWindowTests : IDisposable
     }
 
     [Fact]
+    public async Task A_start_after_an_update_waits_for_the_old_window_to_close() // SU-8
+    {
+        var old = First();
+        var shown = 0;
+        old.Listen(() => { shown++; return Task.CompletedTask; });
+        var closing = Task.Run(async () => { await Task.Delay(500, CancellationToken.None); old.Dispose(); }, CancellationToken.None);
+
+        Assert.Equal(OneWindow.Start.First, OneWindow.Open(TimeSpan.FromSeconds(20), out var updated, takesOver: true));
+
+        updated!.Dispose();
+        await closing;
+        Assert.Equal(0, shown);
+    }
+
+    [Fact]
     public void A_lock_file_left_behind_does_not_matter() // OW-4
     {
         First().Dispose();

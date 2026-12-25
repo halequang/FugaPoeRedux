@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:PoeRedux.Views"
              xmlns:vm="using:PoeRedux.ViewModels"
              x:Class="PoeRedux.Views.IconPickerView"
              x:DataType="vm:IconPickerViewModel">
@@ -27,7 +28,7 @@
     </Style>
     <Style Selector="Button.iconcell:pointerover /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{StaticResource RaisedBrush}" />
-      <Setter Property="BorderBrush" Value="#4A4F5C" />
+      <Setter Property="BorderBrush" Value="{StaticResource LineHoverBrush}" />
     </Style>
     <Style Selector="Button.iconcell.selected /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
@@ -35,7 +36,7 @@
     </Style>
   </UserControl.Styles>
 
-  <Button Classes="outline iconpick" ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Title}">
+  <Button Classes="outline iconpick" ToolTip.Tip="{Binding InUse}" AutomationProperties.Name="{Binding Title}">
     <Panel>
       <Image Source="{Binding Picture}" Width="32" Height="32" IsVisible="{Binding HasPicture}"
              RenderOptions.BitmapInterpolationMode="HighQuality" />
@@ -45,10 +46,10 @@
     <Button.Flyout>
       <Flyout Placement="BottomEdgeAlignedRight">
         <StackPanel Spacing="8" Width="306">
-          <TextBox Text="{Binding Search}" PlaceholderText="Search icons by name" AutomationProperties.Name="Search icons by name" />
+          <TextBox Text="{Binding Search}" PlaceholderText="{l:T 'Search icons by name'}" AutomationProperties.Name="{l:T 'Search icons by name'}" />
           <TextBlock Classes="muted" Text="{Binding Note}" TextWrapping="Wrap"
                      IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}" />
-          <TextBlock Classes="muted" Text="No icon names match." IsVisible="{Binding HasNoMatches}" />
+          <TextBlock Classes="muted" Text="{l:T 'No icon names match.'}" IsVisible="{Binding HasNoMatches}" />
           <ScrollViewer MaxHeight="216">
             <ItemsControl ItemsSource="{Binding Matches}">
               <ItemsControl.ItemsPanel>
@@ -73,8 +74,8 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </ScrollViewer>
-          <TextBlock Classes="secondary" Text="{Binding Name, StringFormat='In use: {0}'}" />
-          <Button Classes="text link" Padding="0" Content="Use the icon for all" Command="{Binding FollowCommand}"
+          <TextBlock Classes="secondary" Text="{Binding InUseText}" TextWrapping="Wrap" />
+          <Button Classes="text link" Padding="0" Content="{l:T 'Use the icon for all'}" Command="{Binding FollowCommand}"
                   IsVisible="{Binding CanFollow}" />
         </StackPanel>
       </Flyout>

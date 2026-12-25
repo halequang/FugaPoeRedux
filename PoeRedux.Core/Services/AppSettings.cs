@@ -6,6 +6,13 @@ using System.Text.Json.Nodes;
 
 namespace PoeRedux.Services;
 
+/// <summary>How much the window shows. Both show the same choices.</summary>
+public enum UiMode
+{
+    Basic,
+    Advanced,
+}
+
 /// <summary>
 /// What PoE Redux remembers between runs: the selected game, and per game the file, the ticked patches and
 /// each patch's options. Stored as JSON in %LOCALAPPDATA%\PoeRedux\settings.json.
@@ -14,6 +21,15 @@ public sealed class AppSettings
 {
     /// <summary>The window as the user left it, or null when its size was never changed.</summary>
     public WindowSize? Window { get; set; }
+
+    /// <summary>The language the player chose, or null while it follows Windows (LG-2).</summary>
+    public Language? Language { get; set; }
+
+    /// <summary>
+    /// Basic or Advanced, or null for settings from before there was a choice: those players know the whole list, so they
+    /// keep it (MO-9).
+    /// </summary>
+    public UiMode? Mode { get; set; }
 
     private const int Version = 1;
 
@@ -37,28 +53,49 @@ public sealed class AppSettings
     /// </summary>
     public bool WasUnreadable { get; private set; }
 
+    /// <summary>Why the file could not be read, for the log (SR-1).</summary>
+    public Exception? ReadError { get; private set; }
+
+    /// <summary>Values of the file that are not valid and went back to their defaults, with their names (SR-2).</summary>
+    public IReadOnlyList<string> Ignored => _ignored;
+
+    private readonly List<string> _ignored = [];
+
     // What the file holds now, so a save without a change writes nothing (SC-2).
     private string? _written;
+
+    // A name that is there twice would only throw later, when the value is read.
+    private static readonly JsonDocumentOptions Strict = new() { AllowDuplicateProperties = false };
 
     /// <summary>Reads the settings file; a missing or unreadable file gives the defaults.</summary>
     public static AppSettings Load()
     {
         var settings = new AppSettings();
         if (!File.Exists(FilePath))
+        {
+            // Saved with the first choice, or the next start would take this player for one who knows the list.
+            settings.Mode = UiMode.Basic;
             return settings;
+        }
         try
         {
-            if (JsonNode.Parse(File.ReadAllText(FilePath)) is not JsonObject root)
-                return settings;
-            if (root["game"] is JsonValue g && g.TryGetValue<string>(out var game) && Enum.TryParse<PoeGame>(game, out var parsed))
-                settings.Game = parsed;
+            if (JsonNode.Parse(File.ReadAllText(FilePath), null, Strict) is not JsonObject root)
+                throw new JsonException("The file does not hold settings.");
+            var ignored = settings._ignored.Add;
+            if (SavedValue.Read<string>(root["game"], "game", ignored, out var game, g => Enum.TryParse<PoeGame>(g, out var known) && Enum.IsDefined(known)))
+                settings.Game = Enum.Parse<PoeGame>(game);
+            settings.Language = ReadLanguage(root, ignored);
+            if (SavedValue.Read<string>(root["uiMode"], "uiMode", ignored, out var mode, m => m is "basic" or "advanced"))
+                settings.Mode = mode == "basic" ? UiMode.Basic : UiMode.Advanced;
             settings.Window = WindowSize.FromJson(root["window"] as JsonObject);
-            if (root["games"] is JsonObject games)
+            if (settings.Window is null && root["window"] is { } window)
+                ignored("window: " + window.ToJsonString());
+            if (SavedValue.Object(root["games"], "games", ignored) is { } games)
             {
                 foreach (var key in Enum.GetValues<PoeGame>())
                 {
-                    if (games[key.ToString()] is JsonObject saved)
-                        settings.Games[key] = GameSettings.FromJson(saved);
+                    if (SavedValue.Object(games[key.ToString()], key.ToString(), ignored) is { } saved)
+                        settings.Games[key] = GameSettings.FromJson(saved, text => ignored($"{key} {text}"));
                 }
             }
         }
@@ -66,6 +103,7 @@ public sealed class AppSettings
         {
             // Keep the unreadable file for a bug report and start from the defaults.
             settings.WasUnreadable = true;
+            settings.ReadError = e;
             try { File.Copy(FilePath, UnreadableCopy, true); } catch (Exception copy) when (copy is IOException or UnauthorizedAccessException) { }
             return settings;
         }
@@ -73,7 +111,21 @@ public sealed class AppSettings
         return settings;
     }
 
-    private static string UnreadableCopy => FilePath + ".unreadable";
+    /// <summary>The language alone, for a message before the window exists. It changes nothing, whatever the file holds.</summary>
+    public static Language? SavedLanguage()
+    {
+        try { return File.Exists(FilePath) && JsonNode.Parse(File.ReadAllText(FilePath), null, Strict) is JsonObject root ? ReadLanguage(root) : null; }
+        catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException) { return null; }
+    }
+
+    // The usual codes of the languages, so that the file reads well by hand.
+    private static Language? ReadLanguage(JsonObject root, Action<string>? ignored = null) =>
+        SavedValue.Read<string>(root["language"], "language", ignored, out var code, c => c is "en" or "vi")
+            ? code switch { "en" => Services.Language.English, "vi" => Services.Language.Vietnamese, _ => null }
+            : null;
+
+    /// <summary>Where a file that could not be read is kept.</summary>
+    public static string UnreadableCopy => FilePath + ".unreadable";
 
     /// <summary>Writes the settings when they differ from the file, and says whether it wrote.</summary>
     /// <exception cref="IOException">The file or its folder cannot be written.</exception>
@@ -104,6 +156,10 @@ public sealed class AppSettings
             ["game"] = Game.ToString(),
             ["games"] = games,
         };
+        if (Language is { } language)
+            root["language"] = language == Services.Language.Vietnamese ? "vi" : "en";
+        if (Mode is { } mode)
+            root["uiMode"] = mode == UiMode.Basic ? "basic" : "advanced";
         if (Window is { } window)
             root["window"] = window.ToJson();
         return root.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
@@ -159,11 +215,32 @@ public sealed class GameSettings
     /// <summary>Ids of the ticked patches, or null when the user never changed the selection.</summary>
     public HashSet<string>? Selected { get; set; }
 
+    /// <summary>The patches that were on before the player chose a preset, for Custom to bring back (QP-1), or null.</summary>
+    public HashSet<string>? Own { get; set; }
+
     /// <summary>Options per patch id, as <see cref="IPatchSettings.SaveSettings"/> wrote them.</summary>
     public Dictionary<string, JsonObject> PatchSettings { get; } = new(StringComparer.Ordinal);
 
     /// <summary>What the last successful Apply put into the game, or null when nothing is known, as after an update of the app.</summary>
     public AppliedState? Applied { get; set; }
+
+    private readonly List<LastBackupCheck> _checks = [];
+
+    /// <summary>The last good check of the backup of <paramref name="install"/>, or null (BC-8).</summary>
+    public LastBackupCheck? CheckOf(string install) => _checks.Find(c => BackupStore.SameFile(c.Install, install));
+
+    /// <summary>Remembers a good check of <paramref name="install"/>, or with null forgets the last one (BC-9).</summary>
+    /// <returns>Whether that changed something.</returns>
+    public bool SetCheck(string install, LastBackupCheck? check)
+    {
+        var changed = _checks.RemoveAll(c => BackupStore.SameFile(c.Install, install)) > 0;
+        if (check is null)
+            return changed;
+        _checks.Insert(0, check);
+        if (_checks.Count > MaxRecent)
+            _checks.RemoveRange(MaxRecent, _checks.Count - MaxRecent);
+        return true;
+    }
 
     /// <summary>The running search for the patch that breaks the game, or null.</summary>
     public PatchSearch? Search { get; set; }
@@ -175,13 +252,20 @@ public sealed class GameSettings
     private JsonObject? _lines;
 
     /// <summary>Copies the saved options into <paramref name="patches"/>.</summary>
-    public void ApplyTo(IEnumerable<IPatch> patches)
+    /// <param name="ignored">Gets each saved value that is not valid, with its name.</param>
+    public void ApplyTo(IEnumerable<IPatch> patches, Action<string>? ignored = null)
     {
+        if (ignored is not null)
+        {
+            var known = patches.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
+            foreach (var id in (Selected ?? []).Concat(Own ?? []).Concat(PatchSettings.Keys).Where(id => !known.Contains(id)).Distinct())
+                ignored($"unknown patch: {id}");
+        }
         foreach (var patch in patches.OfType<IPatchSettings>())
         {
             var id = ((IPatch)patch).Id;
             if (PatchSettings.TryGetValue(id, out var saved))
-                patch.LoadSettings(saved.DeepClone().AsObject());
+                patch.LoadSettings(saved.DeepClone().AsObject(), ignored is null ? null : text => ignored($"{id} {text}"));
             else
                 patch.ResetSettings();
         }
@@ -217,7 +301,9 @@ public sealed class GameSettings
         if (Recent.Count > 0)
             json["recent"] = new JsonArray([.. Recent.Select(p => (JsonNode?)p)]);
         if (Selected is not null)
-            json["selected"] = new JsonArray(Selected.Order(StringComparer.Ordinal).Select(s => (JsonNode?)s).ToArray());
+            json["selected"] = List(Selected);
+        if (Own is not null)
+            json["own"] = List(Own);
         if (PatchSettings.Count > 0)
             json["patches"] = ById(PatchSettings);
         if (_memories.Count > 0)
@@ -226,9 +312,13 @@ public sealed class GameSettings
             json["lines"] = _lines.DeepClone();
         if (Applied is not null)
             json["applied"] = Applied.ToJson();
+        if (_checks.Count > 0)
+            json["checks"] = new JsonArray([.. _checks.Select(c => (JsonNode?)c.ToJson())]);
         if (Search is not null)
             json["search"] = Search.ToJson();
         return json;
+
+        static JsonArray List(HashSet<string> ids) => new(ids.Order(StringComparer.Ordinal).Select(s => (JsonNode?)s).ToArray());
 
         static JsonObject ById(Dictionary<string, JsonObject> values)
         {
@@ -239,30 +329,35 @@ public sealed class GameSettings
         }
     }
 
-    internal static GameSettings FromJson(JsonObject json)
+    internal static GameSettings FromJson(JsonObject json, Action<string>? ignored = null)
     {
         var settings = new GameSettings();
-        if (json["path"] is JsonValue p && p.TryGetValue<string>(out var path))
+        if (SavedValue.Read<string>(json["path"], "path", ignored, out var path))
             settings.Path = path;
-        if (json["recent"] is JsonArray recent)
-            settings.Recent.AddRange(recent.OfType<JsonValue>().Select(v => v.TryGetValue<string>(out var s) ? s : null).OfType<string>()
-                .Where(System.IO.Path.IsPathFullyQualified).Where(s => !s.Contains('\0')).Distinct(StringComparer.OrdinalIgnoreCase));
-        if (json["selected"] is JsonArray selected)
-            settings.Selected = selected.OfType<JsonValue>().Select(v => v.TryGetValue<string>(out var s) ? s : null).OfType<string>().ToHashSet(StringComparer.Ordinal);
-        Read(settings.PatchSettings, json["patches"]);
-        Read(settings._memories, json["found"]);
+        settings.Recent.AddRange(SavedValue.Strings(json["recent"], "recent", ignored)
+            .Where(System.IO.Path.IsPathFullyQualified).Where(s => !s.Contains('\0')).Distinct(StringComparer.OrdinalIgnoreCase));
+        var selected = SavedValue.Strings(json["selected"], "selected", ignored);
+        if (json["selected"] is JsonArray)
+            settings.Selected = selected.ToHashSet(StringComparer.Ordinal);
+        var own = SavedValue.Strings(json["own"], "own", ignored);
+        if (own.Count > 0)
+            settings.Own = own.ToHashSet(StringComparer.Ordinal);
+        Read(settings.PatchSettings, json["patches"], "patches", ignored);
+        // What the app noted for itself is no choice of the player, so it is left out without a word.
+        Read(settings._memories, json["found"], "found", null);
         settings._lines = (json["lines"] as JsonObject)?.DeepClone().AsObject();
         settings.Applied = AppliedState.FromJson(json["applied"]);
+        settings._checks.AddRange((json["checks"] as JsonArray ?? []).Select(LastBackupCheck.FromJson).OfType<LastBackupCheck>().Take(MaxRecent));
         settings.Search = PatchSearch.FromJson(json["search"]);
         return settings;
 
-        static void Read(Dictionary<string, JsonObject> values, JsonNode? node)
+        static void Read(Dictionary<string, JsonObject> values, JsonNode? node, string name, Action<string>? ignored)
         {
-            if (node is not JsonObject byId)
+            if (SavedValue.Object(node, name, ignored) is not { } byId)
                 return;
             foreach (var (id, value) in byId)
             {
-                if (value is JsonObject o)
+                if (SavedValue.Object(value, $"{name}.{id}", ignored) is { } o)
                     values[id] = o.DeepClone().AsObject();
             }
         }

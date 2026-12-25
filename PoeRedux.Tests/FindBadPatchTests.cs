@@ -54,9 +54,9 @@ public class FindBadPatchTests
         settings.For(PoeGame.PoE1).Selected = [.. All];
         settings.Save();
         var window = await Reopen();
-        Assert.False(window.OffersSearch); // nothing is patched
+        Assert.NotEqual(StatusOffer.Search, window.Offer); // nothing is patched
         await window.ApplyCommand.ExecuteAsync(null);
-        Assert.True(window.OffersSearch);
+        Assert.Equal(StatusOffer.Search, window.Offer);
         return window;
     }
 

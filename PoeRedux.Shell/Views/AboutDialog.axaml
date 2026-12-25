@@ -1,0 +1,34 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:PoeRedux.Views"
+        x:Class="PoeRedux.Views.AboutDialog"
+        Title="{l:T 'About PoeRedux'}"
+        Width="560" Height="440" MinWidth="440" MinHeight="300"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{StaticResource FloatingBrush}"
+        WindowDecorations="BorderOnly"
+        ExtendClientAreaToDecorationsHint="True">
+  <Grid RowDefinitions="44,Auto,*,Auto">
+    <Border Grid.Row="0" Background="Transparent" PointerPressed="OnTitleBarPressed">
+      <Grid ColumnDefinitions="*,Auto" Margin="20,0,8,0">
+        <TextBlock Classes="title" Text="{l:T 'About PoeRedux'}" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Classes="caption close" Click="OnCloseClick" ToolTip.Tip="{l:T 'Close'}" AutomationProperties.Name="{l:T 'Close'}" VerticalAlignment="Center">
+          <Path Data="M0,0 L10,10 M10,0 L0,10" />
+        </Button>
+      </Grid>
+    </Border>
+    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="14" Margin="20,4,20,14">
+      <Border Width="60" Height="60" CornerRadius="12" BorderThickness="1" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource AccentMutedBrush}">
+        <Image Source="{StaticResource BrandMark}" Width="48" Height="36" />
+      </Border>
+      <StackPanel VerticalAlignment="Center" Spacing="2">
+        <TextBlock Classes="title" Text="PoE Redux · FunGaming VN" />
+        <TextBlock x:Name="VersionText" Classes="secondary number" />
+        <TextBlock Text="{l:T 'Based on PoeRedux by Gineticus'}" />
+      </StackPanel>
+    </StackPanel>
+    <TextBox x:Name="LicenseText" Grid.Row="2" Classes="path" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" Margin="20,0"
+             VerticalContentAlignment="Top" AutomationProperties.Name="{l:T 'License'}" />
+    <Button x:Name="CloseButton" Grid.Row="3" HorizontalAlignment="Right" Margin="20,16,20,20" Content="{l:T 'Close'}" IsCancel="True" Click="OnCloseClick" />
+  </Grid>
+</Window>
