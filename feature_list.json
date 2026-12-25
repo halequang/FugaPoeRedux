@@ -555,12 +555,12 @@
       "area": "ui",
       "name": "Mark new mod lines",
       "files": ["PoeRedux.Shell/ViewModels/ColorModsViewModel.cs", "PoeRedux.Core/Services/AppSettings.cs"],
-      "status": "planned",
+      "status": "unverified",
       "priority": "later",
       "source": "Gap analysis 2026-12-22, from the code; #46 #57",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for NL-1 to NL-4 with two generated line lists. Then a real league update.",
-      "evidence": null
+      "evidence": "2026-12-23, Windows 11: NewLinesTests passed for NL-1 to NL-5, with a restart in between. The panel was drawn with marks and with the filter, and looked at. The real lists of both games were read once to count them. Not yet seen with a real league update."
     },
     {
       "id": "missing-uniques",
