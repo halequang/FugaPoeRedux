@@ -106,6 +106,7 @@ public class QuietStatusTests
         RunLog.Crash(new InvalidOperationException("Boom"));
         var window = new MainWindowViewModel(checkForUpdate: false, checkOodle: () => null);
         await window.CrashCheck;
+        await window.InstallCheck; // it can hold the game file open after the crash check is done
         Assert.Equal(("warning", StatusOffer.Report), (window.StatusKind, window.Offer));
     }
 

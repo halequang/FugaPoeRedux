@@ -169,6 +169,7 @@ public sealed class ProblemReportTests : IDisposable
         RunLog.Crash(new InvalidOperationException("Boom"));
         var window = new MainWindowViewModel(checkForUpdate: false);
         await window.CrashCheck;
+        await window.InstallCheck; // it can hold the game file open after the crash check is done
         Assert.True(window.CanReport);
         Assert.Contains("Boom", window.MakeReport());
     }

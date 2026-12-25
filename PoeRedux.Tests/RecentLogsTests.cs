@@ -54,6 +54,7 @@ public sealed class RecentLogsTests : IDisposable
         var window = new MainWindowViewModel(checkForUpdate: false, checkOodle: () => null, catalog: _ => [.. patches]) { Window = asked };
         await window.InstallCheck;
         await window.CrashCheck;
+        await window.InstallCheck; // it can hold the game file open after the crash check is done
         return (window, asked);
     }
 

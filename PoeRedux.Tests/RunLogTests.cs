@@ -156,10 +156,12 @@ public sealed class RunLogTests : IDisposable
 
         var first = Window(game.IndexPath);
         await first.CrashCheck;
+        await first.InstallCheck; // it can hold the game file open after the crash check is done
         Assert.Equal(("warning", "PoeRedux closed because of an error last time. The log is in the Logs folder."), (first.StatusKind, first.StatusText));
 
         var second = Window(game.IndexPath);
         await second.CrashCheck;
+        await second.InstallCheck; // it can hold the game file open after the crash check is done
         Assert.DoesNotContain("closed because", second.StatusText);
     }
 
@@ -173,6 +175,7 @@ public sealed class RunLogTests : IDisposable
 
         var window = Window(game.IndexPath);
         await window.CrashCheck;
+        await window.InstallCheck; // it can hold the game file open after the crash check is done
 
         Assert.Equal(MainWindowViewModel.ReplacedText(1, ReplacedBy.Launcher), window.StatusText);
         Assert.NotNull(RunLog.UnreadCrash());
