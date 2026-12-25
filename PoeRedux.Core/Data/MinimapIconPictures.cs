@@ -20,8 +20,8 @@ public static class MinimapIconPictures
     /// changing it. Pictures are left out, and a reason is returned, when the sheet cannot be read.
     /// </summary>
     /// <exception cref="InvalidDataException">The game has no MinimapIcons table, or it cannot be read.</exception>
-    public static (List<MinimapIconPicture> Icons, string? SheetProblem) Read(string indexPath, PoeGame game)
-        => GameIndex.ReadOnly(indexPath, index => Read(index, game));
+    public static Task<(List<MinimapIconPicture> Icons, string? SheetProblem)> ReadAsync(string indexPath, PoeGame game)
+        => GameLists.ReadAsync(indexPath, index => Read(index, game));
 
     private static (List<MinimapIconPicture>, string?) Read(LibBundle3.Index index, PoeGame game)
     {

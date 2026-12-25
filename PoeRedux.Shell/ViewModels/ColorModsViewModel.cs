@@ -209,21 +209,32 @@ public sealed partial class ColorModsViewModel : BulkViewModel
     [ObservableProperty, NotifyPropertyChangedFor(nameof(EmptyMessage))]
     private partial Phrase WhyEmpty { get; set; } = T("Choose the game file to load mods.");
 
-    public override async Task LoadAsync(string? path)
+    public override bool ReadsList => true;
+
+    private Task _reading = Task.CompletedTask;
+    public override Task Reading => _reading;
+
+    public override Task LoadAsync(string? path)
     {
         var source = path is null ? ((string, DateTime)?)null : (path, File.GetLastWriteTimeUtc(path));
         if (source == _source)
-            return;
-
-        int version = ++_version;
+            return _reading;
+        // The lines of the same game stay until the new ones are there (OO-5).
+        var keep = path is not null && path == _source?.Path && Lines.Count > 0;
         _source = source;
+        return _reading = ReadAsync(path, keep, ++_version);
+    }
+
+    private async Task ReadAsync(string? path, bool keep, int version)
+    {
         WhyEmpty = path is null ? T("Choose the game file to load mods.") : T("Reading mod lines…");
-        SetLines([]);
+        if (!keep)
+            SetLines([]);
         if (path is null)
             return;
         try
         {
-            var catalog = await Task.Run(() => Patch.ReadCatalog(path));
+            var catalog = await Patch.ReadCatalogAsync(path);
             if (version != _version)
                 return;
             WhyEmpty = T("No mod line matches.");
@@ -234,6 +245,8 @@ public sealed partial class ColorModsViewModel : BulkViewModel
             if (version != _version)
                 return;
             _source = null;
+            if (keep)
+                SetLines([]);
             WhyEmpty = T($"Cannot read mod lines: {Of(e)}");
         }
     }
@@ -296,10 +309,11 @@ public sealed partial class ColorModsViewModel : BulkViewModel
 
     private void SetLines(IReadOnlyList<ModLineViewModel> lines)
     {
+        var selected = SelectedLine?.Key;
         Lines = lines;
         Patch.Listed.Look([.. lines.Select(l => l.Key)]);
         ShowNew();
-        SelectedLine = null;
+        SelectedLine = selected is null ? null : lines.FirstOrDefault(l => l.Key == selected);
         OnPropertyChanged(nameof(Lines));
         OnPropertyChanged(nameof(ColoredLines));
         ShowGone();

@@ -947,7 +947,10 @@ internal static class RenderMode
                             continue;
                         default:
                             if (vm.Groups.SelectMany(g => g.Items).FirstOrDefault(i => i.Id == id) is { } item)
+                            {
                                 vm.Current = item;
+                                await item.Settings.Reading; // so that its list is drawn, and not the wait for it
+                            }
                             break;
                     }
                     await Task.Delay(500);

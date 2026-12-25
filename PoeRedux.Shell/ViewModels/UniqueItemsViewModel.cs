@@ -275,30 +275,46 @@ public sealed partial class UniqueItemsViewModel : BulkViewModel
         NotifyChanged();
     }
 
-    public override async Task LoadAsync(string? path)
+    public override bool ReadsList => true;
+
+    private Task _reading = Task.CompletedTask;
+    public override Task Reading => Task.WhenAll(_reading, _icons.Reading);
+
+    public override Task LoadAsync(string? path)
     {
         var loading = _icons.LoadAsync(path);
         // A game update changes the file, and with it the list.
         var source = path is null ? ((string, DateTime)?)null : (path, File.GetLastWriteTimeUtc(path));
         if (path != null && source == _source)
-        {
-            await loading;
-            return;
-        }
+            return Task.WhenAll(_reading, loading);
 
-        int version = ++_version;
+        // The items of the same game stay until the new ones are there (OO-5).
+        var keep = path != null && path == _source?.Path && _catalog != null;
         _source = source;
+        _reading = ReadAsync(path, keep, ++_version);
+        return Task.WhenAll(_reading, loading);
+    }
+
+    private void Clear()
+    {
         _rows = [];
         _catalog = null;
         FindMissing();
         NotifyChanged();
-        WhyEmpty = path == null ? T("Choose the game file to load items.") : T("Reading unique items…");
-        await loading;
-        if (path == null || version != _version)
+    }
+
+    private async Task ReadAsync(string? path, bool keep, int version)
+    {
+        if (!keep)
+        {
+            Clear();
+            WhyEmpty = path == null ? T("Choose the game file to load items.") : T("Reading unique items…");
+        }
+        if (path == null)
             return;
         try
         {
-            var catalog = await Task.Run(() => _items.ReadCatalog(path));
+            var catalog = await _items.ReadCatalogAsync(path);
             if (version != _version)
                 return;
             ShowCatalog(catalog);
@@ -308,6 +324,8 @@ public sealed partial class UniqueItemsViewModel : BulkViewModel
             if (version != _version)
                 return;
             _source = null;
+            if (keep)
+                Clear();
             WhyEmpty = T($"Cannot read unique items: {Of(e)}");
         }
     }

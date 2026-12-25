@@ -110,9 +110,14 @@ public sealed class UniqueItems(PoeGame game) : IPatch, IPatchSettings
         Selected.UnionWith(SavedValue.Strings(settings["items"], "items", ignored, item => !string.IsNullOrWhiteSpace(item)));
     }
 
-    public UniqueCatalog ReadCatalog(string path) => GameIndex.ReadOnly(path, index =>
+    public UniqueCatalog ReadCatalog(string path) => GameIndex.ReadOnly(path, ReadCatalog);
+
+    /// <summary>The same for the panel, which shares the open file with the other lists.</summary>
+    public Task<UniqueCatalog> ReadCatalogAsync(string path) => GameLists.ReadAsync(path, ReadCatalog);
+
+    private UniqueCatalog ReadCatalog(LibBundle3.Index index) =>
         Catalog(index.ReadRequired(Table("words")), index.ReadRequired(Table("uniquestashlayout")),
-            new Dat64(index.ReadRequired(Table("itemvisualidentity"))), model => index.TryGetFile(model.ToLowerInvariant(), out _)));
+            new Dat64(index.ReadRequired(Table("itemvisualidentity"))), model => index.TryGetFile(model.ToLowerInvariant(), out _));
 
     // PoE 1 names the model of Hide of the Vendigo with a double slash; the file has a single one (checked on 23 Dec 2026).
     private static string Model(Dat64 visuals, int row) => Regex.Replace(visuals.String(row, 16), "/+", "/");

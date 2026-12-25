@@ -110,6 +110,9 @@ public abstract partial class SettingsViewModel : ObservableObject
     /// <summary>Called when <see cref="PartReport.NoteOf"/> may say something else: after an Apply, and when the next run starts.</summary>
     public virtual void ShowParts() { }
 
+    /// <summary>Whether <see cref="LoadAsync"/> reads a list that can share one opening of the game file (OO-1).</summary>
+    public virtual bool ReadsList => false;
+
     /// <summary>Loads game data when the panel opens or the game file changes.</summary>
     public virtual Task LoadAsync(string? path) => Task.CompletedTask;
 

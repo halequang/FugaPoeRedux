@@ -40,7 +40,7 @@
     <Panel>
       <Image Source="{Binding Picture}" Width="32" Height="32" IsVisible="{Binding HasPicture}"
              RenderOptions.BitmapInterpolationMode="HighQuality" />
-      <TextBlock Text="{Binding Name}" IsVisible="{Binding !HasPicture}" Classes="small" MaxWidth="180"
+      <TextBlock Text="{Binding Name}" IsVisible="{Binding ShowsName}" Classes="small" MaxWidth="180"
                  TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="4,0" />
     </Panel>
     <Button.Flyout>

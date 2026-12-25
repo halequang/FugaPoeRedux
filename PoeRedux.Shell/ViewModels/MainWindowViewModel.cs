@@ -997,8 +997,18 @@ public partial class MainWindowViewModel : ObservableObject
 
     private void LoadCurrentSettings()
     {
-        if (Current != null)
-            _ = Current.Settings.LoadAsync(PathProblem is null ? GamePath.Trim() : null);
+        if (Current == null)
+            return;
+        var path = PathProblem is null ? GamePath.Trim() : null;
+        GameLists.Together(() =>
+        {
+            _ = Current.Settings.LoadAsync(path);
+            // The file is opened anyway, so the other lists come with it, after the one that the player waits for (OO-1).
+            if (path is null || IsBusy || !Current.Settings.ReadsList)
+                return;
+            foreach (var item in Items.Where(i => i != Current && i.Settings.ReadsList))
+                _ = item.Settings.LoadAsync(path);
+        });
     }
 
     private bool CanBrowse() => CanChoose;

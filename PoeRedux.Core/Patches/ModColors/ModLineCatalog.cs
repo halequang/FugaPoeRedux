@@ -16,8 +16,8 @@ public sealed record ModLine(string Key, string Text, string Category);
 
 internal static class ModLineCatalog
 {
-    public static IReadOnlyList<ModLine> Read(string path, PoeGame game) =>
-        GameIndex.ReadOnly(path, index => Load(index, game));
+    public static Task<IReadOnlyList<ModLine>> ReadAsync(string path, PoeGame game) =>
+        GameLists.ReadAsync(path, index => Load(index, game));
 
     private static IReadOnlyList<ModLine> Load(LibBundle3.Index index, PoeGame game)
     {
