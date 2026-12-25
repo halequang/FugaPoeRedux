@@ -28,6 +28,26 @@ public sealed class Preflight(string gamePath, PoeGame game, bool restoring, Act
     /// <summary>Free space by drive root; tests replace it. Null means the drive cannot tell.</summary>
     public Func<string, long?> FreeSpace { get; init; } = Free;
 
+    /// <summary>From more bytes than this of new originals, the player is asked first (BW-1); tests lower it.</summary>
+    public static long LargeBackup { get; set; } = 1L << 30;
+
+    /// <summary>
+    /// Asks whether the run may add this many bytes of originals to the backup, or null to go on without asking. It is called on the
+    /// thread of the run, which waits for the answer.
+    /// </summary>
+    public Func<long, bool>? AskLargeBackup { get; init; }
+
+    /// <summary>
+    /// Asks about a large backup, once everything else is checked and before anything is written (BW-1). Originals that the backup has
+    /// already are not in <paramref name="newOriginals"/> (BW-2). It is counted before compression, as in <see cref="Room"/>.
+    /// </summary>
+    /// <exception cref="OperationCanceledException">The player said no.</exception>
+    public void ConfirmBackup(long newOriginals)
+    {
+        if (newOriginals > LargeBackup && AskLargeBackup is { } ask && !ask(newOriginals))
+            throw new OperationCanceledException();
+    }
+
     /// <summary>
     /// The checks before the game file is opened: no file is read-only (RO-1), then in the order of AP-1 the game is closed, and the folder can be written.
     /// They open the file and make one small file that deletes itself, so they take a few milliseconds (AP-8).

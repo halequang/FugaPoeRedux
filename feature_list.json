@@ -195,7 +195,7 @@
       "files": ["PoeRedux.Core/Services/PatchRunner.cs", "PoeRedux.Core/Services/PatchIndex.cs", "PoeRedux.Core/Services/PatchArchive.cs"],
       "status": "unverified",
       "verify": "On a copy of a game install, for .index.bin and .ggpk: Apply, Apply again (0 files changed), turn a patch off and Apply (its files are restored), Restore original, then compare file hashes with the untouched copy.",
-      "evidence": "Partial. 2026-12-22, macOS: 23 tests passed on a generated .index.bin install, with a stand-in for Oodle. Not tried on a real install or a .ggpk."
+      "evidence": "Partial. 2026-12-22, macOS: 23 tests passed on a generated .index.bin install, with a stand-in for Oodle. 2026-12-24, Windows 11: the owner applied 17 patches to a standalone PoE 2 (Content.ggpk). The log ended with Done after 28 seconds: 71,928 files written, 0 restored, 115 replaced by the game since the Apply before. The log does not name the build; it was most likely a8bdcf8, made four minutes earlier. The game started the next day. Not tried: Restore on a real install, Apply again without a change, and comparing hashes with an untouched copy."
     },
     {
       "id": "backup-store",
@@ -1112,7 +1112,7 @@
       "priority": "later",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for WI-1 to WI-8 that stop the write at many places, with an index and with a Content.ggpk.",
-      "evidence": "Partial. 2026-12-23, Windows 11: WholeIndexTests passed for WI-1 to WI-8 on a generated game, with an index and with a Content.ggpk, stopped before each write and with old and new sectors mixed. The repair notice was drawn and looked at. Not tried on a copy of a real install, nor with a real power cut. After the merge with the shared branch, 2026-12-23, macOS: all tests pass, the texts are also in Vietnamese."
+      "evidence": "Partial. 2026-12-23, Windows 11: WholeIndexTests passed for WI-1 to WI-8 on a generated game, with an index and with a Content.ggpk, stopped before each write and with old and new sectors mixed. The repair notice was drawn and looked at. Not tried on a copy of a real install, nor with a real power cut. 2026-12-24: an Apply to a real Content.ggpk, most likely with this feature (see apply-restore), ended with Done, and the game started the next day. No write was interrupted there. After the merge with the shared branch, 2026-12-23, macOS: all tests pass, the texts are also in Vietnamese."
     },
     {
       "id": "keep-together",
@@ -1881,12 +1881,12 @@
         "PoeRedux.Core/Services/BackupManager.cs",
         "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
       ],
-      "status": "planned",
+      "status": "passing",
       "priority": "later",
       "source": "docs/product/requirements.md",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for LR-3 and LR-4: LastAppliedUtc persisted on Apply, cleared on Restore, and shown in EN/VI.",
-      "evidence": null
+      "evidence": "2026-12-25, Windows 11, ./init.sh --all: LastAppliedTests cover LR-3 and LR-4 on a generated _.index.bin and Content.ggpk, in English and Vietnamese, also after a crash, Delete backup and a partial Restore. The drawn menu (@menu) was looked at."
     },
     {
       "id": "verify-game-index-action",
@@ -1907,7 +1907,7 @@
     {
       "id": "unique-items-missing-filter",
       "area": "patch",
-      "name": "Filter and remove missing uniques after a game update",
+      "name": "Show only the missing uniques after a game update",
       "games": ["PoE1", "PoE2"],
       "files": [
         "PoeRedux.Shell/ViewModels/UniqueItemsViewModel.cs",
@@ -1917,7 +1917,7 @@
       "priority": "later",
       "source": "docs/product/requirements.md",
       "spec": "docs/product/requirements.md",
-      "verify": "Tests for UM-3 and UM-4: Missing-only filter and Remove missing cleanup.",
+      "verify": "Tests for UM-3: the Missing-only filter. Remove missing (UM-4) was already built with missing-uniques.",
       "evidence": null
     },
     {
@@ -1939,15 +1939,15 @@
       "area": "ui",
       "name": "Default to Vietnamese on Vietnamese Windows when no language is saved",
       "files": [
-        "PoeRedux.Core/Services/AppSettings.cs",
-        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
+        "PoeRedux.Shell/Program.cs",
+        "PoeRedux.Core/Services/Phrase.cs"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "next",
       "source": "docs/product/requirements.md",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for FL-1 and FL-2: vi-VN UI culture selects Vietnamese on first run while keeping en-US data culture.",
-      "evidence": null
+      "evidence": "Already built as LG-2 of two-languages, found on 2026-12-25 when it was to be started. TwoLanguagesTests cover the choice by the language of Windows. Open: the exe starts in Vietnamese on a Vietnamese Windows."
     },
     {
       "id": "check-feature-spec-links",
@@ -1984,15 +1984,17 @@
       "name": "Confirm before backing up more than 1 GB of new originals",
       "games": ["PoE1", "PoE2"],
       "files": [
+        "PoeRedux.Core/Services/Preflight.cs",
         "PoeRedux.Core/Services/PatchRunner.cs",
-        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.LargeBackup.cs",
+        "PoeRedux.Tests/LargeBackupTests.cs"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "later",
       "source": "docs/product/requirements.md",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for BW-1 and BW-2: >1 GB new originals prompt once; already backed-up originals skip prompt.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-25, Windows 11: LargeBackupTests for BW-1 and BW-2 pass on a generated _.index.bin with a lower limit: No and closing the app leave the game as it was, Try does not ask. All 1,342 tests (1 skipped), scripts/check.cs and the trimmed build pass. The question was drawn and viewed in both languages. Not tried: an Apply with more than 1 GB on a copy of a real game, and a click in the real window."
     }
   ]
 }

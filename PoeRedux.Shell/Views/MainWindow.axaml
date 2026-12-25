@@ -206,6 +206,9 @@
                 <MenuItem Header="{l:T &quot;Remove PoeRedux's files…&quot;}" Command="{Binding RemoveFilesCommand}" ToolTip.Tip="{Binding RemoveTip}"
                           ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding RemoveTip}" />
                 <MenuItem Header="{l:T 'About PoeRedux…'}" Command="{Binding AboutCommand}" />
+                <!-- Only says it, so it cannot be clicked. Last, because the menu gives the focus to its first line. -->
+                <MenuItem Header="{Binding LastAppliedText}" IsEnabled="False"
+                          IsVisible="{Binding LastAppliedText, Converter={x:Static ObjectConverters.IsNotNull}}" />
               </MenuFlyout>
             </Button.Flyout>
           </Button>

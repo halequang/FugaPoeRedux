@@ -678,6 +678,21 @@ internal static class RenderMode
                             Save(dialog, Path.Combine(outDir, $"{game}-confirm.png"));
                             dialog.Close();
                             continue;
+                        case "@largebackup":
+                            vm.IsBusy = false;
+                            var spokenBefore = Phrase.Language;
+                            foreach (var language in Enum.GetValues<Services.Language>())
+                            {
+                                Phrase.Language = language;
+                                var large = new ConfirmDialog(MainWindowViewModel.LargeBackupTitle(1_288_490_189), MainWindowViewModel.LargeBackupText(1_288_490_189, @"C:\Backups"),
+                                    T("Back up and apply"), T("Cancel"));
+                                large.Show(window);
+                                await Task.Delay(700);
+                                Save(large, Path.Combine(outDir, $"{game}-largebackup-{language}.png"));
+                                large.Close();
+                            }
+                            Phrase.Language = spokenBefore;
+                            continue;
                         case "@about":
                             var languageBefore = Phrase.Language;
                             foreach (var language in Enum.GetValues<Services.Language>())
@@ -737,7 +752,7 @@ internal static class RenderMode
                             continue;
                         case "@menu":
                             // The menu with a backup, opened and closed by keyboard. It prints where the focus is (MN-3, QS-3).
-                            (vm.Notice, vm.PatchedFiles, vm.LastGood) = (null, 50732, new DateTime(2026, 12, 23));
+                            (vm.Notice, vm.PatchedFiles, vm.LastGood, vm.LastApplied) = (null, 50732, new DateTime(2026, 12, 23), new DateTime(2026, 12, 24));
                             var dots = window.FindControl<Button>("MoreButton")!;
                             void Press(Avalonia.Input.Key key)
                             {

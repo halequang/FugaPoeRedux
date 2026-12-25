@@ -110,6 +110,16 @@ public sealed class CancelTestsInGgpk : CancelTests, IDisposable
     public void Dispose() => AsArchive = false;
 }
 
+public sealed class LastAppliedTestsInGgpk : LastAppliedTests
+{
+    public LastAppliedTestsInGgpk() => AsArchive = true;
+    public override void Dispose()
+    {
+        AsArchive = false;
+        base.Dispose();
+    }
+}
+
 /// <summary>What only an archive can get wrong.</summary>
 public sealed class ArchiveTests : IDisposable
 {

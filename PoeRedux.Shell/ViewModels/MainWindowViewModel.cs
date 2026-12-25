@@ -769,8 +769,17 @@ public partial class MainWindowViewModel : ObservableObject
         MissingFiles = _backup?.MissingCount ?? 0;
         OnPropertyChanged(nameof(HasUsableBackup));
         BackupBytes = _backup?.ArchiveBytes() ?? 0;
+        LastApplied = _backup?.LastApplied?.ToLocalTime();
         ShowLastCheck();
     }
+
+    /// <summary>When patches were last applied to this install, or null when that is not known.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LastAppliedText))]
+    public partial DateTime? LastApplied { get; set; }
+
+    /// <summary>The line at the end of the menu that says it (LR-4).</summary>
+    public string? LastAppliedText => LastApplied is { } when ? T($"Last applied: {Day(when)}") : null;
 
     /// <summary>When every original was last good, or null when that is not known (BC-8, BC-11).</summary>
     [ObservableProperty]
@@ -1059,7 +1068,7 @@ public partial class MainWindowViewModel : ObservableObject
 
         await RunAsync(log, async progress =>
         {
-            var preflight = new Preflight(path, game, restoring: false, log.Line);
+            var preflight = new Preflight(path, game, restoring: false, log.Line) { AskLargeBackup = LargeBackupQuestion(log) };
             Task<PatchResult> Run(bool notPatched) => Task.Run(() =>
             {
                 preflight.BeforeOpening();
