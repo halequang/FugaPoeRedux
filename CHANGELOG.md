@@ -5,7 +5,7 @@ One section per version, newest first. The release takes the text of its version
 ## Unreleased
 
 - **New look**: PoeRedux now has the colors and the mark of FunGaming VN. "About PoeRedux…" in the menu names the original by Gineticus and shows its license. The program, your settings and your backups keep their names and places.
-- **Updates**: PoeRedux can install a new version by itself. It asks first. New versions now come from runninghorseq/FugaPoeRedux. **Check for a new version** in the menu "…" looks for one without a restart.
+- **Updates**: PoeRedux can install a new version by itself. It shows what is new and asks first, and one version can be hidden. New versions now come from runninghorseq/FugaPoeRedux. **Check for a new version** in the menu "…" looks for one without a restart.
 - **Find the game**: Without a game file, PoeRedux looks for the installs of Steam, Epic and the standalone client.
 - **Setup**: At the first start PoeRedux asks for the game and then for its file, and shows the installs it found. "Look around first" skips it, and **Change** at the top chooses another file later.
 - **Several installs**: Each install has its own backup.
@@ -20,6 +20,8 @@ One section per version, newest first. The release takes the text of its version
 - **Unique Items**: Four uniques made every Apply fail when they were selected. Hide of the Vendigo in PoE 1 now works. Gatecrasher, Silver Wolves Heirloom and Zalatl's Ire in PoE 2 are left out, because the game has no model for them.
 - **All on**: It no longer turns on Black Screen.
 - **Small screens**: The window fits on small laptops, and its size is remembered.
+- **Window place**: The window opens where you left it. If that monitor is gone, it opens in the middle of the main one.
+- **Start the game**: After an Apply or Restore, "Start PoE 1" or "Start PoE 2" in the status bar starts the game through Steam. Only for installs from Steam.
 - **Checksum**: Each release lists the SHA-256 of its exe, and the README says how to check it and what Windows may show.
 - **Kept folders**: A folder added in Effects is also kept in Particles, and the other way round, unless you clear the box. A folder that only one of them keeps says so.
 - **Clean, Safe, Custom**: Effects and Particles offer a ready choice above the list of folders. Safe also shows attacks and modifiers of monsters. Nothing changes until you choose it. Custom brings your own list back.
@@ -60,6 +62,7 @@ One section per version, newest first. The release takes the text of its version
 - **Find the bad patch**: If the game crashes or looks wrong after an Apply, "Problem in the game?" finds the patch that causes it in a few rounds: PoeRedux applies fewer and fewer patches, and you say whether the problem is still there. Your choices are kept.
 - **Read the game's error**: "Problem in the game?" first asks for the text of the game's error. PoeRedux says if it changed the file that the error names, and with which patch. This needs one Apply with this version.
 - **Questions**: The README answers common questions, such as what to do before and after a game update. The menu … at the top right opens them.
+- **Progress on the taskbar**: While PoeRedux works, its button on the taskbar shows how far it is. When the work ends and the window is not in front, the button flashes without a sound, and is red after an error.
 - **Cancel**: An Apply or Restore can be stopped. The game stays as it was before. Closing the window during a run asks whether to stop it.
 - **Last applied**: The menu "…" says when you last applied patches to this install.
 - **Delete backup**: It says how much space it frees.
@@ -79,8 +82,9 @@ One section per version, newest first. The release takes the text of its version
 - **Bosses that return**: With Corpses or Black Screen on, a boss that came back to life could stay invisible, such as Kulemak in PoE 2 (#74). Apply again to get the fix.
 - **Power cuts**: If the PC goes off during an Apply or Restore, the game keeps its old files or gets all the new ones. With `Content.ggpk`, PoeRedux may ask you to click **Repair the game** first.
 - **Outdated patches**: When a patch finds nothing in the game, PoeRedux says if a newer version is out, with a link, or that there is none yet.
-- **New mod lines**: Color Mods marks the lines that a league added, with a filter for them, until you click **Mark as seen**.
 - **Logs**: "Logs" in the menu "…" lists what ran and how it ended, shows each log, and makes a report from the one you choose. After a crash of the app, "Show the log" opens it.
+- **Profiles**: "Profiles…" in the menu "…" saves your choices under a name, such as one set for maps and one for bosses, and switches between them. The game changes with the next Apply. A profile can be exported as a file, and PoeRedux shows what is in one before it adds it.
+- **New mod lines**: Color Mods marks the lines that a league added, with a filter for them, until you click **Mark as seen**.
 
 ## 1.2.4
 

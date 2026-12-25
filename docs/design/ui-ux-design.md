@@ -36,7 +36,7 @@ From left to right: mark, game file with Change, PoE 1 or PoE 2, Basic or Advanc
 
 - **HD-1** Changing the game stays one click. The setup opens only if that game never had a file.
 - **HD-2** The path gives way first: it is cut with an ellipsis, and the tooltip has all of it. A long path never makes the header wider.
-- **HD-3** The update button keeps its place beside the path, with its states from `self-update`: hidden, "Update 1.2.5", and off while the app works. A click asks first. "Switch to PoE 2" for a file of the other game is in the status bar.
+- **HD-3** The update button keeps its place beside the path, with its states from `self-update`: hidden, "Update 1.2.5", and off while the app works. A click asks first, and shows what is new (`update-notes`). It can be hidden for one version. "Switch to PoE 2" for a file of the other game is in the status bar.
 - **HD-4** The launcher is named only where `GameFinder` found the install. A typed path has no launcher.
 
 ### The menu "…"
@@ -47,6 +47,7 @@ It has what is needed rarely, so that the status bar has room for what fits the 
 |---|---|---|
 | Check the backup | Kiểm tra bản sao lưu | No backup, the app works, or a search runs |
 | Delete the backup… | Xóa bản sao lưu… | The same |
+| Profiles… | Bộ lựa chọn… | The app works, a search runs, or the setup is open |
 | Copy my choices to PoE 2… | Sao chép lựa chọn sang PoE 2… | The app works or a search runs |
 | Undo the copy to PoE 2, after a copy | Hoàn tác việc sao chép sang PoE 2 | The same |
 | Copy report | Sao chép báo cáo | The app works |
@@ -140,7 +141,7 @@ The dot is never the only sign: the text says it too. A = Apply, R = Restore ori
 - **ST-2** Order: what runs now, what keeps the app from working, the last result, the backup. This is the order of today.
 - **ST-3** Delete backup asks first, and so does Apply when the game may still be patched. The safe answer has the focus. The texts are those of `DeleteBackupWarning` and `MaybePatchedQuestion`.
 - **ST-4** While the app works, everything that changes something is off. Language, mode and looking at a patch still work.
-- **ST-5** One place left of Restore original has the buttons that fit the state, in brackets in the table. Only one kind shows at a time, in this order: what the state needs (also "Repair the game"), Update after a patch found nothing, Undo of a copy to the other game, Undo of a preset, "Problem in the game?".
+- **ST-5** One place left of Restore original has the buttons that fit the state, in brackets in the table. Only one kind shows at a time, in this order: what the state needs (also "Repair the game"), Update after a patch found nothing, Undo of a copy to the other game, Undo of a preset, "Problem in the game?". "Start PoE 2" may stand beside the last one, or alone (`start-game`).
 - **ST-6** "Problem in the game?" shows when the game is patched, a patch is on, and nothing else asks for attention.
 - **ST-7** Apply is gold when a choice waits or the app does not know what is in the game. Otherwise it is quiet, and still works.
 - **ST-8** A result that does not fit into two lines ends in "Details", which opens the whole text.

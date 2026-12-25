@@ -46,7 +46,7 @@ public partial class MainWindowViewModel
     private int _setupSearch;
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(LeaveSetupCommand), nameof(ContinueSetupCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(LeaveSetupCommand), nameof(ContinueSetupCommand), nameof(ShowProfilesCommand))]
     [NotifyPropertyChangedFor(nameof(HasInstalls))]
     public partial SetupStep SetupStep { get; set; }
 

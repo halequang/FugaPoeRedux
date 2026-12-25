@@ -22,6 +22,9 @@ public sealed class AppSettings
     /// <summary>The window as the user left it, or null when its size was never changed.</summary>
     public WindowSize? Window { get; set; }
 
+    /// <summary>Where the user moved the window, or null when they never did. Apart from the size, so that older versions still read that (WP-4).</summary>
+    public WindowPlace? Place { get; set; }
+
     /// <summary>The language the player chose, or null while it follows Windows (LG-2).</summary>
     public Language? Language { get; set; }
 
@@ -30,6 +33,9 @@ public sealed class AppSettings
     /// keep it (MO-9).
     /// </summary>
     public UiMode? Mode { get; set; }
+
+    /// <summary>The version whose Update button the player hid, such as "1.2.6", or null (UN-6).</summary>
+    public string? HiddenUpdate { get; set; }
 
     private const int Version = 1;
 
@@ -85,9 +91,14 @@ public sealed class AppSettings
             settings.Language = ReadLanguage(root, ignored);
             if (SavedValue.Read<string>(root["uiMode"], "uiMode", ignored, out var mode, m => m is "basic" or "advanced"))
                 settings.Mode = mode == "basic" ? UiMode.Basic : UiMode.Advanced;
+            if (SavedValue.Read<string>(root["hiddenUpdate"], "hiddenUpdate", ignored, out var hidden, h => System.Version.TryParse(h, out _)))
+                settings.HiddenUpdate = hidden;
             settings.Window = WindowSize.FromJson(root["window"] as JsonObject);
             if (settings.Window is null && root["window"] is { } window)
                 ignored("window: " + window.ToJsonString());
+            settings.Place = WindowPlace.FromJson(root["windowPlace"] as JsonObject);
+            if (settings.Place is null && root["windowPlace"] is { } place)
+                ignored("windowPlace: " + place.ToJsonString());
             if (SavedValue.Object(root["games"], "games", ignored) is { } games)
             {
                 foreach (var key in Enum.GetValues<PoeGame>())
@@ -158,8 +169,12 @@ public sealed class AppSettings
             root["language"] = language == Services.Language.Vietnamese ? "vi" : "en";
         if (Mode is { } mode)
             root["uiMode"] = mode == UiMode.Basic ? "basic" : "advanced";
+        if (HiddenUpdate is { } hidden)
+            root["hiddenUpdate"] = hidden;
         if (Window is { } window)
             root["window"] = window.ToJson();
+        if (Place is { } place)
+            root["windowPlace"] = place.ToJson();
         return root.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
     }
 }
@@ -218,6 +233,9 @@ public sealed class GameSettings
 
     /// <summary>Options per patch id, as <see cref="IPatchSettings.SaveSettings"/> wrote them.</summary>
     public Dictionary<string, JsonObject> PatchSettings { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>The sets of choices that the player saved for this game, and the one that a switch kept (PF-3).</summary>
+    public List<Profile> Profiles { get; } = [];
 
     /// <summary>What the last successful Apply put into the game, or null when nothing is known, as after an update of the app.</summary>
     public AppliedState? Applied { get; set; }
@@ -306,6 +324,8 @@ public sealed class GameSettings
             json["patches"] = ById(PatchSettings);
         if (_memories.Count > 0)
             json["found"] = ById(_memories);
+        if (Profiles.Count > 0)
+            json["profiles"] = new JsonArray([.. Profiles.Select(p => (JsonNode?)p.ToJson())]);
         if (_lines is not null)
             json["lines"] = _lines.DeepClone();
         if (Applied is not null)
@@ -344,6 +364,17 @@ public sealed class GameSettings
         // What the app noted for itself is no choice of the player, so it is left out without a word.
         Read(settings._memories, json["found"], "found", null);
         settings._lines = (json["lines"] as JsonObject)?.DeepClone().AsObject();
+        if (json["profiles"] is JsonArray profiles)
+        {
+            foreach (var saved in profiles)
+            {
+                if (SavedValue.Object(saved, "profiles", ignored) is { } o && Profile.FromJson(o, ignored) is { } profile
+                    && !(profile.IsBefore && settings.Profiles.Any(p => p.IsBefore)))
+                    settings.Profiles.Add(profile.IsBefore ? profile : profile with { Name = Profile.FreeName(profile.Name, settings.Profiles) });
+            }
+        }
+        else if (json["profiles"] is { } other)
+            ignored?.Invoke("profiles: " + other.GetValueKind());
         settings.Applied = AppliedState.FromJson(json["applied"]);
         settings._checks.AddRange((json["checks"] as JsonArray ?? []).Select(LastBackupCheck.FromJson).OfType<LastBackupCheck>().Take(MaxRecent));
         settings.Search = PatchSearch.FromJson(json["search"]);

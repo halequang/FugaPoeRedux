@@ -372,13 +372,17 @@
       "id": "profiles",
       "area": "ui",
       "name": "Profiles",
-      "files": ["PoeRedux.Core/Services/AppSettings.cs"],
-      "status": "planned",
+      "files": ["PoeRedux.Core/Services/Profile.cs",
+        "PoeRedux.Core/Services/AppSettings.cs",
+        "PoeRedux.Shell/ViewModels/ProfilesViewModel.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.Profiles.cs",
+        "PoeRedux.Shell/Views/ProfilesDialog.axaml"],
+      "status": "unverified",
       "priority": "later",
       "source": "#23 #43",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for the PF rules. Export on one PC, import and apply on another.",
-      "evidence": null
+      "evidence": "2026-12-24, macOS: ./init.sh --render --publish passes, 1346 tests (40 skipped). ProfilesTests cover PF-1 to PF-9, and ProfileBytesTests the same bytes from an exported file, in both kinds of install. --render @profiles was looked at in English and Vietnamese. Not tried: export on one PC and import on another, the file dialogs, and the release exe on Windows."
     },
     {
       "id": "mute-sounds",
@@ -560,7 +564,7 @@
       "source": "Gap analysis 2026-12-22, from the code; #46 #57",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for NL-1 to NL-4 with two generated line lists. Then a real league update.",
-      "evidence": "2026-12-23, Windows 11: NewLinesTests passed for NL-1 to NL-5, with a restart in between. The panel was drawn with marks and with the filter, and looked at. The real lists of both games were read once to count them. Not yet seen with a real league update."
+      "evidence": "2026-12-23, Windows 11: NewLinesTests passed for NL-1 to NL-5, with a restart in between. The panel was drawn with marks and with the filter, and looked at. The real lists of both games were read once to count them. 2026-12-24, macOS, after the merge with two-languages, gold-style and profiles: ./init.sh --all passes, NewLinesTests also cover the Vietnamese texts, saving and a switch of profile, and the panel was looked at in both languages. Not yet seen with a real league update."
     },
     {
       "id": "missing-uniques",
@@ -1013,11 +1017,11 @@
         "PoeRedux.Core/Services/GitHubUpdateChecker.cs",
         "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
       ],
-      "status": "planned",
+      "status": "passing",
       "priority": "later",
       "spec": "docs/product/requirements.md",
       "verify": "Tests with a made-up answer of the check, with and without a text. No network.",
-      "evidence": null
+      "evidence": "2026-12-24, macOS: ./init.sh --all passes. UpdateNotesTests has UN-1 to UN-6 with made-up answers of the check, with and without a text, and a game patched as by 1.2.4 that is applied again and restored. The question was looked at in English and Vietnamese. Not yet seen with a real release."
     },
     {
       "id": "checked-originals",
@@ -1409,15 +1413,17 @@
       "area": "harness",
       "name": "Measure what each patch gives",
       "files": [
+        "docs/harness/speed-check.md",
+        "scripts/check.cs",
         "docs/harness/quality-document.md",
         "README.md"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "next",
       "source": "#7, #27, #36, #60; nobody has measured it",
       "spec": "docs/product/requirements.md",
       "verify": "The owner follows the page for one game: every patch of MS-3 has a result, and the two rounds without patches agree.",
-      "evidence": null
+      "evidence": "2026-12-25, macOS: the page is written, and scripts/check.cs fails when a promise of speed is put into the README. Not done: the measurement itself, in either game."
     },
     {
       "id": "monster-effects",
@@ -1709,15 +1715,15 @@
       "area": "ui",
       "name": "Progress on the taskbar",
       "files": [
-        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
+        "PoeRedux.Shell/Taskbar.cs",
         "PoeRedux.Shell/Views/MainWindow.axaml.cs"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "next",
       "source": "docs/product/window-additions.md",
       "spec": "docs/product/window-additions.md",
       "verify": "On Windows with the release exe: TK-1 to TK-4 with a minimized window, on a copy of a game.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-24, macOS: all tests and scripts/check.cs passed. SeeProgressTests cover TK-1 to TK-3 with a button that writes down what it is told, and the real window tells its own. The release exe was built without a trimming warning and still has the code for the taskbar. check.yml on Windows passed too, with the test that asks the taskbar of Windows for an answer. Not seen on a real taskbar."
     },
     {
       "id": "paste-uniques",
@@ -1802,15 +1808,17 @@
       "area": "ui",
       "name": "Start the game from here",
       "files": [
-        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs",
+        "PoeRedux.Core/Services/GameFinder.cs",
+        "PoeRedux.Shell/ViewModels/MainWindowViewModel.Start.cs",
+        "PoeRedux.Shell/Views/SearchBar.axaml",
         "PoeRedux.Shell/Views/MainWindow.axaml"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "later",
       "source": "docs/product/window-additions.md",
       "spec": "docs/product/window-additions.md",
       "verify": "Tests for LN-1 to LN-4. The owner starts both games from Steam with it.",
-      "evidence": null
+      "evidence": "2026-12-24, macOS: ./init.sh --all passes. StartGameTests has LN-1 to LN-4 on generated installs: after an Apply, a Restore, a warning, an error and a cancel, in the search for a bad patch, and for installs that Steam does not list. The buttons were looked at in English and Vietnamese at 1000 by 540. Open: no game was started yet. The owner starts both games from Steam with it, and looks that an install of another launcher has no button."
     },
     {
       "id": "window-position-remember",
@@ -1820,12 +1828,12 @@
         "PoeRedux.Shell/Views/MainWindow.axaml.cs",
         "PoeRedux.Core/Services/AppSettings.cs"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "later",
-      "source": "docs/product/requirements.md",
-      "spec": "docs/product/requirements.md",
-      "verify": "Tests for WP-1 and WP-2: off-screen saved coordinates clamp inside primary working area.",
-      "evidence": null
+      "source": "docs/product/window-additions.md",
+      "spec": "docs/product/window-additions.md",
+      "verify": "Tests for WP-1 to WP-4. The owner tries two monitors with different scaling.",
+      "evidence": "2026-12-24, macOS: ./init.sh --all passes. WindowPlaceTests has WP-1 to WP-4 with made-up screens of 100 and 150 percent. The real window on one screen opened where it was closed, also after maximizing, and in the middle for a place off the screen. Open: the owner tries two monitors with different scaling on Windows."
     },
     {
       "id": "game-check-export-report",
@@ -1956,12 +1964,12 @@
       "files": [
         "scripts/check.cs"
       ],
-      "status": "planned",
+      "status": "passing",
       "priority": "next",
       "source": "docs/product/requirements.md",
       "spec": "docs/product/requirements.md",
       "verify": "Run dotnet run scripts/check.cs for CS-1 and CS-2.",
-      "evidence": null
+      "evidence": "2026-12-24, macOS: dotnet run scripts/check.cs passes for every feature with a spec (CS-1). With three faults put into the list, a missing file, a file without the section and a planned feature without a spec, it named each id and ended with exit code 1 (CS-2)."
     },
     {
       "id": "color-mods-danger-summary",

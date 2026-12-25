@@ -37,6 +37,8 @@
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" IsEnabled="{Binding IsIdle}">
         <Button Classes="update" Content="{Binding SearchApplyText}" Command="{Binding SearchApplyCommand}"
                 IsVisible="{Binding SearchApplyText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <Button Content="{Binding StartText}" Command="{Binding StartGameCommand}" ToolTip.Tip="{l:T 'Asks Steam to start the game'}"
+                IsVisible="{Binding OffersRoundStart}" />
         <Button Content="{l:T 'Problem is there'}" Command="{Binding ProblemThereCommand}" IsVisible="{Binding SearchAsks}" />
         <Button Content="{l:T 'Problem is gone'}" Command="{Binding ProblemGoneCommand}" IsVisible="{Binding SearchAsks}" />
         <Button Content="{l:T 'Not sure'}" Command="{Binding NotSureCommand}" IsVisible="{Binding SearchAsks}" />
