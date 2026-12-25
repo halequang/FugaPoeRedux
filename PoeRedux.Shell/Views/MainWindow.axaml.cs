@@ -350,8 +350,9 @@ public partial class MainWindow : Window, IWindowServices
 
     public Task<bool> ConfirmAsync(string title, string message, string confirm, string cancel)
     {
-        var question = Asks(new ConfirmDialog(title, message, confirm, cancel));
-        return Taskbar is { } taskbar ? taskbar.AskAsync(() => question.ShowDialog<bool>(this)) : question.ShowDialog<bool>(this);
+        // Before the question opens: it can count as active at once.
+        Taskbar?.Asking();
+        return Asks(new ConfirmDialog(title, message, confirm, cancel)).ShowDialog<bool>(this);
     }
 
     public async Task<UpdateAnswer> AskUpdateAsync(UpdateQuestion question) =>

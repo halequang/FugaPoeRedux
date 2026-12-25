@@ -23,15 +23,14 @@ A warning for dark mod colors is one more rule for `clear-colors`, below. Every 
 
 **Rules**
 - **TK-1** While files are checked, written, restored or downloaded, the button on the taskbar shows the same progress as the status bar.
-- **TK-2** When the run ends and the window is not in front, the button flashes until the player opens the window. After an error it is red until then.
+- **TK-2** When the run ends and the window is not in front, the button flashes until the player opens the window. After an error it is red until then. It flashes in the same way when a run stops to ask something, such as before a large backup.
 - **TK-3** If Windows refuses, nothing is shown and the run goes on. It never causes an error.
 - **TK-4** No sound, and no message outside the window.
-- **TK-5** When PoeRedux asks something and the window is not in front, the button flashes until the player opens or answers the question. A run can be waiting for it, as before a large backup (BW-1). The progress stays as it is.
 
 **Accepted when**
 - *Given* a minimized window, *when* an Apply runs on a copy, *then* the button fills, and flashes at the end.
 
-**Built** on 2026-12-24, in `Taskbar.cs`. The button shows whole percents. A question that PoeRedux asks counts as its window: answering it ends the flashing. Nobody has seen it on a real taskbar yet. TK-5 was added on 2026-12-25.
+**Built** on 2026-12-24, in `Taskbar.cs`. The button shows whole percents. A question that PoeRedux asks counts as its window: answering it ends the flashing. Nobody has seen it on a real taskbar yet.
 - *Given* the window in front, *then* nothing flashes.
 
 **Check first.** Avalonia seems to have nothing for this, so it needs Windows' own `ITaskbarList3` and `FlashWindowEx`. Check it in the trimmed exe (`./init.sh --publish`), because Debug does not show such faults.
@@ -71,6 +70,8 @@ A warning for dark mod colors is one more rule for `clear-colors`, below. Every 
 - *Given* no file, *then* the report is made as today.
 
 **Check first.** Players in the game's forum name `production_Config.ini` (PoE 1) and `poe2_production_Config.ini` (PoE 2), in Documents under My Games, with the line `renderer_type`. Compare that with a real file of each game before building.
+
+**Built** 2026-12-25 (`GameGraphics`). Both file names were found on a real PC. The PoE 2 file has `renderer_type=DirectX12`; the PoE 1 file there has no such line, so its report says "not known". The values `DirectX11` and `Vulkan`, and the line in PoE 1, are still to be compared with a real file. Only the three known names are ever written, so a strange value cannot carry anything else into the report.
 
 **Relation.** Goes on with the rules of `problem-report`. `named-file` tells the player what an error means; this helps the person who reads it.
 

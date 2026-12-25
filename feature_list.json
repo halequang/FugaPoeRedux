@@ -1722,8 +1722,8 @@
       "priority": "next",
       "source": "docs/product/window-additions.md",
       "spec": "docs/product/window-additions.md",
-      "verify": "On Windows with the release exe: TK-1 to TK-5 with a minimized window, on a copy of a game.",
-      "evidence": "Partial. 2026-12-24, macOS: all tests and scripts/check.cs passed. SeeProgressTests cover TK-1 to TK-3 with a button that writes down what it is told, and the real window tells its own. The release exe was built without a trimming warning and still has the code for the taskbar. check.yml on Windows passed too, with the test that asks the taskbar of Windows for an answer. 2026-12-25, Windows 11: SeeProgressTests cover TK-5 too, 1,465 tests passed (1 skipped), scripts/check.cs passed and the release exe was built. Not seen on a real taskbar."
+      "verify": "On Windows with the release exe: TK-1 to TK-4 with a minimized window, on a copy of a game.",
+      "evidence": "Partial. 2026-12-24, macOS: all tests and scripts/check.cs passed. SeeProgressTests cover TK-1 to TK-3 with a button that writes down what it is told, and the real window tells its own. The release exe was built without a trimming warning and still has the code for the taskbar. check.yml on Windows passed too, with the test that asks the taskbar of Windows for an answer. 2026-12-25, Windows 11: SeeProgressTests also cover a question during a run. Not seen on a real taskbar."
     },
     {
       "id": "paste-uniques",
@@ -1746,14 +1746,16 @@
       "area": "ui",
       "name": "The graphics setting in the report",
       "files": [
-        "PoeRedux.Core/Services/ProblemReport.cs"
+        "PoeRedux.Core/Services/GameGraphics.cs",
+        "PoeRedux.Core/Services/ProblemReport.cs",
+        "PoeRedux.Tests/ReportGraphicsTests.cs"
       ],
-      "status": "planned",
+      "status": "unverified",
       "priority": "later",
       "source": "docs/product/window-additions.md",
       "spec": "docs/product/window-additions.md",
       "verify": "Tests for RP-7 to RP-10 with made-up account lines. The file name and the line are compared with a real file of each game.",
-      "evidence": null
+      "evidence": "Partial. 2026-12-25, Windows 11: 1379 tests, none failed (1 skipped). ReportGraphicsTests cover RP-7 to RP-10 with made-up account lines. The file names were compared with real files of both games, and the line with that of PoE 2 (DirectX12). The release exe builds. --render @report was looked at in English. Open: a PoE 1 file that has the line renderer_type, the real values for DirectX 11 and Vulkan, and a report from the release exe."
     },
     {
       "id": "known-installs",

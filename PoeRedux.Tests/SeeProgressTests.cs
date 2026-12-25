@@ -130,6 +130,56 @@ public sealed class SeeProgressTests(SpokenTests.Session session)
     });
 
     [Fact]
+    public Task A_question_in_a_run_calls_the_player() => Run((vm, button, taskbar) => // TK-2: the run waits for the answer
+    {
+        vm.IsBusy = true;
+        Step(vm, 1, 2);
+        Assert.Equal("50%", button.Told());
+        taskbar.Asking();
+        taskbar.Asking(); // flashes already
+        Assert.Equal("flash", button.Told());
+        taskbar.Seen();
+        Assert.Equal("still", button.Told()); // and the progress stays
+        End(vm, NoticeKind.Success);
+        Assert.Equal("None, flash", button.Told());
+    });
+
+    [Fact]
+    public Task A_question_calls_nobody_who_watches() => Run((vm, button, taskbar) => // TK-2
+    {
+        vm.IsBusy = true;
+        Step(vm, 1, 2);
+        Assert.Equal("50%", button.Told());
+        taskbar.Asking();
+        Assert.Equal("", button.Told());
+    }, inFront: true);
+
+    [Fact]
+    public Task A_question_without_a_run_calls_nobody() => Run((_, button, taskbar) => // TK-2
+    {
+        taskbar.Asking();
+        Assert.Equal("", button.Told());
+    });
+
+    [Fact]
+    public Task The_window_calls_for_its_question() => session.Run((window, vm) => // TK-2
+    {
+        var button = new Button();
+        window.Taskbar!.Button = button;
+        window.WindowState = WindowState.Minimized;
+        vm.IsBusy = true;
+        Step(vm, 1, 4);
+        Assert.Equal("25%", button.Told());
+        var answer = window.ConfirmAsync("Question", "Text", "Yes", "No");
+        Assert.StartsWith("flash", button.Told());
+        window.OwnedWindows.OfType<ConfirmDialog>().Single().Close(true);
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(answer.IsCompletedSuccessfully && answer.Result);
+        End(vm, NoticeKind.Success);
+        button.Told();
+    });
+
+    [Fact]
     public Task The_window_tells_its_own_button() => session.Run((window, vm) => // TK-1, TK-2
     {
         var button = new Button();
@@ -142,48 +192,6 @@ public sealed class SeeProgressTests(SpokenTests.Session session)
         Assert.Equal("Error, flash", button.Told());
         window.BringToFront();
         Assert.Equal("still, None", button.Told());
-    });
-
-    [Fact]
-    public Task A_question_calls_a_player_who_is_elsewhere() => Run((vm, button, taskbar) => // TK-5
-    {
-        vm.IsBusy = true;
-        Step(vm, 1, 2);
-        Assert.Equal("50%", button.Told());
-        var answer = new TaskCompletionSource<bool>();
-        var asked = taskbar.AskAsync(() => answer.Task);
-        Assert.Equal("flash", button.Told()); // and the progress stays
-        answer.SetResult(true);
-        Assert.Equal("still", button.Told());
-        Assert.True(asked.IsCompletedSuccessfully && asked.Result);
-        End(vm, NoticeKind.Success);
-        Assert.Equal("None, flash", button.Told()); // the end is news again
-    });
-
-    [Fact]
-    public Task A_question_does_not_call_a_player_who_watches() => Run((vm, button, taskbar) => // TK-5
-    {
-        var answer = new TaskCompletionSource<bool>();
-        _ = taskbar.AskAsync(() => answer.Task);
-        answer.SetResult(false);
-        Assert.Equal("", button.Told());
-    }, inFront: true);
-
-    [Fact]
-    public Task The_window_flashes_for_its_question() => session.Run((window, vm) => // TK-5
-    {
-        var button = new Button();
-        window.Taskbar!.Button = button;
-        window.WindowState = WindowState.Minimized;
-        vm.IsBusy = true;
-        Step(vm, 1, 4);
-        Assert.Equal("25%", button.Told());
-        var asked = window.ConfirmAsync("Question", "Text", "Yes", "No");
-        Assert.Equal("flash, still", button.Told()); // a window of the tests always comes to the front, which ends it
-        Assert.Single(window.OwnedWindows).Close();
-        Dispatcher.UIThread.RunJobs();
-        Assert.True(asked.IsCompletedSuccessfully && !asked.Result);
-        vm.IsBusy = false;
     });
 
     [Fact]
