@@ -152,11 +152,15 @@ public sealed class MissingUniquesTests
         var list = new UniqueItemsViewModel(Select("Mageblood"), new IconCatalog(PoeGame.PoE1));
         await list.LoadAsync(game.IndexPath);
         Assert.Null(list.MissingText);
+        var seen = new List<int>(); // the old items stay until the new ones are read (OO-5)
+        list.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(list.Choices)) seen.Add(list.Choices.Count()); };
 
         game.Install(Files(withMageblood: false));
         File.SetLastWriteTimeUtc(game.IndexPath, DateTime.UtcNow.AddMinutes(1));
         await list.LoadAsync(game.IndexPath);
 
+        Assert.NotEmpty(seen);
+        Assert.DoesNotContain(0, seen);
         Assert.Equal("1 selected unique is not available", list.MissingText);
     }
 

@@ -2321,7 +2321,14 @@ Most of each time is the opening, which is done anew for every list.
 - *Given* the same file and PC, *when* all three are read, *then* it takes less than 3 seconds.
 - *Given* an Apply, *when* it ends, *then* Color Mods shows its lines the whole time.
 
-**Limit.** This saves seconds, and nobody has complained. Build it when one of these panels is changed anyway.
+**Limit.** This saves seconds, and nobody has complained.
+
+**Built** 2026-12-25 (`GameLists`). Opening one of these panels also reads the lists of the others, its own first. A read ends only when its list is there and, for the last one, the file is closed; a run waits for them. On one PC, only reading, three rounds each, in milliseconds:
+
+| Game file | One after another | Together | First list |
+|---|---|---|---|
+| PoE 2, `Content.ggpk` of 148,541 MB | 4,437 to 4,969 | 1,769 to 1,937 | 1,438 to 1,622 |
+| PoE 1, `Content.ggpk` of 76,003 MB | 3,128 to 3,213 | 1,227 to 1,300 | 1,016 to 1,092 |
 
 ## Part 20: the app updates itself
 

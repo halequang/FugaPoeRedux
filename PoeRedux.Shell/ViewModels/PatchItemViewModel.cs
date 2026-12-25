@@ -16,6 +16,7 @@ public partial class PatchItemViewModel : ObservableObject
         _note = PatchNotes.For(patch.Id);
         Settings = settings;
         settings.Changed += (_, _) => OnPropertyChanged(nameof(Summary));
+        settings.ListRead += (_, _) => OnPropertyChanged(nameof(Summary));
     }
 
     public IPatch Patch { get; }

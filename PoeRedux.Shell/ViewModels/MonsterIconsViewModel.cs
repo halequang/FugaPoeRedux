@@ -60,6 +60,8 @@ public sealed class MonsterIconsViewModel : SettingsViewModel
             section.Retranslate();
     }
 
+    public override bool ReadsList => true;
+    public override Task Reading => _icons.Reading;
     public override Task LoadAsync(string? path) => _icons.LoadAsync(path);
     public override Task LookAgain(string path) => _icons.LookAgain(path);
 

@@ -33,7 +33,7 @@ public class ColorMods : IPatch, IPatchSettings, IGameChoices
 
     public PoeGame Game { get; }
 
-    public IReadOnlyList<ModLine> ReadCatalog(string path) => ModLineCatalog.Read(path, Game);
+    public Task<IReadOnlyList<ModLine>> ReadCatalogAsync(string path) => ModLineCatalog.ReadAsync(path, Game);
 
     public List<ModColorGroup> Groups { get; } = ModColorGroup.CreateDefaults();
 

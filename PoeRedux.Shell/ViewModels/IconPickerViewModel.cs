@@ -55,6 +55,9 @@ public sealed partial class IconPickerViewModel : ObservableObject
     public Bitmap? Picture => _catalog.Find(Name)?.Picture;
     public bool HasPicture => Picture is not null;
 
+    /// <summary>Whether the button shows the name: not while the pictures are read, which would make it jump (OO-4).</summary>
+    public bool ShowsName => !HasPicture && !_catalog.IsReading;
+
     /// <summary>The icon in use, and whether an update took it out of the game. It stays chosen until the user picks another.</summary>
     public string InUse => _catalog.IsGone(Name) ? T($"{Name} (no longer in the game)") : Name;
 
@@ -111,6 +114,7 @@ public sealed partial class IconPickerViewModel : ObservableObject
         OnPropertyChanged(nameof(InUseText));
         OnPropertyChanged(nameof(Picture));
         OnPropertyChanged(nameof(HasPicture));
+        OnPropertyChanged(nameof(ShowsName));
         OnPropertyChanged(nameof(Note));
         OnPropertyChanged(nameof(Matches));
         OnPropertyChanged(nameof(HasNoMatches));
@@ -131,13 +135,19 @@ public sealed class IconCatalog(PoeGame game)
     internal Phrase? IconsNote { get; private set; } = T("Choose the game file to see the icons.");
     internal IconViewModel? Find(string name) => _byName.GetValueOrDefault(name);
 
+    /// <summary>Whether the first pictures of this file are on their way.</summary>
+    internal bool IsReading { get; private set; }
+
+    /// <summary>Ends when the list is there and the game file is closed.</summary>
+    public Task Reading => _loading;
+
     /// <summary>Whether the list was read and does not have the icon.</summary>
     internal bool IsGone(string name) => Icons.Count > 0 && !_byName.ContainsKey(name);
 
     public Task LoadAsync(string? path)
     {
         // A game update changes the file, and with it the list.
-        var modified = path is null ? (DateTime?)null : File.GetLastWriteTimeUtc(path);
+        var modified = path is null ? (DateTime?)null : GameLists.TimeOf(path);
         if (path != null && path == _path && modified == _modified)
             return _loading;
         var sameFile = path == _path;
@@ -155,6 +165,7 @@ public sealed class IconCatalog(PoeGame game)
         {
             Icons = [];
             _byName.Clear();
+            IsReading = path != null;
             IconsNote = path == null ? T("Choose the game file to see the icons.") : T("Reading icons from the game file…");
             Changed?.Invoke();
         }
@@ -164,17 +175,16 @@ public sealed class IconCatalog(PoeGame game)
         try
         {
             // The pictures are turned into bitmaps off the window's thread too: there are hundreds of them.
-            var (icons, problem) = await Task.Run(() =>
-            {
-                var (pictures, problem) = MinimapIconPictures.Read(path, game);
-                return (pictures.Select(p => new IconViewModel(p.Name, ToBitmap(p.Rgba), p.Rgba is { } px && IsTransparent(px))).ToList(), problem);
-            });
+            var (pictures, problem) = await MinimapIconPictures.ReadAsync(path, game);
+            var icons = await Task.Run(() =>
+                pictures.Select(p => new IconViewModel(p.Name, ToBitmap(p.Rgba), p.Rgba is { } px && IsTransparent(px))).ToList());
             if (version != _version)
             {
                 foreach (var icon in icons)
                     icon.Picture?.Dispose();
                 return;
             }
+            IsReading = false;
             Icons = icons;
             _byName.Clear();
             foreach (var icon in icons)
@@ -185,6 +195,7 @@ public sealed class IconCatalog(PoeGame game)
         {
             if (version != _version)
                 return;
+            IsReading = false;
             _modified = null; // the next look tries again
             IconsNote = T($"Could not read the icons: {Of(e)}");
         }
