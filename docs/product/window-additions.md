@@ -23,7 +23,7 @@ A warning for dark mod colors is one more rule for `clear-colors`, below. Every 
 
 **Rules**
 - **TK-1** While files are checked, written, restored or downloaded, the button on the taskbar shows the same progress as the status bar.
-- **TK-2** When the run ends and the window is not in front, the button flashes until the player opens the window. After an error it is red until then.
+- **TK-2** When the run ends and the window is not in front, the button flashes until the player opens the window. After an error it is red until then. It flashes in the same way when a run stops to ask something, such as before a large backup.
 - **TK-3** If Windows refuses, nothing is shown and the run goes on. It never causes an error.
 - **TK-4** No sound, and no message outside the window.
 
@@ -160,7 +160,7 @@ CC-4 compares colors with each other only, so a dark grey for Dangerous gives no
 
 ## Left out
 
-Since this table was written, `main` built `last-applied-timestamp` and `large-backup-confirm`. The rows about ideas of Parts 30 to 32 are reasons for the owner to weigh, not a decision: those ideas are still in [requirements.md](requirements.md).
+Since this table was written, `main` built `last-applied-timestamp` and `large-backup-confirm`, and `first-run-language-detect` was found to be built already, as LG-2. The rows about ideas of Parts 30 to 32 are reasons for the owner to weigh, not a decision: those ideas are still in [requirements.md](requirements.md).
 
 | Idea | Why |
 |---|---|

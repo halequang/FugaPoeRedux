@@ -348,8 +348,12 @@ public partial class MainWindow : Window, IWindowServices
         Close();
     }
 
-    public Task<bool> ConfirmAsync(string title, string message, string confirm, string cancel) =>
-        Asks(new ConfirmDialog(title, message, confirm, cancel)).ShowDialog<bool>(this);
+    public Task<bool> ConfirmAsync(string title, string message, string confirm, string cancel)
+    {
+        // Before the question opens: it can count as active at once.
+        Taskbar?.Asking();
+        return Asks(new ConfirmDialog(title, message, confirm, cancel)).ShowDialog<bool>(this);
+    }
 
     public async Task<UpdateAnswer> AskUpdateAsync(UpdateQuestion question) =>
         await new UpdateDialog(question).ShowDialog<UpdateAnswer>(this);
