@@ -2622,7 +2622,7 @@ Four features for tracking when patches were last applied, diagnosing corrupt ga
 **As** a player with 80+ selected uniques after a major PoE update, **I want** a **Missing only** filter and **Remove missing** button, **so that** I can clean up removed items in one click.
 
 **Rules**
-- **UM-3** When `UniqueItems.Missing.Count > 0`, show a **Missing only** filter chip and a **Remove missing** button in `UniqueItemsView`.
+- **UM-3** When `UniqueItems.Missing.Count > 0`, show a **Missing only** filter chip and a **Remove missing** button in `UniqueItemsView`. *The button was already built with `missing-uniques`, and the missing ones come first in the list. Only the chip is open.*
 - **UM-4** Clicking **Remove missing** drops only the missing names from settings and updates the summary.
 
 **Accepted when** *given* 2 missing uniques among 50 selected, *when* **Remove missing** is clicked, *then* 48 valid uniques remain and `Missing` is empty.
@@ -2655,6 +2655,8 @@ Four features for clearer mod-color summaries, warning before multi-gigabyte bac
 **As** a Vietnamese player opening PoeRedux for the first time, **I want** the app to start in Vietnamese automatically if my Windows UI language is Vietnamese, **so that** I can read the setup wizard right away.
 
 **Rules**
+*Already built when this was planned: it is LG-2 of `two-languages` (`Program.Main`, `Phrase.SystemLanguage`), found on 2026-12-25.*
+
 - **FL-1** When `settings.json` has no saved `Language`, select `"vi"` if `CultureInfo.CurrentUICulture.TwoLetterISOLanguageName` is `"vi"`, otherwise `"en"`.
 - **FL-2** Keep `CultureInfo.CurrentCulture` as `en-US` so numbers, decimals, and game data parsing are never affected.
 
@@ -2685,8 +2687,8 @@ Four features for clearer mod-color summaries, warning before multi-gigabyte bac
 **As** a player who enabled all `Effects` and `Particles` on `Content.ggpk`, **I want** a confirmation if Apply will copy over 1 GB of new originals, **so that** I am not surprised by disk usage or wait time.
 
 **Rules**
-- **BW-1** If newly backed-up originals in the planned `Apply` exceed `1 GB`, ask once before writing: `"This will back up ~{size} of original game files. Continue?"` (`EN` / `VI`).
-- **BW-2** Skips the prompt if the originals are already in the backup.
+- **BW-1** If newly backed-up originals in the planned `Apply` exceed `1 GB`, ask once before writing, with the size and the drive (`EN` / `VI`). "Cancel" ends the run like the button Cancel (CA-2). The size is counted before compression, as in Try, so the text says "up to".
+- **BW-2** Originals that are already in the backup do not count. Try and Restore never ask.
 
 **Accepted when** *given* a mocked Apply planning `1.2 GB` of new originals, *when* Apply is clicked, *then* BW-1 prompts before any file is written.
 

@@ -250,6 +250,10 @@ internal static class Vietnamese
         ["PoeRedux wrote to it before, and this Windows account has no backup. Go on only if you clicked Restore original after the last Apply: patches that are still in it could not be undone any more."] =
             "PoeRedux đã từng ghi vào game này, và tài khoản Windows này không có bản sao lưu. Chỉ tiếp tục nếu bạn đã bấm Khôi phục gốc sau lần áp dụng trước: các bản vá còn trong game sẽ không thể gỡ được nữa.",
         ["Not patched, apply"] = "Không còn, áp dụng",
+        ["Back up {0} first?"] = "Sao lưu {0} trước?",
+        ["This changes files that are not in your backup yet. PoeRedux copies their originals first, so that Restore original can put them back. That needs up to {0} on drive {1} and takes a while."] =
+            "Lần này thay đổi những tệp chưa có trong bản sao lưu. PoeRedux sao chép bản gốc của chúng trước, để nút Khôi phục gốc có thể trả lại. Việc này cần tối đa {0} trên ổ đĩa {1} và mất một lúc.",
+        ["Back up and apply"] = "Sao lưu và áp dụng",
         ["Nothing was changed. Verify the game files in your launcher, then apply again."] = "Chưa thay đổi gì. Hãy kiểm tra lại tệp game trong launcher, rồi áp dụng lại.",
         ["Your choices cannot be saved: {0}"] = "Không lưu được các lựa chọn của bạn: {0}",
 

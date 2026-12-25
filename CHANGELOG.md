@@ -54,6 +54,7 @@ One section per version, newest first. The release takes the text of its version
 - **Damaged settings**: If your settings cannot be read, the app says so and keeps the old file. A single value that is not valid goes back to its default, and a log names it.
 - **Files in use**: If another program holds the backup list, a new backup or the settings for a moment, PoeRedux tries again for a short time instead of stopping.
 - **Try**: Shows what Apply would change, per patch and in all, and how much room the backup needs, without changing anything.
+- **Large backups**: Before an Apply that adds more than 1 GB of originals to the backup, PoeRedux says how much and asks. Cancel leaves everything as it was.
 - **Plain notes**: Each patch says what you will see and what you may miss. The game files it changes are under "Details".
 - **Gray buttons**: Apply, Restore original and Delete backup say why they are off, also to screen readers. Without a game file, the status bar asks for one instead of calling the game files untouched.
 - **Find the bad patch**: If the game crashes or looks wrong after an Apply, "Problem in the game?" finds the patch that causes it in a few rounds: PoeRedux applies fewer and fewer patches, and you say whether the problem is still there. Your choices are kept.

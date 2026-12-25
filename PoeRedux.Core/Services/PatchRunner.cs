@@ -133,6 +133,7 @@ public static class PatchRunner
     /// <exception cref="DamagedBackupException">With patches: an original in the backup is damaged. Nothing was written.</exception>
     /// <exception cref="PreflightException">A bundle is missing, or a drive has too little room. Nothing was written.</exception>
     /// <param name="preflight">Checks what is in the way before anything is written, or null to skip them.</param>
+    /// <exception cref="OperationCanceledException">The player did not want so large a backup. Nothing was written.</exception>
     /// <param name="stop">Stops the run with an <see cref="OperationCanceledException"/>, as if it had never started. It has no effect any
     /// more once the new originals are in the backup: from there the run goes on to its end (CA-2, CA-3).</param>
     public static PatchResult Run(LibBundle3.Index index, IReadOnlyList<IPatch> patches, BackupStore store, IProgress<PatchProgress>? progress = null,
@@ -240,8 +241,9 @@ public static class PatchRunner
             // Once the run knows what it writes, and before it writes (AP-3). Added objects are small and count with the game's.
             // The new index is written beside the old one.
             var room = toWrite.Count > 0 || objects.Writes > 0 || mark is not null ? (index as PatchIndex)?.IndexRoom ?? default : default;
+            var newOriginals = toWrite.Sum(w => (long)(w.NewOriginal?.Length ?? 0));
             preflight?.Room(toWrite.Sum(w => (long)w.Content!.Length) + plan.Objects.Values.Sum(o => (long)o.Content.Length) + room.Game,
-                toWrite.Sum(w => (long)(w.NewOriginal?.Length ?? 0)) + room.Backup);
+                newOriginals + room.Backup);
             // After the checks of Apply, so that what would stop it stops this too (TF-5).
             if (trying)
                 return new PatchResult(
@@ -256,6 +258,7 @@ public static class PatchRunner
                     Failed: failed,
                     Planned: plan.CountByPatch(patches.Count),
                     OriginalBytes: work.Sum(w => (long)(w.NewOriginal?.Length ?? 0)));
+            preflight?.ConfirmBackup(newOriginals);
             using var session = store.BeginSession();
             for (var i = 0; i < toWrite.Count; i++)
             {

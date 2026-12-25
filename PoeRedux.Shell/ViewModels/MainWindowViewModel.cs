@@ -1059,7 +1059,7 @@ public partial class MainWindowViewModel : ObservableObject
 
         await RunAsync(log, async progress =>
         {
-            var preflight = new Preflight(path, game, restoring: false, log.Line);
+            var preflight = new Preflight(path, game, restoring: false, log.Line) { AskLargeBackup = LargeBackupQuestion(log) };
             Task<PatchResult> Run(bool notPatched) => Task.Run(() =>
             {
                 preflight.BeforeOpening();
