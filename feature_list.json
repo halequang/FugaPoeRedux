@@ -1971,12 +1971,12 @@
       "files": [
         "PoeRedux.Shell/ViewModels/ColorModsViewModel.cs"
       ],
-      "status": "planned",
+      "status": "passing",
       "priority": "later",
       "source": "docs/product/requirements.md",
       "spec": "docs/product/requirements.md",
       "verify": "Tests for CD-1 and CD-2: shows dangerous count in EN and VI when > 0.",
-      "evidence": null
+      "evidence": "2026-12-25, Windows 11: DangerCountTests passed for CD-1 to CD-3. The tile was drawn in English and Vietnamese, applied and not applied, at 1000 x 540, and looked at."
     },
     {
       "id": "large-backup-confirm",

@@ -255,6 +255,23 @@ internal static class RenderMode
                             colors.IsStandard = true;
                             colors.Filter = LineFilter.All;
                             continue;
+                        case "@dangerous":
+                            // The count of dangerous lines on the tile of Color Mods, alone and while the change is not applied, in both languages.
+                            var counted = vm.Groups.SelectMany(g => g.Items).Single(i => i.Id == "color-mods");
+                            counted.IsSelected = true;
+                            foreach (var language in new[] { "en", "vi" })
+                            {
+                                (vm.IsEnglish, vm.IsVietnamese) = (language == "en", language == "vi");
+                                foreach (var waits in new[] { false, true })
+                                {
+                                    counted.Waits = waits;
+                                    await Task.Delay(400);
+                                    Console.WriteLine($"{language}, waits {waits}: {counted.Summary}");
+                                    Save(window, Path.Combine(outDir, $"{game}-dangerous-{language}{(waits ? "-waits" : "")}-{width}x{height}.png"));
+                                }
+                            }
+                            vm.IsEnglish = true;
+                            continue;
                         case "@newlines":
                             // Lines that a league added to Color Mods, in the whole list and with the filter.
                             vm.Current = vm.Groups.SelectMany(g => g.Items).Single(i => i.Id == "color-mods");
