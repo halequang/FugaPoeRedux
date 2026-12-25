@@ -85,6 +85,24 @@ public sealed class TaskbarProgress
         Button.Flash();
     }
 
+    /// <summary>
+    /// Asks the player something. When they are elsewhere, the button flashes until they open the question or answer it, because
+    /// a run can be waiting for it (TK-5).
+    /// </summary>
+    public async Task<T> AskAsync<T>(Func<Task<T>> ask)
+    {
+        var away = !_inFront();
+        var answer = ask();
+        // Only now: a question that opens behind other windows can count as active for a moment, and would end the flashing.
+        if (away && !answer.IsCompleted)
+        {
+            _flashes = true;
+            Button.Flash();
+        }
+        try { return await answer; }
+        finally { Seen(); }
+    }
+
     /// <summary>The player has the window in front: how the last run ended is no longer news (TK-2).</summary>
     public void Seen()
     {

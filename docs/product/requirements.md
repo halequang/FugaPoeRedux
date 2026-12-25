@@ -2557,65 +2557,25 @@ Closed on 2026-12-23: [`trusted-download`](#trusted-download-know-that-the-file-
 
 ---
 
-*Parts 30 to 32 are ideas from 2026-12-24. The shared branch took ten of them off the plan, for the reasons at the end of [window-additions.md](window-additions.md), while `main` built some of them. Both came together on 2026-12-25: all stay listed here until the owner decides about the ones that are not built.*
+*Parts 30 to 32 are ideas from 2026-12-24. On 2026-12-25 the owner took the six that nobody had built off the plan. The reasons are at the end of [window-additions.md](window-additions.md).*
 
-## Part 30: multi-monitor position, game-check export, partial restore, and shortcuts
-
-Four features for multi-monitor ergonomics, shareable league-day `game-check` summaries, resilient partial restores, and quick mode/language shortcuts.
+## Part 30: multi-monitor position
 
 | | Feature | Size | Needs first |
 |---|---|---|---|
 | **1** | `window-position-remember` | S | `small-screens` |
-| **2** | `game-check-export-report` | S | `game-check` |
-| **3** | `restore-retry-locked-files` | M | `patient-files` |
-| **4** | `preset-hotkey-switch` | S | `two-languages`, `basic-mode` |
 
 ### `window-position-remember`
 
 Built. Its rules are in [window-additions.md](window-additions.md).
 
-### `game-check-export-report`: export a shareable summary from `scripts/game-check.cs`
-
-**As** a tester checking a new PoE league patch on Windows, **I want** `game-check.cs --out report.md` to write a clean summary without personal paths, **so that** I can paste it straight into an issue.
-
-**Rules**
-- **GE-1** Add `--out <path>` to `scripts/game-check.cs` to write a Markdown summary (app version, game, passed/0-match patches, timings).
-- **GE-2** Strips local drive/user prefixes from paths in the output.
-
-**Accepted when** running `dotnet run scripts/game-check.cs -- <game> --out artifacts/gc.md` writes a valid summary with no personal paths.
-
-### `restore-retry-locked-files`: resume Restore from remaining files after a file-lock error
-
-**As** a player whose antivirus briefly locked one file during `Restore original`, **I want** the next `Restore` to finish only the remaining files, **so that** already-restored files are not re-processed.
-
-**Rules**
-- **RR-1** When `Restore` stops mid-way due to an `IOException` on a locked file, keep the backup entries for files not yet restored and drop only the ones confirmed written back.
-- **RR-2** Running `Restore` again puts back only the remaining files and cleans up the backup once empty.
-
-**Accepted when** *given* 10 backed-up files where file #6 is locked on the first Restore, *when* unlocked and Restore runs again, *then* all 10 originals are restored and the backup is deleted.
-
-### `preset-hotkey-switch`: keyboard shortcuts for Basic/Advanced and EN/VI
-
-**As** a keyboard-centric user, **I want** `Ctrl+B` to toggle Basic/Advanced and `Ctrl+Shift+L` to switch EN/VI, **so that** I can switch views without reaching for the mouse.
-
-**Rules**
-- **PK-1** `Ctrl+B` toggles `Basic` / `Advanced` when idle and past the setup wizard.
-- **PK-2** `Ctrl+Shift+L` toggles `EN` / `VI` anywhere in the window when idle, without interfering with text boxes.
-
-**Accepted when** pressing `Ctrl+Shift+L` switches all visible text between English and Vietnamese immediately.
-
 ---
 
-## Part 31: last-applied timestamp, index check, missing-uniques filter, and benchmark compare
-
-Four features for tracking when patches were last applied, diagnosing corrupt game bundles early, cleaning up removed uniques, and catching performance regressions.
+## Part 31: last-applied timestamp
 
 | | Feature | Size | Needs first |
 |---|---|---|---|
 | **1** | `last-applied-timestamp` | S | `backup-per-install` |
-| **2** | `verify-game-index-action` | S | `logs-viewer` |
-| **3** | `unique-items-missing-filter` | S | `missing-uniques` |
-| **4** | `benchmark-compare` | S | Nothing |
 
 ### `last-applied-timestamp`: show when the selected install was last patched
 
@@ -2632,36 +2592,6 @@ Four features for tracking when patches were last applied, diagnosing corrupt ga
 - An Apply that changes no file counts. One that was stopped or failed does not, and the date before it stays.
 - Delete backup keeps the date, because the patches stay in the game. Every Restore that comes to its end clears it, also when some files stay patched.
 - Nothing is shown for an install that was last patched by a version before this one.
-
-### `verify-game-index-action`: read-only game index health check
-
-**As** a player whose `Apply` failed with an Oodle or bundle read error, **I want** a read-only **Verify Game Index** check in Diagnostics, **so that** I can confirm whether my game files themselves are damaged before blaming a patch.
-
-**Rules**
-- **GI-1** Reads `_.index.bin` / `Content.ggpk` bundle headers and verifies that every referenced bundle file exists and opens cleanly, without writing any byte.
-- **GI-2** Reports `"Game index OK"` or names the missing/unreadable bundle and advises verifying in Steam/Standalone.
-
-**Accepted when** *given* a game folder with one truncated `.bundle.bin`, *when* the check runs, *then* it names that bundle and writes zero bytes.
-
-### `unique-items-missing-filter`: filter and clean up uniques removed by a game update
-
-**As** a player with 80+ selected uniques after a major PoE update, **I want** a **Missing only** filter and **Remove missing** button, **so that** I can clean up removed items in one click.
-
-**Rules**
-- **UM-3** When `UniqueItems.Missing.Count > 0`, show a **Missing only** filter chip and a **Remove missing** button in `UniqueItemsView`. *The button was already built with `missing-uniques`, and the missing ones come first in the list. Only the chip is open.*
-- **UM-4** Clicking **Remove missing** drops only the missing names from settings and updates the summary.
-
-**Accepted when** *given* 2 missing uniques among 50 selected, *when* **Remove missing** is clicked, *then* 48 valid uniques remain and `Missing` is empty.
-
-### `benchmark-compare`: compare Release timings against saved baseline
-
-**As** a developer optimizing `PatchRunner` or `FolderSweepPatch`, **I want** `scripts/benchmark.cs --compare` to diff current timings against the saved baseline, **so that** regressions are obvious.
-
-**Rules**
-- **BT-1** `dotnet run -c Release scripts/benchmark.cs -- --compare` reads the baseline saved by `--save-baseline` and prints each step's delta (`%` and `ms`).
-- **BT-2** Highlights any step slower by `> 15%`.
-
-**Accepted when** running `--save-baseline` followed by `--compare` outputs a comparison table without errors.
 
 ---
 

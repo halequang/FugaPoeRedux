@@ -348,8 +348,11 @@ public partial class MainWindow : Window, IWindowServices
         Close();
     }
 
-    public Task<bool> ConfirmAsync(string title, string message, string confirm, string cancel) =>
-        Asks(new ConfirmDialog(title, message, confirm, cancel)).ShowDialog<bool>(this);
+    public Task<bool> ConfirmAsync(string title, string message, string confirm, string cancel)
+    {
+        var question = Asks(new ConfirmDialog(title, message, confirm, cancel));
+        return Taskbar is { } taskbar ? taskbar.AskAsync(() => question.ShowDialog<bool>(this)) : question.ShowDialog<bool>(this);
+    }
 
     public async Task<UpdateAnswer> AskUpdateAsync(UpdateQuestion question) =>
         await new UpdateDialog(question).ShowDialog<UpdateAnswer>(this);

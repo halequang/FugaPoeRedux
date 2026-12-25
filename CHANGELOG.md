@@ -62,7 +62,7 @@ One section per version, newest first. The release takes the text of its version
 - **Find the bad patch**: If the game crashes or looks wrong after an Apply, "Problem in the game?" finds the patch that causes it in a few rounds: PoeRedux applies fewer and fewer patches, and you say whether the problem is still there. Your choices are kept.
 - **Read the game's error**: "Problem in the game?" first asks for the text of the game's error. PoeRedux says if it changed the file that the error names, and with which patch. This needs one Apply with this version.
 - **Questions**: The README answers common questions, such as what to do before and after a game update. The menu … at the top right opens them.
-- **Progress on the taskbar**: While PoeRedux works, its button on the taskbar shows how far it is. When the work ends and the window is not in front, the button flashes without a sound, and is red after an error.
+- **Progress on the taskbar**: While PoeRedux works, its button on the taskbar shows how far it is. When the work ends and the window is not in front, the button flashes without a sound, and is red after an error. It also flashes when PoeRedux waits for your answer.
 - **Cancel**: An Apply or Restore can be stopped. The game stays as it was before. Closing the window during a run asks whether to stop it.
 - **Last applied**: The menu "…" says when you last applied patches to this install.
 - **Delete backup**: It says how much space it frees.

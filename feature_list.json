@@ -1722,8 +1722,8 @@
       "priority": "next",
       "source": "docs/product/window-additions.md",
       "spec": "docs/product/window-additions.md",
-      "verify": "On Windows with the release exe: TK-1 to TK-4 with a minimized window, on a copy of a game.",
-      "evidence": "Partial. 2026-12-24, macOS: all tests and scripts/check.cs passed. SeeProgressTests cover TK-1 to TK-3 with a button that writes down what it is told, and the real window tells its own. The release exe was built without a trimming warning and still has the code for the taskbar. check.yml on Windows passed too, with the test that asks the taskbar of Windows for an answer. Not seen on a real taskbar."
+      "verify": "On Windows with the release exe: TK-1 to TK-5 with a minimized window, on a copy of a game.",
+      "evidence": "Partial. 2026-12-24, macOS: all tests and scripts/check.cs passed. SeeProgressTests cover TK-1 to TK-3 with a button that writes down what it is told, and the real window tells its own. The release exe was built without a trimming warning and still has the code for the taskbar. check.yml on Windows passed too, with the test that asks the taskbar of Windows for an answer. 2026-12-25, Windows 11: SeeProgressTests cover TK-5 too, 1,465 tests passed (1 skipped), scripts/check.cs passed and the release exe was built. Not seen on a real taskbar."
     },
     {
       "id": "paste-uniques",
@@ -1836,51 +1836,6 @@
       "evidence": "2026-12-24, macOS: ./init.sh --all passes. WindowPlaceTests has WP-1 to WP-4 with made-up screens of 100 and 150 percent. The real window on one screen opened where it was closed, also after maximizing, and in the middle for a place off the screen. Open: the owner tries two monitors with different scaling on Windows."
     },
     {
-      "id": "game-check-export-report",
-      "area": "harness",
-      "name": "Export sanitized Markdown summary from scripts/game-check.cs",
-      "files": [
-        "scripts/game-check.cs"
-      ],
-      "status": "planned",
-      "priority": "later",
-      "source": "docs/product/requirements.md",
-      "spec": "docs/product/requirements.md",
-      "verify": "Tests for GE-1 and GE-2: --out writes summary without local user paths.",
-      "evidence": null
-    },
-    {
-      "id": "restore-retry-locked-files",
-      "area": "safety",
-      "name": "Resume Restore from remaining files after a transient lock error",
-      "games": ["PoE1", "PoE2"],
-      "files": [
-        "PoeRedux.Core/Services/PatchRunner.cs",
-        "PoeRedux.Core/Services/BackupManager.cs"
-      ],
-      "status": "planned",
-      "priority": "later",
-      "source": "docs/product/requirements.md",
-      "spec": "docs/product/requirements.md",
-      "verify": "Tests for RR-1 and RR-2: partial restore preserves remaining entries and completes on retry.",
-      "evidence": null
-    },
-    {
-      "id": "preset-hotkey-switch",
-      "area": "ui",
-      "name": "Keyboard shortcuts for Basic/Advanced (Ctrl+B) and EN/VI (Ctrl+Shift+L)",
-      "files": [
-        "PoeRedux.Shell/Views/MainWindow.axaml",
-        "PoeRedux.Shell/ViewModels/MainWindowViewModel.cs"
-      ],
-      "status": "planned",
-      "priority": "later",
-      "source": "docs/product/requirements.md",
-      "spec": "docs/product/requirements.md",
-      "verify": "Tests for PK-1 and PK-2: hotkeys switch mode and language when idle without affecting text inputs.",
-      "evidence": null
-    },
-    {
       "id": "last-applied-timestamp",
       "area": "ui",
       "name": "Record and display when the install was last patched",
@@ -1895,52 +1850,6 @@
       "spec": "docs/product/requirements.md",
       "verify": "Tests for LR-3 and LR-4: LastAppliedUtc persisted on Apply, cleared on Restore, and shown in EN/VI.",
       "evidence": "2026-12-25, Windows 11, ./init.sh --all: LastAppliedTests cover LR-3 and LR-4 on a generated _.index.bin and Content.ggpk, in English and Vietnamese, also after a crash, Delete backup and a partial Restore. The drawn menu (@menu) was looked at."
-    },
-    {
-      "id": "verify-game-index-action",
-      "area": "diagnostics",
-      "name": "Read-only game index and bundle header health check",
-      "games": ["PoE1", "PoE2"],
-      "files": [
-        "PoeRedux.Core/Services/GameIndex.cs",
-        "PoeRedux.Shell/ViewModels/LogsViewModel.cs"
-      ],
-      "status": "planned",
-      "priority": "later",
-      "source": "docs/product/requirements.md",
-      "spec": "docs/product/requirements.md",
-      "verify": "Tests for GI-1 and GI-2: detects missing/truncated bundle without writing any byte.",
-      "evidence": null
-    },
-    {
-      "id": "unique-items-missing-filter",
-      "area": "patch",
-      "name": "Show only the missing uniques after a game update",
-      "games": ["PoE1", "PoE2"],
-      "files": [
-        "PoeRedux.Shell/ViewModels/UniqueItemsViewModel.cs",
-        "PoeRedux.Shell/Views/UniqueItemsView.axaml"
-      ],
-      "status": "planned",
-      "priority": "later",
-      "source": "docs/product/requirements.md",
-      "spec": "docs/product/requirements.md",
-      "verify": "Tests for UM-3: the Missing-only filter. Remove missing (UM-4) was already built with missing-uniques.",
-      "evidence": null
-    },
-    {
-      "id": "benchmark-compare",
-      "area": "harness",
-      "name": "Compare Release benchmark timings against saved baseline",
-      "files": [
-        "scripts/benchmark.cs"
-      ],
-      "status": "planned",
-      "priority": "later",
-      "source": "docs/product/requirements.md",
-      "spec": "docs/product/requirements.md",
-      "verify": "Run --save-baseline then --compare and verify delta table output.",
-      "evidence": null
     },
     {
       "id": "first-run-language-detect",
