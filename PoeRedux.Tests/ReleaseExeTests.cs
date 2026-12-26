@@ -150,7 +150,7 @@ public sealed class ReleaseExeTests : IDisposable
         Assert.Equal($"PoeRedux-v{version}-win-x64.exe", Path.GetFileName(Exe)); // the only name that the app installs
         var notes = ReleaseNotes.Of(File.ReadAllText(Path.Combine(Path.GetDirectoryName(Exe)!, "notes.md")))!;
         Assert.Contains("• Rehearsal: This line must reach the notes.", notes);
-        Assert.DoesNotContain("SHA-256", notes); // only what is new, not how to install
+        Assert.DoesNotContain("Run the executable", notes); // only what is new, not how to install
     }
 
     [Theory, InlineData(false), InlineData(true)]
