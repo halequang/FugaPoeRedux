@@ -118,7 +118,7 @@ To do it by hand, click **Restore original** for each game and each install firs
 
 For bugs and suggestions, open an issue in the [GitHub repository](https://github.com/runninghorseq/FugaPoeRedux/issues).
 
-## Building from source
+## Building and testing
 
 You need Git and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). On Windows, run the scripts in Git Bash.
 
@@ -126,10 +126,34 @@ You need Git and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/
 git clone https://github.com/runninghorseq/FugaPoeRedux.git
 cd FugaPoeRedux
 ./init.sh             # Debug build, tests and consistency checks
+./init.sh --render    # also draws the window to artifacts/render, and opens it briefly
 ./init.sh --publish   # also builds artifacts/publish/out/PoeRedux.exe
+./init.sh --all       # everything above
+```
+
+To run only a part:
+
+```bash
+dotnet build PoeRedux.slnx
+dotnet test --project PoeRedux.Tests
+dotnet test --project PoeRedux.Tests --filter-method "*Restore*"   # only tests with this in their name
 ```
 
 None of this opens your game files. The code can be built and tested on macOS and Linux too, but the app itself is for Windows.
+
+To try a Debug build without touching your own settings and backups, give it a folder of its own:
+
+```bash
+PoeRedux.Shell/bin/Debug/net10.0/PoeRedux.exe --data "D:/poeredux-test"
+```
+
+Apply and Restore still change the game file that you choose there, so choose a copy of the game.
+
+To check every patch against a real game, give the check its `Content.ggpk` or `Bundles2/_.index.bin`. It only reads:
+
+```bash
+dotnet run scripts/game-check.cs -- "<game folder>/Bundles2/_.index.bin"
+```
 
 | Folder | Contents |
 |---|---|
