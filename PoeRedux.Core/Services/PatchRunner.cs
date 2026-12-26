@@ -87,6 +87,9 @@ public static class PatchRunner
         /// <summary>Hash of <see cref="Content"/> when it is written as a patched file.</summary>
         public string? WrittenHash;
 
+        /// <summary>Hash of the bytes in the game, when PoE Redux wrote them.</summary>
+        public string? HeldHash;
+
         /// <summary>Bytes to back up: the file is about to change and no valid backup holds its original.</summary>
         public byte[]? NewOriginal;
 
@@ -286,9 +289,10 @@ public static class PatchRunner
                 // In a damaged game a file that looks replaced may not be, so its original is kept too.
                 if (unknown.Count == 0 || !item.Stale)
                     Record(store, item, session.ArchiveName);
-            store.Save();
+            var writes = toWrite.Count > 0 || objects.Writes > 0 || mark is not null;
+            store.Save(beforeGame: writes);
 
-            if (toWrite.Count > 0 || objects.Writes > 0 || mark is not null)
+            if (writes)
             {
                 progress?.Report(new(PatchStage.Saving, 0, 0));
                 index.Save();
@@ -411,11 +415,9 @@ public static class PatchRunner
                     store.Forget(path);
                     continue;
                 }
+                store.RecordWrite(path, entry, current); // as in Record
                 if (wanted && current == hash)
-                {
-                    store.RecordWrite(path, entry, current);
                     continue;
-                }
                 detach.Add(record);
                 if (!wanted)
                 {
@@ -462,6 +464,10 @@ public static class PatchRunner
             store.Forget(path);
             return;
         }
+        // What the game holds comes first: after a run that could not save the index that is not the newest of the list, which
+        // keeps only two (or one, after the save), and without it these bytes would look like damage.
+        if (item.HeldHash is { } held)
+            store.RecordWrite(path, store.Find(path)!, held);
         switch (item.Outcome)
         {
             case Outcome.Write:
@@ -496,6 +502,7 @@ public static class PatchRunner
         }
         else if (entry.Wrote(currentHash))
         {
+            item.HeldHash = currentHash; // before the next line, which fails for a damaged original
             source = store.ReadOriginal(path);
             ours = true;
         }

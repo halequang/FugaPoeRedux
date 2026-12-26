@@ -798,7 +798,8 @@ public sealed class BackupStore
     /// Writes the backup list. Legacy entries are written with an empty original hash so the next run still
     /// treats them as legacy. Archives that no entry needs any more are deleted.
     /// </summary>
-    public void Save()
+    /// <param name="beforeGame">The game changes next, so the list and the archive before it must be found after a power cut.</param>
+    public void Save(bool beforeGame = false)
     {
         Directory.CreateDirectory(_folder);
         var manifest = new BackupManifest
@@ -821,7 +822,9 @@ public sealed class BackupStore
             try { File.Copy(list, PreviousPath(_folder, _prefix), overwrite: true); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* the save matters more */ }
         }
-        BusyFile.Write(list, JsonSerializer.Serialize(manifest, BackupJson.Default.Manifest), BusyFile.RunPatience);
+        BusyFile.WriteToDisk(list, JsonSerializer.Serialize(manifest, BackupJson.Default.Manifest), BusyFile.RunPatience);
+        if (beforeGame)
+            BusyFile.FlushName(list);
         _listIsGood = true;
 
         CloseArchives();
@@ -1036,7 +1039,7 @@ public sealed class BackupSession : IDisposable
         if (_zip is null)
         {
             _stream = new FileStream(_tempPath, FileMode.Create, FileAccess.Write, FileShare.None);
-            _zip = new ZipArchive(_stream, ZipArchiveMode.Create);
+            _zip = new ZipArchive(_stream, ZipArchiveMode.Create, leaveOpen: true);
         }
         var entry = _zip.CreateEntry(path, CompressionLevel.Fastest);
         using var entryStream = entry.Open();
@@ -1061,6 +1064,8 @@ public sealed class BackupSession : IDisposable
             return false;
         }
         _zip.Dispose();
+        // On the drive before the game changes: after a power cut these are the only originals. Reading back sees the cache too.
+        BusyFile.FlushToDisk(_stream!);
         _stream!.Dispose();
         _zip = null;
         _stream = null;

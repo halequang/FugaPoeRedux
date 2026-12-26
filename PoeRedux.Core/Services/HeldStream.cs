@@ -1,3 +1,4 @@
+using PoeRedux.Helpers;
 using System.Buffers.Binary;
 using System.Text;
 
@@ -171,11 +172,13 @@ internal sealed class HeldStream(string path) : Stream
         UnfinishedRun.Write(journal, path, _length, changes, ReadFile);
         _halfWritten = true;
         UnfinishedRun.Finish(_file, _length, changes);
+        // The game is whole from here on, so nothing below may fail: Dispose would cut off what lies past the old end.
         _halfWritten = false;
-        File.Delete(journal);
         _held.Clear();
         _free = null;
         _committed = _length;
+        // One that stays, because another program holds it, only makes the window offer a repair that changes nothing.
+        BusyFile.TryDelete(journal, BusyFile.RunPatience);
     }
 
     protected override void Dispose(bool disposing)

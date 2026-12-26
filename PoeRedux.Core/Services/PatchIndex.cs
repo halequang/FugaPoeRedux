@@ -63,8 +63,8 @@ internal sealed class PatchIndex : LibBundle3.Index
         foreach (var old in _Bundles)
             if (touched.Contains(old) || (old.Files.Count == 0 && IsOurs(old.Path) && _exists(old.Path)))
                 _reusable.Enqueue(old);
-        if (touched.Count == 0) return;
-
+        // Also when no bundle is touched: the game uses these until the new index is in place, and the library would write
+        // the new files into one of them (WI-2).
         writable.Clear();
         foreach (var old in touched.OrderBy(b => b.BundleIndex))
         {
@@ -99,7 +99,7 @@ internal sealed class PatchIndex : LibBundle3.Index
         if (_archive is null)
             _staged.Clear();
         foreach (var path in _retired)
-            bundleFactory.DeleteBundle(path);
+            DeleteBundle(path);
         _retired.Clear();
         // An archive has no such step for one file: everything above waits in memory for this.
         _staged.Clear();
@@ -112,8 +112,15 @@ internal sealed class PatchIndex : LibBundle3.Index
         base.Dispose();
         // An interrupted write before Save leaves the original index and bundles intact.
         foreach (var path in _staged)
-            bundleFactory.DeleteBundle(path);
+            DeleteBundle(path);
         _staged.Clear();
+    }
+
+    // Nothing points to it. An error here would tell the player that a run failed that did not, or hide the real one (WI-8).
+    private void DeleteBundle(string path)
+    {
+        try { bundleFactory.DeleteBundle(path); }
+        catch (Exception e) when (_archive is null && e is (IOException or UnauthorizedAccessException)) { } // the next run tries again (WI-7)
     }
 
     /// <summary>Deletes what a run that did not finish left beside the index (WI-7). An archive drops it by itself.</summary>
@@ -129,10 +136,8 @@ internal sealed class PatchIndex : LibBundle3.Index
         var used = _Bundles.Select(b => b.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var file in Directory.GetFiles(folder, "PoeRedux_*" + Suffix).Select(f => "Folders/" + Path.GetFileName(f)))
         {
-            if (!IsOurs(file) || used.Contains(file))
-                continue;
-            try { bundleFactory.DeleteBundle(file); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // the next run tries again
+            if (IsOurs(file) && !used.Contains(file))
+                DeleteBundle(file);
         }
     }
 
