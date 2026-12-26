@@ -11,8 +11,7 @@ What is in progress, what comes next and what belongs to no single feature. What
 1. Follow "Build order" in `docs/product/requirements.md`. It starts with a test on Windows by the owner.
 2. Look at the newest run of `check.yml` on GitHub. It is the test with the real Oodle, and it must pass before a release.
 3. Approve or change the priorities in `docs/product/roadmap.md`, and settle whether it is for this fork or for upstream. The `planned` features are proposals.
-4. Next tests: patch transforms on short samples.
-5. All open checks: `grep -h '"open"' docs/features/*.json`.
+4. All open checks: `grep -h '"open"' docs/features/*.json`.
 
 ## Not checked
 
@@ -26,7 +25,7 @@ What is in progress, what comes next and what belongs to no single feature. What
 
 ## Good to know
 
-- Tests of the window have no UI thread, so two of its tasks can overlap there that never do in the app. `FindGameTests`, `ListsThatFitTests` and `FolderSearchTests` failed by chance because of that until they got `OneAtATime`; use it for a test where the order matters, and `OneAtATime.Do` for a click that starts a read.
+- Tests of the window have no UI thread, so two of its tasks can overlap there that never do in the app. `FindGameTests`, `ListsThatFitTests`, `FolderSearchTests` and `QuickApplyTests` failed by chance because of that until they got `OneAtATime`; use it for a test where the order matters, and `OneAtATime.Do` for a click that starts a read.
 - Tests, `fix/tests-stay-out`: on 2026-12-23 at 20:54 a test run overwrote the owner's real `settings.json` and left a log there. `AppFolder.StayOut` now moves settings, logs, backups and the lock to a temporary folder before any test, and refuses the real one. The exact test was not found; it was probably an unfinished one.
 - A new text needs `T(...)` and its Vietnamese; the test finds only marked texts, so look through the diff by hand. A name in `FolderNames` needs Vietnamese too, or a place in `SameWords`.
 - `./init.sh --render` draws the setup, Basic and Advanced in both languages at 1000×540 and 1120×740 (the render id `@windows`). On macOS the accents on Vietnamese capitals are cut off ("Ap dụng"). Look on Windows, which has Segoe UI, before changing anything.

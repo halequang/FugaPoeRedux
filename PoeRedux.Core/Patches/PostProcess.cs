@@ -26,7 +26,7 @@ public class PostProcess : SwitchPatch
         BeginParts();
         if (!OnSwitches.Any() || GameTree.FindFile(root, "shaders/postprocessuber.hlsl") is not { } shader)
             return;
-        plan.Add(shader, bytes => Encoding.ASCII.GetBytes(ApplySwitches(Encoding.ASCII.GetString(bytes))));
-        LookForParts(plan, shader, Encoding.ASCII.GetString);
+        plan.Add(shader, bytes => Encoding.Latin1.GetBytes(ApplySwitches(Encoding.Latin1.GetString(bytes)))); // Latin1 keeps every byte
+        LookForParts(plan, shader, Encoding.Latin1.GetString);
     }
 }

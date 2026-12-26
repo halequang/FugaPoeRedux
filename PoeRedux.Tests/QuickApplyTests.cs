@@ -194,8 +194,12 @@ public class QuickApplyTests : IDisposable
         Save(game.IndexPath);
         var before = game.Snapshot();
         var quick = new QuickApplyViewModel(PoeGame.PoE1, () => null, _ => [Append("1", A, B)]);
-        var run = quick.RunAsync();
-        Assert.True(quick.Stop());
+        var run = Task.CompletedTask;
+        await OneAtATime.Do(() =>
+        {
+            run = quick.RunAsync();
+            Assert.True(quick.Stop());
+        });
         await run;
         Assert.Equal((1, MainWindowViewModel.StoppedText.ToString()), (quick.ExitCode, quick.Text));
         Assert.Equal(before, game.Snapshot());

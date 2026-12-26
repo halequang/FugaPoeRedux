@@ -70,8 +70,8 @@ public class Minimap : IPatch, IPatchSettings, IPatchParts
         Parts.Begin([(RevealPart, "Whole minimap"), (BoundaryPart, "Boundary and tint"), (FloorPart, "Floor"), (EdgesPart, "Edges")]);
         if (GameTree.FindFile(root, "shaders/minimap_visibility_pixel.hlsl") is { } visibility)
         {
-            plan.Add(visibility, Ascii(RevealFloor));
-            plan.Look(visibility, bytes => RevealFloor(Encoding.ASCII.GetString(bytes)) is null ? [] : [RevealPart], Parts.Search);
+            plan.Add(visibility, Shader(RevealFloor));
+            plan.Look(visibility, bytes => RevealFloor(Encoding.Latin1.GetString(bytes)) is null ? [] : [RevealPart], Parts.Search);
         }
 
         if (GameTree.FindFile(root, "shaders/minimap_blending_pixel.hlsl") is not { } blending)
@@ -87,8 +87,8 @@ public class Minimap : IPatch, IPatchSettings, IPatchParts
             ? $"float4(0.0f, 0.5f, 1.0f, {Number(alpha)}f)"
             : Color(BoundaryColor, 1, alpha);
 
-        plan.Add(blending, Ascii(text => Recolor(text, fill, edge, tint, weight)));
-        plan.Look(blending, bytes => ColorParts(Encoding.ASCII.GetString(bytes)), Parts.Search);
+        plan.Add(blending, Shader(text => Recolor(text, fill, edge, tint, weight)));
+        plan.Look(blending, bytes => ColorParts(Encoding.Latin1.GetString(bytes)), Parts.Search);
     }
 
     /// <summary>
@@ -120,8 +120,9 @@ public class Minimap : IPatch, IPatchSettings, IPatchParts
         return EdgeLerpStatement.Replace(text, $"float4 walkability_map_color = lerp(walkable_color, {edge}, walkable_to_edge_ratio);", 1);
     }
 
-    private static FileTransform Ascii(Func<string, string?> edit) => bytes =>
-        edit(Encoding.ASCII.GetString(bytes)) is { } result ? Encoding.ASCII.GetBytes(result) : null;
+    // The code is ASCII, but a comment or a byte order mark need not be. Latin1 keeps every byte.
+    private static FileTransform Shader(Func<string, string?> edit) => bytes =>
+        edit(Encoding.Latin1.GetString(bytes)) is { } result ? Encoding.Latin1.GetBytes(result) : null;
 
     private static string Color(Rgb rgb, double gain, double opacity) =>
         $"float4({Number(rgb.R / 255.0 * gain)}f, {Number(rgb.G / 255.0 * gain)}f, {Number(rgb.B / 255.0 * gain)}f, {Number(Math.Clamp(opacity, 0, 1))}f)";
