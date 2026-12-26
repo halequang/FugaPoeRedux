@@ -63,6 +63,7 @@ internal static class Vietnamese
         ["The shortcut \"{0}\" is on your desktop. After a game update, close the game and open it"] = "Lối tắt \"{0}\" đã có trên màn hình nền. Sau khi game cập nhật, hãy đóng game rồi mở lối tắt",
         ["The shortcut was not made, because your choices could not be saved. Try again, or start PoeRedux again"] = "Chưa tạo lối tắt vì không lưu được các lựa chọn của bạn. Hãy thử lại, hoặc khởi động lại PoeRedux",
         ["The shortcut could not be made: your desktop folder was not found"] = "Không tạo được lối tắt: không tìm thấy thư mục màn hình nền của bạn",
+        ["Open PoeRedux"] = "Mở PoeRedux",
         ["Open PoeRedux and click Repair the game."] = "Hãy mở PoeRedux và nhấp Sửa lại game.",
         ["The shortcut could not be made: {0}"] = "Không tạo được lối tắt: {0}",
         ["Nothing was applied. {0}"] = "Chưa áp dụng gì. {0}",

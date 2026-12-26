@@ -24,6 +24,14 @@ public class QuickApplyTests : IDisposable
         GC.SuppressFinalize(this);
     }
 
+    /// <summary>The small window with a result that offers to open the app. Without its model at first, it starts no run.</summary>
+    internal static Avalonia.Controls.Window Dialog()
+    {
+        var window = new Views.QuickApplyWindow();
+        window.Opened += (_, _) => window.DataContext = new QuickApplyViewModel(PoeGame.PoE1, () => null) { Result = new Notice(NoticeKind.Error, Phrase.Raw("Why")) };
+        return window;
+    }
+
     private static TestGame Game() => new(new Dictionary<string, byte[]> { [A] = Text("a"), [B] = Text("b") });
 
     private static void Save(string path, bool chosen = true, PoeGame game = PoeGame.PoE1, PoeGame last = PoeGame.PoE1)
@@ -46,12 +54,15 @@ public class QuickApplyTests : IDisposable
     }
 
     // Nothing is written, the reason shows, and the code is 1.
-    private static async Task Refuses(TestGame game, string reason, PoeGame at = PoeGame.PoE1, Func<OodleProblem?>? oodle = null)
+    private static async Task Refuses(TestGame game, string reason, PoeGame at = PoeGame.PoE1, Func<OodleProblem?>? oodle = null, RunEnd end = RunEnd.Failed)
     {
         var before = game.Snapshot();
         var quick = await Run(at, oodle);
         Assert.Equal((1, "error"), (quick.ExitCode, quick.Kind));
         Assert.Contains(reason, quick.Text);
+        Assert.Equal("Error: " + quick.Text, quick.Spoken); // SP-3
+        Assert.True(quick.OffersApp);
+        Assert.Equal(end, RunLog.Recent()[0].End); // TL-1: also a run that did not start can be explained
         Assert.Equal(before, game.Snapshot());
     }
 
@@ -94,6 +105,7 @@ public class QuickApplyTests : IDisposable
 
         Assert.Equal((0, "success"), (quick.ExitCode, quick.Kind));
         Assert.StartsWith("Applied 1 patch, 2 files changed", quick.Text);
+        Assert.Equal((quick.Text, false), (quick.Spoken, quick.OffersApp));
         var after = (game.ReadText(A), game.ReadText(B));
         Assert.Equal(("new a1", "b1"), after);
 
@@ -112,6 +124,72 @@ public class QuickApplyTests : IDisposable
         Save(game.IndexPath);
         var quick = await Run();
         Assert.Equal((0, "warning"), (quick.ExitCode, quick.Kind));
+        Assert.True(quick.OffersApp);
+        Assert.Equal("Warning: " + quick.Text, quick.Spoken); // SP-3
+    }
+
+    [Fact]
+    public async Task A_run_that_did_not_start_says_why_in_its_log()
+    {
+        using var game = Game();
+        Save(game.IndexPath + ".gone.ggpk");
+        Phrase.SystemLanguage = Language.Vietnamese;
+        try { await Run(); }
+        finally { Phrase.SystemLanguage = Language.English; }
+        var run = Assert.Single(RunLog.Recent());
+        Assert.Equal(("apply", "PoE1", RunEnd.Failed), (run.Action, run.About, run.End));
+        Assert.Contains(RunLog.Read(run.Name)!, l => l.Contains("not started: 1 patches chosen, file exists: False", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task The_stages_are_not_announced() // SP-2
+    {
+        using var game = Game();
+        Save(game.IndexPath);
+        var quick = new QuickApplyViewModel(PoeGame.PoE1, () => null, _ => [Append("1", A, B)]);
+        var said = new HashSet<string> { quick.Spoken };
+        quick.PropertyChanged += (_, e) => { if (e.PropertyName is nameof(quick.Text) or nameof(quick.Spoken)) said.Add(quick.Spoken); };
+        await quick.RunAsync();
+        Assert.Equal(["Working", quick.Text], said);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task It_opens_the_app_with_its_game_and_the_newest_choices(bool opens)
+    {
+        using var game = Game();
+        Save(game.IndexPath, chosen: false, last: PoeGame.PoE2);
+        int started = 0, closed = 0;
+        var quick = new QuickApplyViewModel(PoeGame.PoE1, () => null, _ => [Append("1", A, B)], () => { started++; return opens; });
+        quick.AppOpened += () => closed++;
+        quick.OpenAppCommand.Execute(null); // not during the run
+        Assert.Equal(0, started);
+        await quick.RunAsync();
+        Assert.Equal(PoeGame.PoE2, AppSettings.Load().Game);
+        // PoeRedux was opened by hand meanwhile, and a choice was made there.
+        var newer = AppSettings.Load();
+        newer.For(PoeGame.PoE1).Selected = ["newer"];
+        newer.Save();
+
+        quick.OpenAppCommand.Execute(null);
+
+        Assert.Equal((1, opens ? 1 : 0), (started, closed));
+        var saved = AppSettings.Load();
+        Assert.Equal(PoeGame.PoE1, saved.Game);
+        Assert.Equal(["newer"], saved.For(PoeGame.PoE1).Selected);
+    }
+
+    [Fact]
+    public async Task Opening_the_app_leaves_settings_alone_that_cannot_be_read()
+    {
+        using var game = Game();
+        Save(game.IndexPath);
+        File.WriteAllText(AppSettings.FilePath, "not json");
+        var quick = new QuickApplyViewModel(PoeGame.PoE2, () => null, _ => [Append("1", A, B)], () => true);
+        await quick.RunAsync();
+        quick.OpenAppCommand.Execute(null);
+        Assert.Equal("not json", File.ReadAllText(AppSettings.FilePath));
     }
 
     [Fact]
@@ -184,7 +262,7 @@ public class QuickApplyTests : IDisposable
         using var game = Game();
         Save(game.IndexPath);
         Preflight.LargeBackup = 1;
-        await Refuses(game, "Open PoeRedux and click Apply.");
+        await Refuses(game, "Open PoeRedux and click Apply.", end: RunEnd.Stopped);
     }
 
     [Fact]
@@ -302,6 +380,7 @@ public class QuickApplyTests : IDisposable
     {
         StartArguments.DataFolder = "/a test/data";
         Assert.Equal("--data \"/a test/data\" --apply poe2", StartArguments.ApplyTo(PoeGame.PoE2));
+        Assert.Equal("--data \"/a test/data\"", StartArguments.ToOpen);
     }
 
     [Fact]

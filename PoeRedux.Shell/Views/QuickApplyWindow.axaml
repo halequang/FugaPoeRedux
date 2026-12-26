@@ -29,15 +29,19 @@
                  Classes.error="{Binding Kind, Converter={x:Static vm:EqualsConverter.Instance}, ConverterParameter=error}" />
         <!-- A result can name many things. -->
         <ScrollViewer Grid.Column="1" MaxHeight="260" Margin="10,0,0,0">
-          <TextBlock Classes="number secondary" Text="{Binding Text}" TextWrapping="Wrap" LineHeight="19" />
+          <TextBlock Classes="number secondary" Text="{Binding Text}" TextWrapping="Wrap" LineHeight="19" AutomationProperties.AccessibilityView="Raw" />
         </ScrollViewer>
+        <!-- What a screen reader reads instead, as in the status bar of the main window (SP-2). -->
+        <TextBlock x:Name="SpokenLine" Grid.Column="1" Text="{Binding Spoken}" Opacity="0" IsHitTestVisible="False" Width="1" Height="1"
+                   HorizontalAlignment="Left" VerticalAlignment="Top" AutomationProperties.LiveSetting="Polite" />
       </Grid>
       <ProgressBar IsVisible="{Binding IsRunning}" AutomationProperties.Name="{Binding Title}" Maximum="{Binding Model.ProgressMax}" Value="{Binding Model.Progress}"
                    IsIndeterminate="{Binding Model.ProgressIsIndeterminate}" Height="4" MinHeight="4" Foreground="{StaticResource AccentBrush}" />
-      <Panel HorizontalAlignment="Right">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+        <Button Content="{l:T 'Open PoeRedux'}" Command="{Binding OpenAppCommand}" IsVisible="{Binding OffersApp}" />
         <Button Content="{l:T 'Cancel'}" Click="OnCloseClick" IsVisible="{Binding IsRunning}" />
         <Button x:Name="CloseButton" Content="{l:T 'Close'}" Click="OnCloseClick" IsCancel="True" IsVisible="{Binding !IsRunning}" />
-      </Panel>
+      </StackPanel>
     </StackPanel>
   </Grid>
 </Window>
