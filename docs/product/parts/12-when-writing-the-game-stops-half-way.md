@@ -71,4 +71,11 @@ A file with bytes that PoeRedux did not write counts as replaced by the game tod
 
 **Built** on 2026-12-23. Tests stop the commit before each write, and mix old and new sectors at random. On a generated game with 84,000 files it took no longer than before.
 
+**Fixed** on 2026-12-26, after a review of all code that writes the game or the backup:
+- WI-2: a run that replaced no patched file wrote its new files into the last PoeRedux bundle, which the game was using. Now every run writes new bundles.
+- WI-3: when the journal could not be deleted, the end of the finished `Content.ggpk` was cut off. Now the run is done before that, and a journal that stays only makes the app offer a repair that changes nothing.
+- WI-7, WI-8: an old bundle that cannot be deleted no longer makes a finished run an error.
+- The new originals and the backup list are flushed to the drive before the index changes, and the new index before a Restore deletes the backup. Before, a power cut could leave a patched game without its originals.
+- After a save that failed, the backup list always keeps the hash of what the game holds. Before, an unchanged file or a second failure could drop it, and the app then called the game damaged.
+
 **Relation.** `unknown-bytes` is still needed: it also covers damage that has another cause. `apply-preflight` stops a run on a full drive before it starts, and must count the room for the second index.

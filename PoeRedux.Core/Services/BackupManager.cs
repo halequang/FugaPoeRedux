@@ -258,8 +258,15 @@ public sealed class BackupStore
     {
         install = Path.GetFullPath(install);
         var stores = ReadAll(game, out var error, readOnly);
-        if (Find(stores, install, error) is { } own)
+        // A rebuilt list without its game file is taken for the one that is wanted only if this game holds what it wrote: another
+        // install would use up its originals (BI-5).
+        if (Find(stores, install, error) is { } own && (own.Install is not null || index is null || own.WroteTo(index)))
+        {
+            // The next save names it, or the list would belong to nobody from then on.
+            if (index is not null)
+                own.Install ??= install;
             return own;
+        }
 
         if (index is not null)
         {
@@ -305,11 +312,19 @@ public sealed class BackupStore
         // Each check unpacks a file. The first almost always decides; more only help after an interrupted apply.
         const int MaxChecks = 50;
         var checks = 0;
+        // Without hashes, originals that were put back look like patched files. An archive that was left without a list, by a
+        // run that stopped before it wrote one, would then write originals from before an update into a restored game.
+        var restored = InstallMark.Read(index) is { Backup: null };
         foreach (var (path, entry) in _entries)
         {
             if (!entry.IsPatched || !index.TryGetFile(path, out var record) || !PatchIndex.IsPatchedFile(record))
                 continue;
-            if (entry.Legacy || entry.Rebuilt || entry.Wrote(Hash(record.Read().Span)))
+            if (restored && (entry.Legacy || entry.Rebuilt))
+                continue;
+            if (entry.Legacy)
+                return true;
+            var hash = Hash(record.Read().Span);
+            if (entry.Rebuilt ? hash != entry.Original : entry.Wrote(hash))
                 return true;
             if (++checks == MaxChecks)
                 break;
@@ -476,20 +491,20 @@ public sealed class BackupStore
             // The previous list does not know the originals of the last run; their archives do. Without hashes they
             // count as patched, as in a rebuilt list.
             // An archive that cannot be opened stays, so that Restore counts its files as damaged.
-            if (repair == BackupRepair.Previous)
-                RebuildFromArchives(entries, archives);
+            var unread = repair == BackupRepair.Previous ? RebuildFromArchives(entries, archives) : [];
             return new BackupStore(game, folder, manifest.Install, entries, archives)
-                { Id = manifest.Id, GameBundles = manifest.GameBundles, PutBack = Math.Max(0, manifest.PutBack),
+                { _unread = unread, Id = manifest.Id, GameBundles = manifest.GameBundles, PutBack = Math.Max(0, manifest.PutBack),
                     // The list before the last save may be from the Apply before.
                     LastApplied = repair == BackupRepair.None ? ReadDate(manifest.LastAppliedUtc) : null, Repair = repair, _listIsGood = repair == BackupRepair.None };
         }
 
+        List<string> unreadable = [];
         if (repair == BackupRepair.Rebuilt)
-            RebuildFromArchives(entries, archives);
+            unreadable = RebuildFromArchives(entries, archives);
         else
             AddFromArchives(entries, archives, readOnly);
         // Without any list, these are archives of a version from before there was one. Otherwise the list was damaged.
-        return new BackupStore(game, folder, salvagedInstall, entries, archives) { Repair = repair };
+        return new BackupStore(game, folder, salvagedInstall, entries, archives) { Repair = repair, _unread = unreadable };
     }
 
     // Archives without a list that names their files: every path is an original of unknown age. The oldest archive that
@@ -523,8 +538,10 @@ public sealed class BackupStore
     /// a patched file from an original or one the game replaced. An archive that cannot be opened stays, so that Restore
     /// counts its files as damaged.
     /// </summary>
-    private static void RebuildFromArchives(Dictionary<string, BackupEntry> entries, List<string> archives)
+    /// <returns>The names of the archives that cannot be opened. What only they hold is not listed.</returns>
+    private static List<string> RebuildFromArchives(Dictionary<string, BackupEntry> entries, List<string> archives)
     {
+        var unread = new List<string>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var archive in Enumerable.Reverse(archives))
         {
@@ -541,8 +558,9 @@ public sealed class BackupStore
                     entries[e.FullName] = new BackupEntry { Archive = name, Original = Hash(Read(zip, e.FullName)), Rebuilt = true };
                 }
             }
-            catch (Exception e) when (IsDamage(e)) { }
+            catch (Exception e) when (IsDamage(e)) { unread.Add(name); }
         }
+        return unread;
     }
 
     /// <summary>
@@ -567,6 +585,26 @@ public sealed class BackupStore
             else
                 Forget(path);
         }
+        if (_unread.Count > 0)
+            ListUnknown(index);
+    }
+
+    // Archives that could not be opened while the list was made again, until the first run with the game's index.
+    private List<string> _unread = [];
+
+    // The files of those archives are in no list. Each file that the game loads from PoE Redux's bundles and that nobody knows
+    // may be one, so it counts as patched without a backup: Apply stops, and Restore keeps the list (CO-4, CO-5).
+    private void ListUnknown(LibBundle3.Index index)
+    {
+        // An archive that the list names is dealt with when its first original is read.
+        var known = _entries.Values.Select(e => e.Archive).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        _damaged.UnionWith(_unread.Where(a => !known.Contains(a)));
+        _unread = [];
+        if (!index.Files.Values.Any(f => f.Path is not null))
+            index.ParsePaths();
+        // An added file is not in the game's list of paths, and nothing is lost with it.
+        foreach (var record in index.Files.Values.Where(f => f.Path is not null && PatchIndex.IsPatchedFile(f) && !_entries.ContainsKey(f.Path)))
+            _entries[record.Path] = new BackupEntry { Archive = "", Written = [Hash(record.Read().Span)] };
     }
 
     /// <summary>
@@ -587,11 +625,13 @@ public sealed class BackupStore
             if (!readOnly)
                 KeepDamaged(current);
         }
+        else if (Directory.GetFiles(folder, prefix + ".backup.json.damaged*").OrderBy(File.GetLastWriteTimeUtc).LastOrDefault() is { } aside)
+        {
+            damaged = File.ReadAllText(aside); // set aside by an earlier read
+        }
         else if (File.Exists(previous))
         {
-            // The list was set aside as damaged by an earlier read, or deleted by hand.
-            damaged = Directory.GetFiles(folder, prefix + ".backup.json.damaged*").OrderBy(File.GetLastWriteTimeUtc).LastOrDefault() is { } file
-                ? File.ReadAllText(file) : "";
+            damaged = ""; // deleted by hand
         }
         else
         {
@@ -756,6 +796,14 @@ public sealed class BackupStore
         return new BackupSession(archive);
     }
 
+    /// <summary>Deletes the archive of a run whose list could not be saved.</summary>
+    internal void DropArchive(string archivePath)
+    {
+        CloseArchives();
+        Archives.Remove(archivePath);
+        BusyFile.TryDelete(archivePath);
+    }
+
     /// <summary>Records that <paramref name="path"/> now holds bytes with hash <paramref name="written"/>.</summary>
     public void RecordWrite(string path, BackupEntry entry, string written)
     {
@@ -798,7 +846,8 @@ public sealed class BackupStore
     /// Writes the backup list. Legacy entries are written with an empty original hash so the next run still
     /// treats them as legacy. Archives that no entry needs any more are deleted.
     /// </summary>
-    public void Save()
+    /// <param name="beforeGame">The game changes next, so the list and the archive before it must be found after a power cut.</param>
+    public void Save(bool beforeGame = false)
     {
         Directory.CreateDirectory(_folder);
         var manifest = new BackupManifest
@@ -821,7 +870,9 @@ public sealed class BackupStore
             try { File.Copy(list, PreviousPath(_folder, _prefix), overwrite: true); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* the save matters more */ }
         }
-        BusyFile.Write(list, JsonSerializer.Serialize(manifest, BackupJson.Default.Manifest), BusyFile.RunPatience);
+        BusyFile.WriteToDisk(list, JsonSerializer.Serialize(manifest, BackupJson.Default.Manifest), BusyFile.RunPatience);
+        if (beforeGame)
+            BusyFile.FlushName(list);
         _listIsGood = true;
 
         CloseArchives();
@@ -1025,6 +1076,9 @@ public sealed class BackupSession : IDisposable
     public string ArchivePath { get; }
     public string ArchiveName => Path.GetFileName(ArchivePath);
 
+    /// <summary>The archive has its final name.</summary>
+    public bool IsCommitted { get; private set; }
+
     /// <summary>Number of originals recorded in this session.</summary>
     public int Count => _added.Count;
 
@@ -1036,7 +1090,7 @@ public sealed class BackupSession : IDisposable
         if (_zip is null)
         {
             _stream = new FileStream(_tempPath, FileMode.Create, FileAccess.Write, FileShare.None);
-            _zip = new ZipArchive(_stream, ZipArchiveMode.Create);
+            _zip = new ZipArchive(_stream, ZipArchiveMode.Create, leaveOpen: true);
         }
         var entry = _zip.CreateEntry(path, CompressionLevel.Fastest);
         using var entryStream = entry.Open();
@@ -1061,6 +1115,8 @@ public sealed class BackupSession : IDisposable
             return false;
         }
         _zip.Dispose();
+        // On the drive before the game changes: after a power cut these are the only originals. Reading back sees the cache too.
+        BusyFile.FlushToDisk(_stream!);
         _stream!.Dispose();
         _zip = null;
         _stream = null;
@@ -1068,6 +1124,7 @@ public sealed class BackupSession : IDisposable
         ReadBack(stop); // Dispose deletes the file if this fails
         _finished = true;
         BusyFile.Move(_tempPath, ArchivePath, overwrite: false, BusyFile.RunPatience);
+        IsCommitted = true;
         return true;
     }
 
