@@ -80,7 +80,7 @@
 
 **Built** on 2026-12-22 as recommended, and not yet tried on a real install. Choices made while building it:
 - LB-2 is stricter than written. A listed file that comes from PoeRedux's bundles counts as patched unless it holds its known original, whatever its hash.
-- The same guard works when an archive was deleted by hand. Restore then puts back what it can, and the rest stays listed. Deleting the whole backup folder cannot be noticed.
+- The same guard works when an archive was deleted by hand. Restore then puts back what it can, and the rest stays listed. Deleting the whole backup folder is noticed by the mark in the game since `patched-elsewhere`.
 - Objects PoeRedux added stay in the game while a patched file without an original may use them.
 - The status bar says "2 files patched, no backup" until the files are verified.
 - Version 1.2.4 ignores the list that is left, so it can still stack patches.
