@@ -217,3 +217,18 @@ A new patch with options fails these tests until they know its options.
 - **SX-6** A release stops if any of it fails.
 
 **Limit.** Nobody looks at the window, and the game is a generated one.
+
+### `clicked-window`: use the window of that exe
+
+**As** the owner, **I want** the main buttons of the release exe clicked on every push, **so that** I do not have to repeat it by hand for each release.
+
+**The problem.** The tests call what is behind the buttons, or use a window without a screen in the Debug build. Whether a click works in the exe that players get was only tried by hand.
+
+**Rules**
+- **UC-1** Switch a patch on, click Apply, then Restore original: the game file is patched, and then has its old bytes.
+- **UC-2** A choice survives when the process is ended 3 seconds later, and the next start shows it.
+- **UC-3** Reset puts the default in the settings, and Undo reset brings the old value back.
+- **UC-4** The language changes in the open window, in both directions.
+- **UC-5** The controls are found by the names that a screen reader reads. A click that finds none fails and lists what is there.
+
+**Limit.** As for `start-release`. A name that is found can still be drawn wrong, so `windows-check.md` stays.
