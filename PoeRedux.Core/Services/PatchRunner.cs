@@ -290,7 +290,13 @@ public static class PatchRunner
                 if (unknown.Count == 0 || !item.Stale)
                     Record(store, item, session.ArchiveName);
             var writes = toWrite.Count > 0 || objects.Writes > 0 || mark is not null;
-            store.Save(beforeGame: writes);
+            try { store.Save(beforeGame: writes); }
+            catch when (session.IsCommitted)
+            {
+                // Nothing names it, and without a list it would pass for a backup from before there were lists.
+                store.DropArchive(session.ArchivePath);
+                throw;
+            }
 
             if (writes)
             {
@@ -406,6 +412,9 @@ public static class PatchRunner
                     changed[owner] = true;
             if (index.TryGetFile(path, out var record))
             {
+                // Nobody else adds files here and to these bundles: a list that was made again from the archives lacks it.
+                if (entry is null && PatchIndex.IsReduxFile(record))
+                    entry = new BackupEntry { Archive = "", Created = true, Written = [BackupStore.Hash(record.Read().Span)] };
                 var current = entry is { Created: true } && PatchIndex.IsReduxFile(record)
                     ? BackupStore.Hash(record.Read().Span) : null;
                 if (current == null || !entry!.Wrote(current))

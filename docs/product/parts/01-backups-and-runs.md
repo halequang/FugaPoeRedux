@@ -97,6 +97,13 @@
 - **BR-3** A rebuilt list has no hashes, so it cannot tell an update from a patch. Before Restore, the app says that files the game updated since may be put back to an older version, and offers to cancel.
 - **BR-4** The damaged file is kept, renamed, for a bug report. It is never overwritten or deleted by a repair.
 
+**Fixed** on 2026-12-26, after a review of all code that writes the game or the backup:
+- With a damaged list and an archive that does not open, files of that archive were in no list, and passed for originals. Now every file that the game loads from PoeRedux's bundles and that nobody knows counts as patched without a backup (CO-4). This can include originals that an earlier Restore put back: the app cannot tell, so it asks to verify the game files.
+- A rebuilt list that does not name its game file was given to any install, whose Restore then deleted it. Now that game must hold bytes that are not the original in a bundle of PoeRedux. If no game does, the backup is kept and not used.
+- Without a previous list, a damaged one counted as damaged only once. Now the renamed file says so at each start until a new list is saved.
+- An archive whose list could not be saved is deleted. One that a power cut left without a list is not used for a game that is marked as restored.
+- Files that PoeRedux added are known by their place, also when a rebuilt list lacks them.
+
 **Accepted when**
 - *Given* a damaged list and a good previous one, *when* the app opens, *then* Restore is on and returns every original.
 - *Given* two damaged lists, *when* the user confirms BR-3, *then* Restore returns every original in the archives.
