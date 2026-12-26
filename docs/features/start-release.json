@@ -1,0 +1,12 @@
+{
+  "area": "release",
+  "name": "Start the release exe on every push",
+  "files": ["PoeRedux.Tests/ReleaseExeTests.cs", ".github/workflows/check.yml"],
+  "status": "passing",
+  "priority": "next",
+  "source": "docs/harness/quality-document.md: the release build was graded C, as nobody started it",
+  "spec": "docs/product/parts/04-around-the-game-file.md",
+  "verify": "The job release-exe on GitHub for SX-1 to SX-5. Then a build with a fault on purpose, which it must catch.",
+  "evidence": "2026-12-26, GitHub (Windows, .NET 10.0.16), 3c841d5: the job passes, 5 tests in 45 s: the window opened and closed five times, a second start, damaged settings, and an Apply with the real Oodle on _.index.bin and on Content.ggpk (SX-1 to SX-5). With a fault on purpose, JSON by reflection at the start, the Debug tests passed and this job failed and showed the error.",
+  "notes": "The job is in `check.yml`, which `release.yml` calls first (SX-6). `-failSkips` keeps it from passing without having run anything."
+}

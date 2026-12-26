@@ -4,5 +4,5 @@
   "files": ["PoeRedux.Shell/PoeRedux.Shell.csproj", ".github/workflows/release.yml"],
   "status": "unverified",
   "verify": "./init.sh --publish, then start artifacts/publish/out/PoeRedux.exe on Windows: trimming faults show only there.",
-  "evidence": null
+  "evidence": "Partial. 2026-12-26: `start-release` starts it on GitHub on every push, and it works there on a generated game. Nobody looked at the window of this exe."
 }

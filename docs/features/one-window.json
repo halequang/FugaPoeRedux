@@ -9,5 +9,5 @@
   "verify": "On Windows: OW-1 to OW-4, with the window minimized, during a run and after ending the process.",
   "evidence": "Partial. 2026-12-23, Windows 11: OneWindowTests (8) pass, among 421 tests. With the real window of a Debug build and --data: a second start ended within 0.5 s and showed the first, also from minimized and from maximized then minimized; with the first suspended, the message came after 3.2 s; after killing it, a new window opened. Not done: a second start during an Apply, and the release exe, which would use the real %LOCALAPPDATA%\\PoeRedux.",
   "notes": "A second start shows the open window and ends (`OneWindow`, `MainWindow.BringToFront`). The Debug option `--data <folder>` opens the app without the user's own settings (`Debugging/DataFolder.cs`).",
-  "open": "`one-window` with the release exe: start it twice, also during an Apply on a copy of a game. The run must go on."
+  "open": "`one-window` with the release exe during an Apply on a copy of a game: start it a second time. The run must go on. A second start without a run is tested on every push (`start-release`)."
 }
