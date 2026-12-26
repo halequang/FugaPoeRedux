@@ -4,6 +4,8 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 using PoeRedux.ViewModels;
 using PoeRedux.Views;
+using System.ComponentModel;
+using System.Diagnostics;
 
 namespace PoeRedux;
 
@@ -24,11 +26,12 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime quick && QuickGame is { } game)
         {
-            var model = new QuickApplyViewModel(game);
+            var model = new QuickApplyViewModel(game, openApp: OpenApp);
             var window = new QuickApplyWindow { DataContext = model };
             quick.MainWindow = window;
             QuickExitCode = 1;
             window.Closed += (_, _) => QuickExitCode = model.ExitCode;
+            model.AppOpened += window.Close;
             // Its result may say to open PoeRedux, and nothing runs any more that two copies could disturb.
             model.PropertyChanged += (_, e) =>
             {
@@ -50,5 +53,18 @@ public partial class App : Application
             window.Opened += (_, _) => Program.Window?.Listen(() => Dispatcher.UIThread.InvokeAsync(window.BringToFront).GetTask());
         }
         base.OnFrameworkInitializationCompleted();
+    }
+
+    // Another copy with the main window. The result is showing, so this one has given up its lock.
+    private static bool OpenApp()
+    {
+        if (System.Environment.ProcessPath is not { } exe)
+            return false;
+        try
+        {
+            using var process = Process.Start(new ProcessStartInfo(exe, StartArguments.ToOpen) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(exe) });
+            return process is not null;
+        }
+        catch (Exception e) when (e is Win32Exception or InvalidOperationException) { return false; } // the exe is gone, and the result stays
     }
 }

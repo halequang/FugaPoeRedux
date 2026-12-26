@@ -173,7 +173,7 @@ public sealed class SpokenTests(SpokenTests.Session session)
     [Fact]
     public Task Dialogs_and_the_search_have_names() => session.Run((window, vm) => // SP-5
     {
-        foreach (var dialog in (Window[])[new ConfirmDialog("Title", "Message", "Yes", "No"), new ReportDialog("Report", () => { }), new AboutDialog(), ProfilesTests.Dialog()])
+        foreach (var dialog in (Window[])[new ConfirmDialog("Title", "Message", "Yes", "No"), new ReportDialog("Report", () => { }), new AboutDialog(), ProfilesTests.Dialog(), QuickApplyTests.Dialog()])
         {
             dialog.Show();
             AssertNamed(dialog, dialog.GetType().Name);

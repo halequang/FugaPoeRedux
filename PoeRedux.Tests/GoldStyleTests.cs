@@ -128,7 +128,7 @@ public sealed partial class GoldStyleTests(SpokenTests.Session session)
             File.WriteAllLines(Path.Combine(RunLog.LogDirectory, name + ".log"), ["14:05:01.001 The last line says how this ended.", "14:05:09.000 ended: " + end]);
         var runs = RunLog.Recent();
         Assert.Equal(2, runs.Count());
-        foreach (var dialog in (Window[])[new LogsDialog(new LogsViewModel(runs, [], vm.MakeReport, null), _ => { }), new ConfirmDialog("Title", "Message", "Yes", "No"), new ReportDialog("Report", () => { }), new AboutDialog(), ProfilesTests.Dialog()])
+        foreach (var dialog in (Window[])[new LogsDialog(new LogsViewModel(runs, [], vm.MakeReport, null), _ => { }), new ConfirmDialog("Title", "Message", "Yes", "No"), new ReportDialog("Report", () => { }), new AboutDialog(), ProfilesTests.Dialog(), QuickApplyTests.Dialog()])
         {
             dialog.Show();
             Assert.True(CheckTexts(dialog, dialog.GetType().Name) > 2);

@@ -89,6 +89,11 @@ From the [roadmap](../roadmap.md), where #55 is the reason.
 - Once the result shows, the small window gives up the lock of `one-window`, so that PoeRedux can be opened beside it.
 - A run that failed while it wrote shows its own error, and says to repair the game in PoeRedux when that is needed. "Nothing was applied" is only for a run that did not start.
 
+**Added** on 2026-12-26:
+- After a warning or an error the small window has a button "Open PoeRedux". It opens the main window with the game of the shortcut, also when that showed the other game last: the result asks for something in that game. The choices stay as they are in the file.
+- A run that a check stopped writes a log too, so that "Copy report" and "Logs" can explain it.
+- A screen reader hears "Working" and then the result, as in the main window (SP-2, SP-3).
+
 **Depends on** `one-window` for QA-5. `apply-preflight` makes QA-2 more useful: the game is often still open.
 
 ### `profiles`: save, switch and share settings
