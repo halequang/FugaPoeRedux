@@ -96,6 +96,8 @@ The backup is in your Windows account, and the game is not. Click **Restore orig
 
 **The game does not start, crashes or looks wrong. What now?** Close it, verify its files in your launcher (see [Backups](#backups) for how) and apply again. If the problem is still there, click **Problem in the game?** at the bottom of the window, which is there while the game is patched. There PoeRedux says which patch changed the file that the game's error names, or finds the patch that causes the problem by trying, or shows that no patch does.
 
+**The ground is hidden by fog after I zoomed the camera out. What now?** Fog gets thicker with distance, so a high zoom in **Camera** can hide the whole area, such as The Twilight Strand in PoE 1. Close the game, switch on **Environment** with its **Fog** switch, and apply again. If the ground is still missing or cut off, choose a lower zoom.
+
 **Can I be banned for using it?** PoeRedux changes files of the game, and whether that is allowed is decided by the game's terms. Nobody here can promise you anything about it.
 
 ## Removing PoeRedux
