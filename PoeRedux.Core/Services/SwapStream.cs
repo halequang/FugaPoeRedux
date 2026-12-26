@@ -96,6 +96,7 @@ internal sealed class SwapStream : Stream
         {
             BusyFile.Try(() => _file = Open(), BusyFile.RunPatience);
             _opened = Look(_file);
+            BusyFile.FlushToDisk(_file); // its new name, before a restore deletes the backup, which can be on another drive
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }

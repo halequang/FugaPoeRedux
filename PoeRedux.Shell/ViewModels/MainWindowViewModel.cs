@@ -411,6 +411,7 @@ public partial class MainWindowViewModel : ObservableObject
             item.Waits = waits ?? false;
         }
         OnPropertyChanged(nameof(ApplyHighlighted));
+        RefreshFilter();
         RefreshBasic();
     }
 
@@ -621,6 +622,7 @@ public partial class MainWindowViewModel : ObservableObject
             item.Settings.ListRead -= ListWasRead;
         }
         Groups.Clear();
+        _filter = PatchFilter.All; // FT-5
         var icons = new IconCatalog(game);
         foreach (var group in _patches.GroupBy(PatchGroupViewModel.ColumnOf).OrderBy(g => g.Key))
         {
@@ -749,7 +751,8 @@ public partial class MainWindowViewModel : ObservableObject
             oldValue.IsCurrent = false;
             oldValue.Settings.Close();
         }
-        if (newValue is not null) newValue.IsCurrent = true;
+        // Also one that the filter hides: its settings are shown now.
+        if (newValue is not null) (newValue.IsCurrent, newValue.IsShown) = (true, true);
         LoadCurrentSettings();
     }
 
@@ -1891,6 +1894,7 @@ public partial class MainWindowViewModel : ObservableObject
             Stage = Phrase.Empty;
             RefreshBackup();
             RefreshWaiting();
+            EndWaitingFilter();
             ShowUnfinished();
             EndRun();
         }

@@ -56,6 +56,10 @@ public partial class PatchItemViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsCurrent { get; set; }
 
+    /// <summary>Whether the filter above the columns lets the tile show. It changes no choice (FT-6).</summary>
+    [ObservableProperty]
+    public partial bool IsShown { get; set; } = true;
+
     /// <summary>Shows every text again after the language changed.</summary>
     public void Retranslate()
     {
@@ -81,6 +85,12 @@ public sealed partial class PatchGroupViewModel : ObservableObject
                     OnPropertyChanged(nameof(Count));
                     OnPropertyChanged(nameof(AllLabel));
                     OnPropertyChanged(nameof(AllName));
+                }
+                else if (e.PropertyName == nameof(PatchItemViewModel.IsShown))
+                {
+                    OnPropertyChanged(nameof(IsEmpty));
+                    OnPropertyChanged(nameof(AllTip));
+                    ToggleAllCommand.NotifyCanExecuteChanged();
                 }
             };
     }
@@ -108,7 +118,16 @@ public sealed partial class PatchGroupViewModel : ObservableObject
     /// <summary>The label with its column, for a screen reader: there is one such button in each.</summary>
     public string AllName => $"{AllLabel}: {Title[0]}{Title[1..].ToLowerInvariant()}";
 
-    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    /// <summary>The filter leaves no tile in this column.</summary>
+    public bool IsEmpty => !Items.Any(i => i.IsShown);
+
+    /// <summary>Why the switch for all is off, or null.</summary>
+    public string? AllTip => CanToggleAll() ? null : T("Choose All above first: some patches of this column are hidden.");
+
+    // It must not change what the player cannot see (FT-4).
+    private bool CanToggleAll() => Items.All(i => i.IsShown);
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand(CanExecute = nameof(CanToggleAll))]
     private void ToggleAll()
     {
         var on = !AllOn;

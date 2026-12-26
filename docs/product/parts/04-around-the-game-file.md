@@ -188,6 +188,20 @@ Restoring as PoE 2 first and PoE 1 second does return `a`, but nothing tells the
 
 A new patch with options fails these tests until they know its options.
 
+### `shop-folders`: Microtransactions empties the shop and nothing else
+
+**As** a player who hides shop effects, **I want** portals, waypoints and map devices to stay, **so that** I still see what I click on.
+
+**The problem.** The walk through the folders was tested for Effects and Particles, and hardly for Microtransactions.
+
+**Rules**
+- **MW-1** It empties the four types of effect files under `metadata/effects/microtransactions`, at any depth, and no file of another type or place.
+- **MW-2** Portals, waypoints and map devices stay, matched by the start of the path.
+- **MW-3** The player's own list decides: a kept folder or single file stays, a built-in one that was taken off is emptied, and a later change of the list takes effect at the next Apply.
+- **MW-4** With Effects and Particles on too, a kept shop folder stays.
+
+**Limit.** The install is a generated one. How the effects look in the game is a round of `play-check.md`.
+
 ### `start-release`: start the exe that players get
 
 **As** the owner, **I want** the release exe to be started before a release, **so that** a player is not the first to do it.

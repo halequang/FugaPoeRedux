@@ -888,6 +888,22 @@ internal static class RenderMode
                             // An Apply that stopped at read-only files, without a game (RO-2).
                             vm.ShowReadOnly();
                             break;
+                        case "@filter":
+                            // Advanced with each filter, and with one patch switched after the click (FT-3).
+                            vm.IsAdvanced = true;
+                            var tiles = vm.Groups.SelectMany(g => g.Items).ToList();
+                            vm.IsBalanced = true;
+                            foreach (var (name, use) in new (string, Action)[] { ("all", () => { }), ("on", () => vm.ShowsOn = true),
+                                ("switched", () => tiles.First(i => i.IsSelected).IsSelected = false), ("off", () => vm.ShowsOff = true),
+                                ("waiting", () => { tiles[0].Waits = tiles[9].Waits = true; vm.ShowsWaiting = true; }),
+                                ("vi", () => vm.IsVietnamese = true) })
+                            {
+                                use();
+                                await Task.Delay(300);
+                                Save(window, Path.Combine(outDir, $"{game}-filter-{name}-{width}x{height}.png"));
+                                Console.WriteLine($"{name}: {string.Join(", ", tiles.Where(i => i.IsShown).Select(i => i.Id))}");
+                            }
+                            continue;
                         case "@presets":
                             // Each preset after own patches, then Undo. The window does what a click does.
                             foreach (var (name, use) in new (string, Action)[] { ("own", () => { }), ("balanced", () => vm.IsBalanced = true), ("info", () => vm.IsInfoOnly = true),

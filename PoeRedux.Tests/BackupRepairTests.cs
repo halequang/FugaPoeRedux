@@ -12,6 +12,7 @@ namespace PoeRedux.Tests;
 public class BackupRepairTests
 {
     private const string A = "metadata/a.ot", B = "metadata/b.ot", C = "metadata/c.ot";
+    private const string ObjectType = "Metadata/PoeRedux/TestMarker";
 
     private static Dictionary<string, byte[]> Files() => new() { [A] = Text("a"), [B] = Text("b"), [C] = Text("c") };
 
@@ -120,6 +121,126 @@ public class BackupRepairTests
 
         Assert.Equal(("a1", "b", "c"), Texts(game));
         Assert.Equal(1, result.FilesDamaged);
+    }
+
+    // Two lists that say nothing, not even which game file they are for.
+    private static void BreakBoth()
+    {
+        Break(List);
+        Break(List + ".previous");
+    }
+
+    [Fact]
+    public void Files_of_an_archive_that_does_not_open_are_not_taken_for_originals() // BR-2, CO-4, CO-5
+    {
+        using var game = new TestGame(Files());
+        game.Apply(Append("1", A));
+        game.Apply(new ObjectPatch(ObjectType, "one"), Append("1", A, B)); // A in poe1.zip, B in poe1.2.zip
+        BreakBoth();
+        var second = Path.Combine(BackupStore.BackupDirectory, "poe1.2.zip");
+        File.WriteAllBytes(second, "not a zip"u8.ToArray());
+
+        Assert.Throws<LostBackupException>(() => game.Apply(Append("2", B)));
+        game.Restore();
+        Assert.Equal(("a", "b1", "c"), Texts(game));
+        Assert.Equal(1, game.Backup!.LostCount); // so the window says it
+        Assert.True(File.Exists(second + ".broken"));
+        Assert.Throws<LostBackupException>(() => game.Apply(Append("2", B)));
+
+        game.Install(Files()); // as after verifying the files
+        _ = game.CountReplaced();
+        game.Apply(Append("2", B));
+        Assert.Equal(("a", "b2", "c"), Texts(game));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_backup_that_does_not_name_its_game_is_not_used_up_by_another(bool restored) // BR-2, BI-5
+    {
+        using var one = new TestGame(Files());
+        var folder = BackupStore.BackupDirectory;
+        using var two = new TestGame(Files());
+        BackupStore.BackupDirectory = folder;
+        if (restored) // its originals now come from PoE Redux's bundles
+        {
+            two.Apply(Append("1", A));
+            two.Restore();
+        }
+        one.Apply(Append("1", A));
+        BreakBoth();
+
+        _ = two.CountReplaced();
+        two.Restore();
+        two.Apply(Append("2", A));
+
+        Assert.Equal(("a1", "a2"), (one.ReadText(A), two.ReadText(A)));
+        one.Restore();
+        two.Restore();
+        Assert.Equal(("a", "a"), (one.ReadText(A), two.ReadText(A)));
+    }
+
+    [Fact]
+    public void A_damaged_list_without_a_previous_one_stays_damaged_at_the_next_look() // BR-2, BR-3
+    {
+        using var game = new TestGame(Files());
+        game.Apply(Append("1", A));
+        File.Delete(List + ".previous");
+        Break(List);
+
+        for (var look = 0; look < 2; look++)
+            Assert.Equal(BackupRepair.Rebuilt, BackupStore.Find(PoeGame.PoE1, game.IndexPath)!.Repair);
+        game.Apply(Append("2", A));
+        Assert.Equal(("a2", "b", "c"), Texts(game));
+        game.Restore();
+        Assert.Equal(("a", "b", "c"), Texts(game));
+    }
+
+    [Fact]
+    public void An_archive_whose_list_could_not_be_saved_is_not_kept()
+    {
+        using var game = new TestGame(Files());
+        var block = Directory.CreateDirectory(List + ".tmp");
+        Assert.ThrowsAny<Exception>(() => game.Apply(Append("1", A)));
+        block.Delete();
+        Assert.Empty(Directory.GetFiles(BackupStore.BackupDirectory));
+        Assert.Equal(("a", "b", "c"), Texts(game));
+    }
+
+    [Fact]
+    public void An_archive_left_without_a_list_writes_nothing_into_a_restored_game() // as after a power cut in the first Apply
+    {
+        using var game = new TestGame(Files());
+        game.Apply(Append("1", A));
+        var archive = Path.Combine(BackupStore.BackupDirectory, "poe1.zip");
+        var old = File.ReadAllBytes(archive);
+        game.Restore();
+        File.WriteAllBytes(archive, old);
+        var updated = Files();
+        updated[A] = Text("new");
+        game.Install(updated);
+
+        game.Apply(Append("1", A));
+        game.Restore();
+        _ = game.CountReplaced();
+        game.Restore();
+
+        Assert.Equal(("new", "b", "c"), Texts(game));
+    }
+
+    [Fact]
+    public void Added_files_that_a_rebuilt_list_lacks_are_still_known() // BR-2
+    {
+        using var game = new TestGame(Files());
+        game.Apply(new ObjectPatch(ObjectType, "one"), Append("1", A));
+        BreakBoth();
+        game.Restore();
+        Assert.Equal(("a", "b", "c"), Texts(game));
+
+        game.Apply(new ObjectPatch(ObjectType, "two"), Append("1", A));
+        Assert.Equal(("a1", "b", "c"), Texts(game));
+        game.Restore();
+        Assert.Equal(("a", "b", "c"), Texts(game));
     }
 
     [Fact]

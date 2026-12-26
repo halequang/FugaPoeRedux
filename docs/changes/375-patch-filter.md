@@ -1,0 +1,1 @@
+- **Show only some patches**: Advanced can show the patches that are on, off, or not applied yet. This changes no choice, and Apply still writes everything that is on.
