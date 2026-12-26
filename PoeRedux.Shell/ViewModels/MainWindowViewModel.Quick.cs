@@ -13,7 +13,39 @@ public partial class MainWindowViewModel
     internal async Task<bool?> ApplySavedAsync(Func<bool> stopped)
     {
         await InstallCheck;
-        return stopped() || !CanApply() ? null : await ApplyPatchesAsync([.. Items.Where(i => i.IsSelected).Select(i => i.Patch)]);
+        if (stopped())
+            return null;
+        if (CanApply())
+            return await ApplyPatchesAsync([.. Items.Where(i => i.IsSelected).Select(i => i.Patch)]);
+        LogNotStarted();
+        return null;
+    }
+
+    // A run that starts writes its own log. The reason in the window can be Vietnamese and logs are English, so this notes what it comes from.
+    private void LogNotStarted()
+    {
+        using var log = RunLog.Start("apply", Game.ToString());
+        var path = GamePath.Trim();
+        log.Line($"from a shortcut, file: {path}");
+        log.Line($"not started: {SelectedCount} patches chosen, file exists: {File.Exists(path)}, file is from: {FileGame?.ToString() ?? "unknown"}, "
+            + $"state: {State}, settings unreadable: {ShowsSettingsLoss}, needs repair: {OffersRepair}");
+        if (OodleProblem is { } problem)
+            log.Line($"error: {problem.Error}");
+        log.End(RunEnd.Failed);
+    }
+
+    /// <summary>
+    /// The next start shows <paramref name="game"/>. It reads the file again: PoeRedux may have been open beside the small
+    /// window since, with newer choices.
+    /// </summary>
+    internal static void OpenNextWith(Models.PoeGame game)
+    {
+        var settings = AppSettings.Load();
+        if (settings.WasUnreadable || settings.Game == game)
+            return;
+        settings.Game = game;
+        try { settings.Save(); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* it opens with the game it showed last */ }
     }
 
     /// <summary>Why <see cref="ApplySavedAsync"/> did not start, or null when it could.</summary>

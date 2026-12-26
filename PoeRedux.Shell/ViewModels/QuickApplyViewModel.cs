@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using PoeRedux.Models;
 using PoeRedux.Patches;
 using PoeRedux.Services;
@@ -12,11 +13,14 @@ namespace PoeRedux.ViewModels;
 /// </summary>
 public sealed partial class QuickApplyViewModel : ObservableObject, IWindowServices
 {
+    private readonly Func<bool>? _openApp;
     private Phrase? _question;
     private bool _stopped;
 
-    public QuickApplyViewModel(PoeGame game, Func<OodleProblem?>? checkOodle = null, Func<PoeGame, List<IPatch>>? catalog = null)
+    /// <param name="openApp">Starts PoeRedux with its main window, and says whether that worked.</param>
+    public QuickApplyViewModel(PoeGame game, Func<OodleProblem?>? checkOodle = null, Func<PoeGame, List<IPatch>>? catalog = null, Func<bool>? openApp = null)
     {
+        _openApp = openApp;
         Model = new MainWindowViewModel(checkForUpdate: false, checkOodle: checkOodle, catalog: catalog, quick: game) { Window = this };
         Title = MainWindowViewModel.QuickName(game);
         Model.PropertyChanged += (_, e) =>
@@ -32,13 +36,39 @@ public sealed partial class QuickApplyViewModel : ObservableObject, IWindowServi
 
     /// <summary>How it ended, or null while it runs.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Text), nameof(Kind), nameof(IsRunning))]
-    public partial Notice? Result { get; internal set; }
+    [NotifyPropertyChangedFor(nameof(Text), nameof(Spoken), nameof(Kind), nameof(IsRunning), nameof(OffersApp))]
+    public partial Notice? Result { get; set; }
 
     public bool IsRunning => Result is null;
 
     /// <summary>The stage, then the result (QA-3).</summary>
     public string Text => Result?.Text ?? (Model.Stage.IsEmpty ? T("Reading index…") : Model.Stage);
+
+    /// <summary>What a screen reader announces: how it ended, and not every stage, as in the main window (SP-2, SP-3).</summary>
+    public string Spoken => Result?.Kind switch
+    {
+        null => T("Working"),
+        NoticeKind.Success => Text,
+        NoticeKind.Warning => T($"Warning: {Text}"),
+        _ => T($"Error: {Text}"),
+    };
+
+    /// <summary>A success needs nothing more from the player.</summary>
+    public bool OffersApp => Result is { Kind: not NoticeKind.Success };
+
+    /// <summary>PoeRedux was opened, so this window has nothing left to say.</summary>
+    public event Action? AppOpened;
+
+    /// <summary>Opens the main window with the game of this shortcut, where the player can do what the result asks for.</summary>
+    [RelayCommand]
+    private void OpenApp()
+    {
+        if (!OffersApp)
+            return;
+        MainWindowViewModel.OpenNextWith(Model.Game);
+        if (_openApp?.Invoke() == true)
+            AppOpened?.Invoke();
+    }
 
     /// <summary>The color of the dot, as <see cref="MainWindowViewModel.StatusKind"/>.</summary>
     public string Kind => Result?.Kind switch
