@@ -51,12 +51,12 @@ public sealed partial class TwoLanguagesTests : IDisposable
         var window = await Open(game, TextPatch.Append("1", A, B), new LoadingScreen());
         await window.ApplyCommand.ExecuteAsync(null);
         var item = window.Groups.SelectMany(g => g.Items).Single(i => i.Id == "loading-screen");
-        Assert.Equal("Applied 1 of 2 patches, 2 files changed. Nothing found for Loading Screen: wrong game or outdated PoE Redux", window.StatusText);
+        Assert.Equal("Applied 1 of 2 patches, 2 files changed. Nothing found for Loading Screen: wrong game or outdated PoeRedux", window.StatusText);
         Assert.Equal(("Loading Screen", "Apply 2 patches"), (item.Name, window.ApplyText));
 
         window.IsVietnamese = true;
 
-        Assert.Equal("Đã áp dụng 1 trong 2 mục, thay đổi 2 tệp. Không tìm thấy gì cho Màn hình tải: sai game hoặc PoE Redux đã cũ", window.StatusText);
+        Assert.Equal("Đã áp dụng 1 trong 2 mục, thay đổi 2 tệp. Không tìm thấy gì cho Màn hình tải: sai game hoặc PoeRedux đã cũ", window.StatusText);
         Assert.Equal(("Màn hình tải", "Áp dụng 2 mục"), (item.Name, window.ApplyText));
 
         window.IsEnglish = true;

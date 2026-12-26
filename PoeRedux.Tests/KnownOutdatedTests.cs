@@ -13,7 +13,7 @@ namespace PoeRedux.Tests;
 public class KnownOutdatedTests
 {
     private const string A = "metadata/a.ot", Page = "https://example.com/v1.2.6";
-    private const string Today = "Nothing found for Fog: wrong game or outdated PoE Redux";
+    private const string Today = "Nothing found for Fog: wrong game or outdated PoeRedux";
 
     private static readonly UpdateInfo Newer = new(true, "v1.2.6", "v1.2.5", Page), Newest = new(false, "v1.2.5", "v1.2.5", null);
 

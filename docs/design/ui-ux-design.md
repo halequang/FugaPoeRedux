@@ -111,18 +111,18 @@ The dot is never the only sign: the text says it too. A = Apply, R = Restore ori
 
 | State | Dot | Works | English | Vietnamese |
 |---|---|---|---|---|
-| Clean | Gray | A | Game files untouched | Tệp game chưa chỉnh sửa |
+| Clean | Gray | A | Game files untouched | Tệp game chưa bị chỉnh sửa |
 | Working | White | None | Checking 21,504/65,145 | Đang kiểm tra 21.504/65.145 |
 | Downloading an update | White | None | Downloading 1.2.5… | Đang tải 1.2.5… |
 | Patched | Green | A, R, D | 1,480 files patched, backed up | Đã vá 1.480 tệp, đã sao lưu |
 | After Apply | Green | A, R, D | Applied 6 patches, 1,480 files changed | Đã áp dụng 6 mục, thay đổi 1.480 tệp |
-| A patch found nothing | Orange | A, R, D | Applied 5 of 6 patches, 1,204 files changed. Nothing found for Delirium: wrong game or outdated PoE Redux | Đã áp dụng 5 trong 6 mục, thay đổi 1.204 tệp. Không tìm thấy gì cho Sương Delirium: sai game hoặc PoE Redux đã cũ |
+| A patch found nothing | Orange | A, R, D | Applied 5 of 6 patches, 1,204 files changed. Nothing found for Delirium: wrong game or outdated PoeRedux | Đã áp dụng 5 trong 6 mục, thay đổi 1.204 tệp. Không tìm thấy gì cho Sương Delirium: sai game hoặc PoeRedux đã cũ |
 | Result too long for the bar | Orange | A, R, D | Applied 5 of 6 patches, 1,204 files changed. 3 things to look at. **[Details]** | Đã áp dụng 5 trong 6 mục, thay đổi 1.204 tệp. Có 3 điều cần xem. **[Chi tiết]** |
 | Checking the backup | White | None | Backup 512/1,480 **[Stop]** | Bản sao lưu 512/1.480 **[Dừng]** |
 | Backup is good | Green | A, R, D | All 1,480 originals are good | Cả 1.480 tệp gốc đều tốt |
 | After Restore | Green | A | Restored 1,480 files | Đã khôi phục 1.480 tệp |
 | Replaced by an update | Orange | A, R, D | 1,204 patched files were replaced, probably by a game update. Apply again. **[Apply again]** **[Leave it]** | 1.204 tệp đã vá bị ghi đè, có thể do game cập nhật. Hãy áp dụng lại. **[Áp dụng lại]** **[Bỏ qua]** |
-| Replaced by the launcher | Orange | A, R, D | Your launcher put its own files back, or they were verified. **[Apply again]** **[Leave it]** | Launcher đã trả lại tệp của nó, hoặc bạn đã kiểm tra lại tệp game. **[Áp dụng lại]** **[Bỏ qua]** |
+| Replaced by the launcher | Orange | A, R, D | Your launcher put its own files back, or they were verified. **[Apply again]** **[Leave it]** | Launcher đã đưa tệp gốc của game trở lại, hoặc bạn đã kiểm tra lại tệp game. **[Áp dụng lại]** **[Bỏ qua]** |
 | Replaced each time | Orange | A, R, D | Your launcher undoes the patches each time. Applying again will not help until there is a new PoeRedux. **[Apply again]** **[Leave it]** **[Releases]** | Launcher luôn gỡ các mục đã vá. Áp dụng lại sẽ không có tác dụng cho đến khi có PoeRedux mới. **[Áp dụng lại]** **[Bỏ qua]** **[Các phiên bản]** |
 | Other game's file | Orange | None | This is a Path of Exile 2 file. Switch to PoE 2, or choose the PoE 1 file. **[Switch to PoE 2]** | Đây là tệp của Path of Exile 2. Hãy chuyển sang PoE 2 hoặc chọn tệp của PoE 1. **[Chuyển sang PoE 2]** |
 | Patched elsewhere | Orange | None | This game is patched, but its backup is not in this Windows account. Restore it from the account that patched it, or verify the game files in your launcher. | Game này đã được vá, nhưng bản sao lưu không nằm trong tài khoản Windows này. Hãy khôi phục từ tài khoản đã vá, hoặc kiểm tra lại tệp game trong launcher. |

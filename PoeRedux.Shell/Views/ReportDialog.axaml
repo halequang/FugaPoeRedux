@@ -18,7 +18,7 @@
       </Grid>
     </Border>
     <TextBlock x:Name="Hint" Grid.Row="1" Classes="secondary" TextWrapping="Wrap" LineHeight="19" Margin="20,4,20,12"
-               Text="{l:T 'PoE Redux sends nothing. Your Windows user name and the place of the game are left out, but read the text before you share it.'}" />
+               Text="{l:T 'PoeRedux sends nothing. Your Windows user name and the place of the game are left out, but read the text before you share it.'}" />
     <TextBox x:Name="ReportText" Grid.Row="2" Classes="path" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" Margin="20,0"
              VerticalContentAlignment="Top" AutomationProperties.Name="{l:T 'Report'}" />
     <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="20,16,20,20">

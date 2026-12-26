@@ -535,7 +535,7 @@ public sealed partial class FoldersViewModel : SettingsViewModel
         KeptChoice.Safe => T("Also shows attacks and modifiers of monsters. This can cost frames per second."),
         KeptChoice.Only when Patch.NothingChosen => T("Nothing is hidden yet. Find a folder below and hide it."),
         KeptChoice.Only => T("Hides only the folders below. Everything else stays as it is."),
-        _ => T("Your own list. After Clean or Safe, Custom brings it back until you close PoE Redux."),
+        _ => T("Your own list. After Clean or Safe, Custom brings it back until you close PoeRedux."),
     };
 
     /// <summary>With Safe here and Clean in the other patch, half of what monsters cast is still hidden.</summary>
