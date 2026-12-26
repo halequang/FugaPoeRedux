@@ -209,7 +209,7 @@ A new patch with options fails these tests until they know its options.
 **The problem.** The tests run the Debug build. The release exe is trimmed, and what trimming broke shows only when it runs. Until now it was only built.
 
 **Rules**
-- **SX-1** On every push, the exe is built as for a release and opened five times. Each time its window shows, and the process ends within 15 seconds after the window was closed, without a crash log.
+- **SX-1** On every push, the exe is built by the script of a release (`release-rehearsal`) and opened five times. Each time its window shows, and the process ends within 15 seconds after the window was closed, without a crash log.
 - **SX-2** A second start ends by itself and leaves the first one open.
 - **SX-3** Damaged settings do not stop it, and a copy of them is kept.
 - **SX-4** With `--apply`, it patches a generated game with the real Oodle, as `_.index.bin` and as `Content.ggpk`. The log names the version and says how it ended.

@@ -1,7 +1,7 @@
 {
   "area": "release",
   "name": "Checksum and download help",
-  "files": [".github/workflows/release.yml", "README.md"],
+  "files": ["scripts/build-release.sh", "README.md"],
   "status": "unverified",
   "priority": "now",
   "source": "Gap analysis 2026-12-22, from the code",

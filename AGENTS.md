@@ -21,6 +21,7 @@ PoeRedux is a Windows desktop app (.NET 10, Avalonia 12) that edits the game fil
 | `dotnet test --project PoeRedux.Tests` | Only the tests. |
 | `dotnet run -c Release scripts/benchmark.cs` | Core timings. Use `--save-baseline` before a performance change. |
 | `dotnet run scripts/game-check.cs -- <game file>` | Every patch on a real game, only reading. Run it on both games before a release. `--save` keeps the numbers to compare with. |
+| `scripts/rehearse-release.sh` | A release up to the upload, in a copy of the tree, into `artifacts/rehearsal`. Run it after changes to a release script or workflow. |
 | `scripts/cleanup.sh` | Reports leftovers. `--apply` deletes build output. |
 
 The tests run `PatchRunner` and `PatchIndex` on a small generated install (`PoeRedux.Tests/TestGame.cs`) with patches made for the test. `ArchiveTests.cs` runs the tests of applying, restoring and backups again on a generated `Content.ggpk`; add a class there for a new one that writes game files. `scripts/check.cs` covers the catalog, settings and backup store. Neither covers what a real patch does to real game files.
@@ -66,7 +67,7 @@ Patches:
 Build:
 
 - Release is fully trimmed. JSON goes through a source-generated context or `JsonNode`, never reflection. Debug does not show trimming faults. `ReleaseExeTests` starts the release exe on GitHub on every push.
-- `AppUpdater` installs only the asset that `release.yml` makes, with the hash GitHub gives. Keep its name `PoeRedux-<tag>-win-x64.exe` in both places.
+- `AppUpdater` installs only the asset that `scripts/build-release.sh` makes, with the hash GitHub gives. Keep its name `PoeRedux-<tag>-win-x64.exe` in both places.
 - Keep `CETCompat` false and `AssemblyName` `PoeRedux`; the project file says why.
 
 ## Adding a patch

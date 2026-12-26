@@ -141,6 +141,18 @@ public sealed class ReleaseExeTests : IDisposable
         NoCrash();
     }
 
+    [Fact]
+    public void The_app_would_accept_this_release() // RR-4
+    {
+        Prepare();
+        var version = FileVersionInfo.GetVersionInfo(Exe!).ProductVersion!.Split('+')[0];
+
+        Assert.Equal($"PoeRedux-v{version}-win-x64.exe", Path.GetFileName(Exe)); // the only name that the app installs
+        var notes = ReleaseNotes.Of(File.ReadAllText(Path.Combine(Path.GetDirectoryName(Exe)!, "notes.md")))!;
+        Assert.Contains("• Rehearsal: This line must reach the notes.", notes);
+        Assert.DoesNotContain("Run the executable", notes); // only what is new, not how to install
+    }
+
     [Theory, InlineData(false), InlineData(true)]
     public void It_applies_a_patch_with_the_real_Oodle(bool archive) // SX-4
     {
