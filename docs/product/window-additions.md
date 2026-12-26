@@ -152,6 +152,9 @@ A warning for dark mod colors is one more rule for `clear-colors`, below. Every 
 **Built** on 2026-12-24. Still open: two monitors with different scaling on a real Windows PC. Choices made while building it:
 - A title bar that is partly off a screen moves in, until all of it shows. The bottom of the window may stay below the screen.
 - A place on a monitor that is gone stays saved until the player moves the window, so it counts again when the monitor is back.
+- That is also so when the monitor goes while the app is open: a move that comes with a change of the screens is from Windows, not from the player.
+- A window closed while minimized opens as it was before: maximized or not, on the same screen.
+- When Windows still counts the window to another screen right after it opened, the app places it once more, with the scaling of the right screen.
 - The place has its own name in the settings, `windowPlace`. Older versions read the size as before.
 
 ## One more rule for `clear-colors`

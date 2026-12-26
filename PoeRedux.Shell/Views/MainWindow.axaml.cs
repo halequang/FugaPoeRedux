@@ -6,6 +6,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
 using Avalonia.Platform.Storage;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using PoeRedux.Services;
 using PoeRedux.ViewModels;
@@ -43,11 +44,22 @@ public partial class MainWindow : Window, IWindowServices
         };
         AddHandler(KeyDownEvent, OnAreaKey, RoutingStrategies.Tunnel);
         StatusArea.SizeChanged += (_, _) => FitStatus();
-        SizeChanged += (_, _) => FitBrand();
+        SizeChanged += (_, _) =>
+        {
+            FitBrand();
+            KeepPlace();
+        };
         Closing += OnClosing;
         Opened += (_, _) => MatchTitleBar();
-        Opened += (_, _) => KeepPlace();
+        Opened += (_, _) => StartTrail();
+        Closed += (_, _) => _rest.Stop();
         PositionChanged += (_, _) => KeepPlace();
+        Screens.Changed += (_, _) => KeepPlace();
+        _rest.Tick += (_, _) =>
+        {
+            _rest.Stop();
+            LookAtPlace();
+        };
         Activated += (_, _) =>
         {
             Taskbar?.Seen();
@@ -59,6 +71,7 @@ public partial class MainWindow : Window, IWindowServices
                 return;
             if (WindowState == WindowState.Minimized)
                 _beforeMinimized = e.GetOldValue<WindowState>();
+            KeepPlace();
             ShowWindowState();
         };
     }
@@ -147,8 +160,20 @@ public partial class MainWindow : Window, IWindowServices
     private WindowSize _opened = new(0, 0, false);
     private WindowSize _normal = new(0, 0, false);
 
-    // Where the window opened, and where it was last while neither maximized nor minimized.
-    private WindowPlace? _openedAt, _normalAt;
+    // The saved place and its screen that the window opens with, if any.
+    private WindowPlace? _openedAt;
+    private ScreenArea? _openedOn;
+
+    // Where the window was last while neither maximized nor minimized, and the screen that it is maximized on. Both stay
+    // while it is minimized: Windows puts it far outside then.
+    private WindowPlace? _normalAt;
+    private ScreenArea? _maximizedOn;
+
+    // From the first look at the open window on.
+    private WindowTrail? _trail;
+
+    // When a monitor goes, the news of it and the move of the window come in any order. This waits for both.
+    private readonly DispatcherTimer _rest = new() { Interval = TimeSpan.FromSeconds(1) };
 
     private static ScreenArea Area(Avalonia.Platform.Screen s) =>
         new(s.WorkingArea.X, s.WorkingArea.Y, s.WorkingArea.Width, s.WorkingArea.Height, s.Scaling, s.IsPrimary);
@@ -170,6 +195,7 @@ public partial class MainWindow : Window, IWindowServices
         if (found is not null)
         {
             // Before the size, which Windows counts in the units of the screen that the window is on.
+            _openedOn = found;
             _openedAt = place!.Within(found, _opened.Width);
             WindowStartupLocation = WindowStartupLocation.Manual;
             Position = new(_openedAt.X, _openedAt.Y);
@@ -179,30 +205,76 @@ public partial class MainWindow : Window, IWindowServices
             WindowState = WindowState.Maximized;
     }
 
-    // Windows moves the window before it says that it is maximized or minimized, so this looks a moment later.
-    private void KeepPlace() => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+    // The window was hidden while it got its place, and then Windows can still count it to another screen with another
+    // scaling: it opens too large there, or maximized on the wrong one (WP-3).
+    private void StartTrail()
     {
-        if (!IsVisible || WindowState != WindowState.Normal)
-            return;
-        _normalAt = new(Position.X, Position.Y);
-        _openedAt ??= _normalAt;
-    }, Avalonia.Threading.DispatcherPriority.Background);
-
-    private WindowPlace? PlaceToSave(WindowPlace? saved)
-    {
-        if (WindowState == WindowState.Normal && _openedAt is not null)
-            _normalAt = new(Position.X, Position.Y);
-        var maximizedOn = WindowState == WindowState.Maximized && Screens.ScreenFromWindow(this) is { } screen ? Area(screen) : null;
-        return WindowPlace.ToSave(saved, _openedAt, _normalAt, maximizedOn, [.. Screens.All.Select(Area)], _normal.Width);
+        if (_openedOn is { } want && Screens.ScreenFromWindow(this) is { } has
+            && (!want.IsSameScreen(Area(has)) || Math.Abs(DesktopScaling - want.Scaling) > 0.01))
+            MoveTo(want, _openedAt!);
+        // After the second step of MoveTo.
+        Dispatcher.UIThread.Post(() =>
+        {
+            _trail = new(ViewModel?.WindowPlace, _openedAt);
+            LookAtPlace();
+        }, DispatcherPriority.Background);
     }
+
+    // First with the pixels that the window should have, so that most of it is on that screen and Windows changes the
+    // scaling. Then with the size in units of the new scaling.
+    private void MoveTo(ScreenArea screen, WindowPlace place)
+    {
+        var (minWidth, minHeight, by) = (MinWidth, MinHeight, screen.Scaling / DesktopScaling);
+        WindowState = WindowState.Normal;
+        (MinWidth, MinHeight) = (0, 0);
+        (Width, Height) = (_opened.Width * by, _opened.Height * by);
+        Position = new(place.X, place.Y);
+        Dispatcher.UIThread.Post(() =>
+        {
+            (Width, Height) = (_opened.Width, _opened.Height);
+            (MinWidth, MinHeight) = (minWidth, minHeight);
+            Position = new(place.X, place.Y);
+            if (_opened.Maximized)
+                WindowState = WindowState.Maximized;
+        }, DispatcherPriority.Normal);
+    }
+
+    // Windows moves the window before it says that it is maximized or minimized, so this looks a moment later.
+    private void KeepPlace() => Dispatcher.UIThread.Post(() =>
+    {
+        if (!IsVisible || _trail is null)
+            return;
+        ReadPlace();
+        _rest.Stop();
+        _rest.Start();
+    }, DispatcherPriority.Background);
+
+    private void ReadPlace()
+    {
+        if (WindowState == WindowState.Normal)
+        {
+            _normalAt = new(Position.X, Position.Y);
+            _normal = new(ClientSize.Width, ClientSize.Height, false);
+            _maximizedOn = null;
+        }
+        else if (WindowState == WindowState.Maximized && Screens.ScreenFromWindow(this) is { } screen)
+            _maximizedOn = Area(screen);
+    }
+
+    private void LookAtPlace()
+    {
+        ReadPlace();
+        _trail?.Look(_normalAt, IsMaximized ? _maximizedOn : null, Screens.All.Select(Area), _normal.Width, _normal.Height);
+    }
+
+    // Also while it is minimized and would come back maximized.
+    private bool IsMaximized => (WindowState == WindowState.Minimized ? _beforeMinimized : WindowState) == WindowState.Maximized;
 
     // Null while the user has not changed the size: a window that was made to fit a small screen
     // must not stay small on a larger one.
     private WindowSize? SizeToSave(WindowSize? saved)
     {
-        if (WindowState == WindowState.Normal)
-            _normal = new(ClientSize.Width, ClientSize.Height, false);
-        var now = _normal with { Maximized = WindowState == WindowState.Maximized };
+        var now = _normal with { Maximized = IsMaximized };
         // Scaled sizes are rounded to whole pixels.
         var same = Math.Abs(now.Width - _opened.Width) < 2 && Math.Abs(now.Height - _opened.Height) < 2;
         return !same ? now
@@ -300,8 +372,10 @@ public partial class MainWindow : Window, IWindowServices
     {
         if (ViewModel is not { } vm)
             return;
+        LookAtPlace();
         vm.WindowSize = SizeToSave(vm.WindowSize);
-        vm.WindowPlace = PlaceToSave(vm.WindowPlace);
+        if (_trail is not null)
+            vm.WindowPlace = _trail.Saved;
         vm.SaveSettings();
     }
 
