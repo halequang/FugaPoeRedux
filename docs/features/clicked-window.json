@@ -1,0 +1,11 @@
+{
+  "area": "release",
+  "name": "Click through the release exe on every push",
+  "files": ["PoeRedux.Tests/ReleaseWindowTests.cs", "PoeRedux.Tests/Clicker.ps1", ".github/workflows/check.yml"],
+  "status": "passing",
+  "priority": "next",
+  "source": "The open notes of save-choices and undo-reset: never clicked in a real window",
+  "spec": "docs/product/parts/04-around-the-game-file.md",
+  "verify": "The job release-exe on GitHub for UC-1 to UC-5. Then faults on purpose behind the buttons, which it must catch.",
+  "evidence": "2026-12-26, GitHub (Windows, .NET 10.0.16), 7de4bd7: the job passes, 10 tests in 81 s, 4 of them for UC-1 to UC-5. With four faults on purpose (Restore original without a command, VI without an effect, choices saved after 8 s, Undo reset without the old values), each of the four tests failed for its own fault."
+}

@@ -21,6 +21,10 @@
     <ProjectReference Include="..\PoeRedux.Shell\PoeRedux.Shell.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="Clicker.ps1" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <!-- Windows uses the real Oodle, which comes with PoeRedux.Shell. There is none for macOS and Linux, so a stand-in is
        compiled there. -->
   <PropertyGroup>

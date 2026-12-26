@@ -21,7 +21,7 @@ Graded 2026-12-22 on top of 1883ad3, on macOS, without a game install.
 | Patch transforms | B | `PatchSampleTests` compares what each kind of edit writes with short samples made from the code; 21 planted bugs, there and in the readers, each failed a test. Whether real files still look like the samples is not tested | `scripts/game-check.cs` on both games, then `play-check.md` |
 | Game data readers | B | `GameTableTests` covers `Dat64`, `StatDescriptionFile` and `MinimapIconSheet` on generated files and on damaged ones | A check of the lists on both real games |
 | Window | B | `--render` draws it, and a person or agent looks | Render with a real game path, for the icon, unique item and mod lists |
-| Release build | B | `ReleaseExeTests` starts the exe on GitHub on every push and applies a patch to a generated game with it | Look at its window on Windows, and an Apply on a copy of a real game |
+| Release build | B | `ReleaseExeTests` starts the exe on GitHub on every push and applies a patch to a generated game with it. `ReleaseWindowTests` clicks Apply, Restore original, Reset, Undo reset and the language in its window; four planted faults each failed a test | Look at its window on Windows, and an Apply on a copy of a real game |
 
 ## Known gaps
 
