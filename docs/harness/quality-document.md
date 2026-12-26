@@ -18,8 +18,8 @@ Graded 2026-12-22 on top of 1883ad3, on macOS, without a game install.
 | Bundle writing | B | Tests cover `PatchIndex`, including its use of LibBundle3 internals, with Oodle replaced on macOS | As above |
 | GGPK writing | B | The tests of applying, restoring and backups run on a generated `Content.ggpk` too, and a reader of its own checks that the archive stays well formed. Three planted bugs each failed a test. `PatchArchive` uses LibGGPK3 internals that a package update can break; the tests would show it | Try a copy of a real one in the game |
 | Folder walk of Effects, Particles and Microtransactions | B | `KeepTogetherTests` applies Effects and Particles to kept, other and excluded folders on a generated install | The same for Microtransactions, and a count on a copy of a real PoE 1 install |
-| Patch transforms | C | Need game text; comments record manual checks from Nov and Dec 2026 | Tests on short samples of each file format |
-| Game data readers | C | The benchmark runs `Dat64` and `StatDescriptionFile` but does not check results | Tests on generated tables and broken input |
+| Patch transforms | B | `PatchSampleTests` compares what each kind of edit writes with short samples made from the code; 21 planted bugs, there and in the readers, each failed a test. Whether real files still look like the samples is not tested | `scripts/game-check.cs` on both games, then `play-check.md` |
+| Game data readers | B | `GameTableTests` covers `Dat64`, `StatDescriptionFile` and `MinimapIconSheet` on generated files and on damaged ones | A check of the lists on both real games |
 | Window | B | `--render` draws it, and a person or agent looks | Render with a real game path, for the icon, unique item and mod lists |
 | Release build | C | The exe builds; it was not started | Start it on Windows after each package change |
 

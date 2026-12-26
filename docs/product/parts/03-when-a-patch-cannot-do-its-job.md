@@ -140,3 +140,19 @@ Six more gaps, found on 2026-12-22 by asking what the player sees when a game up
 - For that, the picker of an item with its own icon has "Use the icon for all".
 - "Use for all" shares its undo with the actions for all shown rows, and shows only while an item has its own icon. It also counts items that are not selected.
 - 1.2.4 drops an own icon that equals the shared one when it loads newer settings. Nothing else differs there.
+
+### `patch-samples`: what each patch writes, on short samples
+
+**As** a developer, **I want** a test to fail when an edit of a patch goes wrong, **so that** a player is not the first to see it.
+
+**The problem.** No test looked at what most patches write. Life bars was in no test at all, and a wrong edit would have shown only in the game.
+
+**Rules**
+- **PS-1** Each kind of edit has a short sample of its file format, and the test compares the whole text: what must change and what must stay.
+- **PS-2** On each sample, a second Apply changes nothing and Restore brings back every byte.
+- **PS-3** An edit keeps the bytes that it does not mean to change, also in a shader that is not plain ASCII.
+- **PS-4** A table, stat description or icon sheet that is damaged, or laid out in another way after a game update, gives an `InvalidDataException` or is read as far as possible. The callers handle no other error.
+
+**Limit.** The samples are made up from the code and its comments. Whether a real file still looks like this is for `game-check`, and what it looks like in the game for `play-check`.
+
+**Built** 2026-12-26 (`PatchSampleTests`, `GameTableTests`). The tests showed four faults, which are fixed: errors of damaged tables that nobody handled, a wrong count of lines and a wrong picture size that stopped the readers, and shaders in which every byte outside ASCII became a question mark.
