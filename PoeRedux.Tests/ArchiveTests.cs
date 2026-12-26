@@ -44,10 +44,15 @@ public sealed class UnknownBytesTestsInGgpk : UnknownBytesTests, IDisposable
     public void Dispose() => AsArchive = false;
 }
 
-public sealed class RecentInstallsTestsInGgpk : RecentInstallsTests, IDisposable
+public sealed class RecentInstallsTestsInGgpk : RecentInstallsTests
 {
     public RecentInstallsTestsInGgpk() => AsArchive = true;
-    public void Dispose() => AsArchive = false;
+    // Not in a Dispose of its own: xunit calls only DisposeAsync when a class has both.
+    public override async ValueTask DisposeAsync()
+    {
+        try { await base.DisposeAsync(); }
+        finally { AsArchive = false; }
+    }
 }
 
 public sealed class WrongGameTestsInGgpk : WrongGameTests, IDisposable
@@ -127,6 +132,14 @@ public sealed class ArchiveTests : IDisposable
 
     public ArchiveTests() => AsArchive = true;
     public void Dispose() => AsArchive = false;
+
+    // xunit then calls only DisposeAsync. What Dispose resets, such as AsArchive, stays set for the tests that come after.
+    [Fact]
+    public void No_test_class_has_two_kinds_of_dispose() =>
+        Assert.Empty(typeof(ArchiveTests).Assembly.GetTypes()
+            .Where(t => t.IsClass && typeof(IDisposable).IsAssignableFrom(t) && typeof(IAsyncDisposable).IsAssignableFrom(t)
+                && t.GetMethods().Any(m => m.IsDefined(typeof(FactAttribute), true)))
+            .Select(t => t.Name));
 
     [Fact]
     public void The_archive_stays_well_formed_and_does_not_keep_growing()
