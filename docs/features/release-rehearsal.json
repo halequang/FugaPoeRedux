@@ -7,5 +7,5 @@
   "source": "docs/features/safe-release.json: release.yml never ran",
   "spec": "docs/product/parts/05-getting-the-app-and-understanding-it.md",
   "verify": "scripts/rehearse-release.sh here and in the job release-exe on GitHub, for RR-1 to RR-4. Then faults on purpose in the release script, which it must catch.",
-  "evidence": "Partial. 2026-12-26, macOS: the rehearsal passes, and four faults put into scripts/build-release.sh were each caught. The job on GitHub did not run yet."
+  "evidence": "Partial. 2026-12-26, macOS: the rehearsal passes, and four faults put into scripts/build-release.sh were each caught. GitHub (Windows), c7a2b8a: the rehearsal passes in 62 s. The test for RR-4 failed there, because it looked for a word that a real change also has; it was corrected."
 }

@@ -43,7 +43,7 @@ public sealed class FullResultTests
         [
             "Applied 2 of 4 patches, 7 files changed, 2 restored.",
             "• Bad failed: Unsupported layout. Its changes are not in the game.",
-            "• Nothing found for Lost: wrong game or outdated PoE Redux.",
+            "• Nothing found for Lost: wrong game or outdated PoeRedux.",
             "• Environment: Part 1, Part 2, Part 3, Part 4, Part 5, Part 6, Part 7 and Part 8 found nothing.",
             "• Unique Items has nothing chosen.",
         ], FourKinds().Details.English.Split(Environment.NewLine));

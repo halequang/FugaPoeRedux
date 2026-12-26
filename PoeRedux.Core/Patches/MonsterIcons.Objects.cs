@@ -116,7 +116,7 @@ public sealed partial class MonsterIcons
         Azmeri("fuel_resupply", "Fuel resupplies", "MemoryTear", AzmeriUsedUp, "azmerifuelresupply"),
         Azmeri("light_bomb", "Light bombs", "MemoryTear", AzmeriUsedUp, "azmerilightbomb"),
         Wisp("primalist", "Primal wisps", "LootFilterSmallCyanStar", "primalist", "primal"),
-        Wisp("voodoo", "Vodoo wisps", "LootFilterSmallPurpleStar", "voodoo", "vodoo"),
+        Wisp("voodoo", "Voodoo wisps", "LootFilterSmallPurpleStar", "voodoo", "vodoo"),
         Wisp("warden", "Warden wisps", "LootFilterSmallYellowStar", "warden", "warden"),
     ];
 

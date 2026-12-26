@@ -78,7 +78,7 @@ public sealed class PartialResultTests
     {
         using var game = Game((Env + "x.env", Utf16("{}")));
 
-        Assert.Equal("Applied 0 of 1 patch, 0 files changed. Nothing found for Environment: wrong game or outdated PoE Redux", Apply(game, new EnvironmentLayers()).Text);
+        Assert.Equal("Applied 0 of 1 patch, 0 files changed. Nothing found for Environment: wrong game or outdated PoeRedux", Apply(game, new EnvironmentLayers()).Text);
     }
 
     [Fact]
