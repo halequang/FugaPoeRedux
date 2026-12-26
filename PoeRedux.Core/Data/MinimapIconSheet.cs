@@ -50,9 +50,10 @@ public sealed class MinimapIconSheet
         if (width <= 0 || height <= 0 || width % 4 != 0 || height % 4 != 0)
             throw new InvalidDataException($"Unexpected sheet size {width} x {height}.");
 
-        var size = width / 4 * (height / 4) * 16;
-        if (dds.Length < DataOffset + size)
+        var claimed = (long)(width / 4) * (height / 4) * 16;
+        if (dds.Length - DataOffset < claimed)
             throw new InvalidDataException("The sheet is shorter than its header says.");
+        var size = (int)claimed;
 
         var pixels = new BcDecoder().DecodeRaw(dds[DataOffset..(DataOffset + size)], width, height, CompressionFormat.Bc7);
         var rgba = new byte[width * height * 4];

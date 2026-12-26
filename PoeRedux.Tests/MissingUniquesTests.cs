@@ -231,6 +231,8 @@ public sealed class MissingUniquesTests
         public List<(int Column, byte[] Bytes)> Cells { get; } = [];
         public Row String(int column, string text) { Strings.Add((column, text)); return this; }
         public Row Key(int column, int row) { Cells.Add((column, BitConverter.GetBytes((long)row))); return this; }
+        public Row Null(int column) { Cells.Add((column, BitConverter.GetBytes(Data.Dat64.NullKey))); return this; }
+        public Row Number(int column, int value) { Cells.Add((column, BitConverter.GetBytes(value))); return this; }
         public Row Flag(int column, bool on) { Cells.Add((column, [on ? (byte)1 : (byte)0])); return this; }
     }
 

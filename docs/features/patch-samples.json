@@ -1,0 +1,11 @@
+{
+  "area": "harness",
+  "name": "Tests of what the patches write",
+  "files": ["PoeRedux.Tests/PatchSampleTests.cs", "PoeRedux.Tests/GameTableTests.cs", "PoeRedux.Core/Data"],
+  "status": "passing",
+  "priority": "next",
+  "source": "docs/harness/quality-document.md: patch transforms and game data readers were graded C",
+  "spec": "docs/product/parts/03-when-a-patch-cannot-do-its-job.md",
+  "verify": "Tests for PS-1 to PS-4. Then planted bugs in the patches and readers, of which each fails a test.",
+  "evidence": "2026-12-26, macOS: 83 tests on made-up samples, damaged files included, pass (PS-1 to PS-4). Before the fixes, 14 of them failed on four faults. 21 planted bugs in the patches, their helpers and the readers each failed at least one test."
+}

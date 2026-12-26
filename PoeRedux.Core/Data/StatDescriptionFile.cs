@@ -68,11 +68,12 @@ public sealed class StatDescriptionFile
                 var stats = statParts.Skip(1).Take(statCount).ToList();
 
                 var countParts = lines[i + 2].Trim().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
-                if (countParts.Length == 0 || !int.TryParse(countParts[0], out var textCount))
+                if (countParts.Length == 0 || !int.TryParse(countParts[0], out var textCount) || textCount < 0)
                     continue;
+                textCount = Math.Min(textCount, lines.Length - i - 3); // a damaged file can claim any number
 
                 var english = new List<StatText>(textCount);
-                for (var k = 0; k < textCount && i + 3 + k < lines.Length; k++)
+                for (var k = 0; k < textCount; k++)
                 {
                     var textLine = lines[i + 3 + k];
                     var m = Quoted.Match(textLine);
