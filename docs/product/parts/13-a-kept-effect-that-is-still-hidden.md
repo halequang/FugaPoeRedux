@@ -14,6 +14,7 @@ Microtransactions does not have this gap: one patch and one list cover all four 
 | | Feature | Size |
 |---|---|---|
 | **Built** | `keep-together` | S |
+| **Built** | `count-kept-parts` | S |
 | **Later** | `keep-parts` | M |
 
 ### `keep-together`: keep a folder once
@@ -54,6 +55,22 @@ So the built-in lists for PoE 2 have a much smaller gap than 96 folders suggest.
 
 **Relation.** `effect-presets` changes the same lists, so make this check before writing its Safe list. `folder-search` shows numbers per patch and should show both. In "Hide only these" of `hide-only`, the box means that both patches hide the folder.
 
+### `count-kept-parts`: count what kept effects lose
+
+**As** the owner, **I want** one command that counts the particles that kept effects lose, **so that** I can decide about `keep-parts` and which folders to add to the list of Particles.
+
+**The problem.** The count for PoE 2 below was made once by hand. It cannot be repeated, and PoE 1 was never counted.
+
+**Rules**
+- **CK-1** `game-check` reads every pack and object that Effects keeps, and counts the `.pet` and `.trl` files that they name and Particles would empty, with the built-in lists of both.
+- **CK-2** It also counts them with the packs and objects that a kept one names, and so on. Each file is read once, so that a circle ends.
+- **CK-3** It names the folders of those files for each kept entry of Effects.
+- **CK-4** The report shows the ten entries that lose most. `--save` writes the whole list beside the numbers, and a later run says if the numbers changed. They never make the check fail.
+- **CK-5** On a patched game it reads the originals from the backup. What it cannot know is counted as not read.
+- **CK-6** Names of files that the game does not have are counted too: many of them would mean that the names are read wrongly.
+
+**Check on a real game.** The direct numbers for PoE 2 should be near those of 2026-12-23 below. How the files write a name was not looked up again: the tests use made-up packs and objects.
+
 ### `keep-parts`: keep what a kept effect uses
 
 **As** a player, **I want** a kept effect to look whole, **so that** I do not have to know in which folder the game keeps its particles.
@@ -79,6 +96,6 @@ So the built-in lists for PoE 2 have a much smaller gap than 96 folders suggest.
 - They also name 758 packs and objects that Effects does not keep. Those were not followed further, so the real number is higher.
 - The largest groups are Heist bosses and robots, the Elder guardians, map bosses and Expedition remnants. Many others are scenery and items.
 
-**Recommendation.** Do not build it for every kept folder. First add the particle folders of bosses to the built-in list of Particles, as part of the check in `keep-together`, and count again.
+**Recommendation.** Do not build it for every kept folder. First add the particle folders of bosses to the built-in list of Particles, as part of the check in `keep-together`, and count again with `scripts/game-check.cs` (`count-kept-parts`).
 
 **Risk.** It reads more files in each Apply. Measure it with `scripts/benchmark.cs`.
