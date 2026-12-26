@@ -1,0 +1,11 @@
+{
+  "area": "core",
+  "name": "Microtransactions empties the shop and nothing else",
+  "files": ["PoeRedux.Tests/ShopFoldersTests.cs"],
+  "status": "passing",
+  "priority": "next",
+  "source": "docs/harness/quality-document.md: the next step of the folder walk",
+  "spec": "docs/product/parts/04-around-the-game-file.md",
+  "verify": "ShopFoldersTests for MW-1 to MW-4 in both games. Then bugs on purpose in the walk and in the patch, which they must catch.",
+  "evidence": "2026-12-26, macOS: ShopFoldersTests (8) pass, and found no fault in the app. Eight bugs put into the walk, the patch and the border to Effects each failed a test."
+}
