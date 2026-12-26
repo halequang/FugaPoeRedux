@@ -22,7 +22,7 @@ public class RecentInstallsTests : IAsyncDisposable
         RunLog.LogDirectory = Path.Combine(_folder, "Logs");
     }
 
-    public async ValueTask DisposeAsync()
+    public virtual async ValueTask DisposeAsync()
     {
         if (_window is not null)
         {
