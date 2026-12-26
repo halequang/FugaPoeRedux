@@ -1,0 +1,12 @@
+{
+  "area": "harness",
+  "name": "Count what kept effects lose",
+  "files": ["PoeRedux.Core/Services/KeptParts.cs", "PoeRedux.Core/Services/GameCheck.cs", "scripts/game-check.cs"],
+  "status": "unverified",
+  "priority": "next",
+  "source": "The check that keep-parts asks for first",
+  "spec": "docs/product/parts/13-a-kept-effect-that-is-still-hidden.md",
+  "verify": "KeptPartsTests for CK-1 to CK-6. Then scripts/game-check.cs --save on a real file of each game.",
+  "evidence": "Partial. 2026-12-26, macOS: KeptPartsTests (9) pass on generated installs, and each of eight bugs put in failed one. Not run on a real game.",
+  "open": "`count-kept-parts`: run `dotnet run scripts/game-check.cs -- <game file> --save` on both games. For PoE 2 the direct numbers should be near 2,051 effects and 2,774 files. If many names are not in the game, the names are read wrongly."
+}

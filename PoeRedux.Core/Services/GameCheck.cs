@@ -28,8 +28,9 @@ public sealed record CheckedPatch(string Id, int Planned, int Changed, int Added
 /// <param name="Patches">Each patch, followed by its switches.</param>
 /// <param name="MissingFolders">Built-in kept folders that match no file of the game.</param>
 /// <param name="Overlaps">For each two patches that change the same files, those files.</param>
+/// <param name="Kept">Particles that the kept effects lose, or null without the two patches.</param>
 public sealed record GameCheckReport(PoeGame Game, IReadOnlyList<CheckedPatch> Patches, IReadOnlyList<string> MissingFolders,
-    IReadOnlyDictionary<string, IReadOnlyList<string>> Overlaps)
+    IReadOnlyDictionary<string, IReadOnlyList<string>> Overlaps, KeptParts? Kept = null)
 {
     /// <summary>1 with an error, 2 when files could not be checked, otherwise 0.</summary>
     public int ExitCode => Patches.Any(p => p.Failed) ? 1 : Patches.Any(p => p.Unchecked > 0) ? 2 : 0;
@@ -40,6 +41,7 @@ public sealed record GameCheckReport(PoeGame Game, IReadOnlyList<CheckedPatch> P
         ["patches"] = new JsonObject(Patches.Select(p => KeyValuePair.Create(p.Id, (JsonNode?)Numbers(p)))),
         ["missingFolders"] = new JsonArray([.. MissingFolders.Select(f => (JsonNode?)f)]),
         ["overlaps"] = new JsonObject(Overlaps.Select(o => KeyValuePair.Create(o.Key, (JsonNode?)Count(o.Value.Count, "file")))),
+        ["keptParts"] = Kept?.Numbers,
     };
 
     /// <summary>The report as text. With <paramref name="saved"/>, from <see cref="ToJson"/>, it also says what changed since then.</summary>
@@ -71,6 +73,18 @@ public sealed record GameCheckReport(PoeGame Game, IReadOnlyList<CheckedPatch> P
                 yield return "    " + file;
             if (files.Count > maxFiles)
                 yield return $"    and {files.Count - maxFiles:N0} more";
+        }
+
+        if (Kept is not null)
+        {
+            yield return "";
+            yield return Kept.Numbers + ".";
+            if (Kept.Unknown > 0)
+                yield return $"  They also name {Count(Kept.Unknown, "file")} that the game does not have.";
+            if (Kept.Unchecked > 0)
+                yield return $"  {Count(Kept.Unchecked, "effect")} not read: patched, and the originals are not in a backup here.";
+            foreach (var line in Kept.Lines(maxFiles, 3))
+                yield return "  " + line;
         }
 
         if (saved is not null)
@@ -106,6 +120,9 @@ public sealed record GameCheckReport(PoeGame Game, IReadOnlyList<CheckedPatch> P
                     yield return $"{key}: {old} -> {current}";
             }
         }
+        // Not in numbers that were saved before this was counted.
+        if (saved["keptParts"]?.ToString() is { } keptBefore && keptBefore != Kept?.Numbers)
+            yield return $"kept effects: {keptBefore} -> {Kept?.Numbers ?? "none"}";
         foreach (var folder in (saved["missingFolders"] as JsonArray ?? []).Select(f => f?.ToString()).OfType<string>().Except(MissingFolders))
             yield return $"{folder}: in the game again, or not built in any more";
     }
@@ -188,6 +205,7 @@ public static class GameCheck
         var (planned, changed, added, skipped) = (new int[checks.Count], new int[checks.Count], new int[checks.Count], new int[checks.Count]);
         var files = new Dictionary<FileRecord, List<(int Check, PlannedFile File)>>();
         var overlaps = new ConcurrentBag<(string Pair, string Path)>();
+        KeptParts? kept = null;
         try
         {
             for (var i = 0; i < checks.Count; i++)
@@ -253,6 +271,8 @@ public static class GameCheck
                     for (var b = a + 1; b < patches.Count; b++)
                         overlaps.Add(($"{patches[a]} + {patches[b]}", records[r].Path));
             });
+            if (checks.Find(c => c.Patch is Effects)?.Patch is Effects effects && checks.Find(c => c.Patch is Particles)?.Patch is Particles particles)
+                kept = KeptParts.Count(index, effects, particles, originals.Of);
         }
         finally
         {
@@ -266,7 +286,7 @@ public static class GameCheck
             checks.Where(c => c.Whole).Select(c => c.Patch).OfType<FolderSweepPatch>().SelectMany(p => p.DefaultKept.Concat(p.SafeKept))
                 .Distinct(StringComparer.Ordinal).Where(f => !IsInGame(root, f)).Order(StringComparer.Ordinal).ToList(),
             new SortedDictionary<string, IReadOnlyList<string>>(overlaps.GroupBy(o => o.Pair, o => o.Path)
-                .ToDictionary(g => g.Key, g => (IReadOnlyList<string>)g.Order(StringComparer.Ordinal).ToList()), StringComparer.Ordinal));
+                .ToDictionary(g => g.Key, g => (IReadOnlyList<string>)g.Order(StringComparer.Ordinal).ToList()), StringComparer.Ordinal), kept);
     }
 
     // As FolderSweepPatch matches: by the start of the path.

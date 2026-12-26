@@ -3,7 +3,8 @@
 
 // Runs every patch on a real game without writing to it: dotnet run scripts/game-check.cs -- <game file> [--save]
 // The game file is Content.ggpk or Bundles2/_.index.bin, and the game may be running. --save keeps the numbers in
-// artifacts/game-check, and later runs say what changed since. Run it on both games before a release.
+// artifacts/game-check, and later runs say what changed since. It also writes the whole list of particles that kept effects
+// lose to a file beside them. Run it on both games before a release.
 // Exit code 1 when a patch or a switch fails, 2 when the check could not be done, or not for every file.
 
 using PoeRedux.Services;
@@ -37,6 +38,12 @@ try
         Directory.CreateDirectory(Path.GetDirectoryName(savedPath)!);
         File.WriteAllText(savedPath, report.ToJson().ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
         Console.WriteLine("Saved the numbers: " + Path.GetRelativePath(root, savedPath));
+        if (report.Kept is { } kept)
+        {
+            var listPath = Path.ChangeExtension(savedPath, ".kept.txt");
+            File.WriteAllLines(listPath, kept.Lines(int.MaxValue, int.MaxValue).Prepend(kept.Numbers));
+            Console.WriteLine("Saved the list of kept effects: " + Path.GetRelativePath(root, listPath));
+        }
     }
     return report.ExitCode;
 }
