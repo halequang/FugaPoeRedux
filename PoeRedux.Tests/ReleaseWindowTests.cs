@@ -123,7 +123,7 @@ public sealed class ReleaseWindowTests : ReleaseExe
         process.Kill();
         process.WaitForExit();
 
-        Assert.Equal(["monster-hp"], Saved("selected")!.AsArray().Select(id => (string?)id));
+        Assert.Equal("[\"monster-hp\"]", Saved("selected")?.ToJsonString()); // null when the choice was not saved in time
         process = Open();
         Do("wait", "Apply 1 patch");
         Close(process);
