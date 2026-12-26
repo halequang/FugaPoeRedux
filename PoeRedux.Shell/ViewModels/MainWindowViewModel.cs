@@ -1209,7 +1209,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         // A release without a version in its name says nothing about what is newest.
         if (update?.LatestVersion?.TrimStart('v', 'V') is not { } latest || !Version.TryParse(latest, out _))
-            return T($"Nothing found for {Join(", ", names)}: wrong game or outdated PoE Redux");
+            return T($"Nothing found for {Join(", ", names)}: wrong game or outdated PoeRedux");
         var who = names.Count == 1 ? names[0] : T($"{Join(", ", names.SkipLast(1))} and {names[^1]}");
         return update.IsUpdateAvailable ? T($"{who} found nothing. Version {latest} is out: update") : T($"{who} found nothing. No newer version is out yet");
     }

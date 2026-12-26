@@ -133,6 +133,6 @@ public sealed class NothingChosenTests
         var notice = Apply(game, Append("1", A), new EnvironmentLayers(), new UniqueItems(PoeGame.PoE1));
 
         Assert.Equal(new Notice(NoticeKind.Warning, Phrase.Raw("Applied 1 of 2 patches, 1 file changed")
-            + ". Nothing found for Environment: wrong game or outdated PoE Redux. Unique Items has nothing chosen"), notice);
+            + ". Nothing found for Environment: wrong game or outdated PoeRedux. Unique Items has nothing chosen"), notice);
     }
 }

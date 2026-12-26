@@ -80,7 +80,7 @@ public sealed class MissingUniquesTests
 
         var notice = MainWindowViewModel.AppliedNotice(patches, game.Apply(patches));
 
-        Assert.Equal("Applied 0 of 2 patches, 0 files changed. Nothing found for append1: wrong game or outdated PoE Redux"
+        Assert.Equal("Applied 0 of 2 patches, 0 files changed. Nothing found for append1: wrong game or outdated PoeRedux"
             + ". 1 selected unique is not available in this game version: Gone", notice.Text);
     }
 

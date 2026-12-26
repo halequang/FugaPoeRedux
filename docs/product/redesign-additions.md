@@ -41,9 +41,9 @@ On 2026-12-23 at 18:23 the prototype in `artifacts/ui-ux-prototype.html` was red
 
 | Preset | English | Vietnamese |
 |---|---|---|
-| Balanced | Shows: camera, map, mod colors, icons · Hides: shadows, Delirium fog | Hiện: camera, bản đồ, màu mod, biểu tượng · Ẩn: đổ bóng, sương Delirium |
+| Balanced | Shows: camera, map, mod colors, icons · Hides: shadows, Delirium fog | Hiện: camera, bản đồ, màu mod, biểu tượng · Ẩn: bóng đổ, sương Delirium |
 | Info Only | Shows: camera, map, mod colors, icons · Hides: nothing | Hiện: camera, bản đồ, màu mod, biểu tượng · Ẩn: không có gì |
-| Custom | 7 patches on, 3 hide something | Đang bật 7 mục, 3 mục ẩn hình |
+| Custom | 7 patches on, 3 hide something | Đang bật 7 mục, 3 mục có ẩn bớt |
 
 - **PB-2** The lines are made from the patches of the preset, not typed in. If the list changes, they change too.
 - **PB-3** Custom counts the choice it would bring back. Without one, it says "Your own choice".

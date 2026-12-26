@@ -263,7 +263,7 @@ public sealed class QuickPresetsTests : IDisposable
         window.IsVietnamese = true;
         try
         {
-            Assert.Equal(new("Hiện: camera, bản đồ, màu mod, biểu tượng", "Ẩn: đổ bóng, sương Delirium", false), window.BalancedCard);
+            Assert.Equal(new("Hiện: camera, bản đồ, màu mod, biểu tượng", "Ẩn: bóng đổ, sương Delirium", false), window.BalancedCard);
             Assert.Equal("Ẩn: không có gì", window.InfoOnlyCard.Second);
         }
         finally { window.IsEnglish = true; }

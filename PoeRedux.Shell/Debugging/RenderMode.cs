@@ -116,7 +116,7 @@ internal static class RenderMode
                         case "@warning":
                             vm.PatchedFiles = 50732;
                             vm.Notice = new Notice(NoticeKind.Warning, T($"{T($"Applied {vm.SelectedCount - 1} of {T($"{vm.SelectedCount} patches")}")}, {T($"{50732:N0} files")} changed")
-                                + ". " + T($"Nothing found for {Known("Color Mods")}: wrong game or outdated PoE Redux"));
+                                + ". " + T($"Nothing found for {Known("Color Mods")}: wrong game or outdated PoeRedux"));
                             break;
                         case "@error":
                             vm.PatchedFiles = 0;
@@ -550,7 +550,7 @@ internal static class RenderMode
                             foreach (var (name, show) in new (string, Action)[]
                             {
                                 ("applied", () => { vm.PatchedFiles = 50732; vm.Notice = new Notice(NoticeKind.Success, done) { GameIsReady = true }; }),
-                                ("warning", () => vm.Notice = new Notice(NoticeKind.Warning, done + ". " + T($"Nothing found for {Known("Color Mods")}: wrong game or outdated PoE Redux")) { GameIsReady = true }),
+                                ("warning", () => vm.Notice = new Notice(NoticeKind.Warning, done + ". " + T($"Nothing found for {Known("Color Mods")}: wrong game or outdated PoeRedux")) { GameIsReady = true }),
                                 ("search", () => { vm.Notice = null; vm.ShowSearch(round); }),
                                 ("restored", () => { vm.ShowSearch(null); vm.PatchedFiles = 0; vm.Notice = new Notice(NoticeKind.Success, T($"Restored {T($"{50732:N0} files")}")) { GameIsReady = true }; }),
                             })
