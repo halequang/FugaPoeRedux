@@ -1,3 +1,4 @@
+using PoeRedux.Helpers;
 using PoeRedux.Models;
 using PoeRedux.Services;
 using PoeRedux.ViewModels;
@@ -26,8 +27,122 @@ public sealed class WholeIndexTests : IDisposable
 
     public void Dispose()
     {
-        (SwapStream.BeforeSwap, HeldStream.BeforeWrite) = (null, null);
+        (SwapStream.BeforeSwap, HeldStream.BeforeWrite, BusyFile.Flushed) = (null, null, null);
         AsArchive = false;
+    }
+
+    /// <summary>Keeps a file from being deleted, as a program does that has it open. Elsewhere than on Windows that takes its folder.</summary>
+    private sealed class Held : IDisposable
+    {
+        private readonly FileStream? _file;
+        private readonly string? _folder;
+
+        public Held(string path)
+        {
+            if (OperatingSystem.IsWindows())
+                _file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            else
+                File.SetUnixFileMode(_folder = Path.GetDirectoryName(path)!, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+        }
+
+        public void Dispose()
+        {
+            _file?.Dispose();
+            if (!OperatingSystem.IsWindows() && _folder is not null)
+                File.SetUnixFileMode(_folder, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+    }
+
+    [Fact]
+    public void A_journal_that_cannot_be_deleted_costs_nothing() // WI-3, WI-5
+    {
+        AsArchive = true;
+        // Long enough that the new bundle needs whole pages past the old end, which no journal holds.
+        var large = string.Concat(Enumerable.Range(0, 20000));
+        var files = Files();
+        files[C] = Text(large);
+        using var game = new TestGame(files);
+        var before = new FileInfo(game.IndexPath).Length;
+        Held? held = null;
+        HeldStream.BeforeWrite = _ => held ??= new Held(Journal(game));
+
+        var error = Record.Exception(() => game.Apply(Append("1", A, C)));
+
+        HeldStream.BeforeWrite = null;
+        Assert.True(File.Exists(Journal(game)));
+        held!.Dispose();
+        if (OperatingSystem.IsWindows()) // elsewhere the list is in the folder that is closed
+            Assert.Null(error);
+        Assert.True(new FileInfo(game.IndexPath).Length > before + 2 * HeldStream.PageSize);
+        // The journal that stayed holds what the game has already.
+        Assert.True(UnfinishedRun.Repair(game.IndexPath));
+        Assert.False(File.Exists(Journal(game)));
+        Assert.Equal(["a1", "b", large + "1"], Texts(game));
+        game.Snapshot();
+        Assert.Empty(game.Restore().UnknownFiles ?? []);
+        Assert.Equal(["a", "b", large], Texts(game));
+    }
+
+    [Fact]
+    public void One_more_patch_changes_no_bundle_that_the_game_uses() // WI-2
+    {
+        using var game = new TestGame(Files());
+        game.Apply(Append("1", A));
+        var bundles = Directory.GetFiles(game.BundleFolder, "*.bundle.bin", SearchOption.AllDirectories).ToDictionary(f => f, File.ReadAllBytes);
+        // The file of the first patch stays as it is, so nothing in its bundle is replaced.
+        SwapStream.BeforeSwap = () => Assert.All(bundles, b => Assert.Equal(b.Value, Shared(b.Key)));
+        game.Apply(Append("1", A), Append("1", B));
+        SwapStream.BeforeSwap = null;
+        Assert.Equal(["a1", "b1", LongC], Texts(game));
+
+        SwapStream.BeforeSwap = () => throw new CrashException();
+        var before = game.Snapshot();
+        Assert.Throws<CrashException>(() => game.Apply(Append("1", A, C), Append("1", B)));
+        SwapStream.BeforeSwap = null;
+        Assert.Equal(before, game.Snapshot());
+        game.Restore();
+        Assert.Equal(["a", "b", LongC], Texts(game));
+        Assert.Single(game.OurBundles); // the mark that says the game was restored
+    }
+
+    [Fact]
+    public void An_old_bundle_that_cannot_be_deleted_does_not_fail_the_run() // WI-7, WI-8
+    {
+        using var game = new TestGame(Files());
+        game.Apply(Append("1", A));
+        var old = Path.Combine(game.BundleFolder, "Folders", Assert.Single(game.OurBundles));
+        Held? held = null;
+        SwapStream.BeforeSwap = () => held = new Held(old);
+
+        game.Apply(Append("2", A));
+
+        SwapStream.BeforeSwap = null;
+        held!.Dispose();
+        Assert.Equal(["a2", "b", LongC], Texts(game));
+        Assert.True(File.Exists(old));
+        game.Apply(Append("3", A));
+        Assert.False(File.Exists(old));
+        Assert.Equal(["a3", "b", LongC], Texts(game));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void The_originals_and_their_list_are_on_the_drive_before_the_game_changes(bool archive)
+    {
+        AsArchive = archive;
+        using var game = new TestGame(Files());
+        var done = new List<string>();
+        BusyFile.Flushed = f => done.Add(Path.GetFileName(f));
+        SwapStream.BeforeSwap = () => done.Add("game");
+        HeldStream.BeforeWrite = n => { if (n == 0) done.Add("game"); };
+
+        game.Apply(Append("1", A));
+
+        // The bytes of both, then the name of the last one: the drive gets names in their order.
+        Assert.Equal(["poe1.zip.tmp", "poe1.backup.json.tmp", "poe1.backup.json", "game"], done.Take(4));
+        if (!archive)
+            Assert.Equal("_.index.bin", done[4]); // a restore deletes the backup after this
     }
 
     private static void StopAt(int write) => HeldStream.BeforeWrite = n =>

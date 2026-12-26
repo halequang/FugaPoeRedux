@@ -21,6 +21,32 @@ public class PatchRunnerTests
         Assert.Equal((a, b, c), (game.ReadText(A), game.ReadText(B), game.ReadText(C)));
 
     [Fact]
+    public void After_a_failed_save_an_unchanged_file_is_still_known()
+    {
+        using var game = new TestGame(Files());
+        game.Apply(Append("1", A));
+        Assert.Throws<CrashException>(() => game.Apply(new CrashAt(PatchStage.Saving), Append("2", A)));
+        game.Apply(Append("1", A), Append("1", B)); // A holds "a1" already
+        game.Apply(Append("3", A));
+        Assert.Equal("a3", game.ReadText(A));
+        game.Restore();
+        Assert.Equal("a", game.ReadText(A));
+    }
+
+    [Fact]
+    public void However_many_saves_fail_what_the_game_holds_is_still_known()
+    {
+        using var game = new TestGame(Files());
+        game.Apply(new ObjectPatch(ObjectType, "1"), Append("1", A));
+        foreach (var text in new[] { "2", "3", "4" })
+            Assert.Throws<CrashException>(() => game.Apply(new CrashAt(PatchStage.Saving), new ObjectPatch(ObjectType, text), Append(text, A)));
+        game.Apply(new ObjectPatch(ObjectType, "5"), Append("5", A));
+        Assert.Equal("a5", game.ReadText(A));
+        game.Restore();
+        Assert.Equal("a", game.ReadText(A));
+    }
+
+    [Fact]
     public void Apply_changes_only_the_targeted_files()
     {
         using var game = new TestGame(Files());

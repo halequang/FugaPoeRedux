@@ -45,7 +45,7 @@ On Windows the tests use the real `oo2core.dll`. There is no Oodle for macOS and
 
 Apply and restore:
 
-- The write order in `PatchRunner.Run` is what makes a crash recoverable: originals reach the disk, then the backup list with the new hashes, then the index, and only then are old hashes dropped. The crash tests hold this in place; add one when you add a step.
+- The write order in `PatchRunner.Run` is what makes a crash recoverable: originals reach the disk, then the backup list with the new hashes, then the index, and only then are old hashes dropped. Each is flushed to the drive before the next. The crash tests hold this in place; add one when you add a step.
 - The index changes in one step, or can be finished. `SwapStream` writes a new `_.index.bin` beside the old one and swaps them. `HeldStream` holds back every change to used bytes of `Content.ggpk` until a journal of them is on the drive; while it is there, only `UnfinishedRun.Repair` writes to that game.
 - A file the game replaced after an Apply never gets its old original back. Unknown bytes in PoeRedux's own bundles are damage, not a replacement: Apply stops, and Restore keeps the backup.
 - Patches always start from the original bytes, so applying twice gives the same result.

@@ -1,3 +1,4 @@
+using PoeRedux.Helpers;
 using System.Security.Cryptography;
 using System.Text;
 using static PoeRedux.Services.Phrase;
@@ -42,7 +43,7 @@ public static class UnfinishedRun
             if (run.Fits(game))
                 return true;
         }
-        File.Delete(journal);
+        BusyFile.TryDelete(journal); // otherwise next time
         return false;
     }
 
@@ -54,7 +55,7 @@ public static class UnfinishedRun
             return false;
         using (var game = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.Read, 1, FileOptions.RandomAccess))
             Finish(game, run.Length, run.Changes);
-        File.Delete(JournalOf(path));
+        BusyFile.TryDelete(JournalOf(path), BusyFile.RunPatience); // one that stays can be written again
         return true;
     }
 

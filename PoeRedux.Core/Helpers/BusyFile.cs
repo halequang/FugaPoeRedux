@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text;
 
 namespace PoeRedux.Helpers;
 
@@ -34,12 +35,55 @@ internal static class BusyFile
         Move(temp, path, overwrite: true, patience);
     }
 
-    /// <summary>Deletes a file that the app can do without deleting. Returns whether it is gone.</summary>
-    public static bool TryDelete(string path)
+    /// <summary>As <see cref="Write"/>, but the bytes are on the drive before they get the name: a power cut leaves the old file or the new one too.</summary>
+    public static void WriteToDisk(string path, string text, TimeSpan patience)
+    {
+        var temp = path + ".tmp";
+        Try(() =>
+        {
+            using var file = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None);
+            file.Write(new UTF8Encoding(false).GetBytes(text));
+            FlushToDisk(file);
+        }, patience);
+        Move(temp, path, overwrite: true, patience);
+    }
+
+    /// <summary>For tests: called with each file once its bytes, or its new name, are on the drive.</summary>
+    internal static Action<string>? Flushed { get; set; }
+
+    public static void FlushToDisk(FileStream file)
+    {
+        file.Flush(flushToDisk: true);
+        Flushed?.Invoke(file.Name);
+    }
+
+    /// <summary>
+    /// Brings the new name of a file to the drive after a <see cref="Move"/>. Windows does that when any handle of the file is
+    /// flushed, and earlier changes of names on the same drive go with it. The bytes are there already, so a file that
+    /// somebody holds is left to Windows.
+    /// </summary>
+    public static void FlushName(string path)
     {
         try
         {
-            Try(() => File.Delete(path), ShortPatience);
+            Try(() =>
+            {
+                using var file = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
+                FlushToDisk(file);
+            }, ShortPatience);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+    }
+
+    /// <summary>Deletes a file that the app can do without deleting. Returns whether it is gone.</summary>
+    public static bool TryDelete(string path) => TryDelete(path, ShortPatience);
+
+    /// <inheritdoc cref="TryDelete(string)"/>
+    public static bool TryDelete(string path, TimeSpan patience)
+    {
+        try
+        {
+            Try(() => File.Delete(path), patience);
             return true;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
