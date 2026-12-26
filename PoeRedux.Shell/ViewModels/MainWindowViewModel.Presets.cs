@@ -100,6 +100,7 @@ public partial class MainWindowViewModel
         }
         finally { _usingPreset = false; }
         RefreshPresets();
+        RefreshFilter();
         RefreshBasic();
     }
 
