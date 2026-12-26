@@ -81,7 +81,14 @@ public sealed class ReleaseExeTests : IDisposable
     private static string[] LogFiles() => Directory.Exists(Logs) ? Directory.GetFiles(Logs) : [];
 
     // What the exe wrote down, for the message of a test that fails.
-    private static string Said() => string.Join("\n", LogFiles().Select(f => Path.GetFileName(f) + ":\n" + File.ReadAllText(f)));
+    private static string Said() => string.Join("\n", LogFiles().Select(f => Path.GetFileName(f) + ":\n" + ReadOpen(f)));
+
+    // The exe may still write to it.
+    private static string ReadOpen(string path)
+    {
+        using var reader = new StreamReader(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
+        return reader.ReadToEnd();
+    }
 
     private static void NoCrash() => Assert.False(LogFiles().Any(f => Path.GetFileName(f).Contains("crash", StringComparison.Ordinal)), Said());
 
@@ -159,7 +166,7 @@ public sealed class ReleaseExeTests : IDisposable
             Assert.NotEmpty(Directory.GetFiles(Path.Combine(AppFolder.Real, "Backups"), "*", SearchOption.AllDirectories));
             var log = File.ReadAllLines(Assert.Single(LogFiles()));
             var version = FileVersionInfo.GetVersionInfo(Exe!).ProductVersion!.Split('+')[0];
-            Assert.Contains($"PoE Redux {version}, ", log[0]);
+            Assert.Contains($"PoE Redux v{version}, ", log[0]);
             Assert.EndsWith("ended: Done", log[^1]);
         }
         finally { TestGame.AsArchive = before; }
