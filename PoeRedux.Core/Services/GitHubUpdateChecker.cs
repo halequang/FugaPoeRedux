@@ -133,7 +133,7 @@ public static partial class GitHubUpdateChecker
         }
     }
 
-    // The program of the release, or null when it is not exactly as release.yml makes it: then only the page is offered.
+    // The program of the release, or null when it is not exactly as scripts/build-release.sh makes it: then only the page is offered.
     private static UpdateFile? FileOf(GitHubRelease release, string owner, string repo)
     {
         const string sha256 = "sha256:";

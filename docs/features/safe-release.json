@@ -1,7 +1,7 @@
 {
   "area": "release",
   "name": "Publish only tested releases",
-  "files": [".github/workflows/release.yml", ".github/workflows/check.yml", "scripts/release.cs", "CHANGELOG.md"],
+  "files": [".github/workflows/release.yml", ".github/workflows/check.yml", "scripts/release.cs", "scripts/build-release.sh", "CHANGELOG.md"],
   "status": "unverified",
   "priority": "now",
   "source": "Gap analysis 2026-12-22, from the code",
@@ -9,5 +9,5 @@
   "verify": "The cases of RL-1 to RL-4 with tags in a test repository. Never with a tag in this one.",
   "evidence": "Partial. 2026-12-22, macOS: scripts/release.cs wrote the text of the real 1.2.4 release plus the runtime line, and stopped for another version, a tag like v1.2.4-beta and a missing section. check.yml ran on GitHub for 06501fe and 164ee81, and stopped at failing tests as it should. release.yml was only parsed, and no draft was made.",
   "notes": "`check.yml` runs `./init.sh` on Windows for every pushed branch. A tag makes a draft with the text from `CHANGELOG.md`, after `scripts/release.cs` compared it with `Version`.",
-  "open": "`safe-release`: `check.yml` runs on GitHub, but `release.yml` never ran. It needs a tag in a test repository."
+  "open": "`safe-release`: `release.yml` never ran. All its steps but the upload of the draft are tried on every push (`release-rehearsal`). That last one needs a tag in a test repository."
 }

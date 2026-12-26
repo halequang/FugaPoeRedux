@@ -13,6 +13,7 @@ Five more gaps, found on 2026-12-22 by following a release from the tag to a pla
 | | Feature | Size |
 |---|---|---|
 | **Built** | `safe-release` | S |
+| **Built** | `release-rehearsal` | S |
 | **Now** | `trusted-download` | S |
 | **Next** | `plain-notes` | S |
 | **Next** | `clear-colors` | M |
@@ -39,6 +40,20 @@ Five more gaps, found on 2026-12-22 by following a release from the tag to a pla
 - `check.yml` runs `./init.sh` on Windows for every pushed branch, and `release.yml` calls it first.
 - `scripts/release.cs` compares the tag with `Version` and takes the text from `CHANGELOG.md`. It can be run by hand before a tag.
 - The draft is made with GitHub's own `gh`, so no program of a third party can write to the releases.
+
+### `release-rehearsal`: a release is not the first run of its steps
+
+**As** the owner, **I want** the steps of a release tried on every push, **so that** they do not fail for the first time on the day of a release.
+
+**The problem.** `release.yml` runs only for a tag, and never ran. Its steps were read, but not tried together.
+
+**Rules**
+- **RR-1** All steps up to the upload are in `scripts/build-release.sh`. `release.yml` and the rehearsal both run it, so that they cannot differ.
+- **RR-2** On every push, `scripts/rehearse-release.sh` makes a release 99.0.0 in a copy of the tree: collected changes, version, exe, SHA-256 and notes. It makes no tag, publishes nothing and changes nothing in the tree.
+- **RR-3** It proves that a release stops, before anything is built, for a tag that is not the version, for a change that was not collected, for a tag such as v1.2.5-beta, and for a version without a text.
+- **RR-4** The tests of `start-release` start this exe. The app accepts its name and finds the changes in its notes.
+
+**Limit.** The last step, which uploads the draft, still never ran. That needs a tag in a test repository.
 
 ### `trusted-download`: know that the file is the real one
 

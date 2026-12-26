@@ -19,7 +19,7 @@ echo "Build output:"
 found=0
 for dir in PoeRedux.Core/bin PoeRedux.Core/obj PoeRedux.Shell/bin PoeRedux.Shell/obj \
            PoeRedux.Tests/bin PoeRedux.Tests/obj \
-           artifacts/init artifacts/publish artifacts/render; do
+           artifacts/init artifacts/publish artifacts/rehearsal artifacts/release-build artifacts/render; do
   [ -d "$dir" ] || continue
   found=1
   if [ -L "$dir" ] || [ -n "$(git ls-files -- "$dir")" ]; then
