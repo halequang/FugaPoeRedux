@@ -1,11 +1,12 @@
 {
   "area": "ui",
   "name": "Only the patches that matter now",
-  "files": ["PoeRedux.Shell/ViewModels/MainWindowViewModel.cs", "PoeRedux.Shell/Views/MainWindow.axaml"],
-  "status": "planned",
+  "files": ["PoeRedux.Shell/ViewModels/MainWindowViewModel.Filter.cs", "PoeRedux.Shell/ViewModels/PatchItemViewModel.cs", "PoeRedux.Shell/Views/MainWindow.axaml"],
+  "status": "passing",
   "priority": "later",
   "source": "docs/product/redesign-additions.md",
   "spec": "docs/product/redesign-additions.md",
   "verify": "Tests for FT-1 to FT-6.",
-  "evidence": null
+  "evidence": "2026-12-26, macOS: 1685 tests, none failed (56 skipped), and scripts/check.cs passed. PatchFilterTests cover FT-1 to FT-6; for FT-6 the game file of a generated game is the same with and without the filter. --render @filter was looked at, at 1000 by 540 in English and Vietnamese. Not tried on Windows or with a screen reader.",
+  "notes": "`MainWindowViewModel.Filter.cs` sets `PatchItemViewModel.IsShown`, and nothing else reads it but the tiles and `ToggleAll`. `RefreshFilter` only ever adds tiles. `EndWaitingFilter` runs at the end of a run, after `RefreshWaiting`."
 }

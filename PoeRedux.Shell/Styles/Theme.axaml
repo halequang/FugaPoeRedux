@@ -303,6 +303,11 @@
     <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
   </Style>
 
+  <!-- Low, because the columns below need the height in a small window. -->
+  <Style Selector="Border.filter RadioButton.segment /template/ Border#Segment">
+    <Setter Property="Height" Value="20" />
+  </Style>
+
   <!-- A segment with two more lines, as wide as its place. -->
   <Style Selector="RadioButton.preset">
     <Setter Property="HorizontalAlignment" Value="Stretch" />
