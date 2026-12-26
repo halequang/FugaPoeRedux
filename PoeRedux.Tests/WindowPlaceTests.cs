@@ -11,7 +11,7 @@ public sealed class WindowPlaceTests : IDisposable
     private static readonly ScreenArea Main = new(0, 0, 1920, 1032, 1, true);
     private static readonly ScreenArea Left = new(-2880, 0, 2880, 1620, 1.5, false);
     private static readonly ScreenArea[] Both = [Main, Left];
-    private const double Width = 1100;
+    private const double Width = 1100, Height = 720;
 
     private readonly string _folder = Directory.CreateTempSubdirectory("poeredux-place-").FullName;
 
@@ -59,30 +59,84 @@ public sealed class WindowPlaceTests : IDisposable
         Assert.Equal(new WindowPlace(0, 0), new WindowPlace(500, 0).Within(new(0, 0, 1000, 700, 1, true), 1000));
     }
 
+    /// <summary>The trail of a window that opened with <paramref name="opened"/>, after its first look.</summary>
+    private static WindowTrail Trail(WindowPlace? saved, WindowPlace? opened, WindowPlace? normal, ScreenArea? maximizedOn, params ScreenArea[] screens)
+    {
+        var trail = new WindowTrail(saved, opened);
+        trail.Look(normal, maximizedOn, screens, Width, Height);
+        return trail;
+    }
+
+    private static WindowPlace? Then(WindowTrail trail, WindowPlace? normal, ScreenArea? maximizedOn, params ScreenArea[] screens)
+    {
+        trail.Look(normal, maximizedOn, screens, Width, Height);
+        return trail.Saved;
+    }
+
+    private static readonly WindowPlace Middle = new(410, 156), OnLeft = new(-2000, 100), Moved = new(50, 60);
+
     [Fact]
     public void Only_a_move_is_saved() // WP-1
     {
-        WindowPlace opened = new(410, 156), saved = new(-2000, 100), moved = new(50, 60);
-        Assert.Null(WindowPlace.ToSave(null, opened, opened, null, Both, Width));
-        Assert.Equal(moved, WindowPlace.ToSave(null, opened, moved, null, Both, Width));
+        Assert.Null(Then(Trail(null, null, Middle, null, Both), Middle, null, Both));
+        Assert.Equal(Moved, Then(Trail(null, null, Middle, null, Both), Moved, null, Both));
         // The screen of the saved place is only off today, so the place is kept.
-        Assert.Equal(saved, WindowPlace.ToSave(saved, opened, opened, null, [Main], Width));
+        Assert.Equal(OnLeft, Then(Trail(OnLeft, null, Middle, null, Main), Middle, null, Main));
+        // Windows may open it a few pixels beside.
+        Assert.Equal(OnLeft, Trail(OnLeft, OnLeft, new(-2001, 100), null, Both).Saved);
     }
 
     [Fact]
     public void A_maximized_window_keeps_its_screen() // WP-1
     {
-        WindowPlace onMain = new(410, 156), onLeft = new(-2000, 100);
         // On the screen where it was before: its place there is kept.
-        Assert.Null(WindowPlace.ToSave(null, onMain, onMain, Main, Both, Width));
-        Assert.Equal(onLeft, WindowPlace.ToSave(null, onMain, onLeft, Left, Both, Width));
+        Assert.Null(Then(Trail(null, null, Middle, null, Both), Middle, Main, Both));
+        Assert.Equal(OnLeft, Then(Trail(null, null, Middle, null, Both), OnLeft, Left, Both));
         // Moved to another screen while maximized, also when it never had another state.
-        Assert.Equal(new WindowPlace(-2880, 0), WindowPlace.ToSave(null, onMain, onMain, Left, Both, Width));
-        Assert.Equal(new WindowPlace(-2880, 0), WindowPlace.ToSave(null, null, null, Left, Both, Width));
-        Assert.Equal(new WindowPlace(0, 0), WindowPlace.ToSave(onLeft, onLeft, null, Main, Both, Width));
+        Assert.Equal(new WindowPlace(-2880, 0), Then(Trail(null, null, Middle, Main, Both), Middle, Left, Both));
+        Assert.Equal(new WindowPlace(-2880, 0), Then(Trail(null, null, null, Main, Both), null, Left, Both));
+        Assert.Equal(new WindowPlace(0, 0), Then(Trail(OnLeft, OnLeft, null, Left, Both), null, Main, Both));
         // Opened maximized and left so.
-        Assert.Null(WindowPlace.ToSave(null, null, null, Main, Both, Width));
-        Assert.Equal(onLeft, WindowPlace.ToSave(onLeft, onLeft, null, Left, Both, Width));
+        Assert.Null(Then(Trail(null, null, null, Main, Both), null, Main, Both));
+        Assert.Equal(OnLeft, Then(Trail(OnLeft, OnLeft, null, Left, Both), null, Left, Both));
+    }
+
+    [Fact]
+    public void A_monitor_that_goes_while_the_window_is_open_changes_nothing() // WP-1
+    {
+        // Windows moves the window to the screen that is left.
+        var trail = Trail(null, null, Middle, null, Both);
+        Assert.Equal(OnLeft, Then(trail, OnLeft, null, Both));
+        Assert.Equal(OnLeft, Then(trail, Moved, null, Main));
+        Assert.Equal(OnLeft, Then(trail, Moved, null, Main));
+        // Back again, and then a real move.
+        Assert.Equal(OnLeft, Then(trail, OnLeft, null, Both));
+        Assert.Equal(Middle, Then(trail, Middle, null, Both));
+
+        trail = Trail(OnLeft, OnLeft, null, Left, Both);
+        Assert.Equal(OnLeft, Then(trail, null, Main, Main));
+        Assert.Equal(OnLeft, Then(trail, null, Main, Main));
+        // A move after it counts.
+        Assert.Equal(Moved, Then(trail, Moved, null, Main));
+    }
+
+    [Fact]
+    public void The_first_move_out_of_maximized_is_saved() // WP-1
+    {
+        // Win+Left puts it at the edge at once.
+        Assert.Equal(new WindowPlace(0, 0), Then(Trail(null, null, null, Main, Both), new(0, 0), null, Both));
+        Assert.Equal(OnLeft, Then(Trail(null, null, null, Main, Both), OnLeft, null, Both));
+        // The button only gives it back its size, in the middle.
+        Assert.Equal(OnLeft, Then(Trail(OnLeft, null, null, Main, Main), Middle, null, Main));
+        // With a place, it comes back there.
+        Assert.Equal(OnLeft, Then(Trail(OnLeft, OnLeft, null, Left, Both), OnLeft, null, Both));
+    }
+
+    [Fact]
+    public void The_same_screen_is_known_without_its_taskbar()
+    {
+        Assert.True(Main.IsSameScreen(Main with { Height = 1080 }));
+        Assert.False(Main.IsSameScreen(Left));
     }
 
     [Fact]
