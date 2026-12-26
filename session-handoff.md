@@ -8,7 +8,7 @@ What is in progress, what comes next and what belongs to no single feature. What
 
 ## Next
 
-1. Follow "Build order" in `docs/product/requirements.md`. It starts with a test on Windows by the owner.
+1. Follow "Build order" in `docs/product/requirements.md`. It starts with a test on Windows by the owner: first `docs/harness/windows-check.md` on a copy of a game, then rounds 3 to 7 of `docs/harness/play-check.md`.
 2. Look at the newest run of `check.yml` on GitHub. It is the test with the real Oodle, and it must pass before a release.
 3. Approve or change the priorities in `docs/product/roadmap.md`, and settle whether it is for this fork or for upstream. The `planned` features are proposals.
 4. All open checks: `grep -h '"open"' docs/features/*.json`.

@@ -2,6 +2,8 @@
 
 One session in the game that shows whether the patches work. The tests cannot see that: they never start a game. The rules are in [Part 17](../product/parts/17-what-players-look-for-and-proof-that-it-works.md#play-check-one-session-that-proves-the-patches).
 
+Do the [Windows check](windows-check.md) first: it tries Apply and Restore on a copy, and this session uses the real game.
+
 It is written for PoE 2. For PoE 1, leave out Atlas Fog and the lines marked "PoE 2". A result counts only for the game it was seen in.
 
 You can stop after any round. Rounds 1 to 3 cover 14 of the 18 patches.
