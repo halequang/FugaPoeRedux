@@ -106,6 +106,22 @@ Restoring as PoE 2 first and PoE 1 second does return `a`, but nothing tells the
 - If one copy runs as administrator and the other does not, the first is not asked: the second says that it does not answer.
 - Version 1.2.4 and older do not know the lock, so one of them can still run beside a newer copy.
 
+### `ends-when-closed`: a closed PoeRedux is gone
+
+**As** a player who closed PoeRedux, **I want** it to be gone, **so that** I can open it again.
+
+**The problem.** Three times on 2026-12-25 the window closed and the process stayed, once for minutes. It holds the lock of `one-window`, so a new start may only say that PoeRedux does not answer. The cause is not known: it did not come back in 1,666 rounds on GitHub.
+
+**Rules**
+- **EW-1** A process that is still there 10 seconds after its window was closed ends itself, whatever holds it, with the exit code it would have had.
+- **EW-2** Never while a run still changes files.
+- **EW-3** Before that it writes a log: how far the end came, its threads and the names of the loaded files, without folders. If the log takes more than 5 seconds, the process ends without it.
+- **EW-4** After the player removed PoeRedux's files there is no log.
+- **EW-5** The log is not in the Logs window, and a problem report includes it when it is newer than the last run.
+- **EW-6** The tests of the release exe fail if it happens there.
+
+**Limit.** This hides the fault, it does not repair it. If Windows already took down the other threads, nothing in the process can act any more.
+
 ### `save-choices`: choices are kept as they are made
 
 **As** a player who spent time on 90 mod lines, **I want** them saved at once, **so that** a crash or a power cut does not cost me the work.

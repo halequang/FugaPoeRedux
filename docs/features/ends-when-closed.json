@@ -1,0 +1,13 @@
+{
+  "area": "ui",
+  "name": "A closed PoeRedux is gone",
+  "files": ["PoeRedux.Shell/LeftBehind.cs", "PoeRedux.Shell/App.axaml.cs", "PoeRedux.Shell/Program.cs", "PoeRedux.Core/Services/RunLog.cs"],
+  "status": "unverified",
+  "priority": "next",
+  "source": "session-handoff.md, known faults: seen three times on 2026-12-25",
+  "spec": "docs/product/parts/04-around-the-game-file.md",
+  "verify": "Tests for EW-1 to EW-6. On GitHub, a Debug build that hangs on purpose, and once the release exe with a hang put in.",
+  "evidence": null,
+  "notes": "A safety net, not a repair. `--data <folder> --hang` and `--stay` try it in a Debug build: the thread of the window hangs, or another thread keeps the process.",
+  "open": "The cause. If a player sends a log named `stayed`, look at how far the end came and at the threads."
+}

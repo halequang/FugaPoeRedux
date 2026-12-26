@@ -90,7 +90,8 @@ public sealed class ReleaseExeTests : IDisposable
         return reader.ReadToEnd();
     }
 
-    private static void NoCrash() => Assert.False(LogFiles().Any(f => Path.GetFileName(f).Contains("crash", StringComparison.Ordinal)), Said());
+    private static void NoCrash() => Assert.False(LogFiles().Any(f => Path.GetFileName(f) is var name && (name.Contains(" crash ", StringComparison.Ordinal)
+        || name.Contains($" {LeftBehind.LogAction} ", StringComparison.Ordinal))), Said()); // a process that stayed ends by itself, and must not pass for that (EW-6)
 
     [Fact]
     public void It_opens_its_window_and_ends_when_that_is_closed() // SX-1
