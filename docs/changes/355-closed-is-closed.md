@@ -1,0 +1,1 @@
+- **Closed means closed**: If PoeRedux keeps running after you close its window, it now ends itself after 10 seconds, so you can open it again. It also saves a log that helps to find the cause.

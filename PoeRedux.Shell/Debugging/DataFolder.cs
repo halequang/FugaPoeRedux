@@ -8,6 +8,7 @@ namespace PoeRedux.Debugging;
 /// from a script without touching the user's own. It does not look for installed games.
 /// With <c>--apply poe1</c> after the folder it is the small window of a shortcut.
 /// With <c>--crash</c> after the folder the app ends with an error as soon as the window is open.
+/// With <c>--hang</c> or <c>--stay</c> the process stays after the window was closed, until <see cref="LeftBehind"/> ends it.
 /// </summary>
 internal static class DataFolder
 {
