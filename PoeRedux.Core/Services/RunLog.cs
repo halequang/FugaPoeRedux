@@ -33,6 +33,9 @@ public sealed partial class RunLog : IDisposable
 {
     private const int Keep = 20;
 
+    /// <summary>The log of a process that was still there after its window was closed.</summary>
+    public const string StayedAction = "stayed";
+
     public static string LogDirectory { get; set => field = AppFolder.Check(value); } = Path.Combine(AppFolder.Real, "Logs");
 
     // Left by a crash until the next start said so. It holds the action of the run that was cut off, or nothing.
@@ -138,7 +141,7 @@ public sealed partial class RunLog : IDisposable
         name.Contains(" apply ", StringComparison.Ordinal) || name.Contains(" restore ", StringComparison.Ordinal);
 
     /// <summary>
-    /// The newest log of a run of <paramref name="game"/>, and one of a crash after it, for a <see cref="ProblemReport"/>.
+    /// The newest log of a run of <paramref name="game"/>, and one each of a crash and of a process that stayed after it, for a <see cref="ProblemReport"/>.
     /// Logs that cannot be read are left out.
     /// </summary>
     public static IReadOnlyList<(string Name, IReadOnlyList<string> Lines)> ForReport(PoeGame game)
@@ -149,10 +152,9 @@ public sealed partial class RunLog : IDisposable
             // The names start with the time.
             var names = Directory.GetFiles(LogDirectory, "*.log").Select(l => Path.GetFileName(l)).Order(StringComparer.Ordinal).ToList();
             var run = names.FindLast(n => IsRun(n) && n.EndsWith($" {game}.log", StringComparison.Ordinal));
-            var crash = names.FindLast(n => n.EndsWith(" crash app.log", StringComparison.Ordinal));
-            if (crash is not null && string.CompareOrdinal(crash, run) < 0)
-                crash = null;
-            foreach (var name in new[] { run, crash }.OfType<string>())
+            string? Later(string action) =>
+                names.FindLast(n => n.EndsWith($" {action} app.log", StringComparison.Ordinal)) is { } found && string.CompareOrdinal(found, run) >= 0 ? found : null;
+            foreach (var name in new[] { run, Later("crash"), Later(StayedAction) }.OfType<string>())
             {
                 if (Read(name) is { } lines)
                     logs.Add((name, lines));

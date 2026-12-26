@@ -12,7 +12,7 @@ Graded 2026-12-22 on top of 1883ad3, on macOS, without a game install.
 | Part | Grade | Why | Next step |
 |---|---|---|---|
 | Patch catalog and tables | A | `check.cs` compares catalog, feature list, README, notes and columns | |
-| Saved settings | B | `check.cs` covers the file, defaults, invalid values and 5 of the patches' own options | Round trips for Color Mods and Monster Icons, with its older format |
+| Saved settings | A | `KeptChoicesTests` takes every option of every patch through the settings file, alone and mixed, and the older format of Monster Icons. 15 planted bugs each failed a test. `check.cs` covers the file, defaults and invalid values | |
 | Backup store | B | `check.cs` covers write, read, uncommitted sessions and delete. `InstallTests` covers several installs, backups from 1.2.4 and older, and moved and copied games. `LostBackupTests` covers deleted backups and archives, and `WrongGameTests` installs patched under the wrong game | Broken archives and a damaged list: `backup-repair` |
 | Apply and restore | B | Tests on a generated install: repeat, turn off, restore, game updates, crashes. Eight planted bugs each failed a test | Run the tests on Windows with the real Oodle, then try a copy of a real install |
 | Bundle writing | B | Tests cover `PatchIndex`, including its use of LibBundle3 internals, with Oodle replaced on macOS | As above |

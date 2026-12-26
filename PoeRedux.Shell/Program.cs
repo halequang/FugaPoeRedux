@@ -26,7 +26,7 @@ internal static class Program
         if (args.Length > 1 && args[0] == "--data")
         {
             Debugging.DataFolder.Use(args[1]);
-            known = args[(args is [_, _, "--crash", ..] ? 3 : 2)..];
+            known = args[(args is [_, _, "--crash" or "--hang" or "--stay", ..] ? 3 : 2)..];
         }
 #endif
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Services.RunLog.Crash(e.ExceptionObject);
@@ -49,9 +49,13 @@ internal static class Program
         }
         App.QuickGame = apply;
         using (Window = window)
+        {
             BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+            LeftBehind.Reached("the window's thread went on");
+        }
         if (App.WasRemoved)
             Services.Removal.Finish(OneWindow.LockPath);
+        LeftBehind.Reached("the end of the program");
         return App.QuickExitCode ?? 0;
     }
 

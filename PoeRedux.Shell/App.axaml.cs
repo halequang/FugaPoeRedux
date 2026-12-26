@@ -30,7 +30,11 @@ public partial class App : Application
             var window = new QuickApplyWindow { DataContext = model };
             quick.MainWindow = window;
             QuickExitCode = 1;
-            window.Closed += (_, _) => QuickExitCode = model.ExitCode;
+            window.Closed += (_, _) =>
+            {
+                QuickExitCode = model.ExitCode;
+                LeftBehind.Watch(() => model.IsRunning, logs: true, () => LeftBehind.EndNow(model.ExitCode));
+            };
             model.AppOpened += window.Close;
             // Its result may say to open PoeRedux, and nothing runs any more that two copies could disturb.
             model.PropertyChanged += (_, e) =>
@@ -44,11 +48,21 @@ public partial class App : Application
         {
             var window = new MainWindow { DataContext = new MainWindowViewModel() };
             desktop.MainWindow = window;
-            window.Closed += (_, _) => WasRemoved = window.DataContext is MainWindowViewModel { IsRemoved: true };
+            window.Closed += (_, _) =>
+            {
+                var model = window.DataContext as MainWindowViewModel;
+                WasRemoved = model is { IsRemoved: true };
+                LeftBehind.Watch(() => model is { IsBusy: true, IsDownloading: false, IsChecking: false }, logs: !WasRemoved, () => LeftBehind.EndNow(0));
+            };
 #if DEBUG
             // With --data, to try what a crash leaves behind (TL-4).
             if (desktop.Args is ["--data", _, "--crash", ..])
                 window.Opened += (_, _) => Dispatcher.UIThread.Post(() => throw new InvalidOperationException("A crash on purpose."));
+            // To try a process that stays: the thread of the window hangs, or another thread keeps the process (EW-1).
+            if (desktop.Args is ["--data", _, "--hang", ..])
+                window.Closed += (_, _) => Thread.Sleep(Timeout.Infinite);
+            if (desktop.Args is ["--data", _, "--stay", ..])
+                window.Closed += (_, _) => new Thread(() => Thread.Sleep(Timeout.Infinite)).Start();
 #endif
             window.Opened += (_, _) => Program.Window?.Listen(() => Dispatcher.UIThread.InvokeAsync(window.BringToFront).GetTask());
         }

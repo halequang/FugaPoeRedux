@@ -1,0 +1,12 @@
+{
+  "area": "core",
+  "name": "Every choice comes back",
+  "files": ["PoeRedux.Tests/KeptChoicesTests.cs"],
+  "status": "passing",
+  "priority": "next",
+  "source": "docs/harness/quality-document.md: saved settings were graded B, as Color Mods and Monster Icons had no round trip",
+  "spec": "docs/product/parts/04-around-the-game-file.md",
+  "verify": "KeptChoicesTests for KC-1 to KC-3. Then bugs on purpose in what each patch saves and reads, which they must catch.",
+  "evidence": "2026-12-26, macOS: KeptChoicesTests (70) pass, and found no fault in the app. 15 bugs put into the saving, reading and resetting of all seven kinds of patch each failed a test.",
+  "notes": "The tests read a choice from the patch itself, not from what it saves, so an option that is never saved shows too."
+}
