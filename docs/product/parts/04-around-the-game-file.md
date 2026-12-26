@@ -175,6 +175,19 @@ Restoring as PoE 2 first and PoE 1 second does return `a`, but nothing tells the
 
 **Built** on 2026-12-23. The same rule in the code decides what is deleted and what is counted, so archives that were set aside as damaged and unfinished ones count too. The small list of patched files is left out of the number. When the size cannot be read, nothing is said about it.
 
+### `kept-choices`: every choice comes back
+
+**As** a player who chose colors, icons and folders, **I want** them back at the next start, **so that** I do not choose them twice.
+
+**The problem.** Only some options of some patches were tested. A patch that saves an option wrongly loses it without a word.
+
+**Rules**
+- **KC-1** Every option of every patch with options comes back from the settings file as it was, alone and together with others, also into a patch that had other choices. Nothing of it is named as invalid.
+- **KC-2** Options at their defaults are not saved, and Reset brings back all of them.
+- **KC-3** The older format of Monster Icons, with one icon for all monsters, is still read. An icon in the new format wins.
+
+A new patch with options fails these tests until they know its options.
+
 ### `start-release`: start the exe that players get
 
 **As** the owner, **I want** the release exe to be started before a release, **so that** a player is not the first to do it.
