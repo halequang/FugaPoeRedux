@@ -158,3 +158,19 @@ Restoring as PoE 2 first and PoE 1 second does return `a`, but nothing tells the
 **Accepted when** the number matches what the folder shrinks by, for the first and for a further install.
 
 **Built** on 2026-12-23. The same rule in the code decides what is deleted and what is counted, so archives that were set aside as damaged and unfinished ones count too. The small list of patched files is left out of the number. When the size cannot be read, nothing is said about it.
+
+### `start-release`: start the exe that players get
+
+**As** the owner, **I want** the release exe to be started before a release, **so that** a player is not the first to do it.
+
+**The problem.** The tests run the Debug build. The release exe is trimmed, and what trimming broke shows only when it runs. Until now it was only built.
+
+**Rules**
+- **SX-1** On every push, the exe is built as for a release and opened five times. Each time its window shows, and the process ends within 15 seconds after the window was closed, without a crash log.
+- **SX-2** A second start ends by itself and leaves the first one open.
+- **SX-3** Damaged settings do not stop it, and a copy of them is kept.
+- **SX-4** With `--apply`, it patches a generated game with the real Oodle, as `_.index.bin` and as `Content.ggpk`. The log names the version and says how it ended.
+- **SX-5** This runs only on GitHub, and only where no PoeRedux folder is: the exe always uses the real `%LOCALAPPDATA%\PoeRedux`.
+- **SX-6** A release stops if any of it fails.
+
+**Limit.** Nobody looks at the window, and the game is a generated one.

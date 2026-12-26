@@ -1,0 +1,12 @@
+{
+  "area": "release",
+  "name": "Start the release exe on every push",
+  "files": ["PoeRedux.Tests/ReleaseExeTests.cs", ".github/workflows/check.yml"],
+  "status": "unverified",
+  "priority": "next",
+  "source": "docs/harness/quality-document.md: the release build was graded C, as nobody started it",
+  "spec": "docs/product/parts/04-around-the-game-file.md",
+  "verify": "The job release-exe on GitHub for SX-1 to SX-5. Then a build with a fault on purpose, which it must catch.",
+  "evidence": null,
+  "notes": "The job is in `check.yml`, which `release.yml` calls first (SX-6). `-failSkips` keeps it from passing without having run anything."
+}

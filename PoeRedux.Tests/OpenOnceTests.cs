@@ -208,8 +208,12 @@ public sealed class OpenOnceTests : IDisposable
         var mods = new ColorModsViewModel(new ColorMods(PoeGame.PoE2));
         await mods.LoadAsync(game.IndexPath);
         Update(game, "a", "b", "c");
-        var reading = mods.LoadAsync(game.IndexPath);
-        mods.TurnOnShownCommand.Execute(null);
+        var reading = Task.CompletedTask;
+        await OneAtATime.Do(() =>
+        {
+            reading = mods.LoadAsync(game.IndexPath);
+            mods.TurnOnShownCommand.Execute(null);
+        });
         await reading;
 
         Assert.True(mods.CanUndoBulk);
@@ -279,8 +283,12 @@ public sealed class OpenOnceTests : IDisposable
         var mods = new ColorModsViewModel(new ColorMods(PoeGame.PoE2));
         await mods.LoadAsync(game.IndexPath);
 
-        var loading = mods.LoadAsync(other.IndexPath);
-        Assert.Empty(mods.Lines);
+        var loading = Task.CompletedTask;
+        await OneAtATime.Do(() =>
+        {
+            loading = mods.LoadAsync(other.IndexPath);
+            Assert.Empty(mods.Lines);
+        });
         await loading;
         Assert.Equal(["c"], Keys(mods));
     }

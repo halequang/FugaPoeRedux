@@ -27,3 +27,32 @@ jobs:
     - name: Build, tests and scripts/check.cs
       run: ./init.sh
       shell: bash
+
+  # What players get: built as release.yml builds it, then started. Debug does not show trimming faults.
+  release-exe:
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '10.0.x'
+
+    # Its own artifacts path: a Release restore in the shared obj/ would break the Debug build of the tests.
+    - name: Build the release exe
+      run: dotnet publish PoeRedux.Shell/PoeRedux.Shell.csproj -c Release --artifacts-path artifacts/publish/obj -o artifacts/publish/out
+      shell: bash
+
+    - name: Build the tests
+      run: dotnet build PoeRedux.Tests -c Debug
+      shell: bash
+
+    - name: Start it as a player does
+      run: |
+        export POEREDUX_RELEASE_EXE="$(cygpath -w "$PWD/artifacts/publish/out/PoeRedux.exe")"
+        dotnet PoeRedux.Tests/bin/Debug/net10.0/PoeRedux.Tests.dll -class PoeRedux.Tests.ReleaseExeTests -failSkips
+      shell: bash
