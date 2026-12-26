@@ -40,6 +40,7 @@ public partial class MainWindowViewModel
         if (!chosen || IsBasic == (mode == UiMode.Basic))
             return;
         _settings.Mode = mode;
+        Filter(PatchFilter.All); // FT-5
         OnPropertyChanged(nameof(IsBasic));
         OnPropertyChanged(nameof(IsAdvanced));
         SaveWindowSoon();

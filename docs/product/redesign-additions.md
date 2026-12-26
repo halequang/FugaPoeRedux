@@ -99,7 +99,12 @@ On 2026-12-23 at 18:23 the prototype in `artifacts/ui-ux-prototype.html` was red
 - *Given* the filter On, *when* a patch is switched off, *then* it can be switched on again at the same place.
 - *Given* any filter, *when* Apply runs, *then* the game files are the same as without it.
 
+**Built** on 2026-12-26. Choices made while building it:
+- The button "Not applied yet" also stays while it is chosen, so that it does not vanish when the last change is taken back. When a run ends and nothing waits, all patches show again.
+- A patch that matches later comes in, such as one that a preset turned on. A patch that is opened from elsewhere shows too, because its settings are beside the list.
+- A column without a tile says "None".
+
 ## Decisions
 
 1. **Agreed** on 2026-12-23: the colors, the mark, the summaries and the corrected sketch are in the approved [prototype](../design/ui-ux-prototype.html), with the rules and texts of the approved design. The one in `artifacts` is not in git and is not used. The owner also agreed to the name FunGaming VN with its mark, and to the six patches of Balanced, so `gold-style` and `quick-presets` wait for no decision.
-2. **Open:** `patch-filter`. Build it, or wait until someone asks? Recommended: wait.
+2. **Decided** on 2026-12-26: the owner had `patch-filter` built. The recommendation was to wait until someone asks.

@@ -77,6 +77,13 @@ internal static class Vietnamese
         ["Use {0}"] = "Dùng {0}",
         ["All on"] = "Bật hết",
         ["All off"] = "Tắt hết",
+        ["Show"] = "Hiển thị",
+        ["All"] = "Tất cả",
+        ["On"] = "Đang bật",
+        ["Off"] = "Đang tắt",
+        ["Not applied yet: {0}"] = "Chưa áp dụng: {0}",
+        ["None"] = "Không có mục nào",
+        ["Choose All above first: some patches of this column are hidden."] = "Hãy chọn Tất cả ở trên trước: có mục trong cột này đang bị ẩn.",
         ["Update {0}"] = "Cập nhật {0}",
         ["Switch to {0}"] = "Chuyển sang {0}",
 

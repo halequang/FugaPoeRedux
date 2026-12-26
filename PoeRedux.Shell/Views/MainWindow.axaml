@@ -311,7 +311,24 @@
       </Border>
       <views:BasicView x:Name="BasicArea" Grid.Row="1" Grid.ColumnSpan="2" IsVisible="{Binding IsBasic}" />
 
-      <ScrollViewer x:Name="PatchArea" Grid.Row="1" Grid.Column="0" Margin="0,0,8,0" IsEnabled="{Binding IsIdle}" IsVisible="{Binding IsAdvanced}">
+      <Grid Grid.Row="1" Grid.Column="0" RowDefinitions="Auto,*" IsVisible="{Binding IsAdvanced}">
+      <!-- Which tiles show. It works at any time, because it changes no choice. The command is for a click on the chosen one. -->
+      <StackPanel Orientation="Horizontal" Spacing="8" Margin="2,0,0,4" AutomationProperties.Name="{l:T 'Show'}">
+        <TextBlock Classes="muted" Text="{l:T 'Show'}" VerticalAlignment="Center" />
+        <Border Classes="segments filter" Padding="1">
+          <StackPanel Orientation="Horizontal" Spacing="2">
+            <RadioButton Classes="segment" GroupName="filter" Content="{l:T 'All'}" IsChecked="{Binding ShowsAll}"
+                         Command="{Binding FilterCommand}" CommandParameter="{x:Static vm:PatchFilter.All}" />
+            <RadioButton Classes="segment" GroupName="filter" Content="{l:T 'On'}" IsChecked="{Binding ShowsOn}"
+                         Command="{Binding FilterCommand}" CommandParameter="{x:Static vm:PatchFilter.On}" />
+            <RadioButton Classes="segment" GroupName="filter" Content="{l:T 'Off'}" IsChecked="{Binding ShowsOff}"
+                         Command="{Binding FilterCommand}" CommandParameter="{x:Static vm:PatchFilter.Off}" />
+            <RadioButton Classes="segment" GroupName="filter" Content="{Binding WaitingText}" IsChecked="{Binding ShowsWaiting}" IsVisible="{Binding OffersWaiting}"
+                         Command="{Binding FilterCommand}" CommandParameter="{x:Static vm:PatchFilter.Waiting}" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+      <ScrollViewer x:Name="PatchArea" Grid.Row="1" Margin="0,0,8,0" IsEnabled="{Binding IsIdle}">
         <!-- Off while a search runs, but it can still be scrolled. -->
         <ItemsControl ItemsSource="{Binding Groups}" IsEnabled="{Binding !IsSearching}">
           <ItemsControl.ItemsPanel>
@@ -319,22 +336,25 @@
           </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:PatchGroupViewModel">
-              <StackPanel Spacing="5" Margin="0,0,10,0">
+              <StackPanel Margin="0,0,10,0">
                 <Grid ColumnDefinitions="Auto,Auto,*,Auto" Height="24" Margin="2,0,0,0">
                   <TextBlock Grid.Column="0" Classes="group" Text="{Binding Title}" VerticalAlignment="Center"
                              TextTrimming="CharacterEllipsis" />
                   <TextBlock Grid.Column="1" Classes="mono secondary" Text="{Binding Count}" Margin="8,0,0,0"
                              VerticalAlignment="Center" />
                   <Button Grid.Column="3" Classes="text link" Content="{Binding AllLabel}" AutomationProperties.Name="{Binding AllName}"
-                          Command="{Binding ToggleAllCommand}" VerticalAlignment="Center" />
+                          Command="{Binding ToggleAllCommand}" VerticalAlignment="Center"
+                          ToolTip.Tip="{Binding AllTip}" ToolTip.ShowOnDisabled="True" />
                 </Grid>
+                <TextBlock Classes="muted" Text="{l:T 'None'}" Margin="2,5,0,0" IsVisible="{Binding IsEmpty}" />
                 <ItemsControl ItemsSource="{Binding Items}">
                   <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate><StackPanel Spacing="5" /></ItemsPanelTemplate>
+                    <ItemsPanelTemplate><StackPanel /></ItemsPanelTemplate>
                   </ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:PatchItemViewModel">
-                      <RadioButton Classes="tile" GroupName="patches" IsChecked="{Binding IsCurrent}"
+                      <!-- The gap is here and not between the places of the list, so that a hidden tile leaves none. -->
+                      <RadioButton Classes="tile" GroupName="patches" IsChecked="{Binding IsCurrent}" IsVisible="{Binding IsShown}" Margin="0,5,0,0"
                                    AutomationProperties.Name="{Binding Name}">
                         <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,*">
                           <TextBlock Grid.Row="0" Grid.Column="0" Classes="tilename" Classes.off="{Binding !IsSelected}"
@@ -357,6 +377,7 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
       </ScrollViewer>
+      </Grid>
 
       <Border x:Name="PanelArea" Grid.Row="1" Grid.Column="1" Classes="panel" Padding="16,12,16,16" IsEnabled="{Binding CanChoose}" IsVisible="{Binding IsAdvanced}">
         <Grid RowDefinitions="Auto,Auto,*">
